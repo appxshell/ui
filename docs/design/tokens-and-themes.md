@@ -193,7 +193,8 @@ Where the renderer cannot draw a continuous curve it falls back to a plain arc, 
 
 The type scale has 7 steps. Font size and line height are shared by all themes and take values per device sizing; font
 weight and tracking are set by the theme. Names follow NSH's `text-<step>` form, and line height is
-`text-<step>--line-height`, so class names like `text-body` work directly.
+`text-<step>--line-height`. NSH's `text-<step>` classes take Tailwind's step names only, so looks write
+`text-(length:--text-body) leading-(--text-body--line-height)`.
 
 | Token           | Use                                   | Pointer size / line height | Touch size / line height |
 | --------------- | ------------------------------------- | -------------------------- | ------------------------ |
@@ -385,6 +386,9 @@ One theme is one file: light and dark are the two sections of `cssVars`, and hig
 | `density-compact` | `ui.modes.density-compact`, usually only `theme`           | Turned on by regions such as toolbars, menus and tables; no effect under touch |
 
 Each mode holds only the tokens that differ from normal, in the same format as `cssVars`.
+
+NSH 0.10.1 reports no Increase Contrast setting, so until it does, the app passes it to `applyTheme`
+(`contrastHigh`) when it knows it.
 
 ### Metadata
 

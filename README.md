@@ -8,8 +8,8 @@ The interface components, themes and styles every App X Shell app builds from. T
 platform's own app on macOS, iOS, Windows, Android, Linux and the Web, and users can switch themes or import their own.
 
 ui.xshell is written from scratch for [NSH](https://nsh.dev), with shadcn-nsh as experience rather than a starting
-point. The design spec and architecture are written; there is no code yet. Until ui.xshell is ready, App X Shell apps
-keep using shadcn-nsh.
+point. The first pieces are in: the Shell UI and Apple themes and three components (Button, TextField, ListRow), with
+nothing released yet. Until ui.xshell is ready, App X Shell apps keep using shadcn-nsh.
 
 ## What it holds
 

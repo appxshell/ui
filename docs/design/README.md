@@ -312,6 +312,18 @@ These are directions, not final values.
 | Brought over after rework | The four-level theme architecture and 8 authoring axes become "semantic tokens + switchable themes"; apple, material and winui become platform themes, each with pointer and touch sizing; shadcn neutral becomes the built-in Ink theme, the base of Shell UI; the approach of `lib/`'s surface, field-state, motion and typography is handed to nsh/base and theme recipes |
 | Not brought over          | The NSH Gallery showcase themes, the full set of 80-plus components, the per-component look functions, the documentation site demos                                                                                                                                                                                                                                          |
 
+## Open questions
+
+1. **The runtime legibility step and accents that need white labels.** Step 5 of
+   [Runtime resolution](tokens-and-themes.md#runtime-resolution) switches `primary-foreground` to black or white
+   whenever it falls under 4.5:1 on `primary`. M0 measured what that does: Apple's system blue (`#007AFF`) carries
+   white at 4.02:1, so filled buttons under the Apple theme get black labels, unlike every Apple app; Shell UI with DSH
+   Shell's product color carries paper at 3.93:1 and Link Shell's at 3.54:1, so their filled buttons get black labels
+   too. M0 implements the step as written. Choices: (a) keep it; (b) hold `primary-foreground` on filled controls to
+   3:1, treating button labels like large text, which keeps Apple's white on blue; (c) keep 4.5:1 but darken the fill
+   (`primary`) along OKLCH lightness until white passes, so the product color stays the accent's hue but not its exact
+   value on fills. (b) matches the platforms; (c) matches WCAG for small text.
+
 ## Sources
 
 - [Tone UI design system catalogue](https://tonenote.chendahuang.com/zh/system)

@@ -6,7 +6,7 @@
 
 App X Shell 各个应用共用的界面组件、主题和风格。同一份应用代码，在 macOS、iOS、Windows、Android、Linux 和 Web 上用起来都像那个平台自己的应用；用户还可以换主题，或者导入自己的主题。
 
-ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验参考，不是起点。设计规范和架构已经写好，还没有代码。在 ui.xshell 可用之前，App X Shell 的应用继续用 shadcn-nsh。
+ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验参考，不是起点。第一批已经完成：Shell UI 和 Apple 两套主题，以及按钮、输入框、列表行三个组件，还没有发布。在 ui.xshell 可用之前，App X Shell 的应用继续用 shadcn-nsh。
 
 ## 里面有什么
 

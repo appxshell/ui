@@ -98,30 +98,30 @@ own.
 There are 22 atoms (including Tabs, Badge, Skeleton and Link). The second column names the nsh/base component each atom
 wraps; part names are where look files attach styles.
 
-| Atom             | nsh/base component wrapped                                                                 | Parts                                                    | System variant                       |
-| ---------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------- | ------------------------------------ |
-| Text             | Primitive Text                                                                             | text                                                     | None                                 |
-| Icon             | None; ui's own SVG icon component                                                          | glyph                                                    | None                                 |
-| Button           | Button                                                                                     | container, label, icon                                   | None                                 |
-| Toggle           | Toggle; ToggleGroup when grouped                                                           | container, label, icon                                   | None                                 |
-| Link             | Link                                                                                       | label, icon                                              | None                                 |
-| TextField        | Input (including multiline)                                                                | container, input, placeholder, leading, trailing         | None                                 |
-| Checkbox         | Checkbox                                                                                   | box, mark, label                                         | None                                 |
-| Radio            | Radio, RadioGroup                                                                          | ring, dot, label                                         | None                                 |
-| Switch           | Switch                                                                                     | track, thumb, label                                      | Yes                                  |
-| Slider           | Slider                                                                                     | track, fill, thumb, tick                                 | None                                 |
-| SegmentedControl | ToggleGroup, one pressed at a time                                                         | container, segment, indicator                            | Yes                                  |
-| Select           | Select, which manages its own popup                                                        | trigger, value, chevron, popup, item                     | None                                 |
-| DateTimeField    | TimeField for time; the input part of DatePicker for date (to be verified)                 | container, segment, separator                            | Yes, the system date and time picker |
-| Field            | None; ui attaches the description and error to the control with `accessibilityDescribedBy` | label, description, error                                | None                                 |
-| ListRow          | Button; the current item uses its `selected`                                               | container, leading, title, subtitle, trailing, accessory | None                                 |
-| Separator        | Primitive View with the separator role                                                     | line                                                     | None                                 |
-| Progress         | Progress                                                                                   | track, fill                                              | None                                 |
-| Spinner          | Primitive View                                                                             | indicator                                                | None                                 |
-| Badge            | Primitive View and Text                                                                    | container, label                                         | None                                 |
-| Skeleton         | Primitive View                                                                             | block                                                    | None                                 |
-| Surface          | Primitive View                                                                             | container                                                | None                                 |
-| Tabs             | Tabs, Tab                                                                                  | list, tab, indicator                                     | None                                 |
+| Atom             | nsh/base component wrapped                                                                 | Parts                                                             | System variant                       |
+| ---------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------ |
+| Text             | Primitive Text                                                                             | text                                                              | None                                 |
+| Icon             | None; ui's own SVG icon component                                                          | glyph                                                             | None                                 |
+| Button           | Button                                                                                     | container, label, icon                                            | None                                 |
+| Toggle           | Toggle; ToggleGroup when grouped                                                           | container, label, icon                                            | None                                 |
+| Link             | Link                                                                                       | label, icon                                                       | None                                 |
+| TextField        | Input (including multiline)                                                                | container, input, placeholder, leading, trailing                  | None                                 |
+| Checkbox         | Checkbox                                                                                   | box, mark, label                                                  | None                                 |
+| Radio            | Radio, RadioGroup                                                                          | ring, dot, label                                                  | None                                 |
+| Switch           | Switch                                                                                     | track, thumb, label                                               | Yes                                  |
+| Slider           | Slider                                                                                     | track, fill, thumb, tick                                          | None                                 |
+| SegmentedControl | ToggleGroup, one pressed at a time                                                         | container, segment, indicator                                     | Yes                                  |
+| Select           | Select, which manages its own popup                                                        | trigger, value, chevron, popup, item                              | None                                 |
+| DateTimeField    | TimeField for time; the input part of DatePicker for date (to be verified)                 | container, segment, separator                                     | Yes, the system date and time picker |
+| Field            | None; ui attaches the description and error to the control with `accessibilityDescribedBy` | label, description, error                                         | None                                 |
+| ListRow          | Button; the current item uses its `selected`                                               | container, leading, content, title, subtitle, trailing, accessory | None                                 |
+| Separator        | Primitive View with the separator role                                                     | line                                                              | None                                 |
+| Progress         | Progress                                                                                   | track, fill                                                       | None                                 |
+| Spinner          | Primitive View                                                                             | indicator                                                         | None                                 |
+| Badge            | Primitive View and Text                                                                    | container, label                                                  | None                                 |
+| Skeleton         | Primitive View                                                                             | block                                                             | None                                 |
+| Surface          | Primitive View                                                                             | container                                                         | None                                 |
+| Tabs             | Tabs, Tab                                                                                  | list, tab, indicator                                              | None                                 |
 
 Notes:
 
