@@ -1,7 +1,7 @@
 # ui.xshell Architecture
 
 ui.xshell is App X Shell's own component library for [NSH](https://nsh.dev): a small set of atoms and overlays that
-look like App X Shell under the brand theme and feel native on every platform under the platform's theme. It is a
+look like App X Shell under Shell UI and feel native on every platform under the platform's theme. It is a
 rewrite to the [design spec](design/README.md), not a trimmed copy of shadcn-nsh; shadcn-nsh is the experience and the
 yardstick. Terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
@@ -64,7 +64,7 @@ flowchart LR
 ```
 nsh.json                    package name, version, NSH versions, export table
 theme/                      theme module
-  themes/<id>.theme.json    built-in themes (ink as the base, then the brand theme and apple, then material and winui)
+  themes/<id>.theme.json    built-in themes (ink as the base, then Shell UI and apple, then material and winui)
 styles/                     style switch tables
   terminal/<component>.ts   the terminal style's look, one file per component that needs it
 ui/
@@ -166,8 +166,8 @@ Tests:
 
 | Milestone              | Work                                                                                          | Done when                                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| M0 Foundation          | Repository layout, `nsh.json` export table, theme format and `ui` section, Ink as the base with the brand theme on it, the Apple theme, two switch tables, core helpers, gate scripts | CI runs every check on the empty library; a component that reads a theme name is blocked; the three experiments below have results written back here |
-| M1 Three atoms         | Button, TextField, ListRow, each with spec summary and failing tests first                    | Acceptance tests pass on macOS, iOS, Web and Linux; baselines under the brand theme and Apple; `v0.1.0` tagged and installable with `nsh add` into an empty app |
+| M0 Foundation          | Repository layout, `nsh.json` export table, theme format and `ui` section, Ink as the base with Shell UI on it, the Apple theme, two switch tables, core helpers, gate scripts | CI runs every check on the empty library; a component that reads a theme name is blocked; the three experiments below have results written back here |
+| M1 Three atoms         | Button, TextField, ListRow, each with spec summary and failing tests first                    | Acceptance tests pass on macOS, iOS, Web and Linux; baselines under Shell UI and Apple; `v0.1.0` tagged and installable with `nsh add` into an empty app |
 | M2 Compare and review  | Compare the three with their shadcn-nsh counterparts; review which rules hurt                  | Comparison table filled in; this file revised once from the review                              |
 | M3 First real app      | Move one screen of one App X Shell app to the new library                                      | Every component that screen lacks entered ui or kit through the growth rules; the app wrote none |
 

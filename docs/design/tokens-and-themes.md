@@ -459,7 +459,7 @@ ui resolves the theme file into one flat set of cssVars and hands it to NSH's `s
 changes, only step 2 onward is redone, with no restart and no loss of component state.
 
 1. **Choose theme and style:** the theme is the user's choice, else the app's, else the platform default. Platform
-   defaults: Apple on macOS and iOS, WinUI on Windows, Material on Android, the brand theme on Linux, the Web and the
+   defaults: Apple on macOS and iOS, WinUI on Windows, Material on Android, Shell UI on Linux, the Web and the
    terminal. The style defaults to the theme's `ui.style`, and the user can pick another; when rendering in a
    terminal the style is always `terminal`. The app can limit what the user may choose.
 2. **Set modes:** light/dark and Increase Contrast come from system settings, unless the user pinned a value in the app;
@@ -545,7 +545,7 @@ and by how much, so the author can fix it. Contrast of the extended color groups
 
 ## Built-in themes and styles
 
-v0 has four built-in themes: three platform themes and the brand theme. The brand theme extends Ink, which holds the
+v0 has four built-in themes: three platform themes and Shell UI. Shell UI extends Ink, which holds the
 neutral defaults and is not offered to users as a theme of its own. There are four styles on the
 shared look, `apple`, `winui`, `material` and `ink`, plus the `terminal` style, used automatically in terminals. Every
 theme gives every required item on this page, light and dark plus high contrast, pointer and touch sizing, and terminal
@@ -560,7 +560,7 @@ durations and usage. Feeling right to use comes before copying platform specs li
 | WinUI | `winui` | Windows | System accent color | Control 4, container and modal 8 | Mica for the window background; overlays use a solid color at about 96% opacity |
 | Material | `material` | Android | Dynamic color from Android 12; the Material default seed color on earlier versions | Control 4, modal 28; Material curve and spring parameters | No material; layers are told apart by background color |
 | Ink (base only) | `ink` | None; not offered to users | Its own neutral accent color | Adapted from shadcn neutral; radii 8 / 12 / 14 | No material; all solid |
-| Brand theme (name open) | `ink` | Linux, Web, terminal | The shell's product color; `ink` for apps without one | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | Wants system material wherever the platform offers it; solid on Linux |
+| Shell UI (`app.xshell.theme.shellui`) | `ink` | Linux, Web, terminal | The shell's product color; `ink` for apps without one | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | Wants system material wherever the platform offers it; solid on Linux |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme or style meets the same completeness
 bar and is registered in this table.
@@ -593,7 +593,7 @@ bar and is registered in this table.
 - **Terminal targets use the 16 ANSI colors.** On a terminal, semantic colors map to the 16 ANSI colors (for example
   `destructive` to red); when the terminal supports truecolor, the theme's values are used. The mapping table goes in
   the future "Device forms and safe areas" section of the [Design overview](README.md).
-- **The brand theme is the default on Linux, the Web and the terminal.** It extends Ink, takes App X Shell's brand
+- **Shell UI is the default on Linux, the Web and the terminal.** It extends Ink, takes App X Shell's brand
   colors, radii and spacing, uses the shell's product color as its accent and pairs with the `ink` style; it meets the
   same completeness and contrast bar as every built-in theme. Ink is only its base.
 - **System material wherever the platform offers it.** Themes that want material get it on every layer the table above

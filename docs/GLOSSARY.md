@@ -66,20 +66,20 @@ _Avoid_: skin, palette
 A theme that is a platform's default: Apple, WinUI or Material.
 
 **Built-in theme**:
-A theme that ships with ui and users can choose: the platform themes and the brand theme.
+A theme that ships with ui and users can choose: the platform themes and Shell UI.
 
 **User theme**:
 A theme written or imported by a user or an app.
 _Avoid_: custom theme
 
 **Ink**:
-The neutral theme adapted from shadcn neutral, which the brand theme and user themes build on and users do not choose
-directly; also the name of the style the brand theme uses.
+The neutral theme adapted from shadcn neutral, which Shell UI and user themes build on and users do not choose
+directly; also the name of the style Shell UI uses.
 
-**Brand theme**:
-App X Shell's own look: a built-in theme that extends Ink with App X Shell's brand colors and each shell's product color
-as its accent; the default on Linux, the Web and the terminal.
-_Avoid_: X Shell theme, default theme
+**Shell UI**:
+App X Shell's own look, its brand theme: a built-in theme (id `app.xshell.theme.shellui`) that extends Ink with App X
+Shell's brand colors and each shell's product color as its accent; the default on Linux, the Web and the terminal.
+_Avoid_: X Shell theme, default theme, ui.xshell (the library)
 
 **Style**:
 A small fixed set of structural choices ui ships, such as whether focus draws a ring or an underline; users can choose
