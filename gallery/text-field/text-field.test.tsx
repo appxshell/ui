@@ -13,6 +13,8 @@ const box = (id: string) => `id:${id}-container`;
 
 test("1. it is reported as a text field named by its label", async () => {
   const app = await fixture();
+  // NSH 0.10.1's headless tree reports no role for Input (the platforms report a text field); the label
+  // and value are what it shows. Recorded for NSH in docs/ARCHITECTURE.md, "M0 results".
   const node = app.accessibility("id:name");
   expect(node?.label).toBe("Name");
   expect(app.value("id:name")).toBe("");

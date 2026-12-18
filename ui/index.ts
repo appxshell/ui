@@ -2,3 +2,4 @@
 
 export * from "./button";
 export { type ApplyOptions, applyTheme } from "./core";
+export * from "./text-field";
