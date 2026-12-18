@@ -6,7 +6,7 @@ section's own page.
 
 ## Design goals
 
-The six goals are listed in priority order. Every principle below, and every section of the spec, traces back to one
+The seven goals are listed in priority order. Every principle below, and every section of the spec, traces back to one
 of them.
 
 | Goal | What it looks like | How it is checked |
@@ -17,6 +17,7 @@ of them.
 | G4 Usable by everyone | Keyboard, screen reader, touch and pointer are equally complete; the system's text size, dark appearance, Reduce Motion and Increase Contrast settings all take effect | Native behavior tests cover each item |
 | G5 Verifiable | Every rule has a test or check; no rule relies on memory alone | Spec items map one-to-one to tests |
 | G6 Themes of your choice | Users can switch built-in themes or import user themes, like VS Code; switching a theme changes only looks, never behavior | The same behavior tests pass under every built-in theme; user themes are contrast-checked on load |
+| G7 One family | Under the brand theme, App X Shell apps look like one family and like App X Shell's own design language, while still behaving natively | People shown two App X Shell apps under the brand theme recognise them as the same family; the brand theme passes every check the other built-in themes pass |
 
 ## Design principles
 
@@ -26,9 +27,10 @@ standard of craft.
 ### P0: deciding principles
 
 1. **Native by default.** With no theme chosen, each platform uses its own platform theme. When a platform convention
-   conflicts with ui.xshell's own preference, the platform wins. The interface carries no App X Shell brand color; the
-   brand appears only in icons and on the website.
-   - Check: under the default theme, cover the App X Shell logo. Can you still tell which design system the interface
+   conflicts with ui.xshell's own preference, the platform wins. Under a platform theme the interface carries no App X
+   Shell brand color. App X Shell's own look is the brand theme, the default on Linux and the Web, where no platform
+   look exists, and a choice everywhere else (see [Brand theme](#brand-theme)).
+   - Check: under a platform theme, cover the App X Shell logo. Can you still tell which design system the interface
      comes from? If so, it does too much.
 2. **Behavior is unified; looks are switchable.** States, key bindings, accessibility reporting and component APIs are
    the same on every platform and under every theme. Color, type, corner radius, material, duration and size come
@@ -71,8 +73,8 @@ The platform list comes from the NSH build targets and device idioms used in the
 | iOS, iPadOS | ios; phone, pad | Apple HIG (iOS, iPadOS) | Dynamic Type, 44pt hit targets, bottom sheets, edge-swipe back, haptics | apple; an iPad with a keyboard and trackpad switches to pointer sizing and adds hover and focus |
 | Windows | windows; desktop | Fluent 2 and WinUI 3 | 4px small corners, two-tone focus rings, glass materials for windows and overlays, critically damped motion | winui |
 | Android | android; phone, pad | Material 3 | Dynamic color, press feedback, predictive back, bottom sheets | material; follows the system's dynamic color |
-| Linux | linux; desktop | No single spec (GNOME and KDE each have one) | Follows the desktop's light/dark appearance and system font | Ink |
-| Web | web | No platform spec | The browser's focus, scrolling and system font | Ink |
+| Linux | linux; desktop | No single spec (GNOME and KDE each have one) | Follows the desktop's light/dark appearance and system font | Brand theme |
+| Web | web | No platform spec | The browser's focus, scrolling and system font | Brand theme |
 | Terminal | tui; terminal | None | None | Not supported in v0 |
 
 **Themes are independent of device form.** Every theme works on every device, for example the WinUI theme on a phone
@@ -133,9 +135,9 @@ Styling has three levels; themes are switchable and user-buildable:
 1. **Semantic tokens**: role names, the same on every platform. Look files and the few component overrides reference
    only this level; component code never reads color values directly.
 2. **Themes**: a file that assigns a value to every token, in three kinds. Platform themes (apple, winui, material) are
-   the automatic default on their platform; built-in themes (such as Ink) ship with ui; user themes are written by users
-   or apps in the theme file format, like VS Code themes. At runtime a theme is NSH cssVars; DTCG, shadcn and tweakcn
-   files are converted on import.
+   the automatic default on their platform; built-in themes (Ink and the brand theme) ship with ui; user themes are
+   written by users or apps in the theme file format, like VS Code themes. At runtime a theme is NSH cssVars; DTCG,
+   shadcn and tweakcn files are converted on import.
 3. **Theme selection**: by default chosen per platform; users can switch it in app settings, and an app can limit the
    choices.
 
@@ -207,6 +209,30 @@ theme, for example the Apple theme on iOS. When the user switches to another the
 own drawn control of the same name is used, with the same interface and values. The choice is made once at startup and
 once on each theme switch; component code never checks the theme.
 
+## Brand theme
+
+The brand theme is App X Shell's own look: a built-in theme built on Ink and carrying App X Shell's design language. It
+is the default on Linux and the Web, and users and apps can choose it on any platform. Like every theme it changes
+only looks; behavior, the baseline and the components stay the same.
+
+The design language comes from the brand rules in `brand/` of
+[appxshell/xshell.app](https://github.com/appxshell/xshell.app/tree/main/brand), which stay the one source for brand
+values:
+
+- **Black, white and gray first.** The parent brand is ink on paper: `ink` for text and strong marks, `ink-muted` for
+  secondary text, `paper` and `surface-raised` for backgrounds, `line` for hairlines, `neutral` gray. The brand theme's
+  neutrals come from these tokens (light and dark), not from shadcn's neutral ramp.
+- **One solid color per shell.** Each shell has one product color, with no gradients, and only one product color
+  appears in a view. Product colors are graphic colors: in light mode none reaches 4.5:1 on `paper`, so they never set
+  small text.
+- **System type.** The brand has no custom typeface; it uses the system sans stack, as ui.xshell does.
+- **Quiet surfaces.** The brand's cards are `surface-raised` with a `line` edge; color is kept for the one thing that
+  needs attention.
+
+The brand theme still meets every rule of [Tokens and themes](tokens-and-themes.md): all required tokens, light and
+dark, high contrast at 7:1, pointer and touch sizing, terminal and code colors. Where a brand value would fail a
+contrast check, the check wins and the brand rule is applied to graphics only.
+
 ## Spec catalogue
 
 Adapted from Tone UI's five catalogue groups and regrouped into six for a cross-platform, atom-based library. Three
@@ -256,7 +282,7 @@ These are directions, not final values.
 
 | Section | Direction | Decision |
 | --- | --- | --- |
-| Color | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform | Platform themes follow the system accent color; Ink uses its own accent color |
+| Color | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform | Platform themes follow the system accent color; the brand theme takes its neutrals from the App X Shell brand colors; Ink uses its own accent color |
 | Dark appearance and contrast | Follow the system's light/dark appearance; under Increase Contrast, borders and focus rings get heavier | Body text contrast minimum 4.5:1 (WCAG AA), checked when a theme is imported |
 | Type and type scale | Each platform's system font; type scale in 7 roles (caption to display) | One CJK fallback table, listing each platform's system CJK fonts |
 | Layout, spacing and density | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer | Two density tiers, standard and compact; compact is used by region (toolbars, menus, tables); touch devices use only standard |
@@ -269,8 +295,22 @@ These are directions, not final values.
 | Treatment | Content |
 | --- | --- |
 | Brought over as is | The interaction baseline (state priority, focus, keyboard and IME, overlay order, text, environment, copy style) as the draft for the input and interaction sections; the gallery's native behavior tests; `ui.yml` multilingual copy |
-| Brought over after rework | The four-level theme architecture and 8 authoring axes become "semantic tokens + switchable themes"; apple, material and winui become platform themes, each with pointer and touch sizing; shadcn neutral becomes the built-in Ink theme and the Linux default; the approach of `lib/`'s surface, field-state, motion and typography is handed to nsh/base and theme recipes |
+| Brought over after rework | The four-level theme architecture and 8 authoring axes become "semantic tokens + switchable themes"; apple, material and winui become platform themes, each with pointer and touch sizing; shadcn neutral becomes the built-in Ink theme, the base of the brand theme; the approach of `lib/`'s surface, field-state, motion and typography is handed to nsh/base and theme recipes |
 | Not brought over | The NSH Gallery showcase themes, the full set of 80-plus components, the per-component look functions, the documentation site demos |
+
+## Open questions
+
+These shape the brand theme's values; none blocks the rest of the spec.
+
+1. The brand theme's name and theme `id`.
+2. Whether each shell's product color becomes its accent (`primary`) under the brand theme. The brand rules in
+   appxshell/xshell.app currently keep product colors to icons and the About page and leave accents inside apps to
+   ui.xshell and the system, so a yes changes those rules too.
+3. Which style it pairs with: `ink`, or a style of its own.
+4. Whether the terminal defaults to the brand theme or stays on Ink.
+5. Whether Ink stays a theme users can choose, or only the base the brand theme builds on.
+6. Whether its radii and spacing come from the brand's website tokens (`radius-md` and the like) or from Ink.
+7. When it is built: in M0 in place of Ink, or after M1.
 
 ## Sources
 

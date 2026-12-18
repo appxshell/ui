@@ -15,8 +15,8 @@ keep using shadcn-nsh.
 
 - **22 atoms and 6 overlays**: buttons, text fields, list rows, menus, dialogs and the rest, each wrapping an
   nsh/base component and adding only its look.
-- **Themes and styles**: a platform theme by default on each platform (Apple, WinUI, Material), Ink on Linux and the
-  Web, and user themes that can be imported like VS Code themes.
+- **Themes and styles**: a platform theme by default on each platform (Apple, WinUI, Material); on Linux and the Web,
+  the brand theme, App X Shell's own look built on Ink; and user themes that can be imported like VS Code themes.
 - **kit**: the larger components apps need, such as a data table or a diff view, built only from ui's public parts.
 
 ## Design docs

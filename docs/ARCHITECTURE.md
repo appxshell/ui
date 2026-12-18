@@ -1,7 +1,7 @@
 # ui.xshell Architecture
 
 ui.xshell is App X Shell's own component library for [NSH](https://nsh.dev): a small set of atoms and overlays that
-look like App X Shell under its own theme and feel native on every platform under the platform's theme. It is a
+look like App X Shell under the brand theme and feel native on every platform under the platform's theme. It is a
 rewrite to the [design spec](design/README.md), not a trimmed copy of shadcn-nsh; shadcn-nsh is the experience and the
 yardstick. Terms are defined in [GLOSSARY.md](GLOSSARY.md).
 

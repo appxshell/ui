@@ -11,7 +11,7 @@ ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验�
 ## 里面有什么
 
 - **22 个原子组件和 6 个浮层**：按钮、输入框、列表行、菜单、对话框等，每个都包一个 nsh/base 组件，只加外观。
-- **主题和风格**：每个平台默认用本平台主题（Apple、WinUI、Material），Linux 和 Web 默认用墨色；用户可以像 VS Code 那样导入自己的主题。
+- **主题和风格**：每个平台默认用本平台主题（Apple、WinUI、Material）；Linux 和 Web 默认用品牌主题，它在墨色的基础上带上 App X Shell 的设计语言；用户可以像 VS Code 那样导入自己的主题。
 - **kit**：应用需要的较大组件，比如数据表、差异视图，只用 ui 公开的部分搭成。
 
 ## 设计文档
