@@ -223,8 +223,9 @@ Other findings:
   reporting to NSH.
 - A component that called `applyTheme` in its body re-ran whenever a signal read there changed and applied the old
   theme again; `applyTheme` now runs untracked.
-- The runtime legibility step turns the labels on Apple's system blue and on Shell UI's product colors black (open
-  question 1 in the [design overview](design/README.md#open-questions)).
+- The runtime legibility step turned the labels on Apple's system blue and on Shell UI's product colors black at
+  4.5:1. The label of a filled control now needs 3:1, as large text does
+  ([decision 0007](decisions/0007-filled-control-labels.md)), so those labels stay white.
 
 Where M0 stands: `bun run check` and `bun run test` run every check, and CI runs them once its workflow is in (it
 needs a maintainer to add it, as CONTRIBUTING says); a component that reads a theme name is blocked
