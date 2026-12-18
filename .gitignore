@@ -1,0 +1,5 @@
+node_modules/
+.nsh/
+target/
+*.tsbuildinfo
+.DS_Store

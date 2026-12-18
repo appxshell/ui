@@ -31,11 +31,11 @@ None yet. When code arrives, `make check` and `make test` follow `codebase-setup
 
 ## Where to read
 
-| Change                                         | Read first                                                     |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| Any interface rule, platform behavior, principle | [docs/design/README.md](docs/design/README.md)               |
-| Tokens, themes, styles, theme file, import     | [docs/design/tokens-and-themes.md](docs/design/tokens-and-themes.md) |
+| Change                                               | Read first                                                                                                                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Any interface rule, platform behavior, principle     | [docs/design/README.md](docs/design/README.md)                                                                                |
+| Tokens, themes, styles, theme file, import           | [docs/design/tokens-and-themes.md](docs/design/tokens-and-themes.md)                                                          |
 | Adding or changing an atom, overlay or kit component | [docs/design/components.md](docs/design/components.md), then the growth rules in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Folders, modules, exports, the gate, milestones | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                  |
-| What a term means                              | [docs/GLOSSARY.md](docs/GLOSSARY.md)                           |
-| Why a hard-to-undo choice was made             | [docs/decisions/](docs/decisions/)                             |
+| Folders, modules, exports, the gate, milestones      | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                  |
+| What a term means                                    | [docs/GLOSSARY.md](docs/GLOSSARY.md)                                                                                          |
+| Why a hard-to-undo choice was made                   | [docs/decisions/](docs/decisions/)                                                                                            |
