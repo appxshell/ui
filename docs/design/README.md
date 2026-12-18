@@ -176,8 +176,9 @@ the platform.
 - **Window materials need both sides:** the macOS sidebar material and Windows' Mica are enabled only when the app
   declares them in `nsh.json` and the current theme requests the same one; if either side does not, the window is
   opaque.
-- **System glass goes only to layers such as the top bar, sidebar and bottom bar:** and only where it is available, on
-  iOS 26, macOS 26 and Android 13 and later.
+- **System glass is used wherever the platform offers it:** on every layer that
+  [Layers and materials](tokens-and-themes.md#layers-and-materials) gives a system material (bars, sheets, popovers and
+  menus), on iOS 26, macOS 26 and Android 13 and later.
 - **Material is drawn once:** a material nested inside a material is opaque; there is no second layer of blur.
 - **Legibility is checked against the solid fill:** text reaches 4.5:1 against the layer's solid fill. Text on system
   materials uses the platform's own label colors; the fill is not thickened automatically at runtime.
@@ -225,7 +226,7 @@ sections are written, 17 are v0, 11 are Later, and 4 rows are Not written.
 | Visual foundations | Type and type scale | v0 | System font or a single font; how many type scale steps; text scale ceiling |
 | Visual foundations | Layout, spacing and density | v0 | Grid unit; how many density tiers; size difference between pointer and touch |
 | Visual foundations | Corners and borders | Later | Corner radius families and concentric rules; hairline width |
-| Visual foundations | Materials and glass | Later | Which surfaces may use system glass; when to degrade to solid |
+| Visual foundations | Materials and glass | Later | Each layer's system material per platform in detail; when to degrade to solid |
 | Visual foundations | Elevation and stacking | v0 | How the five layers are divided, and how each shows height |
 | Visual foundations | Icons | v0 | A single icon set or mapping to each platform's system icons |
 | Visual foundations | Copy and formatting | v0 | Capitalization, punctuation, button wording; writing for multiple languages |

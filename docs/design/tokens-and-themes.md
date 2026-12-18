@@ -591,3 +591,5 @@ bar and is registered in this table.
 - **Terminal targets use the 16 ANSI colors.** On a terminal, semantic colors map to the 16 ANSI colors (for example
   `destructive` to red); when the terminal supports truecolor, the theme's values are used. The mapping table goes in
   the future "Device forms and safe areas" section of the [Design overview](README.md).
+- **System material wherever the platform offers it.** Themes that want material get it on every layer the table above
+  allows, not only on bars.
