@@ -146,8 +146,9 @@ Notes:
 
 There are 6 overlays, each wrapping the nsh/base component of the same name: Popover, Menu (including the context menu
 ContextMenu and the submenu Submenu), Tooltip, Toast, Dialog and Sheet. Layer names are defined in the layers and
-materials section of [Tokens and themes](tokens-and-themes.md#layers-and-materials). Under platform themes, confirmation dialogs may use
-nsh/base AlertDialog (the system's native alert and action sheet); other themes use Dialog with the `alertdialog` role.
+materials section of [Tokens and themes](tokens-and-themes.md#layers-and-materials). Under platform themes, confirmation
+dialogs may use nsh/base AlertDialog (the system's native alert and action sheet); other themes use Dialog with the
+`alertdialog` role.
 
 | Overlay | When to use | Layer | Shape under touch sizing | Shape under pointer sizing |
 | --- | --- | --- | --- | --- |

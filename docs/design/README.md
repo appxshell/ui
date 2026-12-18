@@ -75,7 +75,7 @@ The platform list comes from the NSH build targets and device idioms used in the
 | Android | android; phone, pad | Material 3 | Dynamic color, press feedback, predictive back, bottom sheets | material; follows the system's dynamic color |
 | Linux | linux; desktop | No single spec (GNOME and KDE each have one) | Follows the desktop's light/dark appearance and system font | Brand theme |
 | Web | web | No platform spec | The browser's focus, scrolling and system font | Brand theme |
-| Terminal | tui; terminal | None | None | Not supported in v0 |
+| Terminal | tui; terminal | None | None | Brand theme once supported; not supported in v0 |
 
 **Themes are independent of device form.** Every theme works on every device, for example the WinUI theme on a phone
 or the Material 3 theme on a desktop, as in shadcn-nsh:
@@ -135,7 +135,7 @@ Styling has three levels; themes are switchable and user-buildable:
 1. **Semantic tokens**: role names, the same on every platform. Look files and the few component overrides reference
    only this level; component code never reads color values directly.
 2. **Themes**: a file that assigns a value to every token, in three kinds. Platform themes (apple, winui, material) are
-   the automatic default on their platform; built-in themes (Ink and the brand theme) ship with ui; user themes are
+   the automatic default on their platform; the brand theme, built on Ink, ships with ui; user themes are
    written by users or apps in the theme file format, like VS Code themes. At runtime a theme is NSH cssVars; DTCG,
    shadcn and tweakcn files are converted on import.
 3. **Theme selection**: by default chosen per platform; users can switch it in app settings, and an app can limit the
@@ -205,15 +205,15 @@ the platform.
   ship to apps together with the system variant.
 
 **System controls are not used under a non-native theme.** System controls are enabled only under the platform's own
-theme, for example the Apple theme on iOS. When the user switches to another theme (for example Ink on an iPhone), ui's
-own drawn control of the same name is used, with the same interface and values. The choice is made once at startup and
-once on each theme switch; component code never checks the theme.
+theme, for example the Apple theme on iOS. When the user switches to another theme (for example the brand theme on an
+iPhone), ui's own drawn control of the same name is used, with the same interface and values. The choice is made once at
+startup and once on each theme switch; component code never checks the theme.
 
 ## Brand theme
 
 The brand theme is App X Shell's own look: a built-in theme built on Ink and carrying App X Shell's design language. It
-is the default on Linux and the Web, and users and apps can choose it on any platform. Like every theme it changes
-only looks; behavior, the baseline and the components stay the same.
+is the default on Linux, the Web and the terminal, and users and apps can choose it on any platform. Like every theme it
+changes only looks; behavior, the baseline and the components stay the same.
 
 The design language comes from the brand rules in `brand/` of
 [appxshell/xshell.app](https://github.com/appxshell/xshell.app/tree/main/brand), which stay the one source for brand
@@ -228,6 +228,19 @@ values:
 - **System type.** The brand has no custom typeface; it uses the system sans stack, as ui.xshell does.
 - **Quiet surfaces.** The brand's cards are `surface-raised` with a `line` edge; color is kept for the one thing that
   needs attention.
+
+How the brand theme applies that language:
+
+- **Accent is the shell's product color.** Each App X Shell app gives its product color (light and dark values from
+  `brand/products.json`) as the brand theme's `primary`: filled buttons, switches, selection and focus. An app with no
+  product color uses `ink`. Where the accent would set text, the contrast steps in
+  [Tokens and themes](tokens-and-themes.md#runtime-resolution) adjust it, so the product color itself never sets small
+  text. Under platform themes the accent still follows the system.
+- **Style `ink`.** The brand theme pairs with the `ink` style; it has no style of its own.
+- **Radii and spacing from the brand tokens.** Corner radii and spacing take the brand's `radius-*` and `space-*`
+  values; the initial mapping is control `radius-sm`, container `radius-md`, modal `radius-lg`.
+- **Ink is only its base.** Ink holds the neutral defaults the brand theme and user themes build on; it is not offered
+  to users as a theme of its own.
 
 The brand theme still meets every rule of [Tokens and themes](tokens-and-themes.md): all required tokens, light and
 dark, high contrast at 7:1, pointer and touch sizing, terminal and code colors. Where a brand value would fail a
@@ -282,7 +295,7 @@ These are directions, not final values.
 
 | Section | Direction | Decision |
 | --- | --- | --- |
-| Color | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform | Platform themes follow the system accent color; the brand theme takes its neutrals from the App X Shell brand colors; Ink uses its own accent color |
+| Color | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform | Platform themes follow the system accent color; the brand theme takes its neutrals from the App X Shell brand colors; the brand theme's accent is the shell's product color |
 | Dark appearance and contrast | Follow the system's light/dark appearance; under Increase Contrast, borders and focus rings get heavier | Body text contrast minimum 4.5:1 (WCAG AA), checked when a theme is imported |
 | Type and type scale | Each platform's system font; type scale in 7 roles (caption to display) | One CJK fallback table, listing each platform's system CJK fonts |
 | Layout, spacing and density | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer | Two density tiers, standard and compact; compact is used by region (toolbars, menus, tables); touch devices use only standard |
@@ -300,17 +313,7 @@ These are directions, not final values.
 
 ## Open questions
 
-These shape the brand theme's values; none blocks the rest of the spec.
-
-1. The brand theme's name and theme `id`.
-2. Whether each shell's product color becomes its accent (`primary`) under the brand theme. The brand rules in
-   appxshell/xshell.app currently keep product colors to icons and the About page and leave accents inside apps to
-   ui.xshell and the system, so a yes changes those rules too.
-3. Which style it pairs with: `ink`, or a style of its own.
-4. Whether the terminal defaults to the brand theme or stays on Ink.
-5. Whether Ink stays a theme users can choose, or only the base the brand theme builds on.
-6. Whether its radii and spacing come from the brand's website tokens (`radius-md` and the like) or from Ink.
-7. When it is built: in M0 in place of Ink, or after M1.
+1. The brand theme's name and theme `id`. Until they are chosen, these docs call it "the brand theme".
 
 ## Sources
 
