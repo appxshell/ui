@@ -1,0 +1,6 @@
+{
+  // ui is NSH TSX: it takes the gallery's generated NSH settings and types (`nsh check gallery` writes them).
+  "extends": "../gallery/.nsh/tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

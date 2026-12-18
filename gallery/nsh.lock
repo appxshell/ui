@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "xshell-ui",
+      "version": "0.0.0",
+      "path": "..",
+      "exports": {
+        "xshell-ui": "ui/index.ts",
+        "xshell-ui/styles": "styles/index.ts",
+        "xshell-ui/theme": "theme/index.ts",
+        "xshell-ui/themes/apple": "theme/themes/apple.ts",
+        "xshell-ui/themes/shellui": "theme/themes/shellui.ts"
+      }
+    }
+  ]
+}
