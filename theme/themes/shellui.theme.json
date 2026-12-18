@@ -1,0 +1,88 @@
+{
+  "ui": {
+    "id": "app.xshell.theme.shellui",
+    "name": "Shell UI",
+    "version": "0.1.0",
+    "spec": 1,
+    "kind": "builtin",
+    "extends": "app.xshell.theme.ink",
+    "style": "ink",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/appxshell/xshell.app/tree/main/brand",
+    "modes": {
+      "contrast-high": {
+        "light": {
+          "muted-foreground": "oklch(0.38 0.015 264.4)",
+          "border": "oklch(0.45 0.015 264.4)",
+          "input": "oklch(0.45 0.015 264.4)",
+          "secondary": "oklch(0.94 0.008 95)",
+          "accent": "oklch(0.94 0.008 95)",
+          "muted": "oklch(0.94 0.008 95)"
+        },
+        "dark": {
+          "muted-foreground": "oklch(0.84 0.012 264.5)",
+          "border": "oklch(0.72 0.012 264.5)",
+          "input": "oklch(0.72 0.012 264.5)"
+        }
+      }
+    },
+    "layers": {
+      "chrome": {
+        "material": "system"
+      },
+      "modal": {
+        "material": "system",
+        "shadow": "0 12px 40px oklch(0.2003 0.0105 268.16 / 0.18)"
+      },
+      "float": {
+        "material": "system",
+        "shadow": "0 6px 20px oklch(0.2003 0.0105 268.16 / 0.14)"
+      }
+    }
+  },
+  "cssVars": {
+    "theme": {
+      "radius": "6px",
+      "radius-container": "10px",
+      "radius-modal": "14px",
+      "space-control-x": "8px",
+      "space-control-gap": "8px",
+      "space-item-inset": "4px",
+      "space-item-x": "8px",
+      "space-container": "16px",
+      "space-container-gap": "12px"
+    },
+    "light": {
+      "background": "oklch(0.9668 0.0054 95.1)",
+      "card": "oklch(1 0 0)",
+      "popover": "oklch(1 0 0)",
+      "muted": "color-mix(in oklch, var(--border) 45%, var(--background))",
+      "chrome": "var(--background)",
+      "foreground": "oklch(0.2003 0.0105 268.16)",
+      "muted-foreground": "oklch(0.4846 0.0172 264.402)",
+      "primary": "oklch(0.2003 0.0105 268.16)",
+      "primary-foreground": "oklch(0.9668 0.0054 95.1)",
+      "secondary": "color-mix(in oklch, var(--border) 55%, var(--card))",
+      "accent": "color-mix(in oklch, var(--border) 45%, var(--card))",
+      "border": "oklch(0.8941 0.0097 93.579)",
+      "line": "oklch(0.8941 0.0097 93.579)",
+      "input": "color-mix(in oklch, var(--foreground) 22%, var(--border))"
+    },
+    "dark": {
+      "background": "oklch(0.2003 0.0105 268.16)",
+      "card": "oklch(0.2393 0.0142 266.975)",
+      "popover": "oklch(0.2393 0.0142 266.975)",
+      "muted": "oklch(0.2747 0.0148 265.6)",
+      "chrome": "var(--background)",
+      "foreground": "oklch(0.9668 0.0054 95.1)",
+      "muted-foreground": "oklch(0.7307 0.0155 264.473)",
+      "primary": "oklch(0.9668 0.0054 95.1)",
+      "primary-foreground": "oklch(0.2003 0.0105 268.16)",
+      "secondary": "oklch(0.3086 0.0155 264.318)",
+      "accent": "oklch(0.3086 0.0155 264.318)",
+      "border": "oklch(0.3086 0.0155 264.318)",
+      "line": "oklch(0.3086 0.0155 264.318)",
+      "input": "oklch(0.38 0.0155 264.318)"
+    }
+  }
+}
