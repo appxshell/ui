@@ -4,9 +4,29 @@ English | [简体中文](README.zh.md)
 
 ![ui.xshell](docs/social-preview.png)
 
-Interface components and the app template for App X Shell. Every shell builds its interface from here, so theming and customization live in this layer, while each platform keeps its native look.
+The interface components, themes and styles every App X Shell app builds from. The same app code feels like the
+platform's own app on macOS, iOS, Windows, Android, Linux and the Web, and users can switch themes or import their own.
 
-ui.xshell will come from shadcn-nsh, which will move here and be renamed. Until then this repository only holds the plan; nothing has been moved yet.
+ui.xshell is written from scratch for [NSH](https://nsh.dev), with shadcn-nsh as experience rather than a starting
+point. The design spec and architecture are written; there is no code yet. Until ui.xshell is ready, App X Shell apps
+keep using shadcn-nsh.
+
+## What it holds
+
+- **22 atoms and 6 overlays**: buttons, text fields, list rows, menus, dialogs and the rest, each wrapping an
+  nsh/base component and adding only its look.
+- **Themes and styles**: a platform theme by default on each platform (Apple, WinUI, Material), Ink on Linux and the
+  Web, and user themes that can be imported like VS Code themes.
+- **kit**: the larger components apps need, such as a data table or a diff view, built only from ui's public parts.
+
+## Design docs
+
+Written for contributors and agents, in English:
+
+- [Design overview](docs/design/README.md): goals, principles, and what native feel means on each platform
+- [Tokens and themes](docs/design/tokens-and-themes.md): tokens, the theme file, import and checks
+- [Component tiers](docs/design/components.md): what each tier holds, the atoms and overlays, roles and keys
+- [Architecture](docs/ARCHITECTURE.md): how the code is organised and how components are admitted
 
 ## Where it sits
 
