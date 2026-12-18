@@ -137,8 +137,10 @@ The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH co
 ### Rules
 
 - Text on its background has a contrast ratio of at least 4.5:1; large text and icons at least 3:1. The pairs to check
-  are listed in theme validation, for example `foreground` on `background`, `card` and `popover`, and
-  `primary-foreground` on `primary`.
+  are listed in theme validation, for example `foreground` on `background`, `card` and `popover`.
+- `primary-foreground` on `primary`, the label of a filled control, needs 3:1, as large text does, so the white label
+  on Apple's system blue and on each shell's product color stays white, as the platforms draw it
+  ([decision 0007](../decisions/0007-filled-control-labels.md)). It counts as large text under high contrast too.
 - `background`, `card`, `popover`, `muted` and `chrome` are opaque. Translucency appears only in `selection`,
   `*-subtle`, `scrim` and `accent`.
 - A color value is any CSS color NSH can read; built-in themes always use `oklch()`.
@@ -479,7 +481,7 @@ changes, only step 2 onward is redone, with no restart and no loss of component 
    `var(--system-accent, fallback)`; where the platform has no such value, the fallback is used, and fallbacks always
    take Ink's matching value.
 5. **Guarantee legibility:** the system accent color is known only at runtime and cannot be checked on import. So this
-   step recomputes the contrast of `primary-foreground` on `primary`, and below 4.5:1 switches to whichever of black or
+   step recomputes the contrast of `primary-foreground` on `primary`, and below 3:1 switches to whichever of black or
    white has higher contrast; if `primary-ink` is below 3:1 against the background, it is moved along OKLCH L until it
    just passes. Text on a material is checked against that layer's solid background, see "Layers and materials".
 6. **Hand to NSH:** the result is set as the app theme with `setTheme`. A theme override from the host app cascades on
