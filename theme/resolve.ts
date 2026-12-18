@@ -173,7 +173,8 @@ function guaranteeLegibility(
   const out: CssVarSection = {};
   const primary = colors.get("primary");
   const onPrimary = colors.get("primary-foreground");
-  if (primary && onPrimary && contrast(onPrimary, primary) < CONTRAST_MIN.body) {
+  // The label of a filled control needs 3:1, as large text (decision 0007).
+  if (primary && onPrimary && contrast(onPrimary, primary) < CONTRAST_MIN.large) {
     const black = contrast(BLACK, primary);
     const white = contrast(WHITE, primary);
     out["primary-foreground"] = black > white ? "oklch(0 0 0)" : "oklch(1 0 0)";

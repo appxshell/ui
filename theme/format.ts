@@ -126,7 +126,8 @@ export const CONTRAST_PAIRS: readonly { fg: string; bg: string; min: "body" | "l
   { fg: "popover-foreground", bg: "popover", min: "body" },
   { fg: "muted-foreground", bg: "background", min: "body" },
   { fg: "muted-foreground", bg: "card", min: "body" },
-  { fg: "primary-foreground", bg: "primary", min: "body" },
+  // The label of a filled control: 3:1, as large text (decision 0007).
+  { fg: "primary-foreground", bg: "primary", min: "large" },
   { fg: "secondary-foreground", bg: "secondary", min: "body" },
   { fg: "accent-foreground", bg: "accent", min: "body" },
   { fg: "foreground", bg: "muted", min: "body" },
