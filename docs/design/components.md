@@ -13,13 +13,13 @@ atoms and tokens.
 
 ## The five tiers
 
-| Tier | Takes in | Keeps out | Look decided by | Where it lives |
-| --- | --- | --- | --- | --- |
-| NSH primitive | View, Text, Image, List, Scroll, Overlay, drag and drop, keyboard, safe area, navigation stack | Not applicable | NSH | Used by ui directly, not wrapped |
-| Behavior | The unstyled components of nsh/base, which own press, state, focus, keys and screen reader information | Anything drawn; any token | No look | NSH; ui does not write a second copy |
-| Atom | Wraps one nsh/base component and adds a set of named parts; built from NSH primitives only when there is no counterpart | Domain meaning; anything two atoms can compose | The shared look file: values read tokens, structure follows style switches | ui's main entry |
-| Overlay | Components that open a new layer when they appear and manage focus and dismissal | Anything that expands in place or pushes content aside | The shared look file, plus layer tokens | ui's main entry |
-| Kit | Components with domain meaning, composed from the four tiers below | Not applicable | Reuses ui's tokens and style switches; its looks are written in the kit module | The kit module of this repository, not ui's main entry |
+| Tier          | Takes in                                                                                                                | Keeps out                                              | Look decided by                                                                | Where it lives                                         |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| NSH primitive | View, Text, Image, List, Scroll, Overlay, drag and drop, keyboard, safe area, navigation stack                          | Not applicable                                         | NSH                                                                            | Used by ui directly, not wrapped                       |
+| Behavior      | The unstyled components of nsh/base, which own press, state, focus, keys and screen reader information                  | Anything drawn; any token                              | No look                                                                        | NSH; ui does not write a second copy                   |
+| Atom          | Wraps one nsh/base component and adds a set of named parts; built from NSH primitives only when there is no counterpart | Domain meaning; anything two atoms can compose         | The shared look file: values read tokens, structure follows style switches     | ui's main entry                                        |
+| Overlay       | Components that open a new layer when they appear and manage focus and dismissal                                        | Anything that expands in place or pushes content aside | The shared look file, plus layer tokens                                        | ui's main entry                                        |
+| Kit           | Components with domain meaning, composed from the four tiers below                                                      | Not applicable                                         | Reuses ui's tokens and style switches; its looks are written in the kit module | The kit module of this repository, not ui's main entry |
 
 In code, an atom has exactly three things: the nsh/base component it wraps, its list of parts (with the states each part
 reports), and its public props. It does not reimplement behavior, has no style branches, and does not check the platform
@@ -74,21 +74,21 @@ These are written as recipes in the gallery for apps to copy; they are not expor
 The behavior tier is nsh/base plus the NSH primitives; ui writes no behavior package. NSH already provides all 15
 behaviors ui needs; only field association is wired by ui itself.
 
-| Behavior | Provided in NSH by |
-| --- | --- |
-| Press | nsh/base Button, Toggle and Link, and each control itself |
-| On/off | Toggle, Checkbox, Switch |
-| Focus | NSH keyboard focus; focus moving in and returning when Dialog, Sheet, Popover and Menu open and close |
-| Roving focus | Inside ToggleGroup, RadioGroup, Tabs, Toolbar and Menu; grid roving focus inside Calendar and DataTable |
-| Selection, collections, type-ahead | Inside Select, Menu, Combobox and Command |
-| Virtualized list | NSH List |
-| Disclosure | Collapsible, Accordion; a button that opens a menu uses Button's `expanded` |
-| Popup | Built into Popover, Menu and Select; NSH Overlay underneath |
-| Text input | Input, NumberInput, TimeField |
-| Drag | NSH drag and drop; inside Slider and Resizable |
-| Shortcuts | NSH keyboard |
-| Announcement | NSH `announce` and `accessibilityLiveRegion` |
-| Field association | No existing piece: ui's Field uses `accessibilityDescribedBy` to attach the description and error to the control |
+| Behavior                           | Provided in NSH by                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Press                              | nsh/base Button, Toggle and Link, and each control itself                                                        |
+| On/off                             | Toggle, Checkbox, Switch                                                                                         |
+| Focus                              | NSH keyboard focus; focus moving in and returning when Dialog, Sheet, Popover and Menu open and close            |
+| Roving focus                       | Inside ToggleGroup, RadioGroup, Tabs, Toolbar and Menu; grid roving focus inside Calendar and DataTable          |
+| Selection, collections, type-ahead | Inside Select, Menu, Combobox and Command                                                                        |
+| Virtualized list                   | NSH List                                                                                                         |
+| Disclosure                         | Collapsible, Accordion; a button that opens a menu uses Button's `expanded`                                      |
+| Popup                              | Built into Popover, Menu and Select; NSH Overlay underneath                                                      |
+| Text input                         | Input, NumberInput, TimeField                                                                                    |
+| Drag                               | NSH drag and drop; inside Slider and Resizable                                                                   |
+| Shortcuts                          | NSH keyboard                                                                                                     |
+| Announcement                       | NSH `announce` and `accessibilityLiveRegion`                                                                     |
+| Field association                  | No existing piece: ui's Field uses `accessibilityDescribedBy` to attach the description and error to the control |
 
 Haptics are left to the future Haptics and sound section and use NSH's haptics API; ui makes no haptics component of its
 own.
@@ -98,30 +98,30 @@ own.
 There are 22 atoms (including Tabs, Badge, Skeleton and Link). The second column names the nsh/base component each atom
 wraps; part names are where look files attach styles.
 
-| Atom | nsh/base component wrapped | Parts | System variant |
-| --- | --- | --- | --- |
-| Text | Primitive Text | text | None |
-| Icon | None; ui's own SVG icon component | glyph | None |
-| Button | Button | container, label, icon | None |
-| Toggle | Toggle; ToggleGroup when grouped | container, label, icon | None |
-| Link | Link | label, icon | None |
-| TextField | Input (including multiline) | container, input, placeholder, leading, trailing | None |
-| Checkbox | Checkbox | box, mark, label | None |
-| Radio | Radio, RadioGroup | ring, dot, label | None |
-| Switch | Switch | track, thumb, label | Yes |
-| Slider | Slider | track, fill, thumb, tick | None |
-| SegmentedControl | ToggleGroup, one pressed at a time | container, segment, indicator | Yes |
-| Select | Select, which manages its own popup | trigger, value, chevron, popup, item | None |
-| DateTimeField | TimeField for time; the input part of DatePicker for date (to be verified) | container, segment, separator | Yes, the system date and time picker |
-| Field | None; ui attaches the description and error to the control with `accessibilityDescribedBy` | label, description, error | None |
-| ListRow | Button; the current item uses its `selected` | container, leading, title, subtitle, trailing, accessory | None |
-| Separator | Primitive View with the separator role | line | None |
-| Progress | Progress | track, fill | None |
-| Spinner | Primitive View | indicator | None |
-| Badge | Primitive View and Text | container, label | None |
-| Skeleton | Primitive View | block | None |
-| Surface | Primitive View | container | None |
-| Tabs | Tabs, Tab | list, tab, indicator | None |
+| Atom             | nsh/base component wrapped                                                                 | Parts                                                             | System variant                       |
+| ---------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------ |
+| Text             | Primitive Text                                                                             | text                                                              | None                                 |
+| Icon             | None; ui's own SVG icon component                                                          | glyph                                                             | None                                 |
+| Button           | Button                                                                                     | container, label, icon                                            | None                                 |
+| Toggle           | Toggle; ToggleGroup when grouped                                                           | container, label, icon                                            | None                                 |
+| Link             | Link                                                                                       | label, icon                                                       | None                                 |
+| TextField        | Input (including multiline)                                                                | container, input, placeholder, leading, trailing                  | None                                 |
+| Checkbox         | Checkbox                                                                                   | box, mark, label                                                  | None                                 |
+| Radio            | Radio, RadioGroup                                                                          | ring, dot, label                                                  | None                                 |
+| Switch           | Switch                                                                                     | track, thumb, label                                               | Yes                                  |
+| Slider           | Slider                                                                                     | track, fill, thumb, tick                                          | None                                 |
+| SegmentedControl | ToggleGroup, one pressed at a time                                                         | container, segment, indicator                                     | Yes                                  |
+| Select           | Select, which manages its own popup                                                        | trigger, value, chevron, popup, item                              | None                                 |
+| DateTimeField    | TimeField for time; the input part of DatePicker for date (to be verified)                 | container, segment, separator                                     | Yes, the system date and time picker |
+| Field            | None; ui attaches the description and error to the control with `accessibilityDescribedBy` | label, description, error                                         | None                                 |
+| ListRow          | Button; the current item uses its `selected`                                               | container, leading, content, title, subtitle, trailing, accessory | None                                 |
+| Separator        | Primitive View with the separator role                                                     | line                                                              | None                                 |
+| Progress         | Progress                                                                                   | track, fill                                                       | None                                 |
+| Spinner          | Primitive View                                                                             | indicator                                                         | None                                 |
+| Badge            | Primitive View and Text                                                                    | container, label                                                  | None                                 |
+| Skeleton         | Primitive View                                                                             | block                                                             | None                                 |
+| Surface          | Primitive View                                                                             | container                                                         | None                                 |
+| Tabs             | Tabs, Tab                                                                                  | list, tab, indicator                                              | None                                 |
 
 Notes:
 
@@ -150,14 +150,14 @@ materials section of [Tokens and themes](tokens-and-themes.md#layers-and-materia
 dialogs may use nsh/base AlertDialog (the system's native alert and action sheet); other themes use Dialog with the
 `alertdialog` role.
 
-| Overlay | When to use | Layer | Shape under touch sizing | Shape under pointer sizing |
-| --- | --- | --- | --- | --- |
-| Popover | A small piece of content anchored to a trigger | `layer.float` | Becomes a bottom Sheet on narrow screens | Anchored to the trigger |
-| Menu | A set of commands or options, including context menus | `layer.float` | Anchored menu or bottom action sheet, depending on the platform theme | Anchored menu |
-| Tooltip | A short explanation on pointer hover | `layer.float` | Does not appear; any needed explanation goes in the long-press menu or in the interface | Appears after hover |
-| Toast | Short feedback that does not interrupt | `layer.float` | Top or bottom | A corner of the window |
-| Dialog | Needs the user's response to continue, including confirming destructive actions | `layer.modal` | Centered | Centered |
-| Sheet | A piece of content with its own task | `layer.modal` | Bottom drawer, dragged to dismiss | Side drawer or in-window form |
+| Overlay | When to use                                                                     | Layer         | Shape under touch sizing                                                                | Shape under pointer sizing    |
+| ------- | ------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------- | ----------------------------- |
+| Popover | A small piece of content anchored to a trigger                                  | `layer.float` | Becomes a bottom Sheet on narrow screens                                                | Anchored to the trigger       |
+| Menu    | A set of commands or options, including context menus                           | `layer.float` | Anchored menu or bottom action sheet, depending on the platform theme                   | Anchored menu                 |
+| Tooltip | A short explanation on pointer hover                                            | `layer.float` | Does not appear; any needed explanation goes in the long-press menu or in the interface | Appears after hover           |
+| Toast   | Short feedback that does not interrupt                                          | `layer.float` | Top or bottom                                                                           | A corner of the window        |
+| Dialog  | Needs the user's response to continue, including confirming destructive actions | `layer.modal` | Centered                                                                                | Centered                      |
+| Sheet   | A piece of content with its own task                                            | `layer.modal` | Bottom drawer, dragged to dismiss                                                       | Side drawer or in-window form |
 
 **The boundary depends on one thing: whether a new layer opens when it appears.** A component that opens a new layer and
 manages a focus trap, a scrim or dismissal on outside click is an overlay; something that expands in place or pushes
@@ -201,38 +201,38 @@ order:
 
 ### Atom roles, states and keys
 
-| Atom | Role | States it can hold | Keys (desktop and Web) | Screen reader announces |
-| --- | --- | --- | --- | --- |
-| Button | button | Disabled, busy; expanded for a button that opens a menu | Reached with Tab; Return or Space activates | Name, button; busy, expanded |
-| Toggle | button with a pressed state; inside a toolbar when grouped | Pressed or not pressed, disabled | Single: Space or Return toggles. Grouped: one Tab stop; arrow keys, Home and End only move focus, Space or Return toggles | Name, toggle button, pressed |
-| Link | link | Disabled | Reached with Tab; Return opens (Space also responds, following nsh/base Link); on desktop, hovering the pointer shows the destination | Name, link |
-| Checkbox | checkbox | Checked, unchecked, mixed, error, disabled | Space or Return toggles | Name, checkbox, state |
-| Switch | switch | On or off, disabled | Space or Return toggles | Name, switch, on or off |
-| Radio | radiogroup and radio | Selected, disabled | One Tab stop per group; arrow keys move and select | Name, radio button, position (n of m) |
-| SegmentedControl | Follows NSH: toggle buttons in a toolbar (UI SDK's radiogroup is not adopted) | Selected, disabled | Follows NSH: arrow keys only move focus, Space or Return selects (UI SDK's select-on-arrow is not adopted) | Name, toggle button, pressed |
-| Tabs | tablist and tab; the content area is tabpanel | Selected, disabled | One Tab stop per group; arrow keys, Home and End move and select | Name, tab, position (n of m) |
-| Slider | slider | Value, range, step, disabled | Arrow keys move one step, Page Up and Page Down a large step, Home and End to either end | Name, slider, current value; the new value when it changes |
-| TextField | textbox | Value, error, read-only, disabled | System editing keys; Return does not submit during IME composition | Name, text field, value, error description |
-| Select | Popup button; the popup is a listbox | Expanded, current value | Return, Space or Down opens; once open, type-ahead, optionally with a search field | Name, popup button, current value |
-| DateTimeField | Each segment is adjustable | The value of each segment | Left and Right move between segments, Up and Down change the value, digits can be typed directly | The name and value of each segment |
-| ListRow | button; the current item is announced as selected | Selected, disabled | Follows the containing list | Title, subtitle, state |
-| Progress | progressbar | Value, or indeterminate | Not focusable | Current value; announced once on completion |
-| Spinner | Status region | None | Not focusable | Announced once at start and once at end, never repeatedly |
-| Badge | Static text belonging to its row or control | None | Not focusable | Read together with its content; count changes are not announced separately |
-| Skeleton | Hidden from the screen reader | None | Not focusable | Not announced; the containing region is marked aria-busy, and the content is announced when it arrives |
-| Field | No role of its own | None | None | The description and error are attached to the control and announced with it |
-| Text, Icon, Separator, Surface | heading, image, separator, or none | None | Not focusable | Decorative icons are not announced; meaningful icons need a name |
+| Atom                           | Role                                                                          | States it can hold                                      | Keys (desktop and Web)                                                                                                                | Screen reader announces                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Button                         | button                                                                        | Disabled, busy; expanded for a button that opens a menu | Reached with Tab; Return or Space activates                                                                                           | Name, button; busy, expanded                                                                           |
+| Toggle                         | button with a pressed state; inside a toolbar when grouped                    | Pressed or not pressed, disabled                        | Single: Space or Return toggles. Grouped: one Tab stop; arrow keys, Home and End only move focus, Space or Return toggles             | Name, toggle button, pressed                                                                           |
+| Link                           | link                                                                          | Disabled                                                | Reached with Tab; Return opens (Space also responds, following nsh/base Link); on desktop, hovering the pointer shows the destination | Name, link                                                                                             |
+| Checkbox                       | checkbox                                                                      | Checked, unchecked, mixed, error, disabled              | Space or Return toggles                                                                                                               | Name, checkbox, state                                                                                  |
+| Switch                         | switch                                                                        | On or off, disabled                                     | Space or Return toggles                                                                                                               | Name, switch, on or off                                                                                |
+| Radio                          | radiogroup and radio                                                          | Selected, disabled                                      | One Tab stop per group; arrow keys move and select                                                                                    | Name, radio button, position (n of m)                                                                  |
+| SegmentedControl               | Follows NSH: toggle buttons in a toolbar (UI SDK's radiogroup is not adopted) | Selected, disabled                                      | Follows NSH: arrow keys only move focus, Space or Return selects (UI SDK's select-on-arrow is not adopted)                            | Name, toggle button, pressed                                                                           |
+| Tabs                           | tablist and tab; the content area is tabpanel                                 | Selected, disabled                                      | One Tab stop per group; arrow keys, Home and End move and select                                                                      | Name, tab, position (n of m)                                                                           |
+| Slider                         | slider                                                                        | Value, range, step, disabled                            | Arrow keys move one step, Page Up and Page Down a large step, Home and End to either end                                              | Name, slider, current value; the new value when it changes                                             |
+| TextField                      | textbox                                                                       | Value, error, read-only, disabled                       | System editing keys; Return does not submit during IME composition                                                                    | Name, text field, value, error description                                                             |
+| Select                         | Popup button; the popup is a listbox                                          | Expanded, current value                                 | Return, Space or Down opens; once open, type-ahead, optionally with a search field                                                    | Name, popup button, current value                                                                      |
+| DateTimeField                  | Each segment is adjustable                                                    | The value of each segment                               | Left and Right move between segments, Up and Down change the value, digits can be typed directly                                      | The name and value of each segment                                                                     |
+| ListRow                        | button; the current item is announced as selected                             | Selected, disabled                                      | Follows the containing list                                                                                                           | Title, subtitle, state                                                                                 |
+| Progress                       | progressbar                                                                   | Value, or indeterminate                                 | Not focusable                                                                                                                         | Current value; announced once on completion                                                            |
+| Spinner                        | Status region                                                                 | None                                                    | Not focusable                                                                                                                         | Announced once at start and once at end, never repeatedly                                              |
+| Badge                          | Static text belonging to its row or control                                   | None                                                    | Not focusable                                                                                                                         | Read together with its content; count changes are not announced separately                             |
+| Skeleton                       | Hidden from the screen reader                                                 | None                                                    | Not focusable                                                                                                                         | Not announced; the containing region is marked aria-busy, and the content is announced when it arrives |
+| Field                          | No role of its own                                                            | None                                                    | None                                                                                                                                  | The description and error are attached to the control and announced with it                            |
+| Text, Icon, Separator, Surface | heading, image, separator, or none                                            | None                                                    | Not focusable                                                                                                                         | Decorative icons are not announced; meaningful icons need a name                                       |
 
 ### Overlay roles and keys
 
-| Overlay | Role | Focus | Keys |
-| --- | --- | --- | --- |
-| Dialog | dialog or alertdialog, modal | Moves in and is trapped on open; returns to the trigger on close | Esc closes; Tab cycles inside |
-| Sheet | dialog, modal | Same as Dialog | Same as Dialog; under touch sizing it can be dragged down to dismiss, but it must also have a close button |
-| Popover | dialog, non-modal | Stays where it was on open; moves in, without a trap, only when the popover is used as a small dialog | Esc closes and focus returns to the trigger |
-| Menu | menu; items are menuitem, checkable items are menuitemcheckbox or menuitemradio | Moves to the first item on open | Up and Down move, Enter activates, Esc closes, Right enters a submenu and Left leaves it, type-ahead |
-| Tooltip | tooltip | Never takes focus | Also appears when the trigger receives keyboard focus; Esc hides it |
-| Toast | status; alert for errors | Never takes focus | Action buttons must be reachable by keyboard; how is left to the future Overlays section |
+| Overlay | Role                                                                            | Focus                                                                                                 | Keys                                                                                                       |
+| ------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Dialog  | dialog or alertdialog, modal                                                    | Moves in and is trapped on open; returns to the trigger on close                                      | Esc closes; Tab cycles inside                                                                              |
+| Sheet   | dialog, modal                                                                   | Same as Dialog                                                                                        | Same as Dialog; under touch sizing it can be dragged down to dismiss, but it must also have a close button |
+| Popover | dialog, non-modal                                                               | Stays where it was on open; moves in, without a trap, only when the popover is used as a small dialog | Esc closes and focus returns to the trigger                                                                |
+| Menu    | menu; items are menuitem, checkable items are menuitemcheckbox or menuitemradio | Moves to the first item on open                                                                       | Up and Down move, Enter activates, Esc closes, Right enters a submenu and Left leaves it, type-ahead       |
+| Tooltip | tooltip                                                                         | Never takes focus                                                                                     | Also appears when the trigger receives keyboard focus; Esc hides it                                        |
+| Toast   | status; alert for errors                                                        | Never takes focus                                                                                     | Action buttons must be reachable by keyboard; how is left to the future Overlays section                   |
 
 ### Platform key exceptions
 
@@ -272,14 +272,14 @@ ui's tokens, and use ui's atoms and overlays for the buttons, menus and inputs i
 is built from NSH List and ui's atoms. Anything found missing while building them is added to ui or the kit module, or
 requested from NSH, and this table is updated to match.
 
-| Case | nsh/base component wrapped | ui atoms and overlays used | Tokens | Degradation when something cannot be done |
-| --- | --- | --- | --- | --- |
-| Data table | DataTable; Table for simple tables | Checkbox, TextField (inline editing), Menu (column menu), Text | `layer.content` | Under touch sizing, column widths cannot be dragged; they are adjusted from the column menu instead |
-| Editor | Editor; RichEditor for rich text | Popover (completion), Menu, Text | Code highlight color group | Large files highlight only the visible part |
-| Calendar | Calendar; DatePicker for picking a date | Button, SegmentedControl (month and week switch), Popover | Accent color, `bg.inset` | Under platform themes, may be replaced with the system date picker |
-| Message | No existing piece: NSH List (reversed, variable row height) plus Input | TextField, Menu (long press), Toast, Surface | `layer.content` | None |
-| Chart | Plot | Text, Surface, Tooltip | The 5 chart colors | For screen readers, a data table replaces the graphic |
-| Diff view | DiffView | Text (monospace), Separator | The added and removed colors in the extended color groups | Very long lines wrap; no synchronized horizontal scrolling |
+| Case       | nsh/base component wrapped                                             | ui atoms and overlays used                                     | Tokens                                                    | Degradation when something cannot be done                                                           |
+| ---------- | ---------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Data table | DataTable; Table for simple tables                                     | Checkbox, TextField (inline editing), Menu (column menu), Text | `layer.content`                                           | Under touch sizing, column widths cannot be dragged; they are adjusted from the column menu instead |
+| Editor     | Editor; RichEditor for rich text                                       | Popover (completion), Menu, Text                               | Code highlight color group                                | Large files highlight only the visible part                                                         |
+| Calendar   | Calendar; DatePicker for picking a date                                | Button, SegmentedControl (month and week switch), Popover      | Accent color, `bg.inset`                                  | Under platform themes, may be replaced with the system date picker                                  |
+| Message    | No existing piece: NSH List (reversed, variable row height) plus Input | TextField, Menu (long press), Toast, Surface                   | `layer.content`                                           | None                                                                                                |
+| Chart      | Plot                                                                   | Text, Surface, Tooltip                                         | The 5 chart colors                                        | For screen readers, a data table replaces the graphic                                               |
+| Diff view  | DiffView                                                               | Text (monospace), Separator                                    | The added and removed colors in the extended color groups | Very long lines wrap; no synchronized horizontal scrolling                                          |
 
 **How acceptance works:** the gallery has a minimal implementation of each case that imports only from ui's public
 entry. CI checks that it references no internal ui path. The tiers are sufficient only when each case runs on every
@@ -289,16 +289,16 @@ target platform and works with the keyboard and the screen reader.
 
 shadcn-nsh's packages/ui has more than 80 components. By the criteria above they sort into the following groups.
 
-| Destination | Components |
-| --- | --- |
-| Atom (kept, some renamed) | button, input → TextField, checkbox, radio-group → Radio, switch, slider, segmented-control, select, time-field → DateTimeField, field and label → Field, item → ListRow, separator, progress, spinner, badge, skeleton; toggle → Toggle; tabs → Tabs; link → Link |
-| Overlay | popover, menu, context-menu merged into Menu, tooltip, toast, dialog, alert-dialog merged into Dialog, sheet; hover-card becomes Popover's open-on-hover mode |
-| System variant (capability package) | system-switch, system-segmented-control, system-date-time-picker |
-| Handed to nsh/base, not kept in ui | pressable, collapsible, lib/collection, lib/selection, lib/disclosure, lib/reorder, lib/popup and lib/list-popup are replaced by nsh/base and NSH primitives; lib/field-state merges into Field. listbox is not admitted: a single-select current item uses ListRow with NSH List; a multi-select list is first requested from NSH for nsh/base and, if that cannot wait, written inside a kit component |
-| Recipe (not admitted, kept in the gallery) | accordion, alert, avatar, breadcrumb, button-group, card, empty, input-group, kbd, password-input, file-input, pagination, rating, stat, status, title-bar |
-| Added to ui later when needed (wrapping the nsh/base component of the same name) | toolbar, number-input, combobox, command |
-| Kit component (moved to the kit module) | calendar, date-picker, data-table, table, tree, editor, rich-editor, code-block, terminal, diff-view, plot, message, message-scroller, bubble, attachment, color-picker, emoji-picker, image-viewer, carousel, otp-input, trace, text-view |
-| Handed to NSH primitives; styled shells go to the kit module when needed | nav-stack, split-view, resizable, dock-area, collapsing-header, menubar, scrollbar; layout uses View with class names, and there are no layout components such as Stack or Grid |
+| Destination                                                                      | Components                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Atom (kept, some renamed)                                                        | button, input → TextField, checkbox, radio-group → Radio, switch, slider, segmented-control, select, time-field → DateTimeField, field and label → Field, item → ListRow, separator, progress, spinner, badge, skeleton; toggle → Toggle; tabs → Tabs; link → Link                                                                                                                                       |
+| Overlay                                                                          | popover, menu, context-menu merged into Menu, tooltip, toast, dialog, alert-dialog merged into Dialog, sheet; hover-card becomes Popover's open-on-hover mode                                                                                                                                                                                                                                            |
+| System variant (capability package)                                              | system-switch, system-segmented-control, system-date-time-picker                                                                                                                                                                                                                                                                                                                                         |
+| Handed to nsh/base, not kept in ui                                               | pressable, collapsible, lib/collection, lib/selection, lib/disclosure, lib/reorder, lib/popup and lib/list-popup are replaced by nsh/base and NSH primitives; lib/field-state merges into Field. listbox is not admitted: a single-select current item uses ListRow with NSH List; a multi-select list is first requested from NSH for nsh/base and, if that cannot wait, written inside a kit component |
+| Recipe (not admitted, kept in the gallery)                                       | accordion, alert, avatar, breadcrumb, button-group, card, empty, input-group, kbd, password-input, file-input, pagination, rating, stat, status, title-bar                                                                                                                                                                                                                                               |
+| Added to ui later when needed (wrapping the nsh/base component of the same name) | toolbar, number-input, combobox, command                                                                                                                                                                                                                                                                                                                                                                 |
+| Kit component (moved to the kit module)                                          | calendar, date-picker, data-table, table, tree, editor, rich-editor, code-block, terminal, diff-view, plot, message, message-scroller, bubble, attachment, color-picker, emoji-picker, image-viewer, carousel, otp-input, trace, text-view                                                                                                                                                               |
+| Handed to NSH primitives; styled shells go to the kit module when needed         | nav-stack, split-view, resizable, dock-area, collapsing-header, menubar, scrollbar; layout uses View with class names, and there are no layout components such as Stack or Grid                                                                                                                                                                                                                          |
 
 Three components are not placed yet; see [Open questions](#open-questions).
 

@@ -1,0 +1,76 @@
+// TextField's acceptance items (spec.md, "Acceptance"), in order.
+
+import { expect, open, test } from "nsh/test";
+
+async function fixture(platform: "ios" | "macos" = "macos", theme = "shellui") {
+  const app = await open("./text-field.fixture.tsx", { storage: { theme }, platform });
+  await app.waitFor("id:echo");
+  return app;
+}
+
+/** The container: the view around the input the test id names. */
+const box = (id: string) => `id:${id}-container`;
+
+test("1. it is reported as a text field named by its label", async () => {
+  const app = await fixture();
+  // NSH 0.10.1's headless tree reports no role for Input (the platforms report a text field); the label
+  // and value are what it shows. Recorded for NSH in docs/ARCHITECTURE.md, "M0 results".
+  const node = app.accessibility("id:name");
+  expect(node?.label).toBe("Name");
+  expect(app.value("id:name")).toBe("");
+});
+
+test("2. typing changes the value and reports each change", async () => {
+  const app = await fixture();
+  await app.type("id:name", "Ada");
+  await app.waitFor("text:name Ada");
+  expect(app.value("id:name")).toBe("Ada");
+});
+
+test("3. the placeholder shows while it is empty", async () => {
+  const app = await fixture();
+  expect(app.shows("text:Your name")).toBe(true);
+});
+
+test("4. Return submits the value", async () => {
+  const app = await fixture();
+  await app.type("id:name", "Grace");
+  await app.submit("id:name");
+  await app.waitFor("text:submitted Grace");
+});
+
+test("5. disabled and read-only take no typing; read-only keeps its text", async () => {
+  const app = await fixture();
+  expect(app.enabled("id:disabled")).toBe(false);
+  expect(app.enabled("id:readonly")).toBe(false);
+  expect(app.value("id:readonly")).toBe("Kept");
+});
+
+test("6. invalid draws the destructive edge", async () => {
+  const app = await fixture();
+  const plain = app.viewStyle(box("plain"))?.borderColors?.[0];
+  const invalid = app.viewStyle(box("invalid"))?.borderColors?.[0];
+  expect(invalid).toBeDefined();
+  expect(invalid).not.toBe(plain);
+});
+
+test("7. field-edge box draws four edges", async () => {
+  const app = await fixture();
+  expect(app.viewStyle(box("plain"))?.borderWidths).toEqual([1, 1, 1, 1]);
+});
+
+test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {
+  const desktop = await fixture("macos");
+  expect(desktop.layout(box("plain"))?.height).toBe(28);
+  const phone = await fixture("ios");
+  expect(phone.layout(box("plain"))?.height).toBe(44);
+});
+
+test("9. leading and trailing content shows beside the input", async () => {
+  const app = await fixture();
+  const field = app.layout("id:slots");
+  const before = app.layout("text:$");
+  const after = app.layout("text:USD");
+  expect(before && field && before.x < field.x).toBe(true);
+  expect(after && field && after.x > field.x).toBe(true);
+});

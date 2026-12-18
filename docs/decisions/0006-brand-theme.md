@@ -10,12 +10,12 @@ platform look: Linux and the Web. That left App X Shell without a look of its ow
 
 ## Decision
 
-ui ships a brand theme: a built-in theme that extends Ink and carries App X Shell's design language, with the brand
-rules in `brand/` of appxshell/xshell.app as the one source for brand values. It is the default on Linux, the Web and
-the terminal, and a choice on every other platform. Platform themes stay the default on macOS, iOS, Windows and
-Android.
+ui ships a brand theme, named Shell UI (theme id `app.xshell.theme.shellui`, named on 2026-12-18): a built-in theme
+that extends Ink and carries App X Shell's design language, with the brand rules in `brand/` of appxshell/xshell.app
+as the one source for brand values. It is the default on Linux, the Web and the terminal, and a choice on every other
+platform. Platform themes stay the default on macOS, iOS, Windows and Android.
 
-Under the brand theme each shell's product color is the accent, it pairs with the `ink` style, and its radii and
+Under Shell UI each shell's product color is the accent, it pairs with the `ink` style, and its radii and
 spacing come from the brand tokens. Ink becomes only the base it builds on and is not offered to users. It is built in
 M0 in place of a plain Ink theme.
 
@@ -28,5 +28,5 @@ values.
 ## Turned down
 
 - No App X Shell theme at all, leaving theming to the components: App X Shell apps would have no shared look.
-- Making the brand theme the default everywhere: would break native feel by default on platforms that have one.
+- Making Shell UI the default everywhere: would break native feel by default on platforms that have one.
 - Keeping Ink as a theme users can choose: one more built-in theme to test for little gain.

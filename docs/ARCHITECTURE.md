@@ -1,7 +1,7 @@
 # ui.xshell Architecture
 
 ui.xshell is App X Shell's own component library for [NSH](https://nsh.dev): a small set of atoms and overlays that
-look like App X Shell under the brand theme and feel native on every platform under the platform's theme. It is a
+look like App X Shell under Shell UI and feel native on every platform under the platform's theme. It is a
 rewrite to the [design spec](design/README.md), not a trimmed copy of shadcn-nsh; shadcn-nsh is the experience and the
 yardstick. Terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
@@ -29,12 +29,12 @@ _Avoid_: `ui.xshell` as a package or export name
 
 The repository is one nshm. Its modules are folders, each reached only through the export names in `nsh.json`.
 
-| Module   | Folder    | Export names                                 | Holds                                                                                   |
-| -------- | --------- | -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| theme    | `theme/`  | `xshell-ui/theme`, `xshell-ui/themes/<id>`   | Theme file format, the `ui` section, import conversion, contrast and legibility checks, built-in themes |
-| styles   | `styles/` | `xshell-ui/styles`                           | Each style's switch table; the terminal style's own looks                               |
-| ui       | `ui/`     | `xshell-ui`                                  | The 22 atoms, the 6 overlays, Field wiring, the core helpers                            |
-| kit      | `kit/`    | `xshell-ui/kit/<component>`                  | Kit components: what apps need that ui does not admit                                   |
+| Module | Folder    | Export names                               | Holds                                                                                                   |
+| ------ | --------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| theme  | `theme/`  | `xshell-ui/theme`, `xshell-ui/themes/<id>` | Theme file format, the `ui` section, import conversion, contrast and legibility checks, built-in themes |
+| styles | `styles/` | `xshell-ui/styles`                         | Each style's switch table; the terminal style's own looks                                               |
+| ui     | `ui/`     | `xshell-ui`                                | The 22 atoms, the 6 overlays, Field wiring, the core helpers                                            |
+| kit    | `kit/`    | `xshell-ui/kit/<component>`                | Kit components: what apps need that ui does not admit                                                   |
 
 Two folders are not exported: `gallery/` (an NSH app holding acceptance tests, recipes and the shadcn-nsh comparison
 table) and `tools/` (the gate scripts).
@@ -63,21 +63,28 @@ flowchart LR
 
 ```
 nsh.json                    package name, version, NSH versions, export table
-theme/                      theme module
-  themes/<id>.theme.json    built-in themes (ink as the base, then the brand theme and apple, then material and winui)
+package.json                bun scripts: check, fix, test; engines.nsh pins the NSH CLI CI installs
+theme/                      theme module: format, resolution, import checks, built-in themes (pure, no NSH import)
+  themes/<id>.theme.json    built-in themes (ink as the base, then Shell UI and apple, then material and winui)
+  themes/<id>.ts            the export entry of each built-in theme users may choose
+  app-theme.json            generated: Ink resolved to plain cssVars, for an app's nsh.json "theme"
 styles/                     style switch tables
   terminal/<component>.ts   the terminal style's look, one file per component that needs it
 ui/
-  core/                     core helpers
+  core/                     core helpers (a fixed file list; see the gate)
   <component>/
     <component>.tsx         wiring: which nsh/base component, the parts, the props
     look.ts                 the shared look
     index.ts                public entry: the component and its props type
 kit/<component>/            same shape as ui/<component>/
-gallery/<component>/
-  spec.md                   the component's spec summary: parts, states, keys, acceptance items
-  <component>.test.tsx      acceptance tests
-tools/                      gate scripts run by `check`
+gallery/                    an NSH app that installs this repository by path, as an app does
+  App.tsx                   every component under each built-in theme, accent and appearance
+  COMPARISON.md             the shadcn-nsh comparison table
+  <component>/
+    spec.md                 the component's spec summary: parts, states, keys, acceptance items
+    <component>.fixture.tsx what the acceptance tests open
+    <component>.test.tsx    acceptance tests
+tools/                      gate scripts run by `check`; theme-build.ts writes theme/app-theme.json
 ```
 
 - `ui/<component>/` and `kit/<component>/` are named after the component in kebab case (`list-row`), matching the
@@ -88,7 +95,7 @@ tools/                      gate scripts run by `check`
 ## Inside a component
 
 - **The wiring file has no styling.** It names the nsh/base component it wraps, lists the parts, and declares the
-  props. It does not destructure props.
+  props. It does not destructure props, and writes no class: every class comes from the look, part by part.
 - **The look file has no behavior.** It is a pure function from part, state and current style switches to classes. It
   reads only tokens, component overrides and switches, and imports no theme or style file.
 - **The core helpers choose the look.** A component asks for its look; the core helpers return `look.ts` for every
@@ -110,7 +117,8 @@ _Adapters_: the shared `look.ts`, the terminal style's look
 _Adapters_: ui's own `.theme.json`, shadcn and tweakcn cssVars or CSS, W3C DTCG
 
 **System variant** (`ui`): an atom's control drawn by the system or by ui, behind the same props
-_Adapters_: ui's drawn control, a system control from an installed capability package, a test double
+_Adapters_: ui's drawn control, a system control from a separate nshm that wraps a capability package (see M0
+results), a test double
 
 ## Growth rules
 
@@ -137,21 +145,22 @@ code → comparison entry → review and merge.
 
 The rules above are enforced by scripts in `tools/`, run by `check` in CI on every pull request.
 
-| Check                   | Fails on                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| Dependency direction    | A module importing one to its right; kit or gallery importing ui by internal path              |
-| Unaware of themes       | A theme, style or platform name in a component or look file; reading theme internals           |
-| Values from tokens      | A literal color, size or duration in a look file                                               |
-| Behavior from nsh/base  | Key, focus or press handling in a component outside the allow list                             |
-| NSH coding conventions  | Destructured props, template class names with spaces, motion without a Reduce Motion fallback  |
-| Export table            | `nsh.json` exports that do not match the modules' entry files; a version that does not match the tag |
-| Admission material      | A new component without its spec summary, acceptance test or comparison entry                  |
-| Caps                    | More than 22 atoms or 6 overlays, a switch outside the list, a new file in `ui/core/`, each needing a reviewer's explicit approval |
-| Public interface        | An exported type removed or narrowed since the last tag without a major version bump          |
+| Check                  | Fails on                                                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Dependency direction   | A module importing one to its right; kit or gallery importing ui by internal path                                                  |
+| Unaware of themes      | A theme, style or platform name in a component or look file; reading theme internals                                               |
+| Values from tokens     | A literal color, size or duration in a look file                                                                                   |
+| Behavior from nsh/base | Key, focus or press handling in a component outside the allow list                                                                 |
+| NSH coding conventions | Destructured props, a class written in a wiring file, template class names, motion not behind `motion-safe:`                       |
+| Export table           | `nsh.json` exports that do not match the modules' entry files; a version that does not match the tag                               |
+| Admission material     | A new component without its spec summary, acceptance test or comparison entry                                                      |
+| Caps                   | More than 22 atoms or 6 overlays, a switch outside the list, a new file in `ui/core/`, each needing a reviewer's explicit approval |
+| Public interface       | An exported type removed or narrowed since the last tag without a major version bump                                               |
 
 The public interface check is our own: NSH's `nsh compat record` and `nsh compat check` cover Rust nshm only. Each
 release snapshots the exported type declarations and compares them with the previous tag, under NSH's rule that a
-version line only adds.
+version line only adds. It starts with the first release tag, when there is something to compare with; every other
+check in the table runs in `tools/gate.ts`, and `tools/gate.test.ts` breaks each rule once to show it fails.
 
 Tests:
 
@@ -164,12 +173,12 @@ Tests:
 
 ## Milestones
 
-| Milestone              | Work                                                                                          | Done when                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| M0 Foundation          | Repository layout, `nsh.json` export table, theme format and `ui` section, Ink as the base with the brand theme on it, the Apple theme, two switch tables, core helpers, gate scripts | CI runs every check on the empty library; a component that reads a theme name is blocked; the three experiments below have results written back here |
-| M1 Three atoms         | Button, TextField, ListRow, each with spec summary and failing tests first                    | Acceptance tests pass on macOS, iOS, Web and Linux; baselines under the brand theme and Apple; `v0.1.0` tagged and installable with `nsh add` into an empty app |
-| M2 Compare and review  | Compare the three with their shadcn-nsh counterparts; review which rules hurt                  | Comparison table filled in; this file revised once from the review                              |
-| M3 First real app      | Move one screen of one App X Shell app to the new library                                      | Every component that screen lacks entered ui or kit through the growth rules; the app wrote none |
+| Milestone             | Work                                                                                                                                                                           | Done when                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0 Foundation         | Repository layout, `nsh.json` export table, theme format and `ui` section, Ink as the base with Shell UI on it, the Apple theme, two switch tables, core helpers, gate scripts | CI runs every check on the empty library; a component that reads a theme name is blocked; the three experiments below have results written back here     |
+| M1 Three atoms        | Button, TextField, ListRow, each with spec summary and failing tests first                                                                                                     | Acceptance tests pass on macOS, iOS, Web and Linux; baselines under Shell UI and Apple; `v0.1.0` tagged and installable with `nsh add` into an empty app |
+| M2 Compare and review | Compare the three with their shadcn-nsh counterparts; review which rules hurt                                                                                                  | Comparison table filled in; this file revised once from the review                                                                                       |
+| M3 First real app     | Move one screen of one App X Shell app to the new library                                                                                                                      | Every component that screen lacks entered ui or kit through the growth rules; the app wrote none                                                         |
 
 After M3, components are added as apps need them. The Material and WinUI themes come after M3, and adding them must
 not change component code. The theme editor (Studio) comes after those two themes.
@@ -177,15 +186,51 @@ not change component code. The theme editor (Studio) comes after those two theme
 The three atoms: Button settles how look files and switches are written; TextField exercises Field wiring, input
 methods and the most switches; ListRow is the only atom that holds a selected state and the one kit composes most.
 
-### M0 experiments
+### M0 results
 
-- **System controls.** ui does not depend on nsh-system-controls. An app that wants system controls under its platform
-  theme installs it itself, and ui enables them when it detects the package. If NSH cannot support detection, the
-  system variants move to a small separate nshm.
-- **App token class names.** How an app's own class names such as `bg-secondary` resolve when ui is consumed as an
-  nshm is the first thing M0 tries.
-- **Shadow and motion channel.** If NSH cssVars can hold shadows and motion values, they go there and the `ui`
-  section shrinks; otherwise the `ui` section's format is fixed in M0.
+M0 ran on NSH 0.10.1, headless (`nsh test` playing macOS and iOS). Each result says what was run.
+
+- **System controls: detection does not work, so system variants move to a separate nshm.** An `import()` of
+  `nsh-system-controls`, with a literal or a computed specifier, fails the app's build with `UNRESOLVED_IMPORT` when
+  the app has not installed it; NSH's "`import()` rejects where the nshm is not linked" holds only for an nshm the app
+  lists for other targets. So ui cannot look for the package. When the first atom with a system variant (Switch,
+  SegmentedControl, date-time picking) arrives, its system variant ships as a small nshm of its own that depends on
+  nsh-system-controls and registers with ui through a public entry; an app that wants system controls installs that
+  nshm. ui itself keeps no native dependency.
+- **App token class names: ui's own classes need nothing from the app; the app's own classes need ui's tokens in its
+  theme.** An app on NSH's default theme that installs ui by path and calls `applyTheme` draws ui's Button with Shell
+  UI's fill, radius and height: classes inside the nshm are not checked against the app's theme and resolve once
+  `setTheme` gives the tokens. The app's own classes naming ui tokens (`bg-chrome`, `h-(--control-md)`) also resolve
+  at run time, but `nsh check` warns that they are unknown classes. ui's `token()` calls were typed against the app's
+  theme and failed its type check; the core helpers now read tokens untyped. So an app that uses ui's tokens in its
+  own views points `nsh.json` `"theme"` at a file holding them: `theme/app-theme.json`, generated from Ink. `"theme"`
+  takes only a file path, not a package specifier (`xshell-ui/theme/app-theme.json` is "No such file"), so an app
+  that installs ui from GitHub keeps a copy until NSH can name a theme inside an nshm, which is worth asking NSH for.
+- **Shadow and motion channel: numbers go in cssVars; shadows and curves stay in the `ui` section.** `setTheme` keeps
+  numbers (`duration-fast: 180`, `press-scale: 0.97`, spring stiffness and damping) and silently drops shadows,
+  cubic-bezier curves and durations written with a unit (`"180ms"`); `shadow-(--name)` is an unknown class. So
+  durations and scales stay in cssVars as plain numbers of milliseconds and factors, and the `ui` section's format is
+  fixed: `ui.layers.<layer>.shadow`, `ui.layers.<layer>.material`, and `ui.motion` curves and springs. The core
+  helpers hand shadows and curves to looks as styles (`motion()`); looks keep transitions behind `motion-safe:`.
+
+Other findings:
+
+- NSH's `text-<step>` classes take Tailwind's step names only, so the type scale is written
+  `text-(length:--text-body) leading-(--text-body--line-height)`, not `text-body`.
+- NSH 0.10.1 exposes no Increase Contrast or Reduce Transparency setting. `applyTheme` takes `contrastHigh` from the
+  app until NSH reports it; worth asking NSH for both.
+- NSH 0.10.1's headless accessibility tree reports no role for `Input`; the platforms report a text field. Worth
+  reporting to NSH.
+- A component that called `applyTheme` in its body re-ran whenever a signal read there changed and applied the old
+  theme again; `applyTheme` now runs untracked.
+- The runtime legibility step turns the labels on Apple's system blue and on Shell UI's product colors black (open
+  question 1 in the [design overview](design/README.md#open-questions)).
+
+Where M0 stands: `bun run check` and `bun run test` run every check, and CI runs them once its workflow is in (it
+needs a maintainer to add it, as CONTRIBUTING says); a component that reads a theme name is blocked
+(`tools/gate.test.ts`); the three results are above. M1's three atoms are in, each with its spec summary and
+failing tests first, and their acceptance tests pass headless as macOS and iOS. Runs on real macOS, iOS, Web and
+Linux, screenshot baselines and the `v0.1.0` tag remain.
 
 ## What comes from shadcn-nsh
 

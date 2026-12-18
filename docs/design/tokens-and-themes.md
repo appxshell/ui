@@ -12,7 +12,7 @@ the token part of the "Color" and "Dark mode and contrast" sections.
   can change and what is checked on import.
 - **This page does not cover:** the parts and states of each component, which are written with each component; the
   visual reasoning behind the type scale and spacing, which belongs to the visual sections.
-- **Values:** a value marked *initial value* is taken from the current shadcn-nsh themes as a starting point and may be
+- **Values:** a value marked _initial value_ is taken from the current shadcn-nsh themes as a starting point and may be
   tuned in implementation. An unmarked value is a rule; changing it means changing this page.
 - **Names:** token names are always lowercase English words joined by hyphens, matching shadcn and NSH.
 
@@ -26,13 +26,13 @@ draws four edges or only a bottom line. The two come paired by default and can a
 Each component has exactly one look file, shared by all styles: values come from tokens, and structure depends only on
 the current style's switches. Adding a style therefore does not mean rewriting every component.
 
-|  | Theme | Style |
-| --- | --- | --- |
-| What it owns | Colors, corner radii, strokes, fonts, sizes, motion, the background of each layer, shadow and material switches | About 7 structural switches, see "Style switches" below |
-| What it looks like | One `.theme.json` file; at runtime it is NSH cssVars, and values cssVars cannot hold go in the `ui` section | A fixed set of switch values written in ui's code |
-| Who can write it | Built-in themes, user themes, imports from other formats | Only ui itself; v0 has four styles on the shared look, `apple`, `winui`, `material`, `ink`, plus `terminal` for terminals only |
-| What users can do | Choose, import, build | Choose; cannot import; a theme cannot change the switches either |
-| What it contains | Only token values | Only switches, no color values or point sizes |
+|                    | Theme                                                                                                           | Style                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| What it owns       | Colors, corner radii, strokes, fonts, sizes, motion, the background of each layer, shadow and material switches | About 7 structural switches, see "Style switches" below                                                                        |
+| What it looks like | One `.theme.json` file; at runtime it is NSH cssVars, and values cssVars cannot hold go in the `ui` section     | A fixed set of switch values written in ui's code                                                                              |
+| Who can write it   | Built-in themes, user themes, imports from other formats                                                        | Only ui itself; v0 has four styles on the shared look, `apple`, `winui`, `material`, `ink`, plus `terminal` for terminals only |
+| What users can do  | Choose, import, build                                                                                           | Choose; cannot import; a theme cannot change the switches either                                                               |
+| What it contains   | Only token values                                                                                               | Only switches, no color values or point sizes                                                                                  |
 
 ### Rules
 
@@ -54,15 +54,15 @@ Of the 19 control slot groups in shadcn-nsh, only the ones below change structur
 theme tokens. Switches belong to the style, and a user theme cannot change them. Each style's values are carried over
 from the current slot values of the three shadcn-nsh platform themes.
 
-| Switch | What it controls | Values |
-| --- | --- | --- |
-| `field-trigger` | Whether the trigger of Select and DateTimeField looks like a text field or a button | `field`, `button` |
-| `field-edge` | Whether a text field draws four edges or only a bottom line | `box`, `underline` |
-| `focus` | Whether focus is drawn as a ring or an underline | `ring`, `underline` |
-| `control-inset` | Whether controls have an inner shadow | `none`, `inset` |
-| `thumb-stroke` | Whether the thumb of Switch and Slider has a stroke | `none`, `stroke` |
-| `selected-mark` | Whether the selected item in Menu and Select lists uses a check or a pill background | `check`, `pill` |
-| `tab-indicator` | How the selected item in Tabs is marked | `line`, `pill`, `fill` |
+| Switch          | What it controls                                                                     | Values                 |
+| --------------- | ------------------------------------------------------------------------------------ | ---------------------- |
+| `field-trigger` | Whether the trigger of Select and DateTimeField looks like a text field or a button  | `field`, `button`      |
+| `field-edge`    | Whether a text field draws four edges or only a bottom line                          | `box`, `underline`     |
+| `focus`         | Whether focus is drawn as a ring or an underline                                     | `ring`, `underline`    |
+| `control-inset` | Whether controls have an inner shadow                                                | `none`, `inset`        |
+| `thumb-stroke`  | Whether the thumb of Switch and Slider has a stroke                                  | `none`, `stroke`       |
+| `selected-mark` | Whether the selected item in Menu and Select lists uses a check or a pill background | `check`, `pill`        |
+| `tab-indicator` | How the selected item in Tabs is marked                                              | `line`, `pill`, `fill` |
 
 Only this page can add a switch. Each switch adds a branch to the shared look, so the bar is: the difference is
 structural and cannot be expressed as a value.
@@ -84,15 +84,15 @@ So that a theme can look clearly different without switching style, the spec ope
 list has a default, which is a role token; a theme may set it or leave it out. Any other component name is not
 recognized: import warns and ignores it. Only this page can add to the list, and adding to it is not a breaking change.
 
-| Token | What it controls | Default |
-| --- | --- | --- |
-| `button-radius` | Corner radius of buttons | `var(--radius-control)` |
-| `input-radius` | Corner radius of text fields, select boxes and date entry | `var(--radius-control)` |
-| `card-radius` | Corner radius of Surface used as a card | `var(--radius-container)` |
-| `popover-radius` | Corner radius shared by Popover, Menu, the Select dropdown and Tooltip | `var(--radius-container)` |
-| `dialog-radius` | Corner radius of Dialog and Sheet | `var(--radius-modal)` |
-| `focus-ring-width` | Focus ring width | `2` |
-| `press-scale` | Scale when pressed | `0.97` |
+| Token              | What it controls                                                       | Default                   |
+| ------------------ | ---------------------------------------------------------------------- | ------------------------- |
+| `button-radius`    | Corner radius of buttons                                               | `var(--radius-control)`   |
+| `input-radius`     | Corner radius of text fields, select boxes and date entry              | `var(--radius-control)`   |
+| `card-radius`      | Corner radius of Surface used as a card                                | `var(--radius-container)` |
+| `popover-radius`   | Corner radius shared by Popover, Menu, the Select dropdown and Tooltip | `var(--radius-container)` |
+| `dialog-radius`    | Corner radius of Dialog and Sheet                                      | `var(--radius-modal)`     |
+| `focus-ring-width` | Focus ring width                                                       | `2`                       |
+| `press-scale`      | Scale when pressed                                                     | `0.97`                    |
 
 The whole list lives in cssVars. How the selected item in Tabs is marked is structure, so it is not on this list; it is
 the style switch `tab-indicator`.
@@ -104,32 +104,32 @@ themes already have those 13. Every other color, when not written, is derived fr
 the table. These expressions are the defaults in ui's base theme, so a theme's own value wins when written, and the
 derived value follows automatically when not.
 
-| Token | Use | When not written |
-| --- | --- | --- |
-| `background` | Window and page background | Required |
-| `card` | Cards, grouped lists, sidebar content area | Required |
-| `popover` | Menus, Popover, dropdown lists | Required |
-| `muted` | Recessed surfaces: text field fill, tracks, code blocks | Required |
-| `chrome` | Solid color of top bars, sidebars and bottom bars when no material is available | `var(--card)` |
-| `scrim` | Scrim under modals, shared by light and dark | `oklch(0 0 0 / 40%)` |
-| `foreground` | Body text, headings, icons | Required |
-| `muted-foreground` | Secondary text, placeholders, descriptions | Required |
-| `card-foreground`, `popover-foreground` | Text on cards and overlays | `var(--foreground)` |
-| `primary` | Fill of primary buttons, switches that are on, selection indicators; platform themes write `var(--system-accent, …)` | Required |
-| `primary-foreground` | Text on a `primary` fill | Required |
-| `primary-ink` | The accent color used as text, icons or edge lines | `var(--primary)` |
-| `secondary` | Neutral fills such as secondary buttons and tags | Required |
-| `secondary-foreground`, `accent-foreground` | Text on the two fills above | `var(--foreground)` |
-| `accent` | Background of list rows and menu items under the pointer | Required |
-| `selection` | Background of the selected row | `color-mix(in oklch, var(--primary) 12%, transparent)` |
-| `border` | Outer edge of containers and controls | Required |
-| `line` | Divider lines, table lines | `var(--border)` |
-| `input` | Text field edge | Required |
-| `ring` | Focus ring | `var(--primary-ink)` |
-| `destructive` | Errors, dangerous actions | Required |
-| `info`, `success`, `warning` | Info, success, warning | The Ink theme's values |
-| `info-subtle`, `success-subtle`, `warning-subtle`, `destructive-subtle` | Subtle backgrounds of the four statuses, for banners and badges | `color-mix` of the status color, 12% in light, 20% in dark |
-| `chart-1` to `chart-5` | Chart series colors | `primary` and the four status colors, in order |
+| Token                                                                   | Use                                                                                                                  | When not written                                           |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `background`                                                            | Window and page background                                                                                           | Required                                                   |
+| `card`                                                                  | Cards, grouped lists, sidebar content area                                                                           | Required                                                   |
+| `popover`                                                               | Menus, Popover, dropdown lists                                                                                       | Required                                                   |
+| `muted`                                                                 | Recessed surfaces: text field fill, tracks, code blocks                                                              | Required                                                   |
+| `chrome`                                                                | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                              |
+| `scrim`                                                                 | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                       |
+| `foreground`                                                            | Body text, headings, icons                                                                                           | Required                                                   |
+| `muted-foreground`                                                      | Secondary text, placeholders, descriptions                                                                           | Required                                                   |
+| `card-foreground`, `popover-foreground`                                 | Text on cards and overlays                                                                                           | `var(--foreground)`                                        |
+| `primary`                                                               | Fill of primary buttons, switches that are on, selection indicators; platform themes write `var(--system-accent, …)` | Required                                                   |
+| `primary-foreground`                                                    | Text on a `primary` fill                                                                                             | Required                                                   |
+| `primary-ink`                                                           | The accent color used as text, icons or edge lines                                                                   | `var(--primary)`                                           |
+| `secondary`                                                             | Neutral fills such as secondary buttons and tags                                                                     | Required                                                   |
+| `secondary-foreground`, `accent-foreground`                             | Text on the two fills above                                                                                          | `var(--foreground)`                                        |
+| `accent`                                                                | Background of list rows and menu items under the pointer                                                             | Required                                                   |
+| `selection`                                                             | Background of the selected row                                                                                       | `color-mix(in oklch, var(--primary) 12%, transparent)`     |
+| `border`                                                                | Outer edge of containers and controls                                                                                | Required                                                   |
+| `line`                                                                  | Divider lines, table lines                                                                                           | `var(--border)`                                            |
+| `input`                                                                 | Text field edge                                                                                                      | Required                                                   |
+| `ring`                                                                  | Focus ring                                                                                                           | `var(--primary-ink)`                                       |
+| `destructive`                                                           | Errors, dangerous actions                                                                                            | Required                                                   |
+| `info`, `success`, `warning`                                            | Info, success, warning                                                                                               | The Ink theme's values                                     |
+| `info-subtle`, `success-subtle`, `warning-subtle`, `destructive-subtle` | Subtle backgrounds of the four statuses, for banners and badges                                                      | `color-mix` of the status color, 12% in light, 20% in dark |
+| `chart-1` to `chart-5`                                                  | Chart series colors                                                                                                  | `primary` and the four status colors, in order             |
 
 The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH components directly; ui components read
 `chrome`.
@@ -152,14 +152,14 @@ theme file's `input-touch` mode. Lengths are in points, as in NSH.
 
 ### Size and spacing
 
-| Token | Use | Pointer initial value | Touch initial value |
-| --- | --- | --- | --- |
-| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes | 24 / 28 / 32 | 36 / 44 / 48 |
-| `icon-sm` / `icon-md` / `icon-lg` | Icon edge length | 12 / 16 / 20 | 16 / 20 / 24 |
-| `hit-min` | Minimum hit target; extended outward when the control's visible size is smaller | No limit | 44, the same in every theme |
-| `space-control-x` / `space-control-gap` | Control padding, spacing between elements inside a control | 8 / 8 | 8 / 8 |
-| `space-item-inset` / `space-item-x` | List row: background to list edge, background to text | 4 / 8 | 8 / 8 |
-| `space-container` / `space-container-gap` | Padding of cards and groups, spacing between children | 12 / 12 | 12 / 12 |
+| Token                                      | Use                                                                             | Pointer initial value | Touch initial value         |
+| ------------------------------------------ | ------------------------------------------------------------------------------- | --------------------- | --------------------------- |
+| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                    | 24 / 28 / 32          | 36 / 44 / 48                |
+| `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                | 12 / 16 / 20          | 16 / 20 / 24                |
+| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller | No limit              | 44, the same in every theme |
+| `space-control-x` / `space-control-gap`    | Control padding, spacing between elements inside a control                      | 8 / 8                 | 8 / 8                       |
+| `space-item-inset` / `space-item-x`        | List row: background to list edge, background to text                           | 4 / 8                 | 8 / 8                       |
+| `space-container` / `space-container-gap`  | Padding of cards and groups, spacing between children                           | 12 / 12               | 12 / 12                     |
 
 All other spacing uses NSH's spacing steps (`gap-2`, `p-3`, 4 points per step), with no extra tokens.
 
@@ -171,14 +171,14 @@ like CSS variables. Compact takes effect only on pointer devices; touch devices 
 
 ### Corner radius and stroke
 
-| Token | Use | Initial value |
-| --- | --- | --- |
-| `radius` | Base radius, equal to the control radius; NSH's `rounded-*` steps are computed from it | 8 |
-| `radius-control` | Buttons, text fields, select boxes | `var(--radius)` |
-| `radius-container` | Cards, groups, Popover | `calc(var(--radius) + 4px)` |
-| `radius-modal` | Dialog, Sheet | `calc(var(--radius) + 6px)` |
-| `stroke-hairline` | Divider lines | 1; Apple theme 0.5 |
-| `stroke-control` | Control edges | 1 |
+| Token              | Use                                                                                    | Initial value               |
+| ------------------ | -------------------------------------------------------------------------------------- | --------------------------- |
+| `radius`           | Base radius, equal to the control radius; NSH's `rounded-*` steps are computed from it | 8                           |
+| `radius-control`   | Buttons, text fields, select boxes                                                     | `var(--radius)`             |
+| `radius-container` | Cards, groups, Popover                                                                 | `calc(var(--radius) + 4px)` |
+| `radius-modal`     | Dialog, Sheet                                                                          | `calc(var(--radius) + 6px)` |
+| `stroke-hairline`  | Divider lines                                                                          | 1; Apple theme 0.5          |
+| `stroke-control`   | Control edges                                                                          | 1                           |
 
 A stroke under 1 point is drawn as exactly 1 device pixel. Nested corner radii follow the concentric rule: inner radius
 equals outer radius minus the spacing, with a minimum of 0. Capsules and circles use no token; their radius is half the
@@ -193,17 +193,18 @@ Where the renderer cannot draw a continuous curve it falls back to a plain arc, 
 
 The type scale has 7 steps. Font size and line height are shared by all themes and take values per device sizing; font
 weight and tracking are set by the theme. Names follow NSH's `text-<step>` form, and line height is
-`text-<step>--line-height`, so class names like `text-body` work directly.
+`text-<step>--line-height`. NSH's `text-<step>` classes take Tailwind's step names only, so looks write
+`text-(length:--text-body) leading-(--text-body--line-height)`.
 
-| Token | Use | Pointer size / line height | Touch size / line height |
-| --- | --- | --- | --- |
-| `text-caption` | Badges, timestamps | 11 / 16 | 12 / 16 |
-| `text-detail` | Descriptions, secondary table columns | 12 / 16 | 13 / 20 |
-| `text-body` | Body text | 13 / 20 | 15 / 20 |
-| `text-label` | Buttons, menu items, form labels | 14 / 20 | 15 / 20 |
-| `text-title` | Card and group titles | 16 / 24 | 16 / 24 |
-| `text-headline` | Page titles | 20 / 28 | 22 / 28 |
-| `text-display` | Large titles, empty states | 26 / 32 | 28 / 36 |
+| Token           | Use                                   | Pointer size / line height | Touch size / line height |
+| --------------- | ------------------------------------- | -------------------------- | ------------------------ |
+| `text-caption`  | Badges, timestamps                    | 11 / 16                    | 12 / 16                  |
+| `text-detail`   | Descriptions, secondary table columns | 12 / 16                    | 13 / 20                  |
+| `text-body`     | Body text                             | 13 / 20                    | 15 / 20                  |
+| `text-label`    | Buttons, menu items, form labels      | 14 / 20                    | 15 / 20                  |
+| `text-title`    | Card and group titles                 | 16 / 24                    | 16 / 24                  |
+| `text-headline` | Page titles                           | 20 / 28                    | 22 / 28                  |
+| `text-display`  | Large titles, empty states            | 26 / 32                    | 28 / 36                  |
 
 - `font-sans` and `font-mono` are given by the theme; when not written they are the system font and the system
   monospace font, as in NSH.
@@ -221,13 +222,13 @@ are decided by the layer, not chosen by the component. This replaces the shadcn-
 eight stacking levels, five blur steps and four CSS fallback presets crossing each other. The table lists layers in
 stacking order, bottom to top; the order is fixed and is not a token.
 
-| Layer | What goes in it | How it shows elevation | Available system material |
-| --- | --- | --- | --- |
-| `base` | Window background | Lowest layer | Window material: Mica on Windows |
-| `content` | Cards, grouped lists | Edge line or background difference, no shadow | No material |
-| `chrome` | Top bars, sidebars, bottom bars, sticky headers | Divider line on the content side | macOS sidebar material, Apple system glass |
-| `modal` | Dialog, Sheet, with a scrim below | Shadow and scrim | Apple sheet material |
-| `float` | Popover, menus, Toast, tooltips | Shadow and edge line | macOS menu material, Apple system glass |
+| Layer     | What goes in it                                 | How it shows elevation                        | Available system material                  |
+| --------- | ----------------------------------------------- | --------------------------------------------- | ------------------------------------------ |
+| `base`    | Window background                               | Lowest layer                                  | Window material: Mica on Windows           |
+| `content` | Cards, grouped lists                            | Edge line or background difference, no shadow | No material                                |
+| `chrome`  | Top bars, sidebars, bottom bars, sticky headers | Divider line on the content side              | macOS sidebar material, Apple system glass |
+| `modal`   | Dialog, Sheet, with a scrim below               | Shadow and scrim                              | Apple sheet material                       |
+| `float`   | Popover, menus, Toast, tooltips                 | Shadow and edge line                          | macOS menu material, Apple system glass    |
 
 Each layer has two tokens, both optional:
 
@@ -275,13 +276,13 @@ bars and overlays and keeps content opaque.
 
 Durations use the five steps of the NSH design guide. They are values, written in cssVars:
 
-| Token | Use | Initial value (ms) |
-| --- | --- | --- |
-| `duration-instant` | Press, immediate color and opacity feedback | 120 |
-| `duration-fast` | Hover, check, switch, state changes | 180 |
-| `duration-base` | Popover, menu, Tooltip, Select dropdown in and out | 240 |
-| `duration-slow` | Dialog, Sheet, expand and collapse | 360 |
-| `duration-slower` | Large-area changes, theme switch | 500 |
+| Token              | Use                                                | Initial value (ms) |
+| ------------------ | -------------------------------------------------- | ------------------ |
+| `duration-instant` | Press, immediate color and opacity feedback        | 120                |
+| `duration-fast`    | Hover, check, switch, state changes                | 180                |
+| `duration-base`    | Popover, menu, Tooltip, Select dropdown in and out | 240                |
+| `duration-slow`    | Dialog, Sheet, expand and collapse                 | 360                |
+| `duration-slower`  | Large-area changes, theme switch                   | 500                |
 
 NSH cssVars cannot hold curves and springs, so they go in the theme file's `ui.motion`, and a theme can tune them:
 
@@ -308,16 +309,16 @@ When Reduce Motion is on, all movement and scaling becomes a fade lasting `durat
 
 Look files write states with NSH's state style names and add no names of their own:
 
-| State | NSH name |
-| --- | --- |
-| Pointer hover | `hover` |
-| Pressed | `active` |
-| Keyboard focus (draws the focus ring) | `focus-visible` |
-| Focused (however it got focus) | `focus` |
+| State                                             | NSH name                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| Pointer hover                                     | `hover`                                                             |
+| Pressed                                           | `active`                                                            |
+| Keyboard focus (draws the focus ring)             | `focus-visible`                                                     |
+| Focused (however it got focus)                    | `focus`                                                             |
 | Selected, checked, expanded, toggle held on, busy | `selected`, `checked`, `aria-expanded`, `aria-pressed`, `aria-busy` |
-| Invalid | `aria-invalid` |
-| Read-only | `data-readonly` (NSH has no dedicated state name) |
-| Disabled | `disabled`, overrides every other state |
+| Invalid                                           | `aria-invalid`                                                      |
+| Read-only                                         | `data-readonly` (NSH has no dedicated state name)                   |
+| Disabled                                          | `disabled`, overrides every other state                             |
 
 ## Extended color groups
 
@@ -327,15 +328,15 @@ components; ui components do not read them.
 
 ### Terminal colors
 
-| Token | Use | When not written |
-| --- | --- | --- |
-| `terminal-bg` | Terminal background | `var(--background)` |
-| `terminal-fg` | Default text | `var(--foreground)` |
-| `terminal-cursor` | Cursor | `var(--primary-ink)` |
-| `terminal-cursor-text` | Text under the cursor | `var(--terminal-bg)` |
-| `terminal-selection` | Selection background | `var(--selection)` |
-| `terminal-black` … `terminal-white` | 8 standard colors: black, red, green, yellow, blue, magenta, cyan, white | red, green, yellow, blue use `destructive`, `success`, `warning`, `info`; black and white use foreground and background; magenta and cyan are hue-rotated from the accent color and `info` |
-| `terminal-bright-black` … `terminal-bright-white` | 8 bright colors | The matching standard color with adjusted lightness: in dark, OKLCH L plus 0.12; in light, minus 0.08 |
+| Token                                             | Use                                                                      | When not written                                                                                                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `terminal-bg`                                     | Terminal background                                                      | `var(--background)`                                                                                                                                                                        |
+| `terminal-fg`                                     | Default text                                                             | `var(--foreground)`                                                                                                                                                                        |
+| `terminal-cursor`                                 | Cursor                                                                   | `var(--primary-ink)`                                                                                                                                                                       |
+| `terminal-cursor-text`                            | Text under the cursor                                                    | `var(--terminal-bg)`                                                                                                                                                                       |
+| `terminal-selection`                              | Selection background                                                     | `var(--selection)`                                                                                                                                                                         |
+| `terminal-black` … `terminal-white`               | 8 standard colors: black, red, green, yellow, blue, magenta, cyan, white | red, green, yellow, blue use `destructive`, `success`, `warning`, `info`; black and white use foreground and background; magenta and cyan are hue-rotated from the accent color and `info` |
+| `terminal-bright-black` … `terminal-bright-white` | 8 bright colors                                                          | The matching standard color with adjusted lightness: in dark, OKLCH L plus 0.12; in light, minus 0.08                                                                                      |
 
 ### Code highlight colors
 
@@ -343,16 +344,16 @@ Code highlighting uses NSH's `syntax` group directly, written in the `light` and
 block, Editor and DiffView read it, and places where the app draws code itself read the same-named tokens such as
 `syntax-keyword`. Each key's value is `{ "color", "font_style", "font_weight" }`; every field is optional.
 
-| Key | Use | Color when not written |
-| --- | --- | --- |
-| `comment` | Comments | `muted-foreground`, italic |
-| `keyword` | Keywords | `primary-ink` |
-| `string` | Strings | `success` |
-| `number` | Numbers, constants | `warning` |
-| `title` | Function names, class names | `info` |
-| `attribute` | Attributes, parameters, fields, keys | `warning` |
-| `type` | Types, built-in names, tags | `terminal-cyan` |
-| `operator` | Operators written as words | Follows `keyword` |
+| Key         | Use                                  | Color when not written     |
+| ----------- | ------------------------------------ | -------------------------- |
+| `comment`   | Comments                             | `muted-foreground`, italic |
+| `keyword`   | Keywords                             | `primary-ink`              |
+| `string`    | Strings                              | `success`                  |
+| `number`    | Numbers, constants                   | `warning`                  |
+| `title`     | Function names, class names          | `info`                     |
+| `attribute` | Attributes, parameters, fields, keys | `warning`                  |
+| `type`      | Types, built-in names, tags          | `terminal-cyan`            |
+| `operator`  | Operators written as words           | Follows `keyword`          |
 
 ### Rules
 
@@ -377,28 +378,31 @@ One theme is one file: light and dark are the two sections of `cssVars`, and hig
 
 ### Modes
 
-| Mode | Where it is written | Who chooses it |
-| --- | --- | --- |
-| Light and dark | `cssVars.light`, `cssVars.dark`; NSH switches between them | Follows the system; the user can pin one |
-| `contrast-high` | `ui.modes.contrast-high`, split into `light` and `dark` | Follows the system Increase Contrast setting |
-| `input-touch` | `ui.modes.input-touch`, usually only `theme` | The current primary input method; can change at runtime |
-| `density-compact` | `ui.modes.density-compact`, usually only `theme` | Turned on by regions such as toolbars, menus and tables; no effect under touch |
+| Mode              | Where it is written                                        | Who chooses it                                                                 |
+| ----------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Light and dark    | `cssVars.light`, `cssVars.dark`; NSH switches between them | Follows the system; the user can pin one                                       |
+| `contrast-high`   | `ui.modes.contrast-high`, split into `light` and `dark`    | Follows the system Increase Contrast setting                                   |
+| `input-touch`     | `ui.modes.input-touch`, usually only `theme`               | The current primary input method; can change at runtime                        |
+| `density-compact` | `ui.modes.density-compact`, usually only `theme`           | Turned on by regions such as toolbars, menus and tables; no effect under touch |
 
 Each mode holds only the tokens that differ from normal, in the same format as `cssVars`.
 
+NSH 0.10.1 reports no Increase Contrast setting, so until it does, the app passes it to `applyTheme`
+(`contrastHigh`) when it knows it.
+
 ### Metadata
 
-| Field | Meaning | Required |
-| --- | --- | --- |
-| `ui.id` | Unique name in reverse-domain form, such as `app.xshell.theme.ink` | Yes |
-| `ui.name` | Display name; may be given per language | Yes |
-| `ui.version` | The theme's own version number | Yes |
-| `ui.spec` | The ui token spec version it targets, such as `1` | Yes |
-| `ui.kind` | `platform`, `builtin`, `user` | Yes |
-| `ui.extends` | `id` of the inherited theme; only a built-in theme can be inherited | No |
-| `ui.platform` | The platform of a platform theme: `apple`, `windows`, `android` | Required when `kind` is `platform` |
-| `ui.style` | Recommended style | No, default `ink` |
-| `ui.author`, `ui.license`, `ui.homepage` | Author information | No |
+| Field                                    | Meaning                                                             | Required                           |
+| ---------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- |
+| `ui.id`                                  | Unique name in reverse-domain form, such as `app.xshell.theme.ink`  | Yes                                |
+| `ui.name`                                | Display name; may be given per language                             | Yes                                |
+| `ui.version`                             | The theme's own version number                                      | Yes                                |
+| `ui.spec`                                | The ui token spec version it targets, such as `1`                   | Yes                                |
+| `ui.kind`                                | `platform`, `builtin`, `user`                                       | Yes                                |
+| `ui.extends`                             | `id` of the inherited theme; only a built-in theme can be inherited | No                                 |
+| `ui.platform`                            | The platform of a platform theme: `apple`, `windows`, `android`     | Required when `kind` is `platform` |
+| `ui.style`                               | Recommended style                                                   | No, default `ink`                  |
+| `ui.author`, `ui.license`, `ui.homepage` | Author information                                                  | No                                 |
 
 ### Inheritance
 
@@ -431,7 +435,9 @@ needs a second file.
       "enter": "cubic-bezier(0, 0, 0.2, 1)",
       "exit": "cubic-bezier(0.4, 0, 1, 1)",
       "press": "cubic-bezier(0.22, 1, 0.36, 1)",
-      "snappy": [500, 30], "smooth": [300, 30], "bouncy": [400, 18]
+      "snappy": [500, 30],
+      "smooth": [300, 30],
+      "bouncy": [400, 18]
     }
   },
   "cssVars": {
@@ -459,7 +465,7 @@ ui resolves the theme file into one flat set of cssVars and hands it to NSH's `s
 changes, only step 2 onward is redone, with no restart and no loss of component state.
 
 1. **Choose theme and style:** the theme is the user's choice, else the app's, else the platform default. Platform
-   defaults: Apple on macOS and iOS, WinUI on Windows, Material on Android, the brand theme on Linux, the Web and the
+   defaults: Apple on macOS and iOS, WinUI on Windows, Material on Android, Shell UI on Linux, the Web and the
    terminal. The style defaults to the theme's `ui.style`, and the user can pick another; when rendering in a
    terminal the style is always `terminal`. The app can limit what the user may choose.
 2. **Set modes:** light/dark and Increase Contrast come from system settings, unless the user pinned a value in the app;
@@ -503,23 +509,23 @@ validates each rule in turn; if any fails, the theme is rejected with the reason
 
 ### What can be imported
 
-| Format | How it is handled |
-| --- | --- |
-| ui's own `.theme.json` | Validated directly |
-| shadcn or tweakcn cssVars JSON, or CSS with `:root` plus `.dark` | Taken whole as `cssVars`; missing tokens are filled from default expressions, and the `ui` section is Ink's |
-| W3C DTCG token file (including resolver documents) | Converted to cssVars through a name mapping table; light/dark and other modifiers become sections and modes; tokens that do not map are dropped and listed |
+| Format                                                           | How it is handled                                                                                                                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ui's own `.theme.json`                                           | Validated directly                                                                                                                                         |
+| shadcn or tweakcn cssVars JSON, or CSS with `:root` plus `.dark` | Taken whole as `cssVars`; missing tokens are filled from default expressions, and the `ui` section is Ink's                                                |
+| W3C DTCG token file (including resolver documents)               | Converted to cssVars through a name mapping table; light/dark and other modifiers become sections and modes; tokens that do not map are dropped and listed |
 
 After import, every theme is stored in ui's own format; export produces only this format.
 
 ### What can and cannot change
 
-| Can change | Cannot change |
-| --- | --- |
-| Values of semantic colors, extended color groups and component overrides | The token list: no new tokens; unknown names are ignored with a warning |
-| Latin fonts, font weight, tracking | Font size and line height (shared by all themes); the Chinese font fallback table |
-| Corner radii, strokes, each layer's background, edge line and shadow, motion durations, curve and spring parameters | The kinds of modes; the layers and their stacking order; the corner curve; which actions use springs |
-| Whether each layer wants a system material; the recommended style | Which system material and how thick; whether system controls are used; style switches and component look files |
-| Control heights, spacing | Touch hit target no smaller than 44; control height no smaller than 20 for pointer and 32 for touch |
+| Can change                                                                                                          | Cannot change                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Values of semantic colors, extended color groups and component overrides                                            | The token list: no new tokens; unknown names are ignored with a warning                                        |
+| Latin fonts, font weight, tracking                                                                                  | Font size and line height (shared by all themes); the Chinese font fallback table                              |
+| Corner radii, strokes, each layer's background, edge line and shadow, motion durations, curve and spring parameters | The kinds of modes; the layers and their stacking order; the corner curve; which actions use springs           |
+| Whether each layer wants a system material; the recommended style                                                   | Which system material and how thick; whether system controls are used; style switches and component look files |
+| Control heights, spacing                                                                                            | Touch hit target no smaller than 44; control height no smaller than 20 for pointer and 32 for touch            |
 
 ### Checks on import
 
@@ -545,7 +551,7 @@ and by how much, so the author can fix it. Contrast of the extended color groups
 
 ## Built-in themes and styles
 
-v0 has four built-in themes: three platform themes and the brand theme. The brand theme extends Ink, which holds the
+v0 has four built-in themes: three platform themes and Shell UI. Shell UI extends Ink, which holds the
 neutral defaults and is not offered to users as a theme of its own. There are four styles on the
 shared look, `apple`, `winui`, `material` and `ink`, plus the `terminal` style, used automatically in terminals. Every
 theme gives every required item on this page, light and dark plus high contrast, pointer and touch sizing, and terminal
@@ -554,13 +560,13 @@ values carried over from the matching shadcn-nsh themes. Platform themes borrow 
 follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44, and motion by NSH's five
 durations and usage. Feeling right to use comes before copying platform specs literally.
 
-| Theme | Style | Default on | Accent color | Look | Material |
-| --- | --- | --- | --- | --- | --- |
-| Apple | `apple` | macOS, iOS | System accent color | Control 8, container 12, modal 16; 0.5-point dividers | Bars, modals and overlays want system material, which is system glass from macOS 26 and iOS 26; on macOS 14 to 15 and iOS before 26, blur is drawn where no matching material exists |
-| WinUI | `winui` | Windows | System accent color | Control 4, container and modal 8 | Mica for the window background; overlays use a solid color at about 96% opacity |
-| Material | `material` | Android | Dynamic color from Android 12; the Material default seed color on earlier versions | Control 4, modal 28; Material curve and spring parameters | No material; layers are told apart by background color |
-| Ink (base only) | `ink` | None; not offered to users | Its own neutral accent color | Adapted from shadcn neutral; radii 8 / 12 / 14 | No material; all solid |
-| Brand theme (name open) | `ink` | Linux, Web, terminal | The shell's product color; `ink` for apps without one | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | Wants system material wherever the platform offers it; solid on Linux |
+| Theme                                 | Style      | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                             | Material                                                                                                                                                                             |
+| ------------------------------------- | ---------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Apple                                 | `apple`    | macOS, iOS                 | System accent color                                                                | Control 8, container 12, modal 16; 0.5-point dividers                                                                                                                                            | Bars, modals and overlays want system material, which is system glass from macOS 26 and iOS 26; on macOS 14 to 15 and iOS before 26, blur is drawn where no matching material exists |
+| WinUI                                 | `winui`    | Windows                    | System accent color                                                                | Control 4, container and modal 8                                                                                                                                                                 | Mica for the window background; overlays use a solid color at about 96% opacity                                                                                                      |
+| Material                              | `material` | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Control 4, modal 28; Material curve and spring parameters                                                                                                                                        | No material; layers are told apart by background color                                                                                                                               |
+| Ink (base only)                       | `ink`      | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 14                                                                                                                                                   | No material; all solid                                                                                                                                                               |
+| Shell UI (`app.xshell.theme.shellui`) | `ink`      | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | Wants system material wherever the platform offers it; solid on Linux                                                                                                                |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme or style meets the same completeness
 bar and is registered in this table.
@@ -593,7 +599,7 @@ bar and is registered in this table.
 - **Terminal targets use the 16 ANSI colors.** On a terminal, semantic colors map to the 16 ANSI colors (for example
   `destructive` to red); when the terminal supports truecolor, the theme's values are used. The mapping table goes in
   the future "Device forms and safe areas" section of the [Design overview](README.md).
-- **The brand theme is the default on Linux, the Web and the terminal.** It extends Ink, takes App X Shell's brand
+- **Shell UI is the default on Linux, the Web and the terminal.** It extends Ink, takes App X Shell's brand
   colors, radii and spacing, uses the shell's product color as its accent and pairs with the `ink` style; it meets the
   same completeness and contrast bar as every built-in theme. Ink is only its base.
 - **System material wherever the platform offers it.** Themes that want material get it on every layer the table above

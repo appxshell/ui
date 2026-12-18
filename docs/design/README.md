@@ -9,15 +9,15 @@ section's own page.
 The seven goals are listed in priority order. Every principle below, and every section of the spec, traces back to one
 of them.
 
-| Goal | What it looks like | How it is checked |
-| --- | --- | --- |
-| G1 Feels native | Under the default theme, users on Mac, iPhone, Windows and Android each feel this is an app for their platform and cannot tell it is cross-platform | On each platform, people who know that platform try it; every "does not feel like this platform" spot is recorded |
-| G2 One codebase | Component names, props, parts and behavior are the same on every platform; app code has no platform branches | Static check: component and app code do not read `platform.os` |
-| G3 Few and solid | 22 atoms and 6 overlays; everything else is composed from them; each control is done thoroughly on every platform | A new control must pass the tier admission criteria below |
-| G4 Usable by everyone | Keyboard, screen reader, touch and pointer are equally complete; the system's text size, dark appearance, Reduce Motion and Increase Contrast settings all take effect | Native behavior tests cover each item |
-| G5 Verifiable | Every rule has a test or check; no rule relies on memory alone | Spec items map one-to-one to tests |
-| G6 Themes of your choice | Users can switch built-in themes or import user themes, like VS Code; switching a theme changes only looks, never behavior | The same behavior tests pass under every built-in theme; user themes are contrast-checked on load |
-| G7 One family | Under the brand theme, App X Shell apps look like one family and like App X Shell's own design language, while still behaving natively | People shown two App X Shell apps under the brand theme recognise them as the same family; the brand theme passes every check the other built-in themes pass |
+| Goal                     | What it looks like                                                                                                                                                     | How it is checked                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 Feels native          | Under the default theme, users on Mac, iPhone, Windows and Android each feel this is an app for their platform and cannot tell it is cross-platform                    | On each platform, people who know that platform try it; every "does not feel like this platform" spot is recorded                              |
+| G2 One codebase          | Component names, props, parts and behavior are the same on every platform; app code has no platform branches                                                           | Static check: component and app code do not read `platform.os`                                                                                 |
+| G3 Few and solid         | 22 atoms and 6 overlays; everything else is composed from them; each control is done thoroughly on every platform                                                      | A new control must pass the tier admission criteria below                                                                                      |
+| G4 Usable by everyone    | Keyboard, screen reader, touch and pointer are equally complete; the system's text size, dark appearance, Reduce Motion and Increase Contrast settings all take effect | Native behavior tests cover each item                                                                                                          |
+| G5 Verifiable            | Every rule has a test or check; no rule relies on memory alone                                                                                                         | Spec items map one-to-one to tests                                                                                                             |
+| G6 Themes of your choice | Users can switch built-in themes or import user themes, like VS Code; switching a theme changes only looks, never behavior                                             | The same behavior tests pass under every built-in theme; user themes are contrast-checked on load                                              |
+| G7 One family            | Under Shell UI, App X Shell apps look like one family and like App X Shell's own design language, while still behaving natively                                        | People shown two App X Shell apps under Shell UI recognise them as the same family; Shell UI passes every check the other built-in themes pass |
 
 ## Design principles
 
@@ -28,8 +28,8 @@ standard of craft.
 
 1. **Native by default.** With no theme chosen, each platform uses its own platform theme. When a platform convention
    conflicts with ui.xshell's own preference, the platform wins. Under a platform theme the interface carries no App X
-   Shell brand color. App X Shell's own look is the brand theme, the default on Linux and the Web, where no platform
-   look exists, and a choice everywhere else (see [Brand theme](#brand-theme)).
+   Shell brand color. App X Shell's own look is Shell UI, the default on Linux and the Web, where no platform
+   look exists, and a choice everywhere else (see [Shell UI](#shell-ui)).
    - Check: under a platform theme, cover the App X Shell logo. Can you still tell which design system the interface
      comes from? If so, it does too much.
 2. **Behavior is unified; looks are switchable.** States, key bindings, accessibility reporting and component APIs are
@@ -67,15 +67,15 @@ standard of craft.
 visual language. This is the default when no theme is chosen; users and apps can switch to any built-in or user theme.
 The platform list comes from the NSH build targets and device idioms used in the shadcn-nsh repository.
 
-| Platform | NSH target and idiom | Reference spec | What native feel means here | Default theme |
-| --- | --- | --- | --- | --- |
-| macOS | macos, catalyst; desktop | Apple HIG (macOS) | System font and accent color, title-case menu items, toolbar and sidebar materials, hover and focus rings | apple (shared with iOS); Catalyst uses it too |
-| iOS, iPadOS | ios; phone, pad | Apple HIG (iOS, iPadOS) | Dynamic Type, 44pt hit targets, bottom sheets, edge-swipe back, haptics | apple; an iPad with a keyboard and trackpad switches to pointer sizing and adds hover and focus |
-| Windows | windows; desktop | Fluent 2 and WinUI 3 | 4px small corners, two-tone focus rings, glass materials for windows and overlays, critically damped motion | winui |
-| Android | android; phone, pad | Material 3 | Dynamic color, press feedback, predictive back, bottom sheets | material; follows the system's dynamic color |
-| Linux | linux; desktop | No single spec (GNOME and KDE each have one) | Follows the desktop's light/dark appearance and system font | Brand theme |
-| Web | web | No platform spec | The browser's focus, scrolling and system font | Brand theme |
-| Terminal | tui; terminal | None | None | Brand theme once supported; not supported in v0 |
+| Platform    | NSH target and idiom     | Reference spec                               | What native feel means here                                                                                 | Default theme                                                                                   |
+| ----------- | ------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| macOS       | macos, catalyst; desktop | Apple HIG (macOS)                            | System font and accent color, title-case menu items, toolbar and sidebar materials, hover and focus rings   | apple (shared with iOS); Catalyst uses it too                                                   |
+| iOS, iPadOS | ios; phone, pad          | Apple HIG (iOS, iPadOS)                      | Dynamic Type, 44pt hit targets, bottom sheets, edge-swipe back, haptics                                     | apple; an iPad with a keyboard and trackpad switches to pointer sizing and adds hover and focus |
+| Windows     | windows; desktop         | Fluent 2 and WinUI 3                         | 4px small corners, two-tone focus rings, glass materials for windows and overlays, critically damped motion | winui                                                                                           |
+| Android     | android; phone, pad      | Material 3                                   | Dynamic color, press feedback, predictive back, bottom sheets                                               | material; follows the system's dynamic color                                                    |
+| Linux       | linux; desktop           | No single spec (GNOME and KDE each have one) | Follows the desktop's light/dark appearance and system font                                                 | Shell UI                                                                                        |
+| Web         | web                      | No platform spec                             | The browser's focus, scrolling and system font                                                              | Shell UI                                                                                        |
+| Terminal    | tui; terminal            | None                                         | None                                                                                                        | Shell UI once supported; not supported in v0                                                    |
 
 **Themes are independent of device form.** Every theme works on every device, for example the WinUI theme on a phone
 or the Material 3 theme on a desktop, as in shadcn-nsh:
@@ -93,18 +93,18 @@ So macOS and iOS share one Apple theme, and the differences between them are han
 
 ### What the theme sets and what stays the same
 
-| Dimension | Set by the theme (defaults to the platform theme) | Unified across platforms (set by the spec) |
-| --- | --- | --- |
-| Component API | Nothing | Names, props, parts, controlled values |
-| States | Each state's color and shape change | Eight states, their priority, accessibility reporting |
-| Color | Concrete values for accent, background and separators | Semantic color roles, contrast minimums |
-| Type | Font family, type scale values | Type scale role names, scaling with system text size |
-| Shape and material | Corner radius, border width, glass, shadow | Stacking order, conditions for degrading to solid |
-| Size | Control height, padding | Hit targets at least 44, 4px grid |
-| Motion | Duration, curve, springs | Exit faster than entrance, interruptible, fallback under Reduce Motion |
-| Interaction | How focus rings are drawn, hover and press feedback | Keyboard reachability, Esc closes one level at a time, IME composition protection |
-| Overlays | Form: Sheet on phones, Popover or window on desktop | Selection rules: adjust in place, keep context, require a user decision |
-| Copy | Platform's established terms and capitalization conventions | Wording and punctuation rules |
+| Dimension          | Set by the theme (defaults to the platform theme)           | Unified across platforms (set by the spec)                                        |
+| ------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Component API      | Nothing                                                     | Names, props, parts, controlled values                                            |
+| States             | Each state's color and shape change                         | Eight states, their priority, accessibility reporting                             |
+| Color              | Concrete values for accent, background and separators       | Semantic color roles, contrast minimums                                           |
+| Type               | Font family, type scale values                              | Type scale role names, scaling with system text size                              |
+| Shape and material | Corner radius, border width, glass, shadow                  | Stacking order, conditions for degrading to solid                                 |
+| Size               | Control height, padding                                     | Hit targets at least 44, 4px grid                                                 |
+| Motion             | Duration, curve, springs                                    | Exit faster than entrance, interruptible, fallback under Reduce Motion            |
+| Interaction        | How focus rings are drawn, hover and press feedback         | Keyboard reachability, Esc closes one level at a time, IME composition protection |
+| Overlays           | Form: Sheet on phones, Popover or window on desktop         | Selection rules: adjust in place, keep context, require a user decision           |
+| Copy               | Platform's established terms and capitalization conventions | Wording and punctuation rules                                                     |
 
 ## System structure
 
@@ -112,13 +112,13 @@ So macOS and iOS share one Apple theme, and the differences between them are han
 kept separate. Behavior comes directly from NSH's nsh/base; ui does not write its own. Kit components are composed from
 the lower tiers in this repository's kit module; ui's main entry holds none. Overlays are a tier of their own.
 
-| Tier | What it holds | Examples | Who sets the look | Where it lives |
-| --- | --- | --- | --- | --- |
-| NSH primitive | Layout, text, images, lists, scrolling, drag and drop, keyboard, navigation | View, Text, Image, List, Scroll, navigation stack | NSH, not wrapped | NSH |
-| Behavior | nsh/base's unstyled components: press, state, focus, key bindings and screen reader information; ui does not write its own | nsh/base's Button, Toggle, Select, Menu, Dialog and so on | No look | NSH |
-| Atom | Wraps one nsh/base component; the look comes from the shared look file used by every style, which reads only tokens and style switches | Text, Icon, Button, Toggle, Link, TextField, Checkbox, Radio, Switch, Slider, SegmentedControl, Select, DateTimeField, Field, ListRow, Separator, Progress, Spinner, Badge, Skeleton, Surface, Tabs | Theme | ui's main entry |
-| Overlay | Appears temporarily; the tier with the largest platform differences | Popover, Menu, Tooltip, Dialog, Sheet, Toast | Theme | ui's main entry |
-| Kit component | Wraps nsh/base's ready-made components, with atoms and overlays; only message is built from atoms. Uses only ui's public entry | Data table, editor, calendar, message, chart, diff view | Reuses ui's themes and tokens | This repository's kit module, above ui |
+| Tier          | What it holds                                                                                                                          | Examples                                                                                                                                                                                            | Who sets the look             | Where it lives                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------- |
+| NSH primitive | Layout, text, images, lists, scrolling, drag and drop, keyboard, navigation                                                            | View, Text, Image, List, Scroll, navigation stack                                                                                                                                                   | NSH, not wrapped              | NSH                                    |
+| Behavior      | nsh/base's unstyled components: press, state, focus, key bindings and screen reader information; ui does not write its own             | nsh/base's Button, Toggle, Select, Menu, Dialog and so on                                                                                                                                           | No look                       | NSH                                    |
+| Atom          | Wraps one nsh/base component; the look comes from the shared look file used by every style, which reads only tokens and style switches | Text, Icon, Button, Toggle, Link, TextField, Checkbox, Radio, Switch, Slider, SegmentedControl, Select, DateTimeField, Field, ListRow, Separator, Progress, Spinner, Badge, Skeleton, Surface, Tabs | Theme                         | ui's main entry                        |
+| Overlay       | Appears temporarily; the tier with the largest platform differences                                                                    | Popover, Menu, Tooltip, Dialog, Sheet, Toast                                                                                                                                                        | Theme                         | ui's main entry                        |
+| Kit component | Wraps nsh/base's ready-made components, with atoms and overlays; only message is built from atoms. Uses only ui's public entry         | Data table, editor, calendar, message, chart, diff view                                                                                                                                             | Reuses ui's themes and tokens | This repository's kit module, above ui |
 
 **Composition acceptance.** The six kit components above are ui's acceptance cases: each must be buildable from only
 public behavior, atoms, overlays and tokens, with no private ui interface. They live in this repository's kit module,
@@ -135,7 +135,7 @@ Styling has three levels; themes are switchable and user-buildable:
 1. **Semantic tokens**: role names, the same on every platform. Look files and the few component overrides reference
    only this level; component code never reads color values directly.
 2. **Themes**: a file that assigns a value to every token, in three kinds. Platform themes (apple, winui, material) are
-   the automatic default on their platform; the brand theme, built on Ink, ships with ui; user themes are
+   the automatic default on their platform; Shell UI, built on Ink, ships with ui; user themes are
    written by users or apps in the theme file format, like VS Code themes. At runtime a theme is NSH cssVars; DTCG,
    shadcn and tweakcn files are converted on import.
 3. **Theme selection**: by default chosen per platform; users can switch it in app settings, and an app can limit the
@@ -205,13 +205,14 @@ the platform.
   ship to apps together with the system variant.
 
 **System controls are not used under a non-native theme.** System controls are enabled only under the platform's own
-theme, for example the Apple theme on iOS. When the user switches to another theme (for example the brand theme on an
+theme, for example the Apple theme on iOS. When the user switches to another theme (for example Shell UI on an
 iPhone), ui's own drawn control of the same name is used, with the same interface and values. The choice is made once at
 startup and once on each theme switch; component code never checks the theme.
 
-## Brand theme
+## Shell UI
 
-The brand theme is App X Shell's own look: a built-in theme built on Ink and carrying App X Shell's design language. It
+Shell UI (theme id `app.xshell.theme.shellui`) is App X Shell's own look, its brand theme: a built-in theme built on
+Ink and carrying App X Shell's design language. It
 is the default on Linux, the Web and the terminal, and users and apps can choose it on any platform. Like every theme it
 changes only looks; behavior, the baseline and the components stay the same.
 
@@ -220,7 +221,7 @@ The design language comes from the brand rules in `brand/` of
 values:
 
 - **Black, white and gray first.** The parent brand is ink on paper: `ink` for text and strong marks, `ink-muted` for
-  secondary text, `paper` and `surface-raised` for backgrounds, `line` for hairlines, `neutral` gray. The brand theme's
+  secondary text, `paper` and `surface-raised` for backgrounds, `line` for hairlines, `neutral` gray. Shell UI's
   neutrals come from these tokens (light and dark), not from shadcn's neutral ramp.
 - **One solid color per shell.** Each shell has one product color, with no gradients, and only one product color
   appears in a view. Product colors are graphic colors: in light mode none reaches 4.5:1 on `paper`, so they never set
@@ -229,20 +230,20 @@ values:
 - **Quiet surfaces.** The brand's cards are `surface-raised` with a `line` edge; color is kept for the one thing that
   needs attention.
 
-How the brand theme applies that language:
+How Shell UI applies that language:
 
 - **Accent is the shell's product color.** Each App X Shell app gives its product color (light and dark values from
-  `brand/products.json`) as the brand theme's `primary`: filled buttons, switches, selection and focus. An app with no
+  `brand/products.json`) as Shell UI's `primary`: filled buttons, switches, selection and focus. An app with no
   product color uses `ink`. Where the accent would set text, the contrast steps in
   [Tokens and themes](tokens-and-themes.md#runtime-resolution) adjust it, so the product color itself never sets small
   text. Under platform themes the accent still follows the system.
-- **Style `ink`.** The brand theme pairs with the `ink` style; it has no style of its own.
+- **Style `ink`.** Shell UI pairs with the `ink` style; it has no style of its own.
 - **Radii and spacing from the brand tokens.** Corner radii and spacing take the brand's `radius-*` and `space-*`
   values; the initial mapping is control `radius-sm`, container `radius-md`, modal `radius-lg`.
-- **Ink is only its base.** Ink holds the neutral defaults the brand theme and user themes build on; it is not offered
+- **Ink is only its base.** Ink holds the neutral defaults Shell UI and user themes build on; it is not offered
   to users as a theme of its own.
 
-The brand theme still meets every rule of [Tokens and themes](tokens-and-themes.md): all required tokens, light and
+Shell UI still meets every rule of [Tokens and themes](tokens-and-themes.md): all required tokens, light and
 dark, high contrast at 7:1, pointer and touch sizing, terminal and code colors. Where a brand value would fail a
 contrast check, the check wins and the brand rule is applied to graphics only.
 
@@ -251,69 +252,77 @@ contrast check, the check wins and the brand rule is applied to graphics only.
 Adapted from Tone UI's five catalogue groups and regrouped into six for a cross-platform, atom-based library. Three
 sections are written, 17 are v0, 11 are Later, and 4 rows are Not written.
 
-| Group | Section | Status | Key questions to settle |
-| --- | --- | --- | --- |
-| Goals and principles | Design goals | v0 | What the cross-platform experience must achieve, and how to tell it does |
-| Goals and principles | Design principles | v0 | What wins in a conflict, and how each principle is checked |
-| Goals and principles | Platform feel | v0 | What each platform follows and what is unified; which default theme platforms without a single spec use |
-| Goals and principles | Quality bar and acceptance | v0 | Which rules need native behavior tests or static checks; the baseline before release |
-| System structure | Component tiers | Written: [components.md](components.md) | Admission criteria for the five tiers; the boundary between atoms and overlays |
-| System structure | Tokens and themes | Written: [tokens-and-themes.md](tokens-and-themes.md) | Which semantic tokens exist; how platform themes become the default; how themes follow system light/dark |
-| System structure | Themes and user themes | Written: [tokens-and-themes.md](tokens-and-themes.md) | Theme file format; which values can change; contrast checks; how users choose and import |
-| Visual foundations | Color | v0 | Semantic color role table; whether the accent follows the system or the app |
-| Visual foundations | Dark appearance and contrast | v0 | Switching light, dark and high contrast; contrast minimums |
-| Visual foundations | Type and type scale | v0 | System font or a single font; how many type scale steps; text scale ceiling |
-| Visual foundations | Layout, spacing and density | v0 | Grid unit; how many density tiers; size difference between pointer and touch |
-| Visual foundations | Corners and borders | Later | Corner radius families and concentric rules; hairline width |
-| Visual foundations | Materials and glass | Later | Each layer's system material per platform in detail; when to degrade to solid |
-| Visual foundations | Elevation and stacking | v0 | How the five layers are divided, and how each shows height |
-| Visual foundations | Icons | v0 | A single icon set or mapping to each platform's system icons |
-| Visual foundations | Copy and formatting | v0 | Capitalization, punctuation, button wording; writing for multiple languages |
-| Visual foundations | Numbers, dates and locale formats | Later | Minus sign, empty values, 12- and 24-hour clocks |
-| Input and interaction | Interaction states | v0 | Priority of the eight states and their shared drawing |
-| Input and interaction | Focus and pointer | v0 | Whether focus rings follow the platform or are unified; hit target minimum |
-| Input and interaction | Keyboard and IME | v0 | Common key bindings; IME composition protection; Tab order |
-| Input and interaction | Touch and gestures | Later | Conflicts with system gestures; edge-swipe back |
-| Input and interaction | Motion | v0 | Components state only semantics, the theme gives duration and curve; fallback under Reduce Motion |
-| Input and interaction | Page transitions | Later | Whether to leave them entirely to the NSH navigation stack's native transitions |
-| Input and interaction | Haptics and sound | Later | Which actions have haptics, and what happens on desktop |
-| Overlays and patterns | Overlays | v0 | Choosing among the overlays; how their form differs on phone and desktop |
-| Overlays and patterns | Forms and validation | Later | When and where errors appear; the Return chain |
-| Overlays and patterns | Loading and feedback | Later | Levels by wait time; placement by scope |
-| Overlays and patterns | Destructive actions and undo | Later | Three levels of confirmation |
-| Overlays and patterns | Empty states and onboarding | Not written | Belongs to apps |
-| Overlays and patterns | Data visualization, search, collaboration, generative AI | Not written | Business composition; belongs to apps |
-| Accessibility and devices | Accessibility and system preferences | v0 | Screen reader reporting; text scale; Reduce Motion, Reduce Transparency and Increase Contrast |
-| Accessibility and devices | Languages and reading direction | Later | Right-to-left mirroring; content that stays left-to-right |
-| Accessibility and devices | Device forms and safe areas | Later | Layout differences across phone, tablet and desktop; foldables and display cutouts |
-| Accessibility and devices | Privacy and permissions | Not written | Belongs to NSH and apps |
-| Accessibility and devices | Brand and logo | Not written | Already on the xshell.app brand page |
+| Group                     | Section                                                  | Status                                                | Key questions to settle                                                                                  |
+| ------------------------- | -------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Goals and principles      | Design goals                                             | v0                                                    | What the cross-platform experience must achieve, and how to tell it does                                 |
+| Goals and principles      | Design principles                                        | v0                                                    | What wins in a conflict, and how each principle is checked                                               |
+| Goals and principles      | Platform feel                                            | v0                                                    | What each platform follows and what is unified; which default theme platforms without a single spec use  |
+| Goals and principles      | Quality bar and acceptance                               | v0                                                    | Which rules need native behavior tests or static checks; the baseline before release                     |
+| System structure          | Component tiers                                          | Written: [components.md](components.md)               | Admission criteria for the five tiers; the boundary between atoms and overlays                           |
+| System structure          | Tokens and themes                                        | Written: [tokens-and-themes.md](tokens-and-themes.md) | Which semantic tokens exist; how platform themes become the default; how themes follow system light/dark |
+| System structure          | Themes and user themes                                   | Written: [tokens-and-themes.md](tokens-and-themes.md) | Theme file format; which values can change; contrast checks; how users choose and import                 |
+| Visual foundations        | Color                                                    | v0                                                    | Semantic color role table; whether the accent follows the system or the app                              |
+| Visual foundations        | Dark appearance and contrast                             | v0                                                    | Switching light, dark and high contrast; contrast minimums                                               |
+| Visual foundations        | Type and type scale                                      | v0                                                    | System font or a single font; how many type scale steps; text scale ceiling                              |
+| Visual foundations        | Layout, spacing and density                              | v0                                                    | Grid unit; how many density tiers; size difference between pointer and touch                             |
+| Visual foundations        | Corners and borders                                      | Later                                                 | Corner radius families and concentric rules; hairline width                                              |
+| Visual foundations        | Materials and glass                                      | Later                                                 | Each layer's system material per platform in detail; when to degrade to solid                            |
+| Visual foundations        | Elevation and stacking                                   | v0                                                    | How the five layers are divided, and how each shows height                                               |
+| Visual foundations        | Icons                                                    | v0                                                    | A single icon set or mapping to each platform's system icons                                             |
+| Visual foundations        | Copy and formatting                                      | v0                                                    | Capitalization, punctuation, button wording; writing for multiple languages                              |
+| Visual foundations        | Numbers, dates and locale formats                        | Later                                                 | Minus sign, empty values, 12- and 24-hour clocks                                                         |
+| Input and interaction     | Interaction states                                       | v0                                                    | Priority of the eight states and their shared drawing                                                    |
+| Input and interaction     | Focus and pointer                                        | v0                                                    | Whether focus rings follow the platform or are unified; hit target minimum                               |
+| Input and interaction     | Keyboard and IME                                         | v0                                                    | Common key bindings; IME composition protection; Tab order                                               |
+| Input and interaction     | Touch and gestures                                       | Later                                                 | Conflicts with system gestures; edge-swipe back                                                          |
+| Input and interaction     | Motion                                                   | v0                                                    | Components state only semantics, the theme gives duration and curve; fallback under Reduce Motion        |
+| Input and interaction     | Page transitions                                         | Later                                                 | Whether to leave them entirely to the NSH navigation stack's native transitions                          |
+| Input and interaction     | Haptics and sound                                        | Later                                                 | Which actions have haptics, and what happens on desktop                                                  |
+| Overlays and patterns     | Overlays                                                 | v0                                                    | Choosing among the overlays; how their form differs on phone and desktop                                 |
+| Overlays and patterns     | Forms and validation                                     | Later                                                 | When and where errors appear; the Return chain                                                           |
+| Overlays and patterns     | Loading and feedback                                     | Later                                                 | Levels by wait time; placement by scope                                                                  |
+| Overlays and patterns     | Destructive actions and undo                             | Later                                                 | Three levels of confirmation                                                                             |
+| Overlays and patterns     | Empty states and onboarding                              | Not written                                           | Belongs to apps                                                                                          |
+| Overlays and patterns     | Data visualization, search, collaboration, generative AI | Not written                                           | Business composition; belongs to apps                                                                    |
+| Accessibility and devices | Accessibility and system preferences                     | v0                                                    | Screen reader reporting; text scale; Reduce Motion, Reduce Transparency and Increase Contrast            |
+| Accessibility and devices | Languages and reading direction                          | Later                                                 | Right-to-left mirroring; content that stays left-to-right                                                |
+| Accessibility and devices | Device forms and safe areas                              | Later                                                 | Layout differences across phone, tablet and desktop; foldables and display cutouts                       |
+| Accessibility and devices | Privacy and permissions                                  | Not written                                           | Belongs to NSH and apps                                                                                  |
+| Accessibility and devices | Brand and logo                                           | Not written                                           | Already on the xshell.app brand page                                                                     |
 
 ## Visual foundations direction
 
 These are directions, not final values.
 
-| Section | Direction | Decision |
-| --- | --- | --- |
-| Color | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform | Platform themes follow the system accent color; the brand theme takes its neutrals from the App X Shell brand colors; the brand theme's accent is the shell's product color |
-| Dark appearance and contrast | Follow the system's light/dark appearance; under Increase Contrast, borders and focus rings get heavier | Body text contrast minimum 4.5:1 (WCAG AA), checked when a theme is imported |
-| Type and type scale | Each platform's system font; type scale in 7 roles (caption to display) | One CJK fallback table, listing each platform's system CJK fonts |
-| Layout, spacing and density | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer | Two density tiers, standard and compact; compact is used by region (toolbars, menus, tables); touch devices use only standard |
-| Elevation and stacking | Five layers in fixed order, bottom to top: `base`, `content`, `chrome`, `modal`, `float` (see "Layers and materials" in [Tokens and themes](tokens-and-themes.md#layers-and-materials)) | Light appearance shows height with borders and shadows; dark appearance mainly with background lightness. Themes do not choose |
-| Icons | One shared icon set keeps the API consistent | v0 uses only the shared icon set and does not map to system icons |
-| Motion | Components state only semantics such as enter, exit and switch; duration and curve come entirely from the theme | Following the NSH design guide: five durations from 120 to 500 ms; overlays use a curve plus 0.97 scale; springs only for drag, fling, Sheet and drawer |
+| Section                      | Direction                                                                                                                                                                               | Decision                                                                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color                        | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform                                                                                                       | Platform themes follow the system accent color; Shell UI takes its neutrals from the App X Shell brand colors; Shell UI's accent is the shell's product color |
+| Dark appearance and contrast | Follow the system's light/dark appearance; under Increase Contrast, borders and focus rings get heavier                                                                                 | Body text contrast minimum 4.5:1 (WCAG AA), checked when a theme is imported                                                                                  |
+| Type and type scale          | Each platform's system font; type scale in 7 roles (caption to display)                                                                                                                 | One CJK fallback table, listing each platform's system CJK fonts                                                                                              |
+| Layout, spacing and density  | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer                                                                                                       | Two density tiers, standard and compact; compact is used by region (toolbars, menus, tables); touch devices use only standard                                 |
+| Elevation and stacking       | Five layers in fixed order, bottom to top: `base`, `content`, `chrome`, `modal`, `float` (see "Layers and materials" in [Tokens and themes](tokens-and-themes.md#layers-and-materials)) | Light appearance shows height with borders and shadows; dark appearance mainly with background lightness. Themes do not choose                                |
+| Icons                        | One shared icon set keeps the API consistent                                                                                                                                            | v0 uses only the shared icon set and does not map to system icons                                                                                             |
+| Motion                       | Components state only semantics such as enter, exit and switch; duration and curve come entirely from the theme                                                                         | Following the NSH design guide: five durations from 120 to 500 ms; overlays use a curve plus 0.97 scale; springs only for drag, fling, Sheet and drawer       |
 
 ## What comes over from shadcn-nsh
 
-| Treatment | Content |
-| --- | --- |
-| Brought over as is | The interaction baseline (state priority, focus, keyboard and IME, overlay order, text, environment, copy style) as the draft for the input and interaction sections; the gallery's native behavior tests; `ui.yml` multilingual copy |
-| Brought over after rework | The four-level theme architecture and 8 authoring axes become "semantic tokens + switchable themes"; apple, material and winui become platform themes, each with pointer and touch sizing; shadcn neutral becomes the built-in Ink theme, the base of the brand theme; the approach of `lib/`'s surface, field-state, motion and typography is handed to nsh/base and theme recipes |
-| Not brought over | The NSH Gallery showcase themes, the full set of 80-plus components, the per-component look functions, the documentation site demos |
+| Treatment                 | Content                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brought over as is        | The interaction baseline (state priority, focus, keyboard and IME, overlay order, text, environment, copy style) as the draft for the input and interaction sections; the gallery's native behavior tests; `ui.yml` multilingual copy                                                                                                                                        |
+| Brought over after rework | The four-level theme architecture and 8 authoring axes become "semantic tokens + switchable themes"; apple, material and winui become platform themes, each with pointer and touch sizing; shadcn neutral becomes the built-in Ink theme, the base of Shell UI; the approach of `lib/`'s surface, field-state, motion and typography is handed to nsh/base and theme recipes |
+| Not brought over          | The NSH Gallery showcase themes, the full set of 80-plus components, the per-component look functions, the documentation site demos                                                                                                                                                                                                                                          |
 
 ## Open questions
 
-1. The brand theme's name and theme `id`. Until they are chosen, these docs call it "the brand theme".
+1. **The runtime legibility step and accents that need white labels.** Step 5 of
+   [Runtime resolution](tokens-and-themes.md#runtime-resolution) switches `primary-foreground` to black or white
+   whenever it falls under 4.5:1 on `primary`. M0 measured what that does: Apple's system blue (`#007AFF`) carries
+   white at 4.02:1, so filled buttons under the Apple theme get black labels, unlike every Apple app; Shell UI with DSH
+   Shell's product color carries paper at 3.93:1 and Link Shell's at 3.54:1, so their filled buttons get black labels
+   too. M0 implements the step as written. Choices: (a) keep it; (b) hold `primary-foreground` on filled controls to
+   3:1, treating button labels like large text, which keeps Apple's white on blue; (c) keep 4.5:1 but darken the fill
+   (`primary`) along OKLCH lightness until white passes, so the product color stays the accent's hue but not its exact
+   value on fills. (b) matches the platforms; (c) matches WCAG for small text.
 
 ## Sources
 

@@ -1,7 +1,8 @@
 # ui.xshell
 
 ui.xshell: the interface components, themes and styles every App X Shell app builds from, written from scratch for NSH
-with shadcn-nsh as experience. The design spec and architecture are written; there is no code yet.
+with shadcn-nsh as experience. M0 is in: the theme module with Shell UI and Apple, the gate, the gallery and three
+atoms (Button, TextField, ListRow). Nothing is released yet.
 
 Before changing anything, load the organization's skills: `npx skills add appxshell/skills` (and
 `npx skills add longbridge/nsh` for NSH work). They teach how to work at each stage. The rules (branches, commits, pull
@@ -11,7 +12,13 @@ to this repository.
 
 ## Commands
 
-None yet. When code arrives, `make check` and `make test` follow `codebase-setup`, and this section lists them.
+Bun and the NSH CLI named by `engines.nsh` in `package.json`.
+
+- `bun run check`: `nsh check` on the gallery, the gate (`tools/gate.ts`), whether `theme/app-theme.json` is current,
+  and format, lint and type checks. Reads only.
+- `bun run fix`: rewrites `theme/app-theme.json` and fixes what format and lint can.
+- `bun run test`: the theme and gate unit tests, then the gallery's acceptance tests (`nsh test gallery`).
+- `nsh run gallery`: look at every component under each theme.
 
 ## Working here
 
@@ -31,11 +38,11 @@ None yet. When code arrives, `make check` and `make test` follow `codebase-setup
 
 ## Where to read
 
-| Change                                         | Read first                                                     |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| Any interface rule, platform behavior, principle | [docs/design/README.md](docs/design/README.md)               |
-| Tokens, themes, styles, theme file, import     | [docs/design/tokens-and-themes.md](docs/design/tokens-and-themes.md) |
+| Change                                               | Read first                                                                                                                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Any interface rule, platform behavior, principle     | [docs/design/README.md](docs/design/README.md)                                                                                |
+| Tokens, themes, styles, theme file, import           | [docs/design/tokens-and-themes.md](docs/design/tokens-and-themes.md)                                                          |
 | Adding or changing an atom, overlay or kit component | [docs/design/components.md](docs/design/components.md), then the growth rules in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Folders, modules, exports, the gate, milestones | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                  |
-| What a term means                              | [docs/GLOSSARY.md](docs/GLOSSARY.md)                           |
-| Why a hard-to-undo choice was made             | [docs/decisions/](docs/decisions/)                             |
+| Folders, modules, exports, the gate, milestones      | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                  |
+| What a term means                                    | [docs/GLOSSARY.md](docs/GLOSSARY.md)                                                                                          |
+| Why a hard-to-undo choice was made                   | [docs/decisions/](docs/decisions/)                                                                                            |

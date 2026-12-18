@@ -1,0 +1,20 @@
+{
+  "name": "@appxshell/ui",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "check": "nsh check gallery && bun tools/gate.ts && bun tools/theme-build.ts --check && vp check --deny-warnings",
+    "fix": "bun tools/theme-build.ts && vp check --fix",
+    "test": "bun test theme tools && nsh test gallery"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2",
+    "vite-plus": "^1.10.0"
+  },
+  "engines": {
+    "nsh": "v0.10.1"
+  },
+  "packageManager": "bun@1.4.5"
+}
