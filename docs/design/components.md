@@ -1,0 +1,347 @@
+# Component tiers
+
+## What this page settles
+
+This page expands the component tiers from the [Design overview](README.md): which tiers ui is made of, what each tier
+takes in and keeps out, how the tiers depend on each other, and where each shadcn-nsh component goes. How component
+looks are written into themes is covered in [Tokens and themes](tokens-and-themes.md); the concrete shape of each
+overlay on phone and desktop is left to the future Overlays section of the spec.
+
+The goal is to cover as much interface as possible with as few components as possible. ui makes only what every App X
+Shell app needs and what has a counterpart on every platform; everything else is composed from the public behaviors,
+atoms and tokens.
+
+## The five tiers
+
+| Tier | Takes in | Keeps out | Look decided by | Where it lives |
+| --- | --- | --- | --- | --- |
+| NSH primitive | View, Text, Image, List, Scroll, Overlay, drag and drop, keyboard, safe area, navigation stack | Not applicable | NSH | Used by ui directly, not wrapped |
+| Behavior | The unstyled components of nsh/base, which own press, state, focus, keys and screen reader information | Anything drawn; any token | No look | NSH; ui does not write a second copy |
+| Atom | Wraps one nsh/base component and adds a set of named parts; built from NSH primitives only when there is no counterpart | Domain meaning; anything two atoms can compose | The shared look file: values read tokens, structure follows style switches | ui's main entry |
+| Overlay | Components that open a new layer when they appear and manage focus and dismissal | Anything that expands in place or pushes content aside | The shared look file, plus layer tokens | ui's main entry |
+| Kit | Components with domain meaning, composed from the four tiers below | Not applicable | Reuses ui's tokens and style switches; its looks are written in the kit module | The kit module of this repository, not ui's main entry |
+
+In code, an atom has exactly three things: the nsh/base component it wraps, its list of parts (with the states each part
+reports), and its public props. It does not reimplement behavior, has no style branches, and does not check the platform
+or the theme. This matches NSH's own design guides: a ui component is a styling layer over an nsh/base component that
+adds looks only and does not redo behavior.
+
+## Dependency rules
+
+- **Depend downward only.** Atoms and overlays wrap the nsh/base component with the same or the closest name; where
+  there is none, they are built from NSH primitives. Kit components may use every public tier below them.
+- **Within a tier, public interfaces only.** Atoms may compose other atoms and overlays other overlays, but only through
+  each other's public props, the way an app would. For example, ListRow can hold a Checkbox, and Dialog's buttons are
+  Buttons.
+- **No private interfaces.** Anything ui's own components can use, apps can use too. Behavior that nsh/base lacks is
+  requested from NSH first; if it cannot wait, it exists only as the internal implementation of one atom and is not
+  exposed as a behavior.
+- **ui does not change behavior.** States and screen reader information come from nsh/base. ui passes states to parts
+  for styling and changes neither a component's role nor its keys.
+- **Atoms do not read color values.** Each atom's look lives in one look file shared by all styles; values come only
+  from tokens and structure only from style switches, as described in [Tokens and themes](tokens-and-themes.md).
+- **Platform differences live in two places only:** the NSH primitives themselves, and the system variant chosen at
+  startup. Component code has no per-platform branches.
+
+## Admission criteria
+
+**Atoms are admitted only when all four of these hold.**
+
+1. Every target platform has a native counterpart, or it is a basic piece every interface uses (such as Icon or
+   Separator).
+2. It has no domain meaning: you cannot say which domain it belongs to.
+3. It cannot be composed from two existing atoms plus a behavior. Anything that can be composed that way is written as a
+   recipe and not admitted.
+4. At least two acceptance cases or two known App X Shell apps need it.
+
+**Behaviors:** ui admits none. Behaviors come from nsh/base and the NSH primitives; the next section lists the mapping.
+
+**Overlays are decided by whether a new layer opens.** A component that opens a new layer (the modal or float layer) and
+manages focus, a scrim or dismissal is an overlay. Something that expands in place and pushes content aside (such as
+Collapsible or Accordion) is not.
+
+**Never admitted:**
+
+- Another component with different defaults or one added button, such as PasswordInput, which is TextField plus a show
+  button.
+- Purely presentational compositions, such as Card, Empty and Stat.
+- Page or block templates, such as a title bar or a settings page.
+
+These are written as recipes in the gallery for apps to copy; they are not exported from ui.
+
+## Where behavior comes from
+
+The behavior tier is nsh/base plus the NSH primitives; ui writes no behavior package. NSH already provides all 15
+behaviors ui needs; only field association is wired by ui itself.
+
+| Behavior | Provided in NSH by |
+| --- | --- |
+| Press | nsh/base Button, Toggle and Link, and each control itself |
+| On/off | Toggle, Checkbox, Switch |
+| Focus | NSH keyboard focus; focus moving in and returning when Dialog, Sheet, Popover and Menu open and close |
+| Roving focus | Inside ToggleGroup, RadioGroup, Tabs, Toolbar and Menu; grid roving focus inside Calendar and DataTable |
+| Selection, collections, type-ahead | Inside Select, Menu, Combobox and Command |
+| Virtualized list | NSH List |
+| Disclosure | Collapsible, Accordion; a button that opens a menu uses Button's `expanded` |
+| Popup | Built into Popover, Menu and Select; NSH Overlay underneath |
+| Text input | Input, NumberInput, TimeField |
+| Drag | NSH drag and drop; inside Slider and Resizable |
+| Shortcuts | NSH keyboard |
+| Announcement | NSH `announce` and `accessibilityLiveRegion` |
+| Field association | No existing piece: ui's Field uses `accessibilityDescribedBy` to attach the description and error to the control |
+
+Haptics are left to the future Haptics and sound section and use NSH's haptics API; ui makes no haptics component of its
+own.
+
+## Atoms v0
+
+There are 22 atoms (including Tabs, Badge, Skeleton and Link). The second column names the nsh/base component each atom
+wraps; part names are where look files attach styles.
+
+| Atom | nsh/base component wrapped | Parts | System variant |
+| --- | --- | --- | --- |
+| Text | Primitive Text | text | None |
+| Icon | None; ui's own SVG icon component | glyph | None |
+| Button | Button | container, label, icon | None |
+| Toggle | Toggle; ToggleGroup when grouped | container, label, icon | None |
+| Link | Link | label, icon | None |
+| TextField | Input (including multiline) | container, input, placeholder, leading, trailing | None |
+| Checkbox | Checkbox | box, mark, label | None |
+| Radio | Radio, RadioGroup | ring, dot, label | None |
+| Switch | Switch | track, thumb, label | Yes |
+| Slider | Slider | track, fill, thumb, tick | None |
+| SegmentedControl | ToggleGroup, one pressed at a time | container, segment, indicator | Yes |
+| Select | Select, which manages its own popup | trigger, value, chevron, popup, item | None |
+| DateTimeField | TimeField for time; the input part of DatePicker for date (to be verified) | container, segment, separator | Yes, the system date and time picker |
+| Field | None; ui attaches the description and error to the control with `accessibilityDescribedBy` | label, description, error | None |
+| ListRow | Button; the current item uses its `selected` | container, leading, title, subtitle, trailing, accessory | None |
+| Separator | Primitive View with the separator role | line | None |
+| Progress | Progress | track, fill | None |
+| Spinner | Primitive View | indicator | None |
+| Badge | Primitive View and Text | container, label | None |
+| Skeleton | Primitive View | block | None |
+| Surface | Primitive View | container | None |
+| Tabs | Tabs, Tab | list, tab, indicator | None |
+
+Notes:
+
+- **Why Text and Surface are atoms:** they are the only places that read the type scale and the layer tokens. Text
+  renders text by role (caption through display); Surface takes its background, border, shadow and material from its
+  declared layer. A kit component that needs a card or a passage of explanatory text uses these two and does not read
+  tokens directly.
+- **Button holds no on/off state:** each press performs the action once; it is only ever temporarily disabled or busy.
+  Anything that stays on or off is a Toggle, which is a separate component in nsh/base and is announced as a toggle
+  button. nsh/base Button also has `selected`, but it means "current item" (the selected folder in a sidebar), and ui
+  uses it only in ListRow. The `expanded` of a button that opens a menu is set automatically by Menu and Popover.
+- **DateTimeField is segmented entry only:** year, month, day, hour and minute are each a segment; Left and Right move
+  between segments and Up and Down change the value. A popup month calendar belongs to the calendar kit component.
+- **Tabs only switch content within a page:** desktop tabs and the phone's bottom tab bar differ a great deal; the
+  bottom tab bar is really navigation and is left to the NSH navigation stack.
+- **Why Badge and Skeleton are atoms:** both are among the core components in NSH's design guides, and almost every
+  interface uses them. Badge is only for short statuses, counts or categories, mostly in neutral colors; it uses
+  semantic colors only when it really means success, warning, error or info. Skeleton appears only while content is
+  really loading, pulses slowly, and fades out as the content fades in; under Reduce Motion it stays still.
+
+## Overlays v0 and the boundary with atoms
+
+There are 6 overlays, each wrapping the nsh/base component of the same name: Popover, Menu (including the context menu
+ContextMenu and the submenu Submenu), Tooltip, Toast, Dialog and Sheet. Layer names are defined in the layers and
+materials section of [Tokens and themes](tokens-and-themes.md#layers-and-materials). Under platform themes, confirmation dialogs may use
+nsh/base AlertDialog (the system's native alert and action sheet); other themes use Dialog with the `alertdialog` role.
+
+| Overlay | When to use | Layer | Shape under touch sizing | Shape under pointer sizing |
+| --- | --- | --- | --- | --- |
+| Popover | A small piece of content anchored to a trigger | `layer.float` | Becomes a bottom Sheet on narrow screens | Anchored to the trigger |
+| Menu | A set of commands or options, including context menus | `layer.float` | Anchored menu or bottom action sheet, depending on the platform theme | Anchored menu |
+| Tooltip | A short explanation on pointer hover | `layer.float` | Does not appear; any needed explanation goes in the long-press menu or in the interface | Appears after hover |
+| Toast | Short feedback that does not interrupt | `layer.float` | Top or bottom | A corner of the window |
+| Dialog | Needs the user's response to continue, including confirming destructive actions | `layer.modal` | Centered | Centered |
+| Sheet | A piece of content with its own task | `layer.modal` | Bottom drawer, dragged to dismiss | Side drawer or in-window form |
+
+**The boundary depends on one thing: whether a new layer opens when it appears.** A component that opens a new layer and
+manages a focus trap, a scrim or dismissal on outside click is an overlay; something that expands in place or pushes
+content aside is an atom or a composition.
+
+- Select is an atom: it wraps nsh/base Select, which manages its own popup (as wide as the trigger on desktop, a bottom
+  Sheet on phones); it is not composed from Menu or Popover.
+- Combobox is not in v0. When it is needed, it wraps nsh/base Combobox rather than being composed from TextField and
+  Popover, which NSH's design guides specifically warn against.
+- Overlay stacking is decided only by layer tokens; components do not set a stacking order.
+- The difference in shape between touch sizing and pointer sizing is decided inside the overlay; its interface does not
+  change. The details of each overlay are left to the future Overlays section.
+
+## Behavior, screen reader and keyboard conventions
+
+No single standard here is accepted by every platform. ui wraps nsh/base components, so it takes its conventions in this
+order:
+
+- **nsh/base first:** NSH's component docs define each component's role, states and keys, and these are already
+  implemented on every platform. ui uses them as they are.
+- **Where NSH is silent, UI SDK and APG:** for example, how a busy button is announced, or whether a disabled button
+  stays focusable. UI SDK's component docs cover these in detail, and its roles and keys come from the WAI-ARIA APG.
+- **Where the two disagree, follow NSH and record the difference on this page:** changing a role or keys would mean
+  rewriting nsh/base behavior in ui, which is exactly what ui avoids.
+- **Platform habits follow the platform:** NSH maps them to each platform's accessibility API; anything measured that
+  differs from what is expected is reported to NSH.
+
+### Five rules
+
+1. **A component has exactly one role.** The role decides which states it can hold, how the screen reader announces it
+   and which keys it responds to. A component does not change role with its props.
+2. **Action-only components hold no state.** Button performs its action once per press. Anything that stays on or off is
+   a Toggle, an on/off setting is a Switch, choosing one of several is a Radio or SegmentedControl, switching page
+   content is Tabs, and marking the current item is ListRow. Both NSH and UI SDK keep Button and Toggle separate.
+3. **State has one source.** The states nsh/base provides go both to parts for styling and to the screen reader. Every
+   visible state must be announceable, and every announced state must be visible.
+4. **Announce changes, not looks.** Announce only when state or content changes; never announce color, animation or
+   position.
+5. **Focus is visible and returns.** Everywhere the keyboard can reach shows focus; when an overlay closes, focus
+   returns to what opened it.
+
+### Atom roles, states and keys
+
+| Atom | Role | States it can hold | Keys (desktop and Web) | Screen reader announces |
+| --- | --- | --- | --- | --- |
+| Button | button | Disabled, busy; expanded for a button that opens a menu | Reached with Tab; Return or Space activates | Name, button; busy, expanded |
+| Toggle | button with a pressed state; inside a toolbar when grouped | Pressed or not pressed, disabled | Single: Space or Return toggles. Grouped: one Tab stop; arrow keys, Home and End only move focus, Space or Return toggles | Name, toggle button, pressed |
+| Link | link | Disabled | Reached with Tab; Return opens (Space also responds, following nsh/base Link); on desktop, hovering the pointer shows the destination | Name, link |
+| Checkbox | checkbox | Checked, unchecked, mixed, error, disabled | Space or Return toggles | Name, checkbox, state |
+| Switch | switch | On or off, disabled | Space or Return toggles | Name, switch, on or off |
+| Radio | radiogroup and radio | Selected, disabled | One Tab stop per group; arrow keys move and select | Name, radio button, position (n of m) |
+| SegmentedControl | Follows NSH: toggle buttons in a toolbar (UI SDK's radiogroup is not adopted) | Selected, disabled | Follows NSH: arrow keys only move focus, Space or Return selects (UI SDK's select-on-arrow is not adopted) | Name, toggle button, pressed |
+| Tabs | tablist and tab; the content area is tabpanel | Selected, disabled | One Tab stop per group; arrow keys, Home and End move and select | Name, tab, position (n of m) |
+| Slider | slider | Value, range, step, disabled | Arrow keys move one step, Page Up and Page Down a large step, Home and End to either end | Name, slider, current value; the new value when it changes |
+| TextField | textbox | Value, error, read-only, disabled | System editing keys; Return does not submit during IME composition | Name, text field, value, error description |
+| Select | Popup button; the popup is a listbox | Expanded, current value | Return, Space or Down opens; once open, type-ahead, optionally with a search field | Name, popup button, current value |
+| DateTimeField | Each segment is adjustable | The value of each segment | Left and Right move between segments, Up and Down change the value, digits can be typed directly | The name and value of each segment |
+| ListRow | button; the current item is announced as selected | Selected, disabled | Follows the containing list | Title, subtitle, state |
+| Progress | progressbar | Value, or indeterminate | Not focusable | Current value; announced once on completion |
+| Spinner | Status region | None | Not focusable | Announced once at start and once at end, never repeatedly |
+| Badge | Static text belonging to its row or control | None | Not focusable | Read together with its content; count changes are not announced separately |
+| Skeleton | Hidden from the screen reader | None | Not focusable | Not announced; the containing region is marked aria-busy, and the content is announced when it arrives |
+| Field | No role of its own | None | None | The description and error are attached to the control and announced with it |
+| Text, Icon, Separator, Surface | heading, image, separator, or none | None | Not focusable | Decorative icons are not announced; meaningful icons need a name |
+
+### Overlay roles and keys
+
+| Overlay | Role | Focus | Keys |
+| --- | --- | --- | --- |
+| Dialog | dialog or alertdialog, modal | Moves in and is trapped on open; returns to the trigger on close | Esc closes; Tab cycles inside |
+| Sheet | dialog, modal | Same as Dialog | Same as Dialog; under touch sizing it can be dragged down to dismiss, but it must also have a close button |
+| Popover | dialog, non-modal | Stays where it was on open; moves in, without a trap, only when the popover is used as a small dialog | Esc closes and focus returns to the trigger |
+| Menu | menu; items are menuitem, checkable items are menuitemcheckbox or menuitemradio | Moves to the first item on open | Up and Down move, Enter activates, Esc closes, Right enters a submenu and Left leaves it, type-ahead |
+| Tooltip | tooltip | Never takes focus | Also appears when the trigger receives keyboard focus; Esc hides it |
+| Toast | status; alert for errors | Never takes focus | Action buttons must be reachable by keyboard; how is left to the future Overlays section |
+
+### Platform key exceptions
+
+- **macOS:** NSH makes a focused button respond to both Return and Space, unlike system buttons, which respond only to
+  Space; ui follows NSH. The window's default button and Esc to cancel are handled by Dialog. When the system's Full
+  Keyboard Access is off, Tab moves only between text fields and lists; ui follows this setting.
+- **Windows:** Enter and Space both activate a button; F6 jumps between panes.
+- **iOS and Android:** the system handles navigation with an external keyboard; ui only guarantees correct roles, focus
+  order and grouping.
+- **All platforms:** Esc closes only the topmost layer at a time; Return does not submit during IME composition; Tab
+  stops only once in a roving-focus group; Cmd and Ctrl map to each other per platform.
+
+### Announcements
+
+- **Polite announcements:** save completed, the result count after filtering, Progress completion, ordinary Toasts.
+- **Assertive announcements:** error Toasts, failed submission. An assertive announcement interrupts whatever the screen
+  reader is saying, so it is used only for things that need immediate attention.
+- **Form errors:** a field's error appears on blur or after submit, is attached to the field and is announced with it,
+  not separately. When a submission fails, announce once how many places need fixing and move focus to the first one.
+- **No repeats:** the same event is announced at most once per second.
+- **Announcement text is localized:** it goes through the localized string table, like all interface text.
+
+### Platform mapping and acceptance
+
+NSH writes accessibility information with APG role names and states, then translates it into Accessibility on iOS and
+macOS, AccessibilityNodeInfo on Android, UI Automation on Windows and AT-SPI on Linux. ui is responsible only for
+choosing the right role and reporting the right states. Every atom and overlay has native accessibility tests in the
+gallery that check the roles, states and keys each platform reports; any cell that differs from what is expected is
+recorded in the tests and reported to NSH, not patched per platform inside the component.
+
+## Kit acceptance cases
+
+These six cases are not atoms or overlays; they live in the kit module of this repository, above ui. App X Shell apps do
+not write such components themselves; a missing one is added to the kit module. nsh/base already has unstyled versions
+of five of them (DataTable, Editor, Calendar, Plot, DiffView). The kit components wrap these, take their looks only from
+ui's tokens, and use ui's atoms and overlays for the buttons, menus and inputs inside them; only the message component
+is built from NSH List and ui's atoms. Anything found missing while building them is added to ui or the kit module, or
+requested from NSH, and this table is updated to match.
+
+| Case | nsh/base component wrapped | ui atoms and overlays used | Tokens | Degradation when something cannot be done |
+| --- | --- | --- | --- | --- |
+| Data table | DataTable; Table for simple tables | Checkbox, TextField (inline editing), Menu (column menu), Text | `layer.content` | Under touch sizing, column widths cannot be dragged; they are adjusted from the column menu instead |
+| Editor | Editor; RichEditor for rich text | Popover (completion), Menu, Text | Code highlight color group | Large files highlight only the visible part |
+| Calendar | Calendar; DatePicker for picking a date | Button, SegmentedControl (month and week switch), Popover | Accent color, `bg.inset` | Under platform themes, may be replaced with the system date picker |
+| Message | No existing piece: NSH List (reversed, variable row height) plus Input | TextField, Menu (long press), Toast, Surface | `layer.content` | None |
+| Chart | Plot | Text, Surface, Tooltip | The 5 chart colors | For screen readers, a data table replaces the graphic |
+| Diff view | DiffView | Text (monospace), Separator | The added and removed colors in the extended color groups | Very long lines wrap; no synchronized horizontal scrolling |
+
+**How acceptance works:** the gallery has a minimal implementation of each case that imports only from ui's public
+entry. CI checks that it references no internal ui path. The tiers are sufficient only when each case runs on every
+target platform and works with the keyboard and the screen reader.
+
+## Where shadcn-nsh components go
+
+shadcn-nsh's packages/ui has more than 80 components. By the criteria above they sort into the following groups.
+
+| Destination | Components |
+| --- | --- |
+| Atom (kept, some renamed) | button, input → TextField, checkbox, radio-group → Radio, switch, slider, segmented-control, select, time-field → DateTimeField, field and label → Field, item → ListRow, separator, progress, spinner, badge, skeleton; toggle → Toggle; tabs → Tabs; link → Link |
+| Overlay | popover, menu, context-menu merged into Menu, tooltip, toast, dialog, alert-dialog merged into Dialog, sheet; hover-card becomes Popover's open-on-hover mode |
+| System variant (capability package) | system-switch, system-segmented-control, system-date-time-picker |
+| Handed to nsh/base, not kept in ui | pressable, collapsible, lib/collection, lib/selection, lib/disclosure, lib/reorder, lib/popup and lib/list-popup are replaced by nsh/base and NSH primitives; lib/field-state merges into Field. listbox is not admitted: a single-select current item uses ListRow with NSH List; a multi-select list is first requested from NSH for nsh/base and, if that cannot wait, written inside a kit component |
+| Recipe (not admitted, kept in the gallery) | accordion, alert, avatar, breadcrumb, button-group, card, empty, input-group, kbd, password-input, file-input, pagination, rating, stat, status, title-bar |
+| Added to ui later when needed (wrapping the nsh/base component of the same name) | toolbar, number-input, combobox, command |
+| Kit component (moved to the kit module) | calendar, date-picker, data-table, table, tree, editor, rich-editor, code-block, terminal, diff-view, plot, message, message-scroller, bubble, attachment, color-picker, emoji-picker, image-viewer, carousel, otp-input, trace, text-view |
+| Handed to NSH primitives; styled shells go to the kit module when needed | nav-stack, split-view, resizable, dock-area, collapsing-header, menubar, scrollbar; layout uses View with class names, and there are no layout components such as Stack or Grid |
+
+Three components are not placed yet; see [Open questions](#open-questions).
+
+The per-family look functions in lib/ (look, surface, outline-look, field-look, progress-look, table-look, calendar-look
+and the like) are kept as the starting point of the shared look files: reading slots becomes reading tokens and style
+switches, and the terminal branches inside them are removed. The terminal branches are split out and written as a
+separate set of looks for the terminal style.
+
+## Settled boundaries
+
+- **Menu and Tooltip are overlays.** Every component is judged by whether it opens a new layer, so there are 6 overlays.
+- **Tabs is in v0.** It wraps nsh/base Tabs and only switches content within a page. The phone's bottom tab bar is
+  navigation and belongs to the NSH navigation stack.
+- **Date and time are split.** The atom is only the segmented-entry DateTimeField: time wraps TimeField, date wraps the
+  input part of DatePicker. The full month calendar is a kit component wrapping nsh/base Calendar. Under platform themes
+  the system date picker is used.
+- **Combobox and Command are not in v0.** They are never composed from an input plus a popup list; when needed, they are
+  added to ui wrapping the nsh/base components of the same name.
+- **Recipes live in the gallery.** As with shadcn, apps copy the source in and adapt it; recipes are not exported from
+  ui and carry no interface stability promise.
+- **The behavior tier is nsh/base.** nsh/base already handles press, state, focus, keys and screen reader information
+  for every component, and NSH's design guides require ui to wrap it without redoing behavior. ui writes no behavior
+  package of its own and requests missing behavior from NSH first. There are still five tiers; the behavior tier is
+  provided by NSH.
+- **SegmentedControl follows NSH.** It is built on ToggleGroup: the screen reader announces toggle buttons in a toolbar,
+  arrow keys only move focus, and Space selects. It does not become UI SDK's radio group, because that would mean
+  rewriting behavior in ui.
+- **Kit components wrap existing nsh/base components and live in the kit module.** The data table, editor, calendar,
+  chart and diff view wrap nsh/base's unstyled versions; only the message component is built from atoms. They test
+  whether the theme tokens and atoms are sufficient, not whether behavior can be built from scratch. The kit module sits
+  above ui in this repository and uses only ui's public entry. When an app lacks a behavior or needs to extend a
+  component, it does not write its own; the work goes into this repository.
+- **Badge and Skeleton are atoms**, following the core components in NSH's design guides.
+- **Listbox and layout components are not in ui.** nsh/base has no standalone listbox, and its keys and selection are
+  behavior, which ui does not write; a multi-select list is first requested from NSH and, if that cannot wait, written
+  inside a kit component. Layout uses View with class names, and navigation and split panes use NSH's NavStack,
+  SplitView, Resizable, Dock, Scroll and TitleBar. Styled shells such as a sidebar, a divider or a title bar go into the
+  kit module when an app needs them.
+- **Link is an atom.** It wraps nsh/base Link, adds only looks, and is announced as a link. It stays separate from
+  Button: Link goes somewhere (a web page, another app, a screen within the app), Button performs an action.
+- **The atom count is 22.**
+
+## Open questions
+
+- DateTimeField's date half: whether it wraps the input part of nsh/base DatePicker is still to be verified.
+- swipe-actions and refresh-indicator: their placement waits for the future Touch and gestures section.
+- marker: its placement waits until its purpose in shadcn-nsh is clear.
