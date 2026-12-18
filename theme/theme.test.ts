@@ -53,6 +53,16 @@ describe("resolution", () => {
     expect(r.cssVars.light["primary-foreground"]).toBe("oklch(0 0 0)");
     expect(r.adjustments.length).toBeGreaterThan(0);
   });
+  test("white stays on Apple's system blue (decision 0007)", () => {
+    const r = resolveTheme(APPLE, { builtins: BUILT_INS, systemAccent: "#007AFF" });
+    expect(r.cssVars.light["primary-foreground"]).toBe("oklch(1 0 0)");
+    expect(r.adjustments).toEqual([]);
+  });
+  test("paper stays on DSH Shell's product color (decision 0007)", () => {
+    const accent = { light: "oklch(0.5915 0.2202 269.602)", dark: "oklch(0.6938 0.1604 272.175)" };
+    const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS, accent });
+    expect(r.cssVars.light["primary-foreground"]).toBe(SHELL_UI.cssVars.light?.["primary-foreground"]);
+  });
   test("touch sizing raises control heights and the hit target", () => {
     const r = resolveTheme(APPLE, { builtins: BUILT_INS, touch: true });
     expect(r.cssVars.theme["control-md"]).toBe("44px");
