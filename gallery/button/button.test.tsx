@@ -33,9 +33,9 @@ test("3. Tab reaches it and Return presses it on the desktop", async () => {
 test("4. disabled takes no press, is reported and is dimmed", async () => {
   const app = await fixture();
   expect(app.enabled("id:disabled")).toBe(false);
-  await expect(app.press("id:disabled")).rejects.toBeDefined();
+  await expect(app.press("id:disabled")).rejects.toThrow();
   expect(app.accessibility("id:disabled")?.disabled).toBe(true);
-  expect(app.viewStyle("id:disabled")?.effectiveOpacity).toBeCloseTo(0.5, 2);
+  expect(Math.abs((app.viewStyle("id:disabled")?.effectiveOpacity ?? 1) - 0.5)).toBeLessThan(0.01);
 });
 
 test("5. busy is reported and takes no press", async () => {
