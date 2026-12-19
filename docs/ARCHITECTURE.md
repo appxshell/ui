@@ -64,7 +64,7 @@ flowchart LR
 ```
 nsh.json                    package name, version, NSH versions, export table
 package.json                bun scripts: check, fix, test; engines.nsh pins the NSH CLI CI installs
-theme/                      theme module: format, resolution, import checks, built-in themes (pure, no NSH import)
+theme/                      theme module: format, resolution, import checks, glass path, built-in themes (pure)
   themes/<id>.theme.json    built-in themes (ink as the base, then Shell UI and apple, then material and winui)
   themes/<id>.ts            the export entry of each built-in theme users may choose
   app-theme.json            generated: Ink resolved to plain cssVars, for an app's nsh.json "theme"

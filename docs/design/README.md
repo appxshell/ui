@@ -85,7 +85,8 @@ or the Material 3 theme on a desktop, as in shadcn-nsh:
   sizing is never smaller than pointer sizing, and hit targets are at least 44.
 - **Material follows the platform.** System materials (Apple's glass, Windows' Mica and so on) are used only on their
   own platform. When a theme runs on another platform, a drawn blur of the same color imitates them (only on Web, iOS
-  before 26 and macOS 14 to 15); elsewhere a solid fill is drawn.
+  before 26 and macOS 14 to 15); elsewhere a solid fill is drawn. Shell UI is the exception: its glass is one material
+  that ui carries to every platform (decision 0008).
 - **The theme handles only looks.** Color, corner radius, shadow and motion curves are set by the theme and are the
   same on every device.
 
@@ -181,6 +182,9 @@ the platform.
 - **System glass is used wherever the platform offers it:** on every layer that
   [Layers and materials](tokens-and-themes.md#layers-and-materials) gives a system material (bars, sheets, popovers and
   menus), on iOS 26, macOS 26 and Android 13 and later.
+- **Shell UI carries one glass everywhere:** its bars, sheets, popovers and menus take ui's glass, which NSH's
+  `glassEffect` draws where it can and ui's glass shader draws on every other platform, Linux and Windows included;
+  a blur or a solid fill only where neither can (decision 0008).
 - **Material is drawn once:** a material nested inside a material is opaque; there is no second layer of blur.
 - **Legibility is checked against the solid fill:** text reaches 4.5:1 against the layer's solid fill. Text on system
   materials uses the platform's own label colors; the fill is not thickened automatically at runtime.

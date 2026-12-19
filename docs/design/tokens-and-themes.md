@@ -111,6 +111,7 @@ derived value follows automatically when not.
 | `popover`                                                               | Menus, Popover, dropdown lists                                                                                       | Required                                                   |
 | `muted`                                                                 | Recessed surfaces: text field fill, tracks, code blocks                                                              | Required                                                   |
 | `chrome`                                                                | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                              |
+| `glass-tint`                                                            | What glass lays over the blurred backdrop, translucent (decision 0008)                                               | `var(--background)` at 72% light, 84% dark                 |
 | `scrim`                                                                 | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                       |
 | `foreground`                                                            | Body text, headings, icons                                                                                           | Required                                                   |
 | `muted-foreground`                                                      | Secondary text, placeholders, descriptions                                                                           | Required                                                   |
@@ -242,13 +243,24 @@ Each layer has two tokens, both optional:
 NSH cssVars cannot hold shadows and materials, so they go in the theme file's `ui.layers.<layer>`:
 
 - `shadow`: the shadow value. Only modal and float have one; the other three layers never have a shadow.
-- `material`: whether the layer wants a system material, `none` or `system`. Which material and how thick is fixed by ui
+- `material`: what the layer is drawn with: `none` (solid), `system` (the platform's own material) or `glass` (ui's
+  one glass, the same on every platform, decision 0008). Which material and how it is drawn on a device is fixed by ui
   per platform and layer; a theme cannot change it.
 
 #### Rules
 
-- Material takes the first of three steps that works: first the layer's system material; if that is unavailable, a
+- `system` takes the first of three steps that works: first the layer's system material; if that is unavailable, a
   drawn imitation, only on Web, iOS before 26 and macOS 14 to 15; otherwise a solid background.
+- `glass` takes the first of four steps that works, so the layer looks the same everywhere: NSH's `glassEffect` where
+  NSH draws it (iOS 26, macOS 26 and Android 13 and later; NSH's Android glass is its own shader with the same look);
+  otherwise ui's glass shader, a `<Shader>` reading `sample_backdrop`, which NSH runs on iOS, Android, macOS, Windows,
+  Linux and the Web; otherwise a `backdropFilter` blur where the platform draws one (the Web, Windows, Apple systems,
+  Android 12); otherwise a solid background (Linux without a GPU, the terminal). Both glasses take `glass-tint`: the
+  native one as `glassTintColor`, the shader as the layer it lays over the blurred backdrop.
+- Glass on a layer in a window of its own reads only that window: a popover beyond its window on Windows takes the
+  system blur (`windows={{ backdrop }}`), and on other platforms where the shader reads nothing behind it, the solid
+  background. The shader pictures the backdrop each frame it changes, and on Windows, Linux and Android each glass view
+  takes its own picture, so glass stays on bars and overlays, never on controls in a list.
 - Drawn blur is fixed per platform, and the theme does not choose its thickness: Web and macOS 14 to 15 use the layer's
   solid background at 80% opacity, 24-point blur and 1.4× saturation; iOS before 26 uses about 90% opacity and 20-point
   blur.
@@ -264,7 +276,10 @@ NSH cssVars cannot hold shadows and materials, so they go in the theme file's `u
 - Legibility is computed on import: text first passes against the `layer-*-bg` solid color; then the drawn translucent
   background (at each platform's opacity above) is laid over `background` and over `foreground` and checked once each.
   If it fails, the layer's opacity is raised to just pass and written into the resolved result. Text on a system
-  material uses the platform's own label colors. Nothing thickens the material or adds an underlay at runtime.
+  material uses the platform's own label colors. Text on glass is checked the same way with `glass-tint` laid over
+  `background` and over `foreground`; step 5 thickens the tint just enough when it falls short. Nothing else thickens
+  the material or adds an underlay at runtime.
+- High contrast draws glass solid. NSH reports no Reduce Transparency setting, so Increase Contrast is the one switch.
 - In dark appearance, elevation comes mainly from background color: each layer up is 0.03 lighter in OKLCH, and shadows
   weaken automatically; if the theme writes `bg`, the theme's value is used. In light appearance, elevation comes from
   edge lines and shadows.
@@ -483,14 +498,16 @@ changes, only step 2 onward is redone, with no restart and no loss of component 
 5. **Guarantee legibility:** the system accent color is known only at runtime and cannot be checked on import. So this
    step recomputes the contrast of `primary-foreground` on `primary`, and below 3:1 switches to whichever of black or
    white has higher contrast; if `primary-ink` is below 3:1 against the background, it is moved along OKLCH L until it
-   just passes. Text on a material is checked against that layer's solid background, see "Layers and materials".
+   just passes. Text on a material is checked against that layer's solid background, and text on glass against
+   `glass-tint` over `background` and over `foreground`, see "Layers and materials".
 6. **Hand to NSH:** the result is set as the app theme with `setTheme`. A theme override from the host app cascades on
    top by NSH's rules, and tokens derived from other colors with `var()` follow the host's values. `setTheme` rejects
    the whole theme if it meets a value it cannot read, so ui has already removed everything that is not CSS before this
    step.
 7. **Decide system controls and materials:** when the current theme is this platform's platform theme and the app has
    the system control package installed, system controls are enabled; otherwise ui draws its own. Materials are chosen
-   by the three steps in "Layers and materials". This step is redone when the theme changes.
+   by the steps in "Layers and materials", glass from NSH's `platform` and `shadersAvailable()`. This step is redone
+   when the theme changes.
 
 In the app's `nsh.json`, `"theme"` points to a plain cssVars file generated from Ink, which NSH uses at build time to
 check class names; at runtime, ui's resolved result is what counts.
@@ -568,7 +585,7 @@ durations and usage. Feeling right to use comes before copying platform specs li
 | WinUI                                 | `winui`    | Windows                    | System accent color                                                                | Control 4, container and modal 8                                                                                                                                                                 | Mica for the window background; overlays use a solid color at about 96% opacity                                                                                                      |
 | Material                              | `material` | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Control 4, modal 28; Material curve and spring parameters                                                                                                                                        | No material; layers are told apart by background color                                                                                                                               |
 | Ink (base only)                       | `ink`      | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 14                                                                                                                                                   | No material; all solid                                                                                                                                                               |
-| Shell UI (`app.xshell.theme.shellui`) | `ink`      | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | Wants system material wherever the platform offers it; solid on Linux                                                                                                                |
+| Shell UI (`app.xshell.theme.shellui`) | `ink`      | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | One glass on bars, modals and overlays everywhere: system glass where NSH draws it, ui's glass shader elsewhere (decision 0008)                                                      |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme or style meets the same completeness
 bar and is registered in this table.
@@ -585,8 +602,8 @@ bar and is registered in this table.
 - **Motion follows NSH:** durations 120 / 180 / 240 / 360 / 500 ms; overlays and Dialog use curves with a 0.97 scale,
   growing from the trigger; springs only for dragging, flinging, Sheets and drawers, and the bouncy spring only for
   small confirmations.
-- **Drawn blur is only for Web, iOS before 26 and macOS 14 to 15.** Linux is fully opaque; Windows overlays are about
-  96% opaque.
+- **Drawn blur for system materials is only for Web, iOS before 26 and macOS 14 to 15.** Under `system`, Linux is fully
+  opaque and Windows overlays are about 96% opaque. Glass has its own steps.
 - **Density is per region.** The default is the middle setting; regions such as toolbars, menus and tables use compact
   locally.
 - **Component overrides are one fixed list.** Each item defaults to a role token, and a theme may set it.
@@ -606,3 +623,6 @@ bar and is registered in this table.
   same completeness and contrast bar as every built-in theme. Ink is only its base.
 - **System material wherever the platform offers it.** Themes that want material get it on every layer the table above
   allows, not only on bars.
+- **Shell UI's bars, modals and overlays are one glass on every platform** (decision 0008): the system's glass where NSH
+  draws it, ui's glass shader elsewhere, a blur or solid only where neither draws. Platform themes keep following the
+  system.
