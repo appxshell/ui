@@ -4,7 +4,7 @@
 
 import type { CssVars, Modes, Motion, UiSection } from "./format";
 
-const derivedColors = (subtle: string) => ({
+const derivedColors = (subtle: string, glass: string) => ({
   chrome: "var(--card)",
   "card-foreground": "var(--foreground)",
   "popover-foreground": "var(--foreground)",
@@ -32,6 +32,8 @@ const derivedColors = (subtle: string) => ({
   "layer-chrome-border": "var(--line)",
   "layer-modal-border": "var(--border)",
   "layer-float-border": "var(--border)",
+  // What glass lays over the blurred backdrop; step 5 thickens it until text reads (decision 0008).
+  "glass-tint": `color-mix(in oklch, var(--background) ${glass}, transparent)`,
   "terminal-bg": "var(--background)",
   "terminal-fg": "var(--foreground)",
   "terminal-cursor": "var(--primary-ink)",
@@ -92,8 +94,8 @@ export const BASE_CSS_VARS: CssVars = {
     "duration-slow": 360,
     "duration-slower": 500,
   },
-  light: derivedColors("12%"),
-  dark: derivedColors("20%"),
+  light: derivedColors("12%", "72%"),
+  dark: derivedColors("20%", "84%"),
 };
 
 /** Touch sizing and compact density, shared by every theme. */

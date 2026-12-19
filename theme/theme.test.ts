@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
 import { APPLE, BUILT_INS, INK, SHELL_UI } from "./builtins";
-import { contrast, parseColor } from "./color";
+import { contrast, over, parseColor } from "./color";
 import type { ThemeFile } from "./format";
-import { resolveTheme } from "./resolve";
+import { glassPath } from "./material";
+import { evaluateColors, resolveTheme } from "./resolve";
 import { validateTheme } from "./validate";
 
 const color = (v: string) => parseColor(v)!;
@@ -79,6 +80,78 @@ describe("resolution", () => {
   });
 });
 
+describe("glass (decision 0008)", () => {
+  test("Shell UI puts one glass on bars, modals and overlays", () => {
+    const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
+    expect([r.layers.chrome.material, r.layers.modal.material, r.layers.float.material]).toEqual([
+      "glass",
+      "glass",
+      "glass",
+    ]);
+    expect([r.layers.base.material, r.layers.content.material]).toEqual(["none", "none"]);
+  });
+  test("Apple keeps the system's own materials", () => {
+    const r = resolveTheme(APPLE, { builtins: BUILT_INS });
+    expect(r.layers.chrome.material).toBe("system");
+  });
+  test("high contrast turns glass solid", () => {
+    const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh: true });
+    expect(r.layers.float.material).toBe("none");
+  });
+  for (const appearance of ["light", "dark"] as const) {
+    test(`${appearance}: text on Shell UI's glass reads over the background and over the foreground`, () => {
+      const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
+      const colors = evaluateColors(r.cssVars.theme, r.cssVars[appearance]);
+      const tint = colors.get("glass-tint")!;
+      const fg = colors.get("foreground")!;
+      expect(tint.a).toBeLessThan(1);
+      for (const behind of [colors.get("background")!, fg]) {
+        expect(contrast(fg, over(tint, behind))).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
+  test("a glass tint too clear for text is made just thick enough", () => {
+    const clear: ThemeFile = {
+      ui: { id: "dev.example.clear", name: "Clear", version: "1.0.0", spec: 1, kind: "user", extends: SHELL_UI.ui.id },
+      cssVars: { light: { "glass-tint": "color-mix(in oklch, var(--background) 10%, transparent)" } },
+    };
+    const r = resolveTheme(clear, { builtins: BUILT_INS });
+    const colors = evaluateColors(r.cssVars.theme, r.cssVars.light);
+    const tint = colors.get("glass-tint")!;
+    const fg = colors.get("foreground")!;
+    expect(contrast(fg, over(tint, fg))).toBeGreaterThanOrEqual(4.5);
+    expect(tint.a).toBeLessThan(0.9);
+    expect(r.adjustments.some((a) => a.includes("glass-tint"))).toBe(true);
+  });
+});
+
+describe("how glass is drawn (decision 0008)", () => {
+  const path = (os: string, version: string, more: Partial<Parameters<typeof glassPath>[0]> = {}) =>
+    glassPath({ os, version, idiom: "desktop", shaders: true, ...more });
+
+  test("the system draws it on iOS 26, macOS 26 and Android 13 and later", () => {
+    expect([path("ios", "26.0"), path("macos", "26.1"), path("android", "33")]).toEqual(["native", "native", "native"]);
+  });
+  test("ui's shader draws it everywhere else", () => {
+    expect([path("windows", "10.0"), path("linux", "6.12"), path("web", "0.0")]).toEqual([
+      "shader",
+      "shader",
+      "shader",
+    ]);
+    expect([path("macos", "15.4"), path("ios", "18.2"), path("android", "31")]).toEqual(["shader", "shader", "shader"]);
+  });
+  test("without shaders it is a blur where the platform draws one, otherwise solid", () => {
+    expect(path("web", "0.0", { shaders: false })).toBe("blur");
+    expect(path("windows", "10.0", { shaders: false })).toBe("blur");
+    expect(path("linux", "6.12", { shaders: false })).toBe("solid");
+    expect(path("android", "30", { shaders: false })).toBe("solid");
+  });
+  test("terminals and high contrast are solid", () => {
+    expect(path("linux", "6.12", { idiom: "terminal" })).toBe("solid");
+    expect(path("macos", "26.1", { contrastHigh: true })).toBe("solid");
+  });
+});
+
 describe("import checks", () => {
   const user = (cssVars: ThemeFile["cssVars"], ui: Partial<ThemeFile["ui"]> = {}): string =>
     JSON.stringify({ ui: { id: "dev.example.t", name: "T", version: "1.0.0", spec: 1, kind: "user", ...ui }, cssVars });
@@ -116,6 +189,15 @@ describe("import checks", () => {
       builtins: BUILT_INS,
     });
     expect(r.errors.some((e) => e.message.includes("shared"))).toBe(true);
+  });
+  test("an unknown material is refused", () => {
+    const r = validateTheme(
+      user({}, { extends: SHELL_UI.ui.id, layers: { chrome: { material: "frosted" as "glass" } } }),
+      {
+        builtins: BUILT_INS,
+      },
+    );
+    expect(r.errors.some((e) => e.message.includes("frosted"))).toBe(true);
   });
   test("a user theme can extend only a built-in theme", () => {
     const r = validateTheme(user({}, { extends: "dev.example.other" }), { builtins: BUILT_INS });

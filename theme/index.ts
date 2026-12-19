@@ -10,6 +10,8 @@ export {
   LAYERS,
   type Layer,
   type LayerSettings,
+  type Material,
+  MATERIALS,
   type Motion,
   REQUIRED_COLORS,
   SPEC_VERSION,
@@ -17,5 +19,6 @@ export {
   type ThemeFile,
   type UiSection,
 } from "./format";
+export { type GlassHost, type GlassPath, glassPath } from "./material";
 export { type Accent, type Appearance, type ResolvedTheme, type ResolveOptions, resolveTheme } from "./resolve";
 export { type Finding, knownToken, type ValidationResult, validateTheme } from "./validate";

@@ -17,7 +17,8 @@ platform. Platform themes stay the default on macOS, iOS, Windows and Android.
 
 Under Shell UI each shell's product color is the accent, it pairs with the `ink` style, and its radii and
 spacing come from the brand tokens. Ink becomes only the base it builds on and is not offered to users. It is built in
-M0 in place of a plain Ink theme.
+M0 in place of a plain Ink theme. Its material is ui's one glass on every platform, decision 0008, in place of the
+system material with solid on Linux.
 
 ## Why
 

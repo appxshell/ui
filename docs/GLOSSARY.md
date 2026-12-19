@@ -103,7 +103,12 @@ the layer decides background, border, shadow and material.
 _Avoid_: tier, z-index, elevation level
 
 **Material**:
-How a layer's background is drawn: a system material, a drawn blur, or a solid fill.
+How a layer's background is drawn: a system material, glass, a drawn blur, or a solid fill.
+
+**Glass**:
+ui's one glass material, the same on every platform: NSH's `glassEffect` where NSH draws it, ui's glass shader
+elsewhere. Shell UI uses it on bars, modals and overlays (decision 0008).
+_Avoid_: system glass (that is Apple's), frosted layer
 
 **Sizing**:
 The set of control sizes chosen by input: pointer sizing for mouse and trackpad, touch sizing for touch.
