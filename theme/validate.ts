@@ -6,6 +6,7 @@ import { BASE_CSS_VARS, BASE_MODES, SIZE_FLOORS } from "./base";
 import { contrast, cssFunction, parseColor } from "./color";
 import {
   COMPONENT_OVERRIDES,
+  MATERIALS,
   CONTRAST_MIN,
   CONTRAST_PAIRS,
   type CssVarSection,
@@ -115,6 +116,15 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
   }
   if (file.ui.kind === "platform" && !file.ui.platform) {
     errors.push({ check: "format", message: "ui.platform is required for a platform theme" });
+  }
+  for (const [layer, settings] of Object.entries(file.ui.layers ?? {})) {
+    const material = settings?.material;
+    if (material !== undefined && !(MATERIALS as readonly string[]).includes(material)) {
+      errors.push({
+        check: "format",
+        message: `ui.layers.${layer}.material: ${JSON.stringify(material)} is not one of ${MATERIALS.join(", ")}`,
+      });
+    }
   }
   for (const [where, section] of sections(file)) {
     for (const [name, value] of Object.entries(section ?? {})) {

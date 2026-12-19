@@ -14,9 +14,16 @@ export type CssVars = { theme?: CssVarSection; light?: CssVarSection; dark?: Css
 export const LAYERS = ["base", "content", "chrome", "modal", "float"] as const;
 export type Layer = (typeof LAYERS)[number];
 
+/**
+ * What a layer is drawn with: `none` is solid, `system` the platform's own material, `glass` ui's one glass
+ * on every platform (decision 0008). Which material, and how glass is drawn on a device, is ui's.
+ */
+export const MATERIALS = ["none", "system", "glass"] as const;
+export type Material = (typeof MATERIALS)[number];
+
 export type LayerSettings = {
-  /** Whether the layer wants a system material. Which one and how thick is ui's, per platform. */
-  material?: "none" | "system";
+  /** What the layer is drawn with; see MATERIALS. */
+  material?: Material;
   /** A CSS box-shadow. Only modal and float take one. */
   shadow?: string;
 };

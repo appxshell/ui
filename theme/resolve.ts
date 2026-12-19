@@ -4,7 +4,7 @@
 // NSH's `setTheme`, and the checks call it outside an app.
 
 import { BASE_CSS_VARS, BASE_LAYERS, BASE_MODES, BASE_MOTION } from "./base";
-import { contrast, formatOklch, fromOklch, lightnessToContrast, parseColor, type Rgba, toOklch } from "./color";
+import { contrast, formatOklch, fromOklch, lightnessToContrast, over, parseColor, type Rgba, toOklch } from "./color";
 import {
   CONTRAST_MIN,
   type CssVarSection,
@@ -168,6 +168,7 @@ function guaranteeLegibility(
   section: CssVarSection,
   appearance: Appearance,
   adjustments: string[],
+  glass: boolean,
 ): CssVarSection {
   const colors = evaluateColors(theme, section);
   const out: CssVarSection = {};
@@ -189,6 +190,20 @@ function guaranteeLegibility(
     const moved = lightnessToContrast(ink, background, CONTRAST_MIN.large);
     out["primary-ink"] = formatOklch(toOklch(moved));
     adjustments.push(`${appearance}: primary-ink moved along lightness to reach 3:1 on background`);
+  }
+  // Text on glass reads whatever is behind it: checked over the background and over the foreground, the
+  // two ends of what a window shows, and the tint made just thick enough when it falls short (decision 0008).
+  const tint = colors.get("glass-tint");
+  const fg = colors.get("foreground");
+  if (glass && background && tint && fg) {
+    const reads = (a: number) =>
+      [background, fg].every((behind) => contrast(fg, over({ ...tint, a }, behind)) >= CONTRAST_MIN.body);
+    if (!reads(tint.a)) {
+      let a = tint.a;
+      while (a < 1 && !reads(a)) a = Math.min(1, Math.round((a + 0.01) * 100) / 100);
+      out["glass-tint"] = formatOklch(toOklch({ ...tint, a }));
+      adjustments.push(`${appearance}: glass-tint thickened from ${tint.a.toFixed(2)} to ${a.toFixed(2)} for text`);
+    }
   }
   return out;
 }
@@ -220,13 +235,15 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
 
   light = merge(light, deriveTerminal(theme, light, "light"));
   dark = merge(dark, deriveTerminal(theme, dark, "dark"));
-  light = merge(light, guaranteeLegibility(theme, light, "light", adjustments));
-  dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments));
-
   const layers = Object.fromEntries(
     LAYERS.map((l) => [l, { material: "none", ...BASE_LAYERS[l], ...own.ui.layers?.[l] }]),
   ) as ResolvedTheme["layers"];
   for (const l of ["base", "content", "chrome"] as const) delete layers[l].shadow;
+  // High contrast draws every glass layer solid: NSH reports no Reduce Transparency, so this is the switch.
+  if (options.contrastHigh) for (const l of LAYERS) if (layers[l].material === "glass") layers[l].material = "none";
+  const glass = LAYERS.some((l) => layers[l].material === "glass");
+  light = merge(light, guaranteeLegibility(theme, light, "light", adjustments, glass));
+  dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments, glass));
 
   return {
     id: file.ui.id,
