@@ -26,7 +26,7 @@ ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验�
 ## 所在的位置
 
 - 各个壳（DSH Shell 等）建在 ui.xshell 之上。
-- [Link Shell](https://github.com/appxshell/link-shell) 负责设备之间的连接。
+- [link.xshell](https://github.com/appxshell/link) 负责设备之间的连接。ui.xshell 和 link.xshell 合起来是平台层。
 - NSH 提供原生窗口、更新、导航和系统能力。
 
 ## 许可

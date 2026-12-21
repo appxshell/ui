@@ -32,7 +32,8 @@ Written for contributors and agents, in English:
 ## Where it sits
 
 - Shells (DSH Shell and others) are built on top of ui.xshell.
-- [Link Shell](https://github.com/appxshell/link-shell) handles connections between devices.
+- [link.xshell](https://github.com/appxshell/link) handles connections between devices. ui.xshell and link.xshell
+  together are the platform layer.
 - NSH provides native windows, updates, navigation and system features.
 
 ## License
