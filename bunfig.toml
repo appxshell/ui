@@ -1,12 +1,15 @@
-# Format, lint and type check for everything in the repository, run by `check` and `fix` in package.json.
+# The App X Shell settings for Bun, the same in every repository. The source is codebase-setup in appxshell/skills.
+
+# Scripts and the programs they start run on Bun, never on Node.
+[run]
+bun = true
 
 [fmt]
+printWidth = 120
 jsdoc = true
 sortImports = true
 sortPackageJson = true
 sortTailwindcss = true
-printWidth = 120
-ignorePatterns = ["theme/app-theme.json"]
 
 [lint]
 typeAware = true
@@ -33,16 +36,18 @@ perf = "error"
 "import/no-duplicates" = "error"
 "unicorn/prefer-node-protocol" = "error"
 "unicorn/prefer-string-replace-all" = "error"
-# Too strict here: casts mark where parsed JSON gets its type, and small helpers stay next to their only use.
+# Casts mark where parsed JSON gets its type, and small helpers stay next to their only use.
 "@typescript-eslint/no-unsafe-type-assertion" = "off"
 "unicorn/consistent-function-scoping" = "off"
 # The type checker already reports a switch that misses a case.
 "@typescript-eslint/consistent-return" = "off"
 "promise/always-return" = "off"
+# A new object per render costs little in pages that render once.
+"react-perf/*" = "off"
 
-# NSH types a test's body as `() => void` but awaits it, so an async body is right.
+# Test runners await an async body even where its type is `() => void`, as NSH's is.
 [[lint.overrides]]
-files = ["gallery/**/*.test.tsx"]
+files = ["**/*.test.{ts,tsx}"]
 
 [lint.overrides.rules]
 "@typescript-eslint/no-misused-promises" = "off"
