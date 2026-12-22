@@ -1,0 +1,204 @@
+# Shell UI and the App X Shell Visual Language
+
+Shell UI (`app.xshell.theme.shellui`) is the visual expression of the **App X Shell** brand across every surface the
+organization ships: native apps built on `ui.xshell` (DSH Shell, Link Shell, and future shells), the `xshell.app`
+websites and documentation, and shared brand assets.
+
+Where platform themes (Apple, WinUI, Material) disappear into the host operating system, Shell UI gives the entire
+App X Shell family one unmistakable identity without sacrificing native interaction or accessibility.
+
+## 1. Brand temperament: Ink on Paper · Optical Glass · Product Seal
+
+Three ideas hold the whole visual language together across apps, sites and tooling:
+
+1. **Ink on Paper (warm neutral paper & ink, never harsh).**
+   - The neutral foundation is never sterile `#ffffff` on `#000000` nor flat zero-chroma gray; it carries a subtle
+     warm stone/paper hue (`h = 106` in OKLCH, low chroma `0.002–0.008`).
+   - In light appearance, the canvas is warm paper (`oklch(0.9735 0.0028 106)`), elevated content cards sit in crisp
+     white (`oklch(1 0 0)`), ink is deep charcoal (`oklch(0.215 0.004 106)`), and dividers are subtle warm hairlines
+     (`oklch(0.922 0.005 106)`).
+   - In dark appearance, the canvas anchors at deep ink (`oklch(0.155 0.002 106)`), elevated surfaces step upward in
+     perceptually uniform OKLCH lightness rather than relying on heavy drop shadows, and foreground text returns to warm
+     paper (`oklch(0.953 0.004 106)`).
+2. **Optical Glass (one calm translucent plane on every platform).**
+   - Structural chrome (`chrome`), modal sheets/dialogs (`modal`), and transient overlays (`float`) sit on a single
+     optical glass material (decision 0008).
+   - Unlike plain Gaussian blur, Shell UI's glass combines four parts: softened backdrop blur, a contrast-guaranteed
+     paper/ink `glass-tint`, a 1-point specular rim (`glass-rim`) catching the edge, and gentle shadow separation on
+     floating planes.
+   - Content cards (`content`) and the window canvas (`base`) stay opaque so reading, writing, terminal sessions and
+     diffs remain razor sharp.
+3. **One Product Seal (90% ink and paper, 10% solid product color).**
+   - Each shell carries exactly one solid product color from `brand/products.json` of `appxshell/xshell.app` (no
+     gradients, never two product colors in one view).
+   - Like a red seal stamped onto paper, the product color marks only what deserves immediate attention: the single
+     primary action, active selection indicator, keyboard focus ring, text caret, and on-state toggles.
+   - An app or site with no product color uses `ink` itself, keeping a calm editorial tool tone.
+   - Product colors are graphic accents: small text never reads directly in a raw product color unless `primary-ink`
+     passes legibility checks.
+
+## 2. Theme policy across the organization
+
+- **Library default (`ui.xshell`):** stays native by default (P0-1). Calling `applyTheme()` with no arguments picks the
+  platform theme on macOS, iOS, Windows and Android, and Shell UI on Linux, the Web and the terminal.
+- **App X Shell first-party shells (DSH Shell, Link Shell, …):** may choose Shell UI as their signature look on every
+  platform and pair it with a one-step appearance switch in settings (**Shell UI** ↔ **System native**), so users
+  experience the App X Shell family immediately while keeping full freedom to go native.
+- **Websites and docs (`*.xshell.app`):** share the exact same paper/ink neutrals, concentric radii, and per-product
+  seal color so moving from `xshell.app` to an installed desktop or mobile shell feels continuous.
+
+## 3. Color architecture and 5-layer elevation
+
+### Surface hierarchy
+
+| Layer     | Role                                  | Light appearance (value & cue)                         | Dark appearance (value & cue)                                             | Material in Shell UI |
+| --------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------- |
+| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                  | Deep ink `L=0.155`                                                        | `none` (solid)       |
+| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `glass`              |
+| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border             | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`)                | `none` (solid)       |
+| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `glass`              |
+| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`               | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `glass`              |
+
+### Dark neutral ramp & control elevation principle
+
+Dark themes must avoid tonal compression (where borders, muted tracks and hover fills collapse into the card surface)
+and **elevation inversion** (where reusing `card` as a thumb or gliding plate makes raised controls look darker than
+their sunken tracks).
+
+| Token               | Light (`h=106`) | Dark (`h=106`) | ΔL over `card` (Dark) | Role                                                    |
+| ------------------- | --------------- | -------------- | --------------------- | ------------------------------------------------------- |
+| `background`        | `0.9735`        | `0.155`        | `-0.050`              | Window canvas                                           |
+| `chrome`            | `0.958`         | `0.180`        | `-0.025`              | Bars, navigation rails                                  |
+| `card`              | `1.000`         | `0.205`        | `0.000`               | Primary content surface                                 |
+| `layer-modal-bg`    | `1.000`         | `0.238`        | `+0.033`              | Modal solid fallback                                    |
+| `popover` / `float` | `1.000`         | `0.258`        | `+0.053`              | Floating panels, popovers, menus                        |
+| `secondary`         | `0.961`         | `0.275`        | `+0.070`              | Secondary borderless button fill                        |
+| `muted`             | `0.946`         | `0.290`        | `+0.085`              | Recessed wells, disabled/read-only fills                |
+| `border` / `line`   | `0.922`         | `0.310`        | `+0.105`              | Structural borders & hairlines                          |
+| `accent`            | `0.944`         | `0.325`        | `+0.120`              | Hover & active neutral wash (`+0.050` over `secondary`) |
+| `input`             | `0.640`         | `0.460`        | `+0.255`              | Interactive field & choice borders                      |
+
+**Physical lighting rule for controls (both light and dark):** a raised knob or gliding selection plate is **always
+lighter** than its sunken track, never mapped blindly to `card`:
+
+- **Switch (off state):** declared via `controls.switch.trackOff` (`L=0.90` light / `L=0.32` dark) and `thumbOff`
+  (`L=1.00` light / `L=0.92` dark). Checked state switches cleanly to `primary` + `primary-foreground`.
+- **Slider:** declared via `controls.slider.thumbFill` (`L=1.00` light / `L=0.92` dark) and `thumbBorder` (`L=0.64`
+  light / `L=0.46` dark), keeping a solid bright knob against dark grooves.
+- **SegmentedControl & Tabs (Pill):** declared via `controls.faces.segmentedTrack` (recessed `L=0.160` in dark) and
+  `controls.faces.segmentedPlate` (lifted `L=0.305` in dark), ensuring active selection plates read as elevated pills in
+  both appearances.
+
+### Semantic status, terminal and syntax tuning
+
+Ink's generic status colors are tuned for zero-chroma neutral surfaces. Shell UI calibrates its own `destructive`,
+`info`, `success`, `warning`, 16 terminal ANSI colors, and code `syntax` tokens to sit harmoniously beside warm paper
+and cool indigo-ink while passing every contrast bar (4.5:1 body, 3:1 large/filled control labels, 7:1 high contrast):
+
+- **`destructive-foreground`** is always an explicit semantic token separate from `primary-foreground`, guaranteeing
+  legible labels on destructive buttons regardless of whether the shell's primary accent is light paper, dark ink, or a
+  vivid product color.
+- **`*-subtle`** backgrounds stay quiet (12% OKLCH mix in light, 20% in dark) so status badges, banners and approval
+  callouts never overpower the primary seal color.
+
+## 4. Optical Glass specification
+
+Shell UI's glass runs through four deterministic paths chosen once per host by `glassPath()` (decision 0008):
+
+1. **`native`** (iOS 26+, macOS 26+, Android 13+): NSH `glassEffect: "regular"` (or `"clear"`) tinted with `glass-tint`,
+   plus a subtle `glass-rim` edge where appropriate. Interactive press response (`"regular interactive"` / `"clear interactive"`)
+   activates on iOS 26+, **macOS 27+**, and Android 13+. Explicit `macos.backdrop` is never emitted on the `native` path so
+   AppKit does not override `glassEffect`.
+2. **`shader`** (in-window views on macOS 14–15, iOS < 26, Windows, Linux with GPU, Web with GPU): ui's WGSL optical glass
+   shader over `sample_backdrop(uv)`:
+   - 36-tap Golden-Angle Vogel disk Gaussian blur in points (`nsh.size`) with per-pixel Interleaved Gradient Noise
+     rotation (eliminating radial ghosting/ringing) and rounded-box SDF perimeter lens refraction.
+   - Appearance-aware saturation lift (`1.65×` light, `≤ 1.42×` dark) so paper and ink never turn muddy gray or neon.
+   - Straight-alpha composition of `glass-tint` (already contrast-checked by step 5 of theme resolution).
+   - 1-point directional specular rim (`glass-rim`), strongest along the top edge and softer along the remaining sides,
+     giving crisp optical thickness without heavy borders.
+3. **`blur`** (popups, or hosts without GPU shader that support backdrop blur):
+   - **iOS**: fixed `backdropFilter: "blur(30px)"` (30 pt = 100% `UIBlurEffect` intensity on NSH), with thickness driven
+     exclusively by `ios.backdropMaterial` (`ultraThin`, `regular`, `thick`, `chrome`).
+   - **macOS**: semantic `NSVisualEffectMaterial` (`menu`, `popover`, `toolTip`, `sheet`, `headerView`, `sidebar`, `titlebar`,
+     `hudWindow`); separate popup windows (`host: "popup"`) and window-chrome slots (`sidebar`, `titlebar`) use
+     `blending: "behindWindow", state: "active"`, while in-window panels use `withinWindow`.
+   - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts only (`host: "popup"`); in-window panels rely on
+     window-level Mica or the WGSL optical glass shader.
+   - All clarity tier parameters live in `theme/material.ts` (`GLASS_CLARITIES`) and may be tuned per theme via
+     `ui.controls.glassClarities`.
+4. **`solid`** (High Contrast, Reduce Transparency, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
+   `layer-<layer>-border`.
+
+**Nesting rule (material is drawn once):** any `Surface` rendered inside an active material (`glass` or `system`)—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
+
+**Surface ownership boundary:**
+
+- **Built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `Tooltip`, `Toast`)** own their `modal` / `float` material internally via the unified `resolveSurface()` pipeline; apps never wrap them in an extra `<Surface>`.
+- **Page regions** use `<Surface>` to declare their stacking plane (`base`, `content`, `chrome`, `float`) or recessed wells (`variant="inset"` within `content`, never adding a 6th `layer`).
+- **Interactive atoms (`Button`, `TextField`, `Switch`, `ListRow`, …)** sit on surfaces without wrapping themselves in `<Surface>`.
+
+## 5. Geometry, typography and density
+
+### Concentric radii
+
+Shell UI follows a strict concentric corner equation:
+
+```
+r_inner = max(0, r_outer - padding)
+```
+
+| Token              | Value | Typical pairing                                                |
+| ------------------ | ----- | -------------------------------------------------------------- |
+| `radius` / control | 6 pt  | Buttons, TextFields, ListRows, Badges inside a 10 pt container |
+| `radius-container` | 10 pt | Cards, Popovers, Menus, grouped list boxes (`inset = 4 pt`)    |
+| `radius-modal`     | 16 pt | Dialogs, Sheets (`padding = 12–16 pt` around inner controls)   |
+
+All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pills and circular indicators use
+`"circular"` (`rounded-full`).
+
+### Typography and CJK harmony
+
+- **Latin stack**: system UI sans (`-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`) and system monospace
+  (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`).
+- **CJK fallback table** (never overridden by user themes):
+  - macOS / iOS: `PingFang SC`, `Hiragino Sans GB`
+  - Windows: `Microsoft YaHei UI`, `Segoe UI`
+  - Android / Linux / Web: `Noto Sans CJK SC`, `Source Han Sans SC`, `sans-serif`
+- **Tabular numerals**: counters, latency readouts (`14 ms`), token counts, timestamps, and badge numbers use
+  `fontVariant: ["tabular-nums"]` (`tabular` prop on `Text` and default on numeric `Badge`) so live updates never jitter
+  horizontally.
+
+### Dual density
+
+- **Standard (default)**: comfortable reading, forms, conversation panes, settings (`control-md: 28 pt` pointer,
+  `44 pt` touch).
+- **Compact (regional, pointer only)**: toolbars, sidebars, menus, data tables (`control-md: 24 pt`,
+  `space-control-x: 4 pt`). Touch devices always stay Standard to honor the 44 pt hit-target floor.
+
+## 6. Interaction state matrix and precision motion
+
+Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing"):
+
+| State           | Visual treatment                                                                            | Accessibility               |
+| --------------- | ------------------------------------------------------------------------------------------- | --------------------------- |
+| Rest            | Semantic fill or transparent on quiet surface; crisp 1 pt edge where bordered               | Default role & name         |
+| Hover           | Subtle neutral shift (`accent`) or 90% primary; lighter shift when resting on glass         | —                           |
+| Active / Press  | Deepened fill + `scale(press-scale)` (`0.97`) behind `motion-safe:` over `duration-instant` | —                           |
+| Focus-visible   | 2 pt `ring` (`primary-ink`) with `ring-offset-2` (or underline under underline switch)      | Keyboard focus              |
+| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark); never loud solid blocks      | `selected: true`            |
+| Invalid         | `destructive` border + `destructive` focus ring                                             | `invalid: true` + described |
+| Read-only       | Recessed `muted` fill, transparent border, no focus ring                                    | `readonly`                  |
+| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                     | `disabled` / `busy`         |
+
+### Shell UI motion signature
+
+Shell UI's motion feels crisp and mechanical — like precision stationery and hardware detents rather than playful
+jelly:
+
+- `enter`: `cubic-bezier(0.23, 1, 0.32, 1)` (swift initial response, calm settle)
+- `exit`: `cubic-bezier(0.4, 0, 1, 1)` (clean departure, faster than enter)
+- `standard`: `cubic-bezier(0.23, 1, 0.32, 1)`
+- `press`: `cubic-bezier(0.22, 1, 0.36, 1)`
+- Springs (`smooth [494, 40]`, `snappy [578, 42]`, `bouncy [625, 37]`): reserved strictly for drag, fling, Sheet,
+  drawer, and tiny toggle confirmations. Under Reduce Motion, movement becomes a `duration-instant` fade.

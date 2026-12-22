@@ -1,0 +1,86 @@
+# Visual Foundations
+
+This page settles the visual foundation rules listed in the [Design overview](README.md): color usage, dark appearance
+and high contrast, typography and type scale, layout, spacing and density, concentric corners and borders, elevation
+and stacking, icons, and copy and numeric formatting.
+
+All concrete token names live in [Tokens and themes](tokens-and-themes.md); App X Shell's brand expression lives in
+[Shell UI](shell-ui.md).
+
+## 1. Color system and usage discipline
+
+- **Semantic roles only.** Component looks read semantic role tokens (`foreground`, `muted-foreground`, `primary`,
+  `primary-ink`, `destructive`, `info`, `success`, `warning`, `*-subtle`), never hue names or literal hex/OKLCH values.
+- **90 / 10 visual hierarchy.** At least 90% of a screen stays neutral (paper, ink, raised surface, hairline border).
+  Color is reserved for the primary action, current selection, focus ring, and genuine status signals.
+- **One accent per view.** Platform themes follow `--system-accent`. Under Shell UI, each shell uses its one solid
+  product color as `primary`; never mix two product colors in one screen.
+- **Contrast floors (enforced on import and at runtime).**
+  - Body text on its surface: **≥ 4.5:1** (normal), **≥ 7:1** (high contrast).
+  - Large text, icons, focus rings and filled-control labels (`primary-foreground` on `primary`, `destructive-foreground`
+    on `destructive`): **≥ 3:1** (decision 0007).
+  - Text on optical glass: **≥ 4.5:1** when `glass-tint` is composited over both `background` and `foreground`
+    (decision 0008).
+
+## 2. Typography and type scale
+
+Every theme shares the exact same 7-step size and line-height scale so switching themes never reflows layouts. Themes
+may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`), and tracking (`tracking-title`).
+
+| Role       | Pointer (pt / lh) | Touch (pt / lh) | Weight token        | Typical use                                  |
+| ---------- | ----------------- | --------------- | ------------------- | -------------------------------------------- |
+| `caption`  | 11 / 16           | 12 / 16         | 400 (or 500 badge)  | Badges, timestamps, metadata tags            |
+| `detail`   | 12 / 16           | 13 / 20         | 400                 | Subtitles, field descriptions, table details |
+| `body`     | 13 / 20           | 15 / 20         | 400                 | Paragraphs, list titles, inputs, messages    |
+| `label`    | 14 / 20           | 15 / 20         | `font-weight-label` | Buttons, form labels, menu items, tabs       |
+| `title`    | 16 / 24           | 16 / 24         | `font-weight-title` | Card headings, dialog titles, section titles |
+| `headline` | 20 / 28           | 22 / 28         | `font-weight-title` | Screen headers, page titles                  |
+| `display`  | 26 / 32           | 28 / 36         | `font-weight-title` | Empty states, hero readouts                  |
+
+### Rules
+
+- **CJK fallback table (fixed across themes):** macOS/iOS → `PingFang SC`, `Hiragino Sans GB`; Windows →
+  `Microsoft YaHei UI`; Android/Linux/Web → `Noto Sans CJK SC`, `Source Han Sans SC`.
+- **Monospace and tabular numbers:** code, hashes, peer IDs and terminal snippets use `font-mono`. Live metrics
+  (latency, counts, clocks, sizes) set `fontVariant: ["tabular-nums"]` (`Text` `tabular` prop).
+- **Dynamic text scaling:** containers grow with text up to 200% system text scale; truncation is permitted only where
+  full text is immediately accessible (tooltip, detail pane, copy).
+
+## 3. Layout, 4-point grid, sizing and density
+
+- **Base grid:** 4-point spatial grid (`gap-1` = 4 pt, `gap-2` = 8 pt, `gap-3` = 12 pt, `gap-4` = 16 pt).
+- **Sizing follows input, not OS:**
+  - Pointer sizing (`control-sm/md/lg` = 24 / 28 / 32 pt, `icon-sm/md/lg` = 12 / 16 / 20 pt).
+  - Touch sizing (`control-sm/md/lg` = 36 / 44 / 48 pt, `icon-sm/md/lg` = 16 / 20 / 24 pt, `hit-min` = 44 pt).
+  - Visual controls smaller than `hit-min` extend their pressable area via `hitSlop` without distorting layout.
+- **Regional density:** Standard is the window default. Compact (`control-sm/md/lg` = 20 / 24 / 28 pt,
+  `space-control-x` = 4 pt) applies only per region (toolbars, menus, sidebars, tables) and only under pointer sizing.
+
+## 4. Concentric corners and hairlines
+
+- **Concentric formula:** whenever a rounded element sits inside a rounded container with padding `p`,
+  `r_inner = max(0, r_outer - p)`. Under Shell UI: `radius-container` (10) − `space-item-inset` (4) = `radius-control`
+  (6).
+- **Corner curve:** continuous curvature (`corner-squircle` / `borderCurve: "continuous"`) on all rectangular boxes;
+  circular on capsules, dots and spinners.
+- **Hairlines:** dividers (`Separator`, `chrome` edges) use `stroke-hairline` (1 pt, or 0.5 pt under Apple). Controls and
+  cards use `stroke-control` (1 pt).
+
+## 5. Elevation and 5-layer stacking
+
+Five fixed layers from bottom to top: `base` → `content` → `chrome` → `modal` → `float`.
+
+- **Light appearance** distinguishes layers with crisp borders (`line` / `border`), surface tint contrast (`background`
+  vs `card`), and shadows exclusively on `modal` and `float`.
+- **Dark appearance** distinguishes layers primarily through OKLCH lightness steps (+0.02 to +0.03 per step above
+  `base`), keeping shadows restrained so surfaces never look muddy.
+- **Materials never stack:** any `Surface` inside an active `glass` or `system` material degrades to opaque `solid`.
+
+## 6. Icons, copy and numeric formatting
+
+- **Icons:** one consistent 1.5 pt stroke icon set sized strictly by `icon-sm` / `icon-md` / `icon-lg`. Decorative icons
+  are hidden from screen readers; standalone action icons require `accessibilityLabel`.
+- **Copy:** concise, verb-first labels on buttons ("Save", "Approve", "Disconnect"); no trailing periods on labels or
+  short descriptions; sentence case on general copy (platform themes may follow platform title-case menu conventions).
+- **Numbers and empty values:** real minus sign (`−`, U+2212) for negative numbers; em-dash (`—`) for unavailable
+  metrics; non-breaking space between value and unit (`14 ms`, `2.4 MB`).

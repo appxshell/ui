@@ -1,7 +1,7 @@
 # ui.xshell Glossary
 
-ui.xshell is the shared interface layer of App X Shell: the components, themes and styles every App X Shell app builds
-its interface from.
+ui.xshell is the shared interface layer of App X Shell: the components and themes every App X Shell app builds its
+interface from.
 
 ## Language
 
@@ -59,7 +59,8 @@ A named value a look reads, named by role, such as `primary` or `radius-control`
 _Avoid_: variable, design variable
 
 **Theme**:
-One file that gives every token a value, plus shadows, motion curves and material choices; switchable by the user.
+One `.theme.json` file that gives every token a value alongside `ui.layers`, `ui.motion`, `ui.window` and `ui.controls`;
+switchable by the user.
 _Avoid_: skin, palette
 
 **Platform theme**:
@@ -73,29 +74,27 @@ A theme written or imported by a user or an app.
 _Avoid_: custom theme
 
 **Ink**:
-The neutral theme adapted from shadcn neutral, which Shell UI and user themes build on and users do not choose
-directly; also the name of the style Shell UI uses.
+The neutral base theme adapted from shadcn neutral, which Shell UI and user themes build on and users do not choose
+directly.
 
 **Shell UI**:
 App X Shell's own look, its brand theme: a built-in theme (id `app.xshell.theme.shellui`) that extends Ink with App X
 Shell's brand colors and each shell's product color as its accent; the default on Linux, the Web and the terminal.
 _Avoid_: X Shell theme, default theme, ui.xshell (the library)
 
-**Style**:
-A small fixed set of structural choices ui ships, such as whether focus draws a ring or an underline; users can choose
-one but cannot write one.
-_Avoid_: variant, design language
-
-**Style switch**:
-One of the structural choices a style makes, such as `focus` or `selected-mark`.
+**Controls (`ui.controls`)**:
+The validated structural and surface-recipe data inside a theme (`fieldEdge`, `listSelectedMark`, `tabIndicator`,
+`focusStyle`, `cornerCurve`, `spinnerKind`, `progressSweep`, `menuHighlight`, `switch`, `slider`, `choice`, `faces`,
+`glassClarities`) that every look reads directly.
+_Avoid_: style, style switch, variant
 
 **Look**:
-The function that gives a component's parts their classes from tokens, component overrides and style switches. One
-look is shared by every style except terminal.
+The pure function `(part, options, controls)` that gives a component's parts their classes from tokens and resolved
+`controls`. One look is shared across all themes.
 _Avoid_: skin, styles (for a component)
 
 **Component override**:
-A token on a fixed list that changes one kind of component without changing the style, such as `button-radius`.
+A token on a fixed list that tunes one kind of component inside a theme, such as `button-radius`.
 
 **Layer**:
 One of the five stacking planes, bottom to top: base, content, chrome, modal, float. A component declares its layer;
@@ -125,8 +124,8 @@ Behaving by a platform's conventions and looking like its own visual language; w
 - An **atom** or **overlay** wraps one nsh/base component and adds **parts** and a **look**; it never adds
   **behavior**.
 - A **kit component** uses **atoms**, **overlays** and nsh/base, never ui's internals.
-- A **theme** gives **tokens** their values; a **style** gives **style switches** their values; a **look** reads both.
-- A window has exactly one **theme** and one **style** at a time; each **theme** names the **style** it suggests.
+- A **theme** supplies both **tokens** and validated **controls**; a **look** is a pure function reading only both.
+- A window has exactly one active **theme** at a time.
 - A **user theme** may extend exactly one **built-in theme**.
-- A **system variant** is used only under the platform's own **platform theme** and only when its **capability
-  package** is installed.
+- A **system variant** activates only under the host's matching **platform theme** and only when the host app registers
+  its **capability package** adapter via `registerNativeControls()`.

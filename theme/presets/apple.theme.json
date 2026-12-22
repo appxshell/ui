@@ -1,0 +1,297 @@
+{
+  "ui": {
+    "id": "app.xshell.theme.apple",
+    "name": "Apple",
+    "version": "0.1.0",
+    "spec": 1,
+    "kind": "platform",
+    "platform": "apple",
+    "extends": "app.xshell.theme.ink",
+    "license": "Apache-2.0",
+    "modes": {
+      "contrast-high": {
+        "light": {
+          "muted-foreground": "oklch(0.36 0.006 286.23)",
+          "border": "oklch(0.45 0.003 286.37)",
+          "input": "oklch(0.45 0.003 286.37)",
+          "line": "oklch(0.45 0.003 286.37)"
+        },
+        "dark": {
+          "muted-foreground": "oklch(0.86 0.01 286.13)",
+          "border": "oklch(0.72 0.005 286.11)",
+          "input": "oklch(0.72 0.005 286.11)",
+          "line": "oklch(0.72 0.005 286.11)"
+        }
+      },
+      "input-touch": {
+        "theme": {
+          "control-sm": "32px",
+          "control-md": "44px",
+          "control-lg": "56px",
+          "button-radius": "999px",
+          "space-container": "16px",
+          "space-item-inset": "0px",
+          "space-item-x": "16px",
+          "hit-min": "44px"
+        }
+      }
+    },
+    "window": { "backdrop": "sidebar" },
+    "layers": {
+      "chrome": { "material": "system" },
+      "modal": {
+        "material": "system",
+        "border": "transparent",
+        "shadow": {
+          "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)",
+          "dark": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 18px 48px oklch(0 0 0 / 0.5)"
+        }
+      },
+      "float": {
+        "material": "system",
+        "border": "transparent",
+        "shadow": {
+          "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
+          "dark": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 8px 24px oklch(0 0 0 / 0.42)"
+        }
+      }
+    },
+    "motion": {
+      "enter": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "exit": "cubic-bezier(0.4, 0, 1, 1)",
+      "smooth": [340, 34],
+      "snappy": [520, 34],
+      "bouncy": [380, 26],
+      "spinDuration": 900,
+      "sweepDuration": 900,
+      "tooltipDuration": 120,
+      "segmentStretch": 1.045,
+      "popupEnter": { "scale": 0.94, "y": -4, "spring": "smooth" },
+      "dialogEnter": { "scale": 0.94, "y": 8, "spring": "bouncy" }
+    },
+    "controls": {
+      "cornerCurve": "continuous",
+      "fieldEdge": "box",
+      "listSelectedMark": "tint",
+      "tabIndicator": "pill",
+      "spinnerKind": "spokes",
+      "progressSweep": "pingpong",
+      "focusStyle": "halo",
+      "tooltipSurface": "popover",
+      "tooltipShadow": {
+        "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 4px 14px oklch(0 0 0 / 0.12)",
+        "dark": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 4px 14px oklch(0 0 0 / 0.38)"
+      },
+      "badgeShape": "pill",
+      "sheetRadius": 16,
+      "scrimColor": "oklch(0 0 0 / 0.4)",
+      "dimLabelOnPress": false,
+      "segmentedCapsule": "touch",
+      "outlineRaised": false,
+      "menuHighlight": "primary",
+      "menuSelectedMark": "check",
+      "menuRowHeight": { "pointer": 24, "touch": 40 },
+      "buttonCorners": {
+        "pointer": 6,
+        "touch": 999
+      },
+      "progressHeight": { "pointer": 6, "touch": 8 },
+      "listRowHeight": 32,
+      "switch": {
+        "style": "borderless",
+        "thumbInteraction": "lift",
+        "trackOff": {
+          "light": "oklch(0.928 0.004 286.3)",
+          "dark": "oklch(0.29471 0.00718 285.951)"
+        },
+        "thumbShadow": {
+          "light": "0 1px 3px oklch(0 0 0 / 0.18), inset 0 1px 0 oklch(1 0 0 / 0.92)",
+          "dark": "0 1px 3px oklch(0 0 0 / 0.35), inset 0 1px 0 oklch(1 0 0 / 0.45)"
+        },
+        "sizes": {
+          "pointer": [44, 20, 26, 16],
+          "touch": [63, 28, 37, 24]
+        }
+      },
+      "slider": {
+        "style": "pill",
+        "thumbInteraction": "lift",
+        "thumbShadow": {
+          "light": "0 1px 3px oklch(0 0 0 / 0.18), inset 0 1px 0 oklch(1 0 0 / 0.92)",
+          "dark": "0 1px 3px oklch(0 0 0 / 0.35), inset 0 1px 0 oklch(1 0 0 / 0.45)"
+        },
+        "sizes": {
+          "pointer": { "track": 4, "thumbW": 20, "thumbH": 16 },
+          "touch": { "track": 6, "thumbW": 37, "thumbH": 24 }
+        }
+      },
+      "choice": {
+        "borderlessUnchecked": true,
+        "radioFilledChecked": true,
+        "radioDotInteraction": "settle",
+        "checkboxBox": { "pointer": 16, "touch": 20, "radiusPointer": 4, "radiusTouch": 5 },
+        "radioOuter": { "pointer": 16, "touch": 20, "dotPointer": 7, "dotTouch": 8 }
+      },
+      "faces": {
+        "well": { "light": {}, "dark": {} },
+        "primary": {
+          "light": {
+            "rest": { "shadow": "0 0.5px 1px oklch(0 0 0 / 0.14)" },
+            "active": { "opacity": 0.72 }
+          },
+          "dark": {
+            "active": { "opacity": 0.72 }
+          }
+        },
+        "destructive": {
+          "light": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "active": { "opacity": 0.72 }
+          },
+          "dark": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "active": { "opacity": 0.72 }
+          }
+        },
+        "secondary": {
+          "light": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "hover": { "background": "oklch(0 0 0 / 0.08)" },
+            "active": { "background": "oklch(0 0 0 / 0.15)", "shadow": "none" }
+          },
+          "dark": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "hover": { "background": "oklch(1 0 0 / 0.16)" },
+            "active": { "background": "oklch(1 0 0 / 0.22)", "shadow": "none" }
+          }
+        },
+        "outline": {
+          "light": {
+            "rest": {
+              "border": "oklch(0 0 0 / 0.16)"
+            },
+            "hover": { "background": "oklch(0 0 0 / 0.05)" },
+            "active": { "background": "oklch(0 0 0 / 0.12)" }
+          },
+          "dark": {
+            "rest": {
+              "border": "oklch(1 0 0 / 0.22)"
+            },
+            "hover": { "background": "oklch(1 0 0 / 0.1)" },
+            "active": { "background": "oklch(1 0 0 / 0.18)" }
+          }
+        },
+        "ghost": {
+          "light": {
+            "hover": { "background": "oklch(0 0 0 / 0.06)" },
+            "active": { "background": "oklch(0 0 0 / 0.14)" }
+          },
+          "dark": {
+            "hover": { "background": "oklch(1 0 0 / 0.06)" },
+            "active": { "background": "oklch(1 0 0 / 0.16)" }
+          }
+        },
+        "listRow": {
+          "light": {
+            "hover": { "background": "oklch(0 0 0 / 0.05)" },
+            "active": { "background": "oklch(0 0 0 / 0.1)" }
+          },
+          "dark": {
+            "hover": { "background": "oklch(1 0 0 / 0.06)" },
+            "active": { "background": "oklch(1 0 0 / 0.14)" }
+          }
+        },
+        "card": {
+          "light": { "shadow": "0 0.5px 1.5px oklch(0 0 0 / 0.08)" },
+          "dark": { "shadow": "inset 0 1px 0 oklch(1 0 0 / 0.06)" }
+        },
+        "segmentedTrack": {
+          "light": {
+            "background": "oklch(0.56919 0.01523 285.906 / 0.12)",
+            "borderWidth": 0,
+            "shadow": "inset 0 0.5px 1px oklch(0 0 0 / 0.08)"
+          },
+          "dark": {
+            "background": "oklch(0.56919 0.01523 285.906 / 0.24)",
+            "borderWidth": 0,
+            "shadow": "inset 0 0.5px 1px oklch(0 0 0 / 0.22)"
+          }
+        },
+        "segmentedPlate": {
+          "light": { "background": "token:card", "borderWidth": 0, "shadow": "none" },
+          "dark": { "background": "oklch(0.5007 0.0047 286.229)", "borderWidth": 0, "shadow": "none" }
+        },
+        "textField": {
+          "light": { "border": "oklch(0 0 0 / 0.12)" },
+          "dark": { "border": "oklch(1 0 0 / 0.14)" }
+        },
+        "textFieldSoft": {
+          "light": { "background": "oklch(0 0 0 / 0.05)" },
+          "dark": { "background": "oklch(1 0 0 / 0.1)" }
+        }
+      }
+    }
+  },
+  "cssVars": {
+    "theme": {
+      "radius": "8px",
+      "button-radius": "6px",
+      "radius-container": "12px",
+      "radius-modal": "16px",
+      "stroke-hairline": "0.5px",
+      "focus-ring-width": 3,
+      "press-scale": 0.98,
+      "font-weight-label": 400
+    },
+    "light": {
+      "background": "oklch(1 0 0)",
+      "chrome": "oklch(0.96257 0.00665 286.274)",
+      "card": "oklch(1 0 0)",
+      "popover": "oklch(1 0 0)",
+      "muted": "oklch(0.93459 0.00268 286.348)",
+      "glass-tint": "color-mix(in oklch, var(--card) 52%, transparent)",
+      "glass-rim": "oklch(1 0 0 / 0.85)",
+      "foreground": "oklch(0 0 0)",
+      "muted-foreground": "oklch(0.5 0.0059 286.23)",
+      "primary": "var(--system-accent, oklch(0.60276 0.21771 257.424))",
+      "primary-foreground": "oklch(1 0 0)",
+      "secondary": "oklch(0.95241 0.00133 286.375)",
+      "accent": "oklch(0.93459 0.00268 286.348)",
+      "border": "oklch(0.89478 0.00135 286.373)",
+      "line": "oklch(0.35885 0.01198 285.781 / 0.2)",
+      "input": "oklch(0.82715 0.00276 286.339)",
+      "destructive": "oklch(0.65421 0.23214 28.659)",
+      "destructive-foreground": "oklch(1 0 0)",
+      "info": "oklch(0.60276 0.21771 257.424)",
+      "success": "oklch(0.55845 0.14614 147.502)",
+      "warning": "oklch(0.54737 0.14708 48.886)"
+    },
+    "dark": {
+      "background": "oklch(0 0 0)",
+      "chrome": "oklch(0.22728 0.00382 286.092)",
+      "card": "oklch(0.22728 0.00382 286.092)",
+      "layer-modal-bg": "oklch(0.265 0.0036 286.14)",
+      "popover": "oklch(0.2939 0.00358 286.177)",
+      "muted": "oklch(0.31868 0.00703 285.994)",
+      "glass-tint": "color-mix(in oklch, var(--card) 58%, transparent)",
+      "glass-rim": "oklch(1 0 0 / 0.2)",
+      "foreground": "oklch(1 0 0)",
+      "muted-foreground": "oklch(0.68188 0.01016 286.127)",
+      "primary": "var(--system-accent, oklch(0.62425 0.20558 255.486))",
+      "primary-foreground": "oklch(1 0 0)",
+      "secondary": "oklch(0.31868 0.00703 285.994)",
+      "accent": "oklch(0.31868 0.00703 285.994)",
+      "border": "oklch(0.3301 0.00522 286.11)",
+      "line": "oklch(0.44729 0.00645 286.136 / 0.6)",
+      "input": "oklch(0.36496 0.00509 286.145)",
+      "destructive": "oklch(0.6633 0.22361 28.292)",
+      "destructive-foreground": "oklch(1 0 0)",
+      "info": "oklch(0.62425 0.20558 255.486)",
+      "info-foreground": "oklch(1 0 0)",
+      "success": "oklch(0.75555 0.20825 146.984)",
+      "success-foreground": "oklch(0 0 0)",
+      "warning": "oklch(0.78237 0.17106 67.223)",
+      "warning-foreground": "oklch(0 0 0)"
+    }
+  }
+}

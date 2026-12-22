@@ -5,7 +5,6 @@
     "version": "0.1.0",
     "spec": 1,
     "kind": "builtin",
-    "style": "ink",
     "license": "Apache-2.0",
     "modes": {
       "contrast-high": {
@@ -24,6 +23,54 @@
     "layers": {
       "modal": { "material": "none", "shadow": "0 8px 32px oklch(0 0 0 / 0.16)" },
       "float": { "material": "none", "shadow": "0 4px 16px oklch(0 0 0 / 0.12)" }
+    },
+    "controls": {
+      "switch": {
+        "style": "default",
+        "trackOff": {
+          "light": "oklch(0.9 0 0)",
+          "dark": "oklch(0.32 0 0)"
+        },
+        "thumbOff": {
+          "light": "oklch(1 0 0)",
+          "dark": "oklch(0.93 0 0)"
+        },
+        "thumbShadow": {
+          "light": "0 1px 2px oklch(0 0 0 / 0.14)",
+          "dark": "0 1px 3px oklch(0 0 0 / 0.45)"
+        }
+      },
+      "slider": {
+        "style": "default",
+        "thumbFill": {
+          "light": "oklch(1 0 0)",
+          "dark": "oklch(0.93 0 0)"
+        },
+        "thumbBorder": {
+          "light": "oklch(0.64 0 0)",
+          "dark": "oklch(0.46 0 0)"
+        },
+        "thumbShadow": {
+          "light": "0 1px 2px oklch(0 0 0 / 0.14)",
+          "dark": "0 1px 3px oklch(0 0 0 / 0.45)"
+        }
+      },
+      "faces": {
+        "segmentedTrack": {
+          "light": {},
+          "dark": {
+            "background": "oklch(0.16 0 0)",
+            "border": "oklch(0.29 0 0)"
+          }
+        },
+        "segmentedPlate": {
+          "light": {},
+          "dark": {
+            "background": "oklch(0.305 0 0)",
+            "border": "oklch(0.375 0 0)"
+          }
+        }
+      }
     }
   },
   "cssVars": {
@@ -69,23 +116,30 @@
       }
     },
     "dark": {
-      "background": "oklch(0.145 0 0)",
+      "background": "oklch(0.155 0 0)",
+      "chrome": "oklch(0.18 0 0)",
       "card": "oklch(0.205 0 0)",
-      "popover": "oklch(0.205 0 0)",
-      "muted": "oklch(0.269 0 0)",
-      "foreground": "oklch(0.985 0 0)",
-      "muted-foreground": "oklch(0.708 0 0)",
-      "primary": "oklch(0.922 0 0)",
-      "primary-foreground": "oklch(0.205 0 0)",
-      "secondary": "oklch(0.269 0 0)",
-      "accent": "oklch(0.269 0 0)",
-      "border": "oklch(1 0 0 / 0.1)",
-      "input": "oklch(1 0 0 / 0.15)",
-      "ring": "oklch(0.708 0 0)",
+      "layer-modal-bg": "oklch(0.238 0 0)",
+      "layer-float-bg": "oklch(0.258 0 0)",
+      "popover": "oklch(0.258 0 0)",
+      "muted": "oklch(0.29 0 0)",
+      "foreground": "oklch(0.96 0 0)",
+      "muted-foreground": "oklch(0.74 0 0)",
+      "primary": "oklch(0.94 0 0)",
+      "primary-foreground": "oklch(0.18 0 0)",
+      "secondary": "oklch(0.275 0 0)",
+      "accent": "oklch(0.325 0 0)",
+      "border": "oklch(0.31 0 0)",
+      "input": "oklch(0.46 0 0)",
+      "ring": "oklch(0.74 0 0)",
       "destructive": "oklch(0.704 0.191 22.216)",
+      "destructive-foreground": "oklch(0.155 0 0)",
       "info": "oklch(0.707 0.165 254.624)",
+      "info-foreground": "oklch(0.155 0 0)",
       "success": "oklch(0.765 0.177 163.223)",
+      "success-foreground": "oklch(0.155 0 0)",
       "warning": "oklch(0.828 0.189 84.429)",
+      "warning-foreground": "oklch(0.155 0 0)",
       "terminal-black": "oklch(0.145 0 0)",
       "terminal-red": "oklch(0.704 0.191 22.216)",
       "terminal-green": "oklch(0.765 0.177 163.223)",

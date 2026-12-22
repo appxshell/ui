@@ -1,6 +1,6 @@
 // The import checks of docs/design/tokens-and-themes.md, "Checks on import": format, completeness,
 // references, contrast and safety. Built-in themes pass the same checks (the gate runs them on every
-// file in theme/themes/). Pure, with no NSH import.
+// file in theme/presets/). Pure, with no NSH import.
 
 import { BASE_CSS_VARS, BASE_MODES, SIZE_FLOORS } from "./base";
 import { contrast, cssFunction, parseColor } from "./color";
@@ -9,6 +9,7 @@ import {
   CONTRAST_MIN,
   CONTRAST_PAIRS,
   type CssVarSection,
+  type FaceRecipe,
   MATERIALS,
   NSH_KEPT,
   REQUIRED_COLORS,
@@ -16,7 +17,9 @@ import {
   SYNTAX_KEYS,
   TERMINAL_COLORS,
   type ThemeFile,
+  WINDOW_BACKDROPS,
 } from "./format";
+import { GLASS_CLARITIES } from "./material";
 import { evaluateColors, parentOf, type ResolveOptions, resolveTheme } from "./resolve";
 
 export type Finding = { check: "format" | "completeness" | "references" | "contrast" | "safety"; message: string };
@@ -117,6 +120,158 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
   if (file.ui.kind === "platform" && !file.ui.platform) {
     errors.push({ check: "format", message: "ui.platform is required for a platform theme" });
   }
+  if (file.ui.dynamicSurface !== undefined && typeof file.ui.dynamicSurface !== "boolean") {
+    errors.push({ check: "format", message: "ui.dynamicSurface must be a boolean" });
+  }
+  const ctl = file.ui.controls;
+  const NON_OKLCH = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
+  const checkPaint = (where: string, value: unknown) => {
+    if (value === undefined) return;
+    if (typeof value !== "string") {
+      errors.push({ check: "format", message: `${where}: expected a color or token string` });
+      return;
+    }
+    const v = value.trim();
+    if (v.startsWith("token:")) {
+      const ref = v.slice(6);
+      if (!knownToken(ref)) errors.push({ check: "references", message: `${where}: unknown token reference ${v}` });
+      return;
+    }
+    if (NON_OKLCH.test(v)) {
+      errors.push({ check: "format", message: `${where}: color must use OKLCH (${v})` });
+      return;
+    }
+    if (v === "transparent") return;
+    if (parseColor(v, () => ({ r: 0, g: 0, b: 0, a: 1 })) === null) {
+      errors.push({ check: "format", message: `${where}: ${JSON.stringify(value)} is not a valid OKLCH color` });
+    }
+  };
+  const checkShadow = (where: string, value: unknown) => {
+    if (value === undefined) return;
+    if (typeof value !== "string") {
+      errors.push({ check: "format", message: `${where}: expected a CSS shadow string` });
+      return;
+    }
+    if (NON_OKLCH.test(value)) {
+      errors.push({ check: "format", message: `${where}: shadow colors must use OKLCH` });
+    }
+  };
+  const checkRecipe = (where: string, recipe: FaceRecipe | undefined) => {
+    if (!recipe) return;
+    checkPaint(`${where}.background`, recipe.background);
+    checkPaint(`${where}.border`, recipe.border);
+    checkPaint(`${where}.borderTop`, recipe.borderTop);
+    checkPaint(`${where}.borderBottom`, recipe.borderBottom);
+    checkShadow(`${where}.shadow`, recipe.shadow);
+  };
+  if (ctl) {
+    const checkEnum = (field: string, value: unknown, allowed: readonly string[]) => {
+      if (value !== undefined && (typeof value !== "string" || !allowed.includes(value))) {
+        errors.push({
+          check: "format",
+          message: `ui.controls.${field}: ${JSON.stringify(value)} is not one of ${allowed.join(", ")}`,
+        });
+      }
+    };
+    checkEnum("cornerCurve", ctl.cornerCurve, ["continuous", "circular"]);
+    checkEnum("fieldEdge", ctl.fieldEdge, ["box", "bevel-underline", "filled-underline"]);
+    checkEnum("listSelectedMark", ctl.listSelectedMark, ["tint", "bar", "capsule"]);
+    checkEnum("tabIndicator", ctl.tabIndicator, ["line", "pill", "fill"]);
+    checkEnum("spinnerKind", ctl.spinnerKind, ["ring", "spokes", "arc"]);
+    checkEnum("progressSweep", ctl.progressSweep, ["pingpong", "dual"]);
+    checkEnum("focusStyle", ctl.focusStyle, ["ring", "halo", "double", "underline"]);
+    checkEnum("tooltipSurface", ctl.tooltipSurface, ["popover", "inverse"]);
+    checkEnum("badgeShape", ctl.badgeShape, ["control", "pill"]);
+    checkEnum("segmentedCapsule", ctl.segmentedCapsule, ["never", "touch", "always"]);
+    checkEnum("menuHighlight", ctl.menuHighlight, ["accent", "selection", "primary"]);
+    checkEnum("menuSelectedMark", ctl.menuSelectedMark, ["check", "pill"]);
+    checkEnum("switch.style", ctl.switch?.style, ["default", "outlined", "borderless", "tonal"]);
+    checkEnum("switch.thumbInteraction", ctl.switch?.thumbInteraction, ["subtle", "lift", "stretch"]);
+    checkEnum("slider.style", ctl.slider?.style, ["default", "pill", "ringed", "tonal"]);
+    checkEnum("slider.thumbInteraction", ctl.slider?.thumbInteraction, ["scale", "lift", "ring"]);
+    checkEnum("choice.radioDotInteraction", ctl.choice?.radioDotInteraction, ["none", "settle", "scale"]);
+
+    checkPaint("ui.controls.scrimColor", ctl.scrimColor);
+    checkShadow("ui.controls.tooltipShadow.light", ctl.tooltipShadow?.light);
+    checkShadow("ui.controls.tooltipShadow.dark", ctl.tooltipShadow?.dark);
+    checkShadow("ui.controls.glassSheen.clear.light", ctl.glassSheen?.clear?.light);
+    checkShadow("ui.controls.glassSheen.clear.dark", ctl.glassSheen?.clear?.dark);
+    checkShadow("ui.controls.glassSheen.regular.light", ctl.glassSheen?.regular?.light);
+    checkShadow("ui.controls.glassSheen.regular.dark", ctl.glassSheen?.regular?.dark);
+    for (const mode of ["light", "dark"] as const) {
+      checkPaint(`ui.controls.focusDouble.${mode}.inner`, ctl.focusDouble?.[mode]?.inner);
+      checkPaint(`ui.controls.focusDouble.${mode}.outer`, ctl.focusDouble?.[mode]?.outer);
+      checkPaint(`ui.controls.switch.trackOff.${mode}`, ctl.switch?.trackOff?.[mode]);
+      checkPaint(`ui.controls.switch.thumbOff.${mode}`, ctl.switch?.thumbOff?.[mode]);
+      checkShadow(`ui.controls.switch.thumbShadow.${mode}`, ctl.switch?.thumbShadow?.[mode]);
+      checkPaint(`ui.controls.slider.thumbFill.${mode}`, ctl.slider?.thumbFill?.[mode]);
+      checkPaint(`ui.controls.slider.thumbBorder.${mode}`, ctl.slider?.thumbBorder?.[mode]);
+      checkShadow(`ui.controls.slider.thumbShadow.${mode}`, ctl.slider?.thumbShadow?.[mode]);
+    }
+    if (ctl.glassClarities) {
+      const allowedClarities = Object.keys(GLASS_CLARITIES);
+      const iosMaterials = ["ultraThin", "thin", "regular", "thick", "chrome"];
+      for (const [tier, spec] of Object.entries(ctl.glassClarities)) {
+        if (!allowedClarities.includes(tier)) {
+          errors.push({
+            check: "format",
+            message: `ui.controls.glassClarities.${tier}: not one of ${allowedClarities.join(", ")}`,
+          });
+          continue;
+        }
+        if (!spec || typeof spec !== "object") continue;
+        if (spec.blur !== undefined && (typeof spec.blur !== "number" || spec.blur < 0))
+          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.blur must be >= 0` });
+        if (spec.lightSat !== undefined && (typeof spec.lightSat !== "number" || spec.lightSat <= 0))
+          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.lightSat must be > 0` });
+        if (spec.darkSat !== undefined && (typeof spec.darkSat !== "number" || spec.darkSat <= 0))
+          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.darkSat must be > 0` });
+        if (
+          spec.tintScale !== undefined &&
+          (typeof spec.tintScale !== "number" || spec.tintScale < 0 || spec.tintScale > 1)
+        )
+          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.tintScale must be in [0, 1]` });
+        if (spec.refract !== undefined && (typeof spec.refract !== "number" || spec.refract < 0))
+          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.refract must be >= 0` });
+        checkEnum(`glassClarities.${tier}.nativeKind`, spec.nativeKind, ["clear", "regular"]);
+        checkEnum(`glassClarities.${tier}.iosMaterial`, spec.iosMaterial, iosMaterials);
+      }
+    }
+    if (ctl.faces) {
+      for (const slot of ["well", "card", "segmentedTrack", "segmentedPlate", "textField", "textFieldSoft"] as const) {
+        const entry = ctl.faces[slot];
+        if (!entry) continue;
+        checkRecipe(`ui.controls.faces.${slot}.light`, entry.light);
+        checkRecipe(`ui.controls.faces.${slot}.dark`, entry.dark);
+      }
+      for (const slot of ["primary", "destructive", "secondary", "outline", "ghost", "listRow"] as const) {
+        const entry = ctl.faces[slot];
+        if (!entry) continue;
+        for (const mode of ["light", "dark"] as const) {
+          const face = entry[mode];
+          if (!face) continue;
+          for (const st of ["rest", "hover", "active", "disabled"] as const) {
+            checkRecipe(`ui.controls.faces.${slot}.${mode}.${st}`, face[st]);
+          }
+        }
+      }
+    }
+  }
+  const KNOWN_MODES = new Set(["contrast-high", "input-touch", "density-compact"]);
+  for (const mode of Object.keys(file.ui.modes ?? {})) {
+    if (!KNOWN_MODES.has(mode)) {
+      warnings.push({ check: "format", message: `ui.modes.${mode} is not a known mode; ignored` });
+    }
+  }
+  if (
+    file.ui.window?.backdrop !== undefined &&
+    !(WINDOW_BACKDROPS as readonly string[]).includes(file.ui.window.backdrop)
+  ) {
+    errors.push({
+      check: "format",
+      message: `ui.window.backdrop: ${JSON.stringify(file.ui.window.backdrop)} is not one of ${WINDOW_BACKDROPS.join(", ")}`,
+    });
+  }
   for (const [layer, settings] of Object.entries(file.ui.layers ?? {})) {
     const material = settings?.material;
     if (material !== undefined && !(MATERIALS as readonly string[]).includes(material)) {
@@ -124,6 +279,18 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         check: "format",
         message: `ui.layers.${layer}.material: ${JSON.stringify(material)} is not one of ${MATERIALS.join(", ")}`,
       });
+    }
+    const border = settings?.border;
+    if (typeof border === "string") checkPaint(`ui.layers.${layer}.border`, border);
+    else if (border && typeof border === "object") {
+      checkPaint(`ui.layers.${layer}.border.light`, border.light);
+      checkPaint(`ui.layers.${layer}.border.dark`, border.dark);
+    }
+    const shadow = settings?.shadow;
+    if (typeof shadow === "string") checkShadow(`ui.layers.${layer}.shadow`, shadow);
+    else if (shadow && typeof shadow === "object") {
+      checkShadow(`ui.layers.${layer}.shadow.light`, shadow.light);
+      checkShadow(`ui.layers.${layer}.shadow.dark`, shadow.dark);
     }
   }
   for (const [where, section] of sections(file)) {
@@ -212,6 +379,10 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
           for (const m of value.matchAll(/var\(--([a-z0-9-]+)/g)) {
             if (!knownToken(m[1]!))
               errors.push({ check: "references", message: `${appearance}.${name} names --${m[1]}, no token` });
+          }
+          for (const m of value.matchAll(/\{([a-z0-9-]+)\}/g)) {
+            if (!knownToken(m[1]!))
+              errors.push({ check: "references", message: `${appearance}.${name} names {${m[1]}}, no token` });
           }
         }
         const colors = evaluateColors(theme, section);

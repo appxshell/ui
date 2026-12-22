@@ -99,7 +99,8 @@ the style switch `tab-indicator`.
 
 ## Semantic colors
 
-There are 35 semantic colors (including 4 subtle status backgrounds and 5 chart colors). 13 are required, and shadcn
+There are 37 semantic colors (including `glass-rim`, `destructive-foreground`, 4 subtle status backgrounds and 5 chart
+colors). 13 are required, and shadcn
 themes already have those 13. Every other color, when not written, is derived from other colors by the CSS expression in
 the table. These expressions are the defaults in ui's base theme, so a theme's own value wins when written, and the
 derived value follows automatically when not.
@@ -112,6 +113,7 @@ derived value follows automatically when not.
 | `muted`                                                                 | Recessed surfaces: text field fill, tracks, code blocks                                                              | Required                                                   |
 | `chrome`                                                                | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                              |
 | `glass-tint`                                                            | What glass lays over the blurred backdrop, translucent (decision 0008)                                               | `var(--background)` at 72% light, 84% dark                 |
+| `glass-rim`                                                             | Specular hairline edge drawn around optical glass surfaces (decision 0008)                                           | `oklch(1 0 0 / 60%)` light, `oklch(1 0 0 / 14%)` dark      |
 | `scrim`                                                                 | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                       |
 | `foreground`                                                            | Body text, headings, icons                                                                                           | Required                                                   |
 | `muted-foreground`                                                      | Secondary text, placeholders, descriptions                                                                           | Required                                                   |
@@ -128,6 +130,7 @@ derived value follows automatically when not.
 | `input`                                                                 | Text field edge                                                                                                      | Required                                                   |
 | `ring`                                                                  | Focus ring                                                                                                           | `var(--primary-ink)`                                       |
 | `destructive`                                                           | Errors, dangerous actions                                                                                            | Required                                                   |
+| `destructive-foreground`                                                | Text on a `destructive` fill                                                                                         | `oklch(1 0 0)`                                             |
 | `info`, `success`, `warning`                                            | Info, success, warning                                                                                               | The Ink theme's values                                     |
 | `info-subtle`, `success-subtle`, `warning-subtle`, `destructive-subtle` | Subtle backgrounds of the four statuses, for banners and badges                                                      | `color-mix` of the status color, 12% in light, 20% in dark |
 | `chart-1` to `chart-5`                                                  | Chart series colors                                                                                                  | `primary` and the four status colors, in order             |
@@ -139,9 +142,10 @@ The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH co
 
 - Text on its background has a contrast ratio of at least 4.5:1; large text and icons at least 3:1. The pairs to check
   are listed in theme validation, for example `foreground` on `background`, `card` and `popover`.
-- `primary-foreground` on `primary`, the label of a filled control, needs 3:1, as large text does, so the white label
-  on Apple's system blue and on each shell's product color stays white, as the platforms draw it
-  ([decision 0007](../decisions/0007-filled-control-labels.md)). It counts as large text under high contrast too.
+- `primary-foreground` on `primary`, and `destructive-foreground` on `destructive`, the labels of filled controls,
+  need 3:1, as large text does, so the white label on Apple's system blue, on each shell's product color and on
+  destructive buttons stays white, as the platforms draw it
+  ([decision 0007](../decisions/0007-filled-control-labels.md)). They count as large text under high contrast too.
 - `background`, `card`, `popover`, `muted` and `chrome` are opaque. Translucency appears only in `selection`,
   `*-subtle`, `scrim` and `accent`.
 - A color value is any CSS color NSH can read; built-in themes always use `oklch()`.

@@ -96,15 +96,118 @@ export function cssFunction(value: string): { name: string; body: string } | nul
   return m ? { name: m[1]!.toLowerCase(), body: m[2]! } : null;
 }
 
+function evalCalcExpr(expr: string, env: Record<string, number>): number | null {
+  const tokens: string[] = [];
+  let i = 0;
+  while (i < expr.length) {
+    const ch = expr[i]!;
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if ("+-*/()".includes(ch)) {
+      tokens.push(ch);
+      i++;
+      continue;
+    }
+    const num = /^\d*\.?\d+(?:%|deg)?/.exec(expr.slice(i));
+    if (num && num[0].length > 0) {
+      tokens.push(num[0]);
+      i += num[0].length;
+      continue;
+    }
+    const id = /^[a-zA-Z_]+/.exec(expr.slice(i));
+    if (id) {
+      tokens.push(id[0].toLowerCase());
+      i += id[0].length;
+      continue;
+    }
+    return null;
+  }
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const parseExpr = (): number | null => {
+    let left = parseTerm();
+    if (left === null) return null;
+    while (peek() === "+" || peek() === "-") {
+      const op = tokens[pos++]!;
+      const right = parseTerm();
+      if (right === null) return null;
+      left = op === "+" ? left + right : left - right;
+    }
+    return left;
+  };
+  const parseTerm = (): number | null => {
+    let left = parseUnary();
+    if (left === null) return null;
+    while (peek() === "*" || peek() === "/") {
+      const op = tokens[pos++]!;
+      const right = parseUnary();
+      if (right === null) return null;
+      if (op === "/" && right === 0) return null;
+      left = op === "*" ? left * right : left / right;
+    }
+    return left;
+  };
+  const parseUnary = (): number | null => {
+    if (peek() === "+") {
+      pos++;
+      return parseUnary();
+    }
+    if (peek() === "-") {
+      pos++;
+      const v = parseUnary();
+      return v === null ? null : -v;
+    }
+    return parsePrimary();
+  };
+  const parsePrimary = (): number | null => {
+    const tok = peek();
+    if (!tok) return null;
+    if (tok === "(") {
+      pos++;
+      const v = parseExpr();
+      if (v === null || peek() !== ")") return null;
+      pos++;
+      return v;
+    }
+    if (tok === "calc") {
+      pos++;
+      if (peek() !== "(") return null;
+      pos++;
+      const v = parseExpr();
+      if (v === null || peek() !== ")") return null;
+      pos++;
+      return v;
+    }
+    pos++;
+    if (tok in env) return env[tok]!;
+    return parseNumber(tok, 1);
+  };
+  const res = parseExpr();
+  return pos === tokens.length && res !== null && Number.isFinite(res) ? res : null;
+}
+
+function parseChannelValue(raw: string, env: Record<string, number>, percentOf: number): number | null {
+  const t = raw.trim();
+  const lc = t.toLowerCase();
+  if (lc in env) return env[lc]!;
+  if (lc === "none") return 0;
+  if (/^calc\(/i.test(t)) return evalCalcExpr(t, env);
+  return parseNumber(t, percentOf);
+}
+
 /**
- * Reads a CSS color. `lookup` answers `var(--name)` with the named token's color, or null when the name has none.
- * Returns null for anything that is not a color it can read.
+ * Reads a CSS color. `lookup` answers `var(--name)` and `{name}` with the named token's color, or null when the name
+ * has none. Supports CSS Relative Color Syntax `oklch(from {token} L calc(c * k) calc(h + d))`.
  */
 export function parseColor(value: string, lookup: (name: string) => Rgba | null = () => null): Rgba | null {
   const v = value.trim();
   if (v === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
   if (v === "white") return { r: 1, g: 1, b: 1, a: 1 };
   if (v === "black") return { r: 0, g: 0, b: 0, a: 1 };
+  const brace = /^\{([a-z0-9-]+)\}$/i.exec(v);
+  if (brace) return lookup(brace[1]!);
   const hex = /^#([0-9a-f]{3,8})$/i.exec(v);
   if (hex) {
     let h = hex[1]!;
@@ -128,6 +231,19 @@ export function parseColor(value: string, lookup: (name: string) => Rgba | null 
   if (fn.name === "oklch") {
     const [main, alpha] = fn.body.split("/");
     const parts = splitArgs(main ?? "", " ");
+    if (parts[0]?.toLowerCase() === "from" && parts.length === 5) {
+      const origin = parseColor(parts[1]!, lookup);
+      if (!origin) return null;
+      const base = toOklch(origin);
+      const env = { l: base.l, c: base.c, h: base.h, alpha: base.a };
+      const l = parseChannelValue(parts[2]!, env, 1);
+      const c = parseChannelValue(parts[3]!, env, 0.4);
+      const h = parseChannelValue(parts[4]!, env, 360);
+      const a = alpha === undefined ? base.a : parseChannelValue(alpha, env, 1);
+      if (l === null || c === null || h === null || a === null) return null;
+      const normH = ((h % 360) + 360) % 360;
+      return fromOklch({ l: clamp01(l), c: Math.max(0, c), h: normH, a: clamp01(a) });
+    }
     if (parts.length !== 3) return null;
     const l = parseNumber(parts[0]!, 1);
     const c = parseNumber(parts[1]!, 0.4);
