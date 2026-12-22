@@ -2,16 +2,20 @@
 // and the values every theme shares (type scale, sizes, durations). Resolution starts here, so a theme's
 // own value wins when written and the derived value follows when not.
 
-import type { CssVars, Modes, Motion, UiSection } from "./format";
+import type { ControlsSettings, CssVars, Modes, Motion, UiSection } from "./format";
 
-const derivedColors = (subtle: string, glass: string) => ({
+const derivedColors = (subtle: string, glass: string, rim: string, selection: string) => ({
   chrome: "var(--card)",
   "card-foreground": "var(--foreground)",
   "popover-foreground": "var(--foreground)",
   "primary-ink": "var(--primary)",
+  "destructive-foreground": "oklch(1 0 0)",
+  "info-foreground": "oklch(1 0 0)",
+  "success-foreground": "oklch(1 0 0)",
+  "warning-foreground": "oklch(1 0 0)",
   "secondary-foreground": "var(--foreground)",
   "accent-foreground": "var(--foreground)",
-  selection: "color-mix(in oklch, var(--primary) 12%, transparent)",
+  selection: `color-mix(in oklch, var(--primary) ${selection}, transparent)`,
   line: "var(--border)",
   ring: "var(--primary-ink)",
   "info-subtle": `color-mix(in oklch, var(--info) ${subtle}, transparent)`,
@@ -34,6 +38,7 @@ const derivedColors = (subtle: string, glass: string) => ({
   "layer-float-border": "var(--border)",
   // What glass lays over the blurred backdrop; step 5 thickens it until text reads (decision 0008).
   "glass-tint": `color-mix(in oklch, var(--background) ${glass}, transparent)`,
+  "glass-rim": rim,
   "terminal-bg": "var(--background)",
   "terminal-fg": "var(--foreground)",
   "terminal-cursor": "var(--primary-ink)",
@@ -44,6 +49,9 @@ const derivedColors = (subtle: string, glass: string) => ({
 /** Values every theme shares, and the default expressions, in cssVars. */
 export const BASE_CSS_VARS: CssVars = {
   theme: {
+    "font-sans":
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif',
+    "font-mono": 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace',
     scrim: "oklch(0 0 0 / 40%)",
     radius: "8px",
     "radius-control": "var(--radius)",
@@ -94,8 +102,8 @@ export const BASE_CSS_VARS: CssVars = {
     "duration-slow": 360,
     "duration-slower": 500,
   },
-  light: derivedColors("12%", "72%"),
-  dark: derivedColors("20%", "84%"),
+  light: derivedColors("12%", "56%", "oklch(1 0 0 / 0.88)", "12%"),
+  dark: derivedColors("20%", "64%", "oklch(1 0 0 / 0.24)", "20%"),
 };
 
 /** Touch sizing and compact density, shared by every theme. */
@@ -138,14 +146,140 @@ export const BASE_MOTION: Required<Motion> = {
   smooth: [300, 30],
   snappy: [500, 30],
   bouncy: [400, 18],
+  spinDuration: 750,
+  sweepDuration: 1350,
+  tooltipDuration: 120,
+  segmentStretch: 1,
+  popupEnter: { scale: 0.96, y: -4, spring: "smooth" },
+  dialogEnter: { scale: 0.96, y: 6, spring: "smooth" },
 };
 
 export const BASE_LAYERS: NonNullable<UiSection["layers"]> = {
   base: { material: "none" },
   content: { material: "none" },
   chrome: { material: "none" },
-  modal: { material: "none", shadow: "0 8px 32px oklch(0 0 0 / 0.16)" },
-  float: { material: "none", shadow: "0 4px 16px oklch(0 0 0 / 0.12)" },
+  modal: {
+    material: "none",
+    shadow: {
+      light: "0 16px 48px oklch(0 0 0 / 0.16), 0 0 0 1px oklch(0 0 0 / 0.06)",
+      dark: "0 16px 48px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.08)",
+    },
+  },
+  float: {
+    material: "none",
+    shadow: {
+      light: "0 8px 28px oklch(0 0 0 / 0.12), 0 1px 3px oklch(0 0 0 / 0.06)",
+      dark: "0 8px 28px oklch(0 0 0 / 0.42), 0 0 0 1px oklch(1 0 0 / 0.08)",
+    },
+  },
+};
+
+export type ResolvedControls = Required<
+  Pick<
+    ControlsSettings,
+    | "cornerCurve"
+    | "fieldEdge"
+    | "listSelectedMark"
+    | "tabIndicator"
+    | "spinnerKind"
+    | "progressSweep"
+    | "focusStyle"
+    | "tooltipSurface"
+    | "badgeShape"
+    | "sheetRadius"
+    | "scrimColor"
+    | "dimLabelOnPress"
+    | "segmentedCapsule"
+    | "progressHeight"
+    | "listRowHeight"
+    | "outlineRaised"
+    | "menuHighlight"
+    | "menuSelectedMark"
+    | "menuRowHeight"
+  >
+> &
+  ControlsSettings;
+
+export const BASE_CONTROLS: ResolvedControls = {
+  cornerCurve: "continuous",
+  fieldEdge: "box",
+  listSelectedMark: "tint",
+  tabIndicator: "line",
+  spinnerKind: "ring",
+  progressSweep: "pingpong",
+  focusStyle: "ring",
+  tooltipSurface: "popover",
+  tooltipShadow: {
+    light: "0 4px 14px oklch(0 0 0 / 0.12)",
+    dark: "0 4px 16px oklch(0 0 0 / 0.38)",
+  },
+  badgeShape: "control",
+  sheetRadius: 16,
+  scrimColor: "oklch(0 0 0 / 0.42)",
+  dimLabelOnPress: false,
+  segmentedCapsule: "never",
+  progressHeight: { pointer: 4, touch: 6 },
+  listRowHeight: 32,
+  outlineRaised: false,
+  menuHighlight: "accent",
+  menuSelectedMark: "check",
+  menuRowHeight: { pointer: 28, touch: 40 },
+  glassSheen: {
+    clear: {
+      light:
+        "inset 0 1.5px 1px oklch(1 0 0 / 0.92), inset 0 -1.5px 1px oklch(1 0 0 / 0.42), inset 0 0 24px oklch(1 0 0 / 0.28)",
+      dark: "inset 0 1px 0.5px oklch(1 0 0 / 0.34), inset 0 -1px 0.5px oklch(1 0 0 / 0.12), inset 0 0 20px oklch(1 0 0 / 0.08)",
+    },
+    regular: {
+      light: "inset 0 1px 0 oklch(1 0 0 / 0.88), inset 0 -1px 0 oklch(1 0 0 / 0.32)",
+      dark: "inset 0 1px 0 oklch(1 0 0 / 0.22), inset 0 -1px 0 oklch(1 0 0 / 0.06)",
+    },
+  },
+  switch: {
+    style: "default",
+    thumbInteraction: "subtle",
+    sizes: {
+      pointer: [36, 20, 16, 16],
+      touch: [44, 24, 20, 20],
+    },
+  },
+  slider: {
+    style: "default",
+    thumbInteraction: "scale",
+    sizes: {
+      pointer: { track: 4, thumbW: 16, thumbH: 16 },
+      touch: { track: 6, thumbW: 22, thumbH: 22 },
+    },
+  },
+  choice: {
+    borderlessUnchecked: false,
+    radioFilledChecked: false,
+    radioDotInteraction: "none",
+    checkboxBox: { pointer: 16, touch: 20, radiusPointer: 4, radiusTouch: 5 },
+    radioOuter: { pointer: 16, touch: 20, dotPointer: 7, dotTouch: 8 },
+  },
+  faces: {
+    well: {
+      light: { shadow: "inset 0 1px 1px oklch(0 0 0 / 0.06)" },
+      dark: { shadow: "inset 0 1px 1px oklch(0 0 0 / 0.22)" },
+    },
+    primary: {
+      light: { rest: { shadow: "inset 0 1px 0 oklch(1 0 0 / 0.38), 0 1px 1px oklch(0 0 0 / 0.12)" } },
+      dark: { rest: { shadow: "inset 0 1px 0 oklch(1 0 0 / 0.22), 0 1px 1px oklch(0 0 0 / 0.18)" } },
+    },
+    destructive: {
+      light: { rest: { borderWidth: 0, border: "transparent" } },
+      dark: { rest: { borderWidth: 0, border: "transparent" } },
+    },
+    secondary: {
+      light: { rest: { borderWidth: 0, border: "transparent" } },
+      dark: { rest: { borderWidth: 0, border: "transparent" } },
+    },
+    card: {
+      light: { shadow: "0 1px 2px oklch(0 0 0 / 0.05)" },
+      dark: { shadow: "0 1px 2px oklch(0 0 0 / 0.2)" },
+    },
+  },
 };
 
 /** Tokens whose values touch sizing or compact density may change, and whose floors the import checks hold. */

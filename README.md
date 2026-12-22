@@ -8,8 +8,9 @@ The interface components, themes and styles every App X Shell app builds from. T
 platform's own app on macOS, iOS, Windows, Android, Linux and the Web, and users can switch themes or import their own.
 
 ui.xshell is written from scratch for [NSH](https://nsh.dev), with shadcn-nsh as experience rather than a starting
-point. The first pieces are in: the Shell UI and Apple themes and three components (Button, TextField, ListRow), with
-nothing released yet. Until ui.xshell is ready, App X Shell apps keep using shadcn-nsh.
+point. The complete design system specs, all four built-in themes (Shell UI, Apple, WinUI and Material) with explicit
+data-driven `ui.controls`, the cross-platform Optical Glass pipeline, and all 22 atoms + 6 overlays are in, with nothing
+released yet. Until ui.xshell is ready, App X Shell apps keep using shadcn-nsh.
 
 ## What it holds
 
@@ -24,7 +25,11 @@ nothing released yet. Until ui.xshell is ready, App X Shell apps keep using shad
 
 Written for contributors and agents, in English:
 
+- [API Reference](docs/reference/README.md): public props, types, defaults and runnable examples (also generates the `skills/appxshell-ui` agent skill)
 - [Design overview](docs/design/README.md): goals, principles, and what native feel means on each platform
+- [Shell UI and brand visual language](docs/design/shell-ui.md): Ink on Paper, Optical Glass, single product seal and organization-wide temperament
+- [Visual foundations](docs/design/foundations.md): color discipline, 7-step type scale, CJK fallbacks, concentric geometry, 5-layer elevation and density
+- [Interaction, motion and overlays](docs/design/interaction-and-motion.md): 8-state matrix, keyboard and IME, motion choreography, overlay decision tree and accessibility
 - [Tokens and themes](docs/design/tokens-and-themes.md): tokens, the theme file, import and checks
 - [Component tiers](docs/design/components.md): what each tier holds, the atoms and overlays, roles and keys
 - [Architecture](docs/ARCHITECTURE.md): how the code is organised and how components are admitted

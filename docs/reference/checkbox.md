@@ -1,0 +1,64 @@
+# Checkbox
+
+Multi-select boolean controls (`Checkbox`, `CheckboxGroup`) wrapping `nsh/base` `Checkbox` (`xshell-ui`).
+
+## Usage
+
+Let users select zero, one, or multiple independent options, optionally linked to a parent select-all checkbox with automatic `indeterminate` ("mixed") state.
+
+Search terms: check, multi-select, indeterminate, select all, choice card.
+
+## When not to use
+
+| Need                                | Use instead  |
+| ----------------------------------- | ------------ |
+| Immediate binary system/app setting | `Switch`     |
+| Mutually exclusive single selection | `RadioGroup` |
+
+## API
+
+### `CheckboxProps`
+
+| Name                                                                  | Type                         | Default     | Description                                                             |
+| --------------------------------------------------------------------- | ---------------------------- | ----------- | ----------------------------------------------------------------------- |
+| `checked`                                                             | `boolean`                    | `false`     | Controlled checked state.                                               |
+| `indeterminate`                                                       | `boolean`                    | `false`     | Draws a mixed horizontal dash (`accessibilityState.checked = "mixed"`). |
+| `onCheckedChange`                                                     | `(checked: boolean) => void` | —           | Runs when toggled.                                                      |
+| `label`                                                               | `string`                     | —           | Visible label beside the checkbox.                                      |
+| `description`                                                         | `string`                     | —           | Secondary helper text (especially suited to `variant="card"`).          |
+| `variant`                                                             | `"default" \| "card"`        | `"default"` | Standard box or bordered choice card.                                   |
+| `disabled`                                                            | `boolean`                    | `false`     | Inherits `FieldContext.disabled()` when omitted.                        |
+| `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy` | —                            | —           | Accessibility props.                                                    |
+| `class`, `style`, `testID`                                            | —                            | —           | Styling and test hooks.                                                 |
+
+### `CheckboxGroupProps<T extends string = string>`
+
+| Name                                                                         | Type                              | Default      | Description                                                     |
+| ---------------------------------------------------------------------------- | --------------------------------- | ------------ | --------------------------------------------------------------- |
+| `items`                                                                      | `readonly CheckboxGroupItem<T>[]` | required     | Options (`{ value, label, description?, disabled? }`).          |
+| `value`                                                                      | `readonly T[]`                    | —            | Controlled selected values.                                     |
+| `defaultValue`                                                               | `readonly T[]`                    | `[]`         | Initial values when uncontrolled.                               |
+| `onValueChange`                                                              | `(value: T[]) => void`            | —            | Runs when any item or the select-all parent changes.            |
+| `selectAllLabel`                                                             | `string`                          | —            | Renders a parent select-all checkbox synced with enabled items. |
+| `orientation`                                                                | `"vertical" \| "horizontal"`      | `"vertical"` | Layout direction.                                               |
+| `variant`                                                                    | `"default" \| "card"`             | `"default"`  | Visual look for items.                                          |
+| `disabled`                                                                   | `boolean`                         | `false`      | Disables all items.                                             |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                 | —            | Accessibility and styling props.                                |
+
+## Examples
+
+```tsx
+import { Checkbox, CheckboxGroup } from "xshell-ui";
+
+<Checkbox label="Trust local peer" checked={trusted()} onCheckedChange={(v) => trusted.set(v)} />
+
+<CheckboxGroup
+  selectAllLabel="Select all protocols"
+  value={protocols()}
+  onValueChange={(next) => protocols.set(next)}
+  items={[
+    { value: "ssh", label: "SSH" },
+    { value: "sftp", label: "SFTP" },
+  ]}
+/>
+```

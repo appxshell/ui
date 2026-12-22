@@ -1,91 +1,456 @@
-// The gallery: every component under each built-in theme, light and dark, as an app sees them. It
-// imports ui only through its export names, as an app does.
+// The gallery: App X Shell design system workbench displaying all 22 atoms and 6 overlays
+// under a floating 4-axis glass top bar (Theme · Appearance · Product · Desktop/Mobile + High contrast).
 
-import { mount, setColorScheme, signal, untracked, View } from "nsh";
-import { Window } from "nsh/desktop";
-import { applyTheme, Button, ListRow, TextField } from "xshell-ui";
+import {
+  batch,
+  effect,
+  mount,
+  platform,
+  safeArea,
+  Scroll,
+  setColorScheme,
+  signal,
+  untracked,
+  View,
+  windowSize,
+} from "nsh";
+import { TitleBar } from "nsh/base";
+import { currentWindow, isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
+import { Icon as TabBarIcon, isAvailable as mobileAvailable, TabBar } from "nsh/mobile";
+import {
+  applyTheme,
+  Badge,
+  hasNativeControlHost,
+  Icon,
+  registerNativeControls,
+  SegmentedControl,
+  Surface,
+  Switch,
+  Text,
+  ToastViewport,
+  Toggle,
+  windowBackdrop,
+} from "xshell-ui";
 import type { Accent } from "xshell-ui/theme";
 import apple from "xshell-ui/themes/apple";
+import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
+import winui from "xshell-ui/themes/winui";
 
-const THEMES = { "Shell UI": shellUi, Apple: apple } as const;
-type ThemeName = keyof typeof THEMES;
+import { ActionsNavigationSection } from "./sections/ActionsNavigationSection";
+import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
+import { ChoicesSection, InputsSection } from "./sections/FormsInputsSection";
+import { MaterialLabSection } from "./sections/MaterialLabSection";
+import { GalleryModals, OverlaysSection } from "./sections/OverlaysSection";
 
-/** DSH Shell's product color (brand/products.json in appxshell/xshell.app), to show Shell UI's accent. */
-const DSH: Accent = { light: "oklch(0.5915 0.2202 269.602)", dark: "oklch(0.6938 0.1604 272.175)" };
+if ((platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal") {
+  void import("nsh-system-controls")
+    .then((mod) => {
+      if (mod && typeof mod.Switch === "function") registerNativeControls(mod);
+    })
+    .catch(() => {
+      // Simulator or target without linked nsh-system-controls falls back to drawn controls.
+    });
+}
+
+const THEMES = {
+  shellui: { label: "Shell UI", file: shellUi },
+  apple: { label: "Apple", file: apple },
+  winui: { label: "WinUI", file: winui },
+  material: { label: "Material", file: material },
+} as const;
+type ThemeKey = keyof typeof THEMES;
+type AppearanceKey = "light" | "dark";
+type DensityKey = "desktop" | "mobile";
+
+/** Product lines strictly override only the primary accent hue; structure, surface and glass stay the theme's. */
+const PRODUCTS: Record<"neutral" | "dsh" | "link" | "ops", { label: string; accent?: Accent }> = {
+  neutral: { label: "Default", accent: undefined },
+  dsh: {
+    label: "DSH",
+    accent: { light: "oklch(0.5915 0.2202 269.602)", dark: "oklch(0.6938 0.1604 272.175)" },
+  },
+  link: {
+    label: "Link",
+    accent: { light: "oklch(0.55 0.145 178)", dark: "oklch(0.72 0.13 178)" },
+  },
+  ops: {
+    label: "Ops",
+    accent: { light: "oklch(0.58 0.185 45)", dark: "oklch(0.74 0.155 52)" },
+  },
+};
+type ProductKey = keyof typeof PRODUCTS;
+
+const MOBILE_SECTIONS = [
+  { id: "all", title: "All", symbol: "square.grid.2x2" },
+  { id: "controls", title: "Controls", symbol: "slider.horizontal.3" },
+  { id: "inputs", title: "Inputs", symbol: "rectangle.and.pencil.and.ellipsis" },
+  { id: "display", title: "Display", symbol: "sparkles" },
+] as const;
 
 function App() {
-  const theme = signal<ThemeName>("Shell UI");
-  const accent = signal(false);
-  const dark = signal(false);
-  const name = signal("");
-  const folder = signal("Inbox");
-  const apply = () => applyTheme(THEMES[theme()], { accent: accent() ? DSH : undefined });
-  untracked(apply);
+  if ((platform.os === "macos" || platform.os === "windows") && desktopAvailable) {
+    const win = currentWindow();
+    let lastBackdrop: string | null = null;
+    effect(() => {
+      const next = windowBackdrop();
+      if (next !== lastBackdrop) {
+        lastBackdrop = next;
+        win.set({ backdrop: next });
+      }
+    });
+  }
+
+  const isPhoneDevice = platform.idiom === "phone" || platform.idiom === "pad";
+  const theme = signal<ThemeKey>("shellui");
+  const appearance = signal<AppearanceKey>("light");
+  const product = signal<ProductKey>("neutral");
+  const density = signal<DensityKey>(isPhoneDevice ? "mobile" : "desktop");
+  const highContrast = signal(false);
+  const nativeControls = signal(true);
+  const supportsNativeControls = () =>
+    hasNativeControlHost() &&
+    ((platform.os === "ios" && theme() === "apple") || (platform.os === "android" && theme() === "material"));
+  const mobileControlsOpen = signal(false);
+  const mobileTab = signal(0);
+  const headerHeight = signal(isPhoneDevice ? 72 : 112);
+
+  // Shared state across Choices + Overlays sections
+  const transport = signal<"direct" | "relay" | "tor">("direct");
+  const dialogOpen = signal(false);
+  const alertOpen = signal(false);
+  const sheetSide = signal<"bottom" | "top" | "left" | "right">("right");
+  const sheetOpen = signal(false);
+
+  const isNarrow = () => windowSize().width < 720;
+  const showSection = (group: "glass" | "controls" | "inputs" | "display") => {
+    if (!mobileAvailable) return true;
+    const idx = mobileTab();
+    if (idx === 0) return true;
+    if (idx === 1) return group === "controls";
+    if (idx === 2) return group === "inputs";
+    return group === "glass" || group === "display";
+  };
+
+  const applyAppearance = (next: AppearanceKey) => {
+    batch(() => {
+      appearance.set(next);
+      setColorScheme(next);
+    });
+  };
+
+  const apply = () => {
+    applyTheme(THEMES[theme()].file, {
+      accent: PRODUCTS[product()].accent,
+      contrastHigh: highContrast(),
+      touch: density() === "mobile",
+      nativeControls: nativeControls(),
+    });
+  };
+  untracked(() => {
+    setColorScheme(appearance());
+    apply();
+  });
+
+  const overlayControllers = {
+    openDialog: () => dialogOpen.set(true),
+    openAlert: () => alertOpen.set(true),
+    openSheet: (side: "bottom" | "top" | "left" | "right") => {
+      sheetSide.set(side);
+      sheetOpen.set(true);
+    },
+  };
+
   return (
-    <View class="bg-background flex-1 gap-4 p-6">
-      <View class="flex-row flex-wrap gap-2">
-        <Each of={Object.keys(THEMES) as ThemeName[]}>
-          {(t) => (
-            <Button
-              label={t()}
-              variant={theme() === t() ? "primary" : "secondary"}
-              onPress={() => {
-                theme.set(t());
-                apply();
-              }}
-            />
-          )}
-        </Each>
-        <Button
-          label={accent() ? "No product color" : "DSH Shell color"}
-          variant="plain"
-          onPress={() => {
-            accent.set(!accent());
-            apply();
+    <Surface layer="base">
+      <View class="relative min-w-0 flex-1">
+        <Scroll
+          testID="gallery-scroll"
+          keyboardDismissMode="interactive"
+          class="w-full flex-1"
+          contentClass="w-full min-w-0"
+          scrollbarInset={{ top: headerHeight(), bottom: mobileAvailable ? 72 : 0 }}
+        >
+          <View
+            testID="gallery-content"
+            class={isNarrow() ? "w-full min-w-0 gap-4 overflow-hidden px-4" : "w-full min-w-0 gap-5 px-6"}
+            style={{
+              width: "100%",
+              maxWidth: "100%",
+              paddingTop: headerHeight() + 12,
+              paddingBottom: (mobileAvailable ? 96 : 48) + safeArea().bottom,
+            }}
+          >
+            <If when={showSection("controls")}>
+              <ActionsNavigationSection narrow={isNarrow()} />
+            </If>
+
+            <If when={showSection("controls")}>
+              <ChoicesSection narrow={isNarrow()} transport={transport()} onTransportChange={(v) => transport.set(v)} />
+            </If>
+
+            <If when={showSection("inputs")}>
+              <InputsSection narrow={isNarrow()} themeLabel={THEMES[theme()].label} />
+            </If>
+
+            <If when={showSection("display")}>
+              <FeedbackDisplaySection narrow={isNarrow()} />
+            </If>
+
+            <If when={showSection("display")}>
+              <OverlaysSection
+                transport={transport()}
+                onTransportChange={(v) => transport.set(v)}
+                controllers={overlayControllers}
+              />
+            </If>
+
+            <If when={showSection("glass")}>
+              <MaterialLabSection narrow={isNarrow()} appearance={appearance()} />
+            </If>
+          </View>
+        </Scroll>
+
+        <GalleryModals
+          dialogOpen={dialogOpen()}
+          onDialogOpenChange={(v) => dialogOpen.set(v)}
+          alertOpen={alertOpen()}
+          onAlertOpenChange={(v) => alertOpen.set(v)}
+          sheetOpen={sheetOpen()}
+          sheetSide={sheetSide()}
+          onSheetOpenChange={(v) => sheetOpen.set(v)}
+        />
+
+        <ToastViewport placement={isNarrow() ? "topCenter" : "bottomRight"} />
+
+        {/* NATIVE MOBILE TAB BAR */}
+        <If when={mobileAvailable}>
+          <TabBar
+            testID="mobile-tabbar"
+            selectedIndex={mobileTab()}
+            onChange={(e) => mobileTab.set(e.index)}
+            items={MOBILE_SECTIONS.map((s) => ({
+              title: s.title,
+              icon: <TabBarIcon symbol={s.symbol} />,
+            }))}
+          />
+        </If>
+
+        {/* DESKTOP DRAGGABLE TITLE BAR */}
+        <If when={desktopAvailable}>
+          <TitleBar
+            class="bg-background absolute inset-x-0 top-0 flex-row items-center justify-center"
+            style={{ height: Math.max(38, titleBar().height) }}
+          >
+            <Text role="caption" tone="muted">
+              ui.xshell Gallery
+            </Text>
+          </TitleBar>
+        </If>
+
+        {/* FLOATING GLASS TOP BAR: 4-AXIS CONTROLS */}
+        <View
+          class="absolute inset-x-0 px-3 pb-2"
+          style={{
+            top: desktopAvailable ? Math.max(38, titleBar().height) : 0,
+            paddingTop: desktopAvailable ? 4 : Math.max(12, safeArea().top + 6),
           }}
-        />
-        <Button
-          label={dark() ? "Light" : "Dark"}
-          variant="plain"
-          onPress={() => {
-            dark.set(!dark());
-            setColorScheme(dark() ? "dark" : "light");
+          onLayout={({ bounds }) => {
+            const total = bounds.size.height + (desktopAvailable ? Math.max(38, titleBar().height) : 0);
+            if (total > 0 && total !== headerHeight()) {
+              headerHeight.set(total);
+            }
           }}
-        />
+        >
+          <Surface layer="chrome" radius="container" bordered class="p-(--space-control-x)">
+            <View class={isNarrow() ? "gap-2 px-1" : "gap-2 px-2"}>
+              <View
+                class={
+                  isNarrow()
+                    ? "flex-row items-center justify-between gap-2"
+                    : "flex-row flex-wrap items-center justify-between gap-2"
+                }
+              >
+                <View class="min-w-0 flex-1 flex-row items-center gap-1.5 overflow-hidden">
+                  <Text role="title" headingLevel={1} numberOfLines={1}>
+                    App X Shell
+                  </Text>
+                  <Badge testID="nav-theme-badge" tone="accent" label={THEMES[theme()].label} />
+                  <If when={!isNarrow()}>
+                    <Badge tone="info" label={density() === "mobile" ? "Mobile · Touch" : "Desktop · Pointer"} />
+                  </If>
+                  <If when={!isNarrow() && product() !== "neutral"}>
+                    <Badge tone="neutral" label={PRODUCTS[product()].label + " Shell"} />
+                  </If>
+                </View>
+                <If
+                  when={isNarrow()}
+                  else={
+                    <View class="flex-row items-center gap-4">
+                      <SegmentedControl
+                        testID="nav-density"
+                        native={false}
+                        items={[
+                          { value: "desktop", label: "Desktop" },
+                          { value: "mobile", label: "Mobile" },
+                        ]}
+                        value={density()}
+                        onValueChange={(v) => {
+                          batch(() => {
+                            density.set(v);
+                            apply();
+                          });
+                        }}
+                      />
+                      <Switch
+                        testID="nav-contrast"
+                        native={false}
+                        label="High contrast"
+                        checked={highContrast()}
+                        onCheckedChange={(v) => {
+                          batch(() => {
+                            highContrast.set(v);
+                            apply();
+                          });
+                        }}
+                      />
+                    </View>
+                  }
+                >
+                  <View class="shrink-0 flex-row items-center">
+                    <Toggle
+                      testID="nav-mobile-controls"
+                      label="Controls"
+                      pressed={mobileControlsOpen()}
+                      onPressedChange={(v) => mobileControlsOpen.set(v)}
+                      icon={<Icon name="settings" size={14} tone={mobileControlsOpen() ? "accent" : "muted"} />}
+                    />
+                  </View>
+                </If>
+              </View>
+
+              <If when={!isNarrow() || mobileControlsOpen()}>
+                <View class={isNarrow() ? "gap-2.5 pt-1" : "flex-row flex-wrap items-center gap-4"}>
+                  <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
+                    <Text role="caption" tone="muted">
+                      THEME
+                    </Text>
+                    <SegmentedControl
+                      testID="nav-theme"
+                      native={false}
+                      fill={isNarrow()}
+                      items={[
+                        { value: "shellui", label: "Shell UI" },
+                        { value: "apple", label: "Apple" },
+                        { value: "winui", label: "WinUI" },
+                        { value: "material", label: "Material" },
+                      ]}
+                      value={theme()}
+                      onValueChange={(v) => {
+                        batch(() => {
+                          theme.set(v);
+                          apply();
+                        });
+                      }}
+                    />
+                  </View>
+
+                  <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
+                    <Text role="caption" tone="muted">
+                      APPEARANCE
+                    </Text>
+                    <SegmentedControl
+                      testID="nav-appearance"
+                      native={false}
+                      fill={isNarrow()}
+                      items={[
+                        { value: "light", label: "Light" },
+                        { value: "dark", label: "Dark" },
+                      ]}
+                      value={appearance()}
+                      onValueChange={(v) => {
+                        applyAppearance(v);
+                      }}
+                    />
+                  </View>
+
+                  <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
+                    <Text role="caption" tone="muted">
+                      PRODUCT
+                    </Text>
+                    <SegmentedControl
+                      testID="nav-product"
+                      native={false}
+                      fill={isNarrow()}
+                      items={[
+                        { value: "neutral", label: "Default" },
+                        { value: "dsh", label: "DSH" },
+                        { value: "link", label: "Link" },
+                        { value: "ops", label: "Ops" },
+                      ]}
+                      value={product()}
+                      onValueChange={(v) => {
+                        batch(() => {
+                          product.set(v);
+                          apply();
+                        });
+                      }}
+                    />
+                  </View>
+
+                  <If when={isNarrow()}>
+                    <View class="flex-row flex-wrap items-center justify-between gap-3 pt-1">
+                      <SegmentedControl
+                        testID="nav-density"
+                        native={false}
+                        items={[
+                          { value: "desktop", label: "Pointer" },
+                          { value: "mobile", label: "Touch" },
+                        ]}
+                        value={density()}
+                        onValueChange={(v) => {
+                          batch(() => {
+                            density.set(v);
+                            apply();
+                          });
+                        }}
+                      />
+                      <Switch
+                        testID="nav-contrast"
+                        native={false}
+                        label="Contrast"
+                        checked={highContrast()}
+                        onCheckedChange={(v) => {
+                          batch(() => {
+                            highContrast.set(v);
+                            apply();
+                          });
+                        }}
+                      />
+                      <If when={supportsNativeControls()}>
+                        <Switch
+                          testID="nav-native"
+                          native={false}
+                          label="Native OS controls"
+                          checked={nativeControls()}
+                          onCheckedChange={(v) => {
+                            batch(() => {
+                              nativeControls.set(v);
+                              apply();
+                            });
+                          }}
+                        />
+                      </If>
+                    </View>
+                  </If>
+                </View>
+              </If>
+            </View>
+          </Surface>
+        </View>
       </View>
-      <View class="flex-row flex-wrap gap-2">
-        <Button label="Save" variant="primary" />
-        <Button label="Cancel" />
-        <Button label="Skip" variant="plain" />
-        <Button label="Delete" variant="destructive" />
-        <Button label="Saving" busy />
-        <Button label="Disabled" disabled />
-      </View>
-      <View class="gap-2">
-        <TextField
-          accessibilityLabel="Name"
-          placeholder="Your name"
-          value={name()}
-          onValueChange={(v) => name.set(v)}
-        />
-        <TextField accessibilityLabel="Invalid" invalid defaultValue="Wrong" />
-        <TextField accessibilityLabel="Read only" readOnly defaultValue="Read only" />
-      </View>
-      <View>
-        <Each of={["Inbox", "Sent", "Archive"]}>
-          {(f) => (
-            <ListRow
-              title={f()}
-              subtitle={f() === "Inbox" ? "3 unread" : undefined}
-              selected={folder() === f()}
-              onPress={() => folder.set(f())}
-            />
-          )}
-        </Each>
-      </View>
-    </View>
+    </Surface>
   );
 }
 
-mount(() => <Window id="main">{App}</Window>);
+mount(App);

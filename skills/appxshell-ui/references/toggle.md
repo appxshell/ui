@@ -1,0 +1,69 @@
+<!-- Generated from docs/reference/toggle.md by `bun run fix`. Do not edit by hand. -->
+
+# Toggle
+
+Stateful pressed button (`Toggle`) and toggle toolbar (`ToggleGroup`) wrapping `nsh/base` `Toggle` and `ToggleGroup` (`xshell-ui`).
+
+## Usage
+
+Hold an active on/off state on toolbar buttons or allow single/multi-select filtering across a compact group.
+
+Search terms: pressed button, toolbar toggle, filter chip, toggle group.
+
+## When not to use
+
+| Need                                 | Use instead             |
+| ------------------------------------ | ----------------------- |
+| One-shot action without held state   | `Button` / `IconButton` |
+| Persistent on/off preference setting | `Switch`                |
+| Sliding-plate mode switcher          | `SegmentedControl`      |
+
+## API
+
+### `ToggleProps`
+
+| Name                                                         | Type                         | Default     | Description                                                                   |
+| ------------------------------------------------------------ | ---------------------------- | ----------- | ----------------------------------------------------------------------------- |
+| `label`                                                      | `string`                     | —           | Visible text label (omit for icon-only toggle; provide `accessibilityLabel`). |
+| `icon`                                                       | `JSX.Element`                | —           | Optional icon.                                                                |
+| `value`                                                      | `string`                     | —           | Item value when composed inside `<ToggleGroup>`.                              |
+| `pressed`                                                    | `boolean`                    | `false`     | Controlled pressed state (`aria-pressed`).                                    |
+| `onPressedChange`                                            | `(pressed: boolean) => void` | —           | Runs when toggled.                                                            |
+| `variant`                                                    | `"outline" \| "ghost"`       | `"outline"` | Bordered button or bare toolbar look.                                         |
+| `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                            | —           | State, accessibility, and styling props.                                      |
+
+### `ToggleGroupProps<T extends string = string>`
+
+| Name                                                                     | Type                                  | Default     | Description                                                                       |
+| ------------------------------------------------------------------------ | ------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| `value`                                                                  | `readonly T[]`                        | required    | Selected values.                                                                  |
+| `onValueChange`                                                          | `(value: T[]) => void`                | —           | Runs when selection changes.                                                      |
+| `items`                                                                  | `readonly ToggleGroupItemOption<T>[]` | —           | Shorthand item list (`{ value, label?, icon?, accessibilityLabel?, disabled? }`). |
+| `multiple`                                                               | `boolean`                             | `false`     | Allows multiple active items simultaneously.                                      |
+| `deselectable`                                                           | `boolean`                             | `true`      | Allows unpressing the last active item.                                           |
+| `variant`                                                                | `"outline" \| "ghost"`                | `"outline"` | Variant propagated to items.                                                      |
+| `disabled`, `accessibilityLabel`, `class`, `style`, `testID`, `children` | —                                     | —           | State, accessibility, and children props.                                         |
+
+## Examples
+
+```tsx
+import { Icon, Toggle, ToggleGroup } from "xshell-ui";
+
+<Toggle
+  variant="ghost"
+  accessibilityLabel="Pin session"
+  pressed={pinned()}
+  onPressedChange={(v) => pinned.set(v)}
+  icon={<Icon name="sparkles" size={14} tone={pinned() ? "accent" : "muted"} />}
+/>
+
+<ToggleGroup
+  multiple
+  value={flags()}
+  onValueChange={(v) => flags.set(v)}
+  items={[
+    { value: "tls", label: "TLS" },
+    { value: "gzip", label: "Gzip" },
+  ]}
+/>
+```

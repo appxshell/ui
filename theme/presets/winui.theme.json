@@ -1,0 +1,353 @@
+{
+  "ui": {
+    "id": "app.xshell.theme.winui",
+    "name": "WinUI",
+    "version": "0.1.0",
+    "spec": 1,
+    "kind": "platform",
+    "platform": "windows",
+    "extends": "app.xshell.theme.ink",
+    "license": "Apache-2.0",
+    "modes": {
+      "contrast-high": {
+        "light": {
+          "muted-foreground": "oklch(0.34 0 0)",
+          "border": "oklch(0.42 0 0)",
+          "line": "oklch(0.42 0 0)",
+          "input": "oklch(0.32 0 0)"
+        },
+        "dark": {
+          "muted-foreground": "oklch(0.88 0 0)",
+          "border": "oklch(0.75 0 0)",
+          "line": "oklch(0.75 0 0)",
+          "input": "oklch(0.84 0 0)"
+        }
+      },
+      "input-touch": {
+        "theme": {
+          "control-sm": "32px",
+          "control-md": "40px",
+          "control-lg": "48px",
+          "space-control-gap": "12px",
+          "space-container": "16px",
+          "space-item-x": "12px",
+          "hit-min": "44px"
+        }
+      }
+    },
+    "window": { "backdrop": "window" },
+    "layers": {
+      "base": { "material": "system" },
+      "chrome": {
+        "material": "none",
+        "shadow": {
+          "light": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
+          "dark": "inset 0 1px 0 oklch(1 0 0 / 0.09)"
+        }
+      },
+      "modal": {
+        "material": "none",
+        "border": {
+          "light": "oklch(0 0 0 / 0.059)",
+          "dark": "oklch(0 0 0 / 0.22)"
+        },
+        "shadow": {
+          "light": "0 0 8px oklch(0 0 0 / 0.12), 0 32px 64px oklch(0 0 0 / 0.14)",
+          "dark": "0 0 8px oklch(0 0 0 / 0.4), 0 32px 64px oklch(0 0 0 / 0.48)"
+        }
+      },
+      "float": {
+        "material": "none",
+        "border": {
+          "light": "oklch(0 0 0 / 0.059)",
+          "dark": "oklch(0 0 0 / 0.22)"
+        },
+        "shadow": {
+          "light": "0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
+          "dark": "0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)"
+        }
+      }
+    },
+    "motion": {
+      "enter": "cubic-bezier(0.1, 0.9, 0.2, 1)",
+      "exit": "cubic-bezier(0.7, 0, 1, 0.5)",
+      "standard": "cubic-bezier(0.1, 0.9, 0.2, 1)",
+      "press": "cubic-bezier(0.1, 0.9, 0.2, 1)",
+      "smooth": [420, 42],
+      "snappy": [650, 52],
+      "bouncy": [360, 40],
+      "spinDuration": 1200,
+      "sweepDuration": 1600,
+      "tooltipDuration": 83,
+      "segmentStretch": 1,
+      "popupEnter": { "scale": 0.98, "y": -6, "spring": "smooth" },
+      "dialogEnter": { "scale": 1.05, "y": 0, "spring": "bouncy" }
+    },
+    "controls": {
+      "cornerCurve": "circular",
+      "fieldEdge": "bevel-underline",
+      "listSelectedMark": "bar",
+      "tabIndicator": "line",
+      "spinnerKind": "arc",
+      "progressSweep": "dual",
+      "focusStyle": "double",
+      "focusDouble": {
+        "light": { "inner": "oklch(1 0 0)", "outer": "token:foreground" },
+        "dark": { "inner": "oklch(0.14479 0 0)", "outer": "token:foreground" }
+      },
+      "tooltipSurface": "popover",
+      "tooltipShadow": {
+        "light": "0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
+        "dark": "0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)"
+      },
+      "badgeShape": "control",
+      "sheetRadius": 8,
+      "scrimColor": "oklch(0 0 0 / 0.302)",
+      "dimLabelOnPress": true,
+      "segmentedCapsule": "never",
+      "outlineRaised": true,
+      "menuHighlight": "accent",
+      "menuSelectedMark": "pill",
+      "menuRowHeight": { "pointer": 32, "touch": 44 },
+      "progressHeight": { "pointer": 3, "touch": 4 },
+      "listRowHeight": 36,
+      "switch": {
+        "style": "outlined",
+        "thumbInteraction": "stretch",
+        "sizes": {
+          "pointer": [40, 20, 12, 12],
+          "touch": [44, 22, 14, 14]
+        }
+      },
+      "slider": {
+        "style": "ringed",
+        "thumbInteraction": "ring",
+        "thumbShadow": {
+          "light": "0 0 0 1px oklch(0 0 0 / 0.059)",
+          "dark": "0 0 0 1px oklch(1 0 0 / 0.071)"
+        },
+        "sizes": {
+          "pointer": { "track": 4, "thumbW": 20, "thumbH": 20 },
+          "touch": { "track": 6, "thumbW": 24, "thumbH": 24 }
+        }
+      },
+      "choice": {
+        "borderlessUnchecked": false,
+        "radioFilledChecked": true,
+        "radioDotInteraction": "scale",
+        "checkboxBox": { "pointer": 20, "touch": 24, "radiusPointer": 4, "radiusTouch": 6 },
+        "radioOuter": { "pointer": 20, "touch": 24, "dotPointer": 10, "dotTouch": 12 }
+      },
+      "faces": {
+        "well": { "light": {}, "dark": {} },
+        "primary": {
+          "light": {
+            "rest": {
+              "borderWidth": 1,
+              "border": "oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))",
+              "borderBottom": "oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))"
+            },
+            "hover": { "opacity": 0.9 },
+            "active": { "opacity": 0.82, "borderBottom": "transparent" }
+          },
+          "dark": {
+            "rest": {
+              "borderWidth": 1,
+              "border": "oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))",
+              "borderBottom": "oklch(0 0 0 / 0.28)"
+            },
+            "hover": { "opacity": 0.9 },
+            "active": { "opacity": 0.82, "borderBottom": "transparent" }
+          }
+        },
+        "destructive": {
+          "light": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "hover": { "opacity": 0.9 },
+            "active": { "opacity": 0.82 }
+          },
+          "dark": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "hover": { "opacity": 0.9 },
+            "active": { "opacity": 0.82 }
+          }
+        },
+        "secondary": {
+          "light": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "hover": { "background": "oklch(0.902 0 0)" },
+            "active": { "background": "oklch(0.88 0 0)" }
+          },
+          "dark": {
+            "rest": { "borderWidth": 0, "border": "transparent" },
+            "hover": { "background": "oklch(0.35 0 0)" },
+            "active": { "background": "oklch(0.285 0 0)" }
+          }
+        },
+        "outline": {
+          "light": {
+            "rest": {
+              "background": "token:card",
+              "borderWidth": 1,
+              "border": "oklch(0 0 0 / 0.059)",
+              "borderBottom": "oklch(0 0 0 / 0.161)"
+            },
+            "hover": {
+              "background": "oklch(0.962 0 0)",
+              "border": "oklch(0 0 0 / 0.059)",
+              "borderBottom": "oklch(0 0 0 / 0.161)"
+            },
+            "active": {
+              "background": "oklch(0.942 0 0)",
+              "border": "oklch(0 0 0 / 0.059)",
+              "borderBottom": "oklch(0 0 0 / 0.059)"
+            },
+            "disabled": {
+              "background": "oklch(0.97015 0 0)",
+              "border": "oklch(0 0 0 / 0.059)"
+            }
+          },
+          "dark": {
+            "rest": {
+              "background": "token:card",
+              "borderWidth": 1,
+              "border": "oklch(1 0 0 / 0.071)",
+              "borderTop": "oklch(1 0 0 / 0.094)"
+            },
+            "hover": {
+              "background": "oklch(0.295 0 0)",
+              "border": "oklch(1 0 0 / 0.071)",
+              "borderTop": "oklch(1 0 0 / 0.094)"
+            },
+            "active": {
+              "background": "oklch(0.22 0 0)",
+              "border": "oklch(1 0 0 / 0.071)",
+              "borderTop": "oklch(1 0 0 / 0.071)"
+            },
+            "disabled": {
+              "background": "oklch(0.28502 0 0)",
+              "border": "oklch(1 0 0 / 0.071)"
+            }
+          }
+        },
+        "ghost": {
+          "light": {
+            "hover": { "background": "oklch(0 0 0 / 0.035)" },
+            "active": { "background": "oklch(0 0 0 / 0.024)" }
+          },
+          "dark": {
+            "hover": { "background": "oklch(1 0 0 / 0.059)" },
+            "active": { "background": "oklch(1 0 0 / 0.031)" }
+          }
+        },
+        "listRow": {
+          "light": {
+            "hover": { "background": "oklch(0 0 0 / 0.035)" },
+            "active": { "background": "oklch(0 0 0 / 0.024)" }
+          },
+          "dark": {
+            "hover": { "background": "oklch(1 0 0 / 0.059)" },
+            "active": { "background": "oklch(1 0 0 / 0.038)" }
+          }
+        },
+        "card": {
+          "light": { "border": "oklch(0 0 0 / 0.059)", "borderBottom": "oklch(0 0 0 / 0.161)" },
+          "dark": { "border": "oklch(1 0 0 / 0.071)", "borderTop": "oklch(1 0 0 / 0.094)" }
+        },
+        "segmentedTrack": {
+          "light": { "borderWidth": 1, "border": "oklch(0 0 0 / 0.059)" },
+          "dark": { "borderWidth": 1, "border": "oklch(1 0 0 / 0.071)" }
+        },
+        "segmentedPlate": {
+          "light": { "borderWidth": 1, "border": "oklch(0 0 0 / 0.059)", "shadow": "none" },
+          "dark": { "borderWidth": 1, "border": "oklch(1 0 0 / 0.071)", "shadow": "none" }
+        },
+        "textField": {
+          "light": { "border": "oklch(0 0 0 / 0.059)", "borderBottom": "oklch(0 0 0 / 0.447)" },
+          "dark": { "border": "oklch(1 0 0 / 0.071)", "borderBottom": "oklch(1 0 0 / 0.545)" }
+        },
+        "textFieldSoft": {
+          "light": { "background": "oklch(0.98211 0 0 / 0.502)" },
+          "dark": { "background": "oklch(1 0 0 / 0.059)" }
+        }
+      }
+    }
+  },
+  "cssVars": {
+    "theme": {
+      "radius": "4px",
+      "radius-container": "8px",
+      "radius-modal": "8px",
+      "control-sm": "24px",
+      "control-md": "32px",
+      "control-lg": "40px",
+      "space-control-x": "6px",
+      "space-control-gap": "8px",
+      "space-item-inset": "4px",
+      "space-item-x": "11px",
+      "space-container": "12px",
+      "space-container-gap": "8px",
+      "stroke-hairline": "1px",
+      "focus-ring-width": 2,
+      "font-weight-label": 400,
+      "press-scale": 1,
+      "duration-instant": 83,
+      "duration-fast": 167,
+      "duration-base": 250,
+      "duration-slow": 333,
+      "duration-slower": 500
+    },
+    "light": {
+      "background": "oklch(0.96415 0 0)",
+      "chrome": "oklch(0.93911 0 0)",
+      "card": "oklch(0.98809 0 0)",
+      "popover": "oklch(0.98212 0 0)",
+      "muted": "oklch(0.94912 0 0)",
+      "foreground": "oklch(0.21779 0 0)",
+      "muted-foreground": "oklch(0.47478 0 0)",
+      "primary": "var(--system-accent, oklch(0.49147 0.15959 254.594))",
+      "primary-foreground": "oklch(1 0 0)",
+      "primary-ink": "color-mix(in oklch, var(--primary) 80%, oklch(0.18 0 0))",
+      "secondary": "oklch(0.928 0 0)",
+      "accent": "oklch(0.93705 0 0)",
+      "selection": "color-mix(in oklch, var(--primary) 12%, transparent)",
+      "border": "oklch(0.92191 0 0)",
+      "line": "oklch(0.89 0 0)",
+      "input": "oklch(0.62006 0 0)",
+      "ring": "oklch(0.21779 0 0)",
+      "destructive": "oklch(0.53615 0.19119 30.071)",
+      "destructive-foreground": "oklch(1 0 0)",
+      "info": "oklch(0.49147 0.15959 254.594)",
+      "success": "oklch(0.50725 0.16489 142.658)",
+      "warning": "oklch(0.53885 0.12069 65.216)"
+    },
+    "dark": {
+      "background": "oklch(0.24353 0 0)",
+      "chrome": "oklch(0.2178 0 0)",
+      "card": "oklch(0.28908 0 0)",
+      "layer-modal-bg": "oklch(0.268 0 0)",
+      "popover": "oklch(0.29313 0 0)",
+      "muted": "oklch(0.22645 0 0)",
+      "foreground": "oklch(1 0 0)",
+      "muted-foreground": "oklch(0.84522 0 0)",
+      "primary": "var(--system-accent, oklch(0.80403 0.12199 230.822))",
+      "primary-foreground": "oklch(0 0 0)",
+      "primary-ink": "color-mix(in oklch, var(--primary) 88%, white)",
+      "secondary": "oklch(0.32 0 0)",
+      "accent": "oklch(0.31714 0 0)",
+      "selection": "color-mix(in oklch, var(--primary) 18%, transparent)",
+      "border": "oklch(0.30919 0 0)",
+      "line": "oklch(0.36 0 0)",
+      "input": "oklch(0.68622 0 0)",
+      "ring": "oklch(1 0 0)",
+      "destructive": "oklch(0.79111 0.12251 13.299)",
+      "destructive-foreground": "oklch(0 0 0)",
+      "info": "oklch(0.80403 0.12199 230.822)",
+      "info-foreground": "oklch(0 0 0)",
+      "success": "oklch(0.75934 0.17155 141.348)",
+      "success-foreground": "oklch(0 0 0)",
+      "warning": "oklch(0.90397 0.18827 100.526)",
+      "warning-foreground": "oklch(0 0 0)"
+    }
+  }
+}

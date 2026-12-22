@@ -1,6 +1,6 @@
 # 0003 Themes hold values, styles hold structure
 
-2026-12-18. Accepted.
+2026-12-18. Superseded by [0009](0009-controls-replace-styles.md).
 
 ## Context
 

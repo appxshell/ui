@@ -1,0 +1,258 @@
+// SegmentedControl: nsh/base ToggleGroup + Toggle with a spring-gliding selection plate,
+// concentric track/plate corners, `fill` full-width option, optional icons,
+// and OS-native mobile segmented control delegation.
+
+import {
+  cleanup,
+  createAnimatedValue,
+  effect,
+  type JSX,
+  signal,
+  type StyleProp,
+  Text,
+  untracked,
+  View,
+  type ViewStyle,
+} from "nsh";
+import { Toggle, ToggleGroup } from "nsh/base";
+
+import {
+  animateSpring,
+  controlStateStyles,
+  cornerCurve,
+  currentControls,
+  cx,
+  focusRingStyle,
+  fontWeightFor,
+  haptic,
+  look,
+  nativeControlsModule,
+  primaryAccentColor,
+  segmentedMetrics,
+  segmentedStretchScale,
+  surfaceMotion,
+  useNativeControl,
+} from "../core";
+import { segmentedControlLook, type SegmentedControlPart } from "./look";
+
+export type SegmentedItem<T extends string = string> = {
+  value: T;
+  /** Visible segment label. Omit for an icon-only segment (provide `accessibilityLabel`). */
+  label?: string;
+  /** Optional leading icon (or sole content when `label` is omitted). */
+  icon?: JSX.Element;
+  /** Optional platform symbol name for native segmented controls (e.g. `"sun.max"`). */
+  symbol?: string;
+  accessibilityLabel?: string;
+  disabled?: boolean;
+};
+
+export type SegmentedControlProps<T extends string = string> = {
+  items: readonly SegmentedItem<T>[];
+  value: T;
+  onValueChange?: (value: T) => void;
+  /** Stretch across the available width so segments share space equally. */
+  fill?: boolean;
+  /** Override whether to render the OS-native segmented control on supporting mobile hosts. */
+  native?: boolean;
+  disabled?: boolean;
+  class?: string;
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+  testID?: string;
+};
+
+type SegmentBox = { readonly x: number; readonly width: number };
+
+export function SegmentedControl<T extends string = string>(props: SegmentedControlProps<T>) {
+  const fill = () => Boolean(props.fill);
+  const tonalFill = () => currentControls().segmentedCapsule === "always";
+  const nativeSegmented = () =>
+    (props.native ?? useNativeControl("segmented")) ? (nativeControlsModule()?.SegmentedControl ?? null) : null;
+  const metrics = () => segmentedMetrics();
+
+  const frameX = signal<number | undefined>(undefined);
+  const boxes = signal<Record<string, SegmentBox>>({});
+
+  const plate = (): SegmentBox | undefined => {
+    const box = boxes()[props.value];
+    const origin = frameX();
+    if (!box || origin === undefined) return undefined;
+    return { x: box.x - origin, width: box.width };
+  };
+
+  const plateX = createAnimatedValue(0);
+  const plateStretch = createAnimatedValue(1);
+  let settled = false;
+  let lastVal = untracked(() => props.value);
+  let stretchGen = 0;
+
+  effect(() => {
+    const p = plate();
+    const val = props.value;
+    if (!p) return;
+    if (!settled) {
+      settled = true;
+      lastVal = val;
+      plateX.set(p.x);
+      return;
+    }
+    if (val !== lastVal) {
+      lastVal = val;
+      void animateSpring(plateX, p.x, "snappy");
+      const peak = segmentedStretchScale();
+      if (peak > 1) {
+        const mine = ++stretchGen;
+        void (async () => {
+          await animateSpring(plateStretch, peak, "snappy");
+          if (mine === stretchGen) void animateSpring(plateStretch, 1, "bouncy");
+        })();
+      }
+    } else {
+      plateX.set(p.x);
+    }
+  });
+  cleanup(() => {
+    void plateX.stop();
+    void plateStretch.stop();
+  });
+
+  const options = () => ({
+    fill: fill(),
+    hasPlate: plate() !== undefined,
+  });
+  const part = (name: SegmentedControlPart) => look(segmentedControlLook, name, options());
+
+  const selectedIndex = () => {
+    const idx = props.items.findIndex((it) => it.value === props.value);
+    return idx >= 0 ? idx : props.items.length;
+  };
+
+  return (
+    <If
+      when={nativeSegmented()}
+      else={
+        <ToggleGroup
+          axis="horizontal"
+          disabled={props.disabled}
+          accessibilityLabel={props.accessibilityLabel}
+          testID={props.testID}
+          class={cx(part("container"), props.class)}
+          style={[
+            {
+              borderCurve: cornerCurve(),
+              minHeight: metrics().height,
+              padding: metrics().inset,
+              borderRadius: metrics().trackRadius,
+              ...(!tonalFill() ? controlStateStyles("segmented-track").style : {}),
+            },
+            props.style ?? null,
+          ]}
+        >
+          <View
+            class={part("frame")}
+            style={{
+              top: metrics().inset,
+              bottom: metrics().inset,
+              start: metrics().inset,
+              end: metrics().inset,
+            }}
+            onLayout={({ bounds }) => frameX.set(bounds.origin.x)}
+          >
+            <If when={plate() !== undefined}>
+              <View
+                testID={props.testID === undefined ? undefined : props.testID + "-plate"}
+                class={part("plate")}
+                style={{
+                  borderCurve: cornerCurve(),
+                  start: 0,
+                  width: plate()?.width ?? 0,
+                  borderRadius: metrics().plateRadius,
+                  transform: [{ translateX: plateX }, { scaleX: plateStretch }],
+                  ...(!tonalFill() ? controlStateStyles("segmented-plate").style : {}),
+                }}
+              />
+            </If>
+          </View>
+
+          <Each of={props.items} key={(item) => item.value}>
+            {(item) => {
+              const iconOnly = () => item().icon !== undefined && !item().label;
+              return (
+                <Toggle
+                  pressed={props.value === item().value}
+                  disabled={props.disabled || item().disabled}
+                  accessibilityLabel={item().accessibilityLabel ?? item().label}
+                  onChange={(event) => {
+                    if (event.pressed) {
+                      haptic("selection");
+                      props.onValueChange?.(item().value);
+                    }
+                  }}
+                  onLayout={({ bounds }) => {
+                    const key = item().value;
+                    const prev = boxes()[key];
+                    if (prev?.x !== bounds.origin.x || prev.width !== bounds.size.width) {
+                      boxes.set({ ...boxes(), [key]: { x: bounds.origin.x, width: bounds.size.width } });
+                    }
+                  }}
+                  testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
+                  class={part("segment")}
+                  focusVisibleStyle={focusRingStyle()}
+                  style={{
+                    borderCurve: cornerCurve(),
+                    height: metrics().plateHeight,
+                    minWidth: iconOnly() ? metrics().plateHeight : undefined,
+                    paddingHorizontal: iconOnly() ? 0 : metrics().padX,
+                    borderRadius: metrics().plateRadius,
+                    ...surfaceMotion(),
+                  }}
+                >
+                  <If when={item().icon}>{item().icon}</If>
+                  <If when={item().label}>
+                    <Text
+                      class={part("label")}
+                      style={{
+                        userSelect: "none",
+                        fontSize: metrics().fontSize,
+                        fontWeight: fontWeightFor("label"),
+                        numberOfLines: 1,
+                      }}
+                    >
+                      {item().label}
+                    </Text>
+                  </If>
+                </Toggle>
+              );
+            }}
+          </Each>
+        </ToggleGroup>
+      }
+    >
+      {(Segmented) => {
+        const SysSegmented = Segmented();
+        return (
+          <SysSegmented
+            items={props.items.map((it) => ({
+              title: it.label ?? it.accessibilityLabel ?? it.value,
+              icon: it.symbol ?? null,
+              disabled: it.disabled,
+            }))}
+            selectedIndex={selectedIndex()}
+            disabled={props.disabled}
+            accessibilityLabel={props.accessibilityLabel}
+            testID={props.testID}
+            style={{
+              accentColor: primaryAccentColor(),
+              ...(fill() ? { alignSelf: "stretch" } : {}),
+            }}
+            onChange={(event) => {
+              const picked = props.items[event.index];
+              if (picked) props.onValueChange?.(picked.value);
+            }}
+          />
+        );
+      }}
+    </If>
+  );
+}

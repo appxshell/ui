@@ -1,0 +1,55 @@
+<!-- Generated from docs/reference/select.md by `bun run fix`. Do not edit by hand. -->
+
+# Select
+
+Popup listbox selector wrapping `nsh/base` `Select` (`xshell-ui`).
+
+## Usage
+
+Let users pick one option from a list with optional search filtering, option groups, leading icon, clearable reset, and automatic `FieldContext` + `float` popup material.
+
+Search terms: dropdown, picker, combobox, listbox, select.
+
+## When not to use
+
+| Need                             | Use instead                        |
+| -------------------------------- | ---------------------------------- |
+| Running action commands          | `Menu`                             |
+| Always-visible 2–4 option choice | `RadioGroup` or `SegmentedControl` |
+
+## API
+
+### `SelectProps<T extends string = string>`
+
+| Name                                                                         | Type                         | Default        | Description                                      |
+| ---------------------------------------------------------------------------- | ---------------------------- | -------------- | ------------------------------------------------ |
+| `items`                                                                      | `readonly SelectOption<T>[]` | required       | Options (`{ value, label, disabled?, group? }`). |
+| `value`                                                                      | `T \| null`                  | —              | Controlled selected value.                       |
+| `defaultValue`                                                               | `T \| null`                  | `null`         | Initial value when uncontrolled.                 |
+| `onValueChange`                                                              | `(value: T \| null) => void` | —              | Runs when selection changes or clears.           |
+| `placeholder`                                                                | `string`                     | `"Select…"`    | Shown when no option is selected.                |
+| `variant`                                                                    | `"default" \| "soft"`        | `"default"`    | Theme field edge or borderless muted fill.       |
+| `searchable`                                                                 | `boolean`                    | `false`        | Enables filter input inside the popup.           |
+| `searchPlaceholder`                                                          | `string`                     | `"Search…"`    | Placeholder for the filter input.                |
+| `emptyText`                                                                  | `string`                     | `"No matches"` | Empty/no-match state text.                       |
+| `leading`                                                                    | `JSX.Element`                | —              | Leading icon/badge inside the trigger.           |
+| `cleanable`                                                                  | `boolean`                    | `false`        | Shows a clear button when an option is selected. |
+| `invalid`, `disabled`                                                        | `boolean`                    | `false`        | Inherits from `FieldContext`.                    |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                            | —              | Accessibility and styling props.                 |
+
+## Examples
+
+```tsx
+import { Select } from "xshell-ui";
+
+<Select
+  searchable
+  cleanable
+  value={region()}
+  onValueChange={(v) => region.set(v)}
+  items={[
+    { value: "tokyo", label: "Tokyo", group: "Asia-Pacific" },
+    { value: "frankfurt", label: "Frankfurt", group: "Europe" },
+  ]}
+/>;
+```

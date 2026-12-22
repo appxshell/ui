@@ -1,0 +1,22 @@
+// Popover acceptance tests.
+
+import { expect, open, test } from "nsh/test";
+
+test("1. trigger opens popover with title, description and body", async () => {
+  const app = await open("./popover.fixture.tsx", { platform: "macos" });
+  await app.waitFor("id:pop-trigger");
+  expect(app.shows("text:Relay status")).toBe(false);
+  await app.press("id:pop-trigger");
+  await app.waitFor("text:Relay status");
+  expect(app.shows("text:End-to-end encrypted tunnel")).toBe(true);
+  expect(app.shows("text:Region: Tokyo")).toBe(true);
+});
+
+test("2. Escape dismisses an open popover", async () => {
+  const app = await open("./popover.fixture.tsx", { platform: "macos" });
+  await app.waitFor("id:pop-trigger");
+  await app.press("id:pop-trigger");
+  await app.waitFor("text:Relay status");
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("text:Relay status"));
+});

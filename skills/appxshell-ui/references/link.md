@@ -1,0 +1,41 @@
+<!-- Generated from docs/reference/link.md by `bun run fix`. Do not edit by hand. -->
+
+# Link
+
+Navigation link wrapping `nsh/base` `Link` (`xshell-ui`).
+
+## Usage
+
+Render an inline or standalone hyperlink with animated hover underline and optional trailing external arrow.
+
+Search terms: anchor, hyperlink, url, navigation link.
+
+## When not to use
+
+| Need                                    | Use instead                                    |
+| --------------------------------------- | ---------------------------------------------- |
+| Triggering a command or form submission | `Button` (`variant="ghost"` for quiet actions) |
+
+## API
+
+### `LinkProps`
+
+| Name                                             | Type                   | Default     | Description                                    |
+| ------------------------------------------------ | ---------------------- | ----------- | ---------------------------------------------- |
+| `label`                                          | `string`               | required    | Visible link text and default accessible name. |
+| `href`                                           | `string`               | —           | Destination URL.                               |
+| `onPress`                                        | `() => void`           | —           | Custom press handler.                          |
+| `variant`                                        | `"default" \| "muted"` | `"default"` | Accent ink or quiet secondary/footer ink.      |
+| `external`                                       | `boolean`              | `false`     | Appends an external-link arrow icon.           |
+| `icon`                                           | `JSX.Element`          | —           | Custom trailing icon (overrides `external`).   |
+| `disabled`                                       | `boolean`              | `false`     | Disables activation and dims to 50%.           |
+| `accessibilityLabel`, `class`, `style`, `testID` | —                      | —           | Accessibility and styling props.               |
+
+## Examples
+
+```tsx
+import { Link } from "xshell-ui";
+
+<Link label="Documentation" href="https://xshell.app" external />
+<Link label="Privacy policy" variant="muted" onPress={openPrivacy} />
+```
