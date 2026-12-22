@@ -1,7 +1,7 @@
 # TextField
 
 The spec summary for TextField, as growth rule 3 asks. The design spec's rows are in
-[components.md](../../docs/design/components.md) ("Atoms v0", "Atom roles, states and keys").
+[components.md](../../../docs/design/components.md) ("Atoms v0", "Atom roles, states and keys").
 
 ## Wraps
 
@@ -21,23 +21,23 @@ are the platform's own. The label, description and error are Field's (a later at
 
 ## Props
 
-| Prop                                                                             | Type                      | Default   |
-| -------------------------------------------------------------------------------- | ------------------------- | --------- |
-| `value`, `defaultValue`                                                          | `string`                  | none      |
-| `onValueChange`                                                                  | `(value: string) => void` | none      |
-| `onSubmit`                                                                       | `(value: string) => void` | none      |
-| `placeholder`                                                                    | `string`                  | none      |
-| `size`                                                                           | `"sm" \| "md" \| "lg"`    | `"md"`    |
-| `multiline`, `masked`, `disabled`, `readOnly`, `invalid`                         | `boolean`                 | `false`   |
-| `leading`, `trailing`                                                            | `JSX.Element`             | none      |
-| `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | as nsh/base `Input`       | `Input`'s |
-| `accessibilityLabel`, `testID`                                                   | `string`                  | none      |
+| Prop                                                                             | Type                             | Default     |
+| -------------------------------------------------------------------------------- | -------------------------------- | ----------- |
+| `value`, `defaultValue`                                                          | `string`                         | none        |
+| `onValueChange`                                                                  | `(value: string) => void`        | none        |
+| `onSubmit`                                                                       | `(value: string) => void`        | none        |
+| `placeholder`                                                                    | `string`                         | none        |
+| `variant`                                                                        | `"default" \| "soft" \| "ghost"` | `"default"` |
+| `multiline`, `clearable`, `masked`, `disabled`, `readOnly`, `invalid`            | `boolean`                        | `false`     |
+| `leading`, `trailing`                                                            | `JSX.Element`                    | none        |
+| `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | as nsh/base `Input`              | `Input`'s   |
+| `accessibilityLabel`, `testID`                                                   | `string`                         | none        |
 
 `testID` names the input; the container takes `<testID>-container`, so tests can read its edge and size.
 
 ## Looks
 
-- Height is `control-<size>`; multiline grows with its text from that height.
+- Height is `control-md` (pointer vs touch sizing from the active theme); multiline grows with its text from that height.
 - `field-edge: box` draws four edges in `input` with `input-radius`; `underline` draws only the bottom edge.
 - Focus follows the `focus` switch on the container (`focus-within:`): a `ring` or a thicker underline in `ring`.
 - Invalid draws the edge and the focus in `destructive` and reports `invalid`.

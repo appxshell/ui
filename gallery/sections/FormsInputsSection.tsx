@@ -1,0 +1,300 @@
+// Gallery Sections 04 & 05: Choices & Range (Switch, Checkbox, Radio, Slider)
+// and Inputs & Pickers (TextField, Select, DateTimeField, Field, FieldSet).
+
+import { signal, View } from "nsh";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  DateTimeField,
+  Field,
+  FieldSet,
+  Icon,
+  RadioGroup,
+  Select,
+  Separator,
+  Slider,
+  Surface,
+  Switch,
+  Text,
+  TextField,
+} from "xshell-ui";
+
+const REGIONS = [
+  { value: "tokyo", label: "Tokyo · ap-northeast-1", group: "Asia-Pacific" },
+  { value: "singapore", label: "Singapore · ap-southeast-1", group: "Asia-Pacific" },
+  { value: "frankfurt", label: "Frankfurt · eu-central-1", group: "Europe & US" },
+  { value: "virginia", label: "Virginia · us-east-1", group: "Europe & US" },
+] as const;
+
+export function ChoicesSection(props: {
+  narrow: boolean;
+  transport: "direct" | "relay" | "tor";
+  onTransportChange: (v: "direct" | "relay" | "tor") => void;
+}) {
+  const autoRelay = signal(true);
+  const remember = signal(true);
+  const cardNotify = signal(true);
+  const cardAudit = signal(false);
+  const capabilities = signal<string[]>(["ssh", "sftp"]);
+  const gain = signal(68);
+  const stepGain = signal(50);
+  const portRange = signal<[number, number]>([25, 75]);
+  const vertLevel = signal(60);
+
+  return (
+    <Surface layer="content" class="p-(--space-container)">
+      <View class="gap-4">
+        <Text role="title" headingLevel={2}>
+          04 · Choices & Range: Switch · Checkbox · Radio · Slider
+        </Text>
+
+        <View class="flex-row flex-wrap items-center gap-4">
+          <Switch label="Auto relay fallback" checked={autoRelay()} onCheckedChange={(v) => autoRelay.set(v)} />
+          <Switch label="Off" checked={false} />
+          <Switch label="Disabled" checked disabled />
+        </View>
+
+        <View class="flex-row flex-wrap items-center gap-4">
+          <Checkbox label="Trust local peer" checked={remember()} onCheckedChange={(v) => remember.set(v)} />
+          <Checkbox label="Mixed state" indeterminate />
+          <Checkbox label="Disabled box" disabled />
+        </View>
+
+        <Separator />
+
+        <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-6"}>
+          <View class={props.narrow ? "w-full gap-3" : "min-w-60 flex-1 gap-3"}>
+            <Text role="caption" tone="muted">
+              CHECKBOX GROUP (SELECT-ALL LINKAGE) & CARD LOOK
+            </Text>
+            <CheckboxGroup
+              testID="demo-cb-group"
+              orientation="horizontal"
+              selectAllLabel="Select all protocols"
+              value={capabilities()}
+              onValueChange={(next) => capabilities.set(next)}
+              items={[
+                { value: "ssh", label: "SSH" },
+                { value: "sftp", label: "SFTP" },
+                { value: "mosh", label: "Mosh" },
+              ]}
+            />
+            <Checkbox
+              variant="card"
+              label="Push approval alerts"
+              description="Notify paired desktop & phone before executing remote commands"
+              checked={cardNotify()}
+              onCheckedChange={(v) => cardNotify.set(v)}
+            />
+            <Checkbox
+              variant="card"
+              label="Session audit log"
+              description="Record encrypted command digests locally"
+              checked={cardAudit()}
+              onCheckedChange={(v) => cardAudit.set(v)}
+            />
+          </View>
+
+          <View class={props.narrow ? "w-full gap-2" : "min-w-60 flex-1 gap-2"}>
+            <Text role="caption" tone="muted">
+              RADIO · DEFAULT & CARD LOOKS
+            </Text>
+            <RadioGroup
+              orientation="horizontal"
+              value={props.transport}
+              onValueChange={(v) => props.onTransportChange(v)}
+              items={[
+                { value: "direct", label: "Direct" },
+                { value: "relay", label: "Relay" },
+                { value: "tor", label: "Onion", disabled: true },
+              ]}
+            />
+            <RadioGroup
+              variant="card"
+              value={props.transport}
+              onValueChange={(v) => props.onTransportChange(v)}
+              items={[
+                { value: "direct", label: "Direct P2P", description: "Lowest latency over LAN / WireGuard" },
+                { value: "relay", label: "Encrypted Relay", description: "Traverses strict enterprise NAT" },
+              ]}
+            />
+          </View>
+        </View>
+
+        <Separator />
+
+        <View class="gap-3">
+          <Text role="caption" tone="muted">
+            SLIDER · SINGLE · STEPPED · DUAL RANGE · VERTICAL
+          </Text>
+          <View class={props.narrow ? "gap-4" : "flex-row flex-wrap items-center gap-6"}>
+            <View class={props.narrow ? "w-full gap-3" : "min-w-64 flex-1 gap-3"}>
+              <Field label="Relay bandwidth cap">
+                <Slider
+                  accessibilityLabel="Relay bandwidth cap"
+                  value={gain()}
+                  onValueChange={(v) => gain.set(v)}
+                  showValue
+                  formatValue={(v) => `${Math.round(v)}%`}
+                />
+              </Field>
+              <Field label="Stepped retry budget (step 10)">
+                <Slider
+                  accessibilityLabel="Stepped retry budget"
+                  value={stepGain()}
+                  step={10}
+                  onValueChange={(v) => stepGain.set(v)}
+                  showValue
+                  formatValue={(v) => `${Math.round(v)}s`}
+                />
+              </Field>
+            </View>
+            <View class={props.narrow ? "w-full gap-3" : "min-w-64 flex-1 gap-3"}>
+              <Field label="Dual-thumb port window (range)">
+                <Slider<[number, number]>
+                  accessibilityLabel="Port window"
+                  value={portRange()}
+                  onValueChange={(v) => portRange.set(v)}
+                  showValue
+                  formatValue={(v) => `${Math.round(v)}%`}
+                />
+              </Field>
+              <Field label="Disabled slider">
+                <Slider accessibilityLabel="Disabled slider" value={35} disabled showValue />
+              </Field>
+            </View>
+            <View class="items-center gap-1">
+              <Text role="caption" tone="muted">
+                VERTICAL
+              </Text>
+              <Slider
+                orientation="vertical"
+                length={112}
+                accessibilityLabel="Vertical gain"
+                value={vertLevel()}
+                onValueChange={(v) => vertLevel.set(v)}
+                showValue
+                formatValue={(v) => `${Math.round(v)}%`}
+              />
+            </View>
+          </View>
+        </View>
+      </View>
+    </Surface>
+  );
+}
+
+export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
+  const host = signal("relay.xshell.app");
+  const rejectTick = signal(0);
+  const searchQuery = signal("");
+  const region = signal<string | null>("tokyo");
+  const schedule = signal("09:30");
+
+  return (
+    <Surface layer="content" class="p-(--space-container)">
+      <View class="gap-4">
+        <View class="w-full min-w-0 flex-row flex-wrap items-center justify-between gap-2">
+          <View class="min-w-0 flex-1">
+            <Text role="title" headingLevel={2}>
+              05 · Inputs & Pickers: TextField · Select · DateTimeField · Field
+            </Text>
+          </View>
+          <Badge tone="info" label={props.themeLabel} />
+        </View>
+
+        <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-4"}>
+          <View class={props.narrow ? "w-full gap-3" : "min-w-72 flex-1 gap-3"}>
+            <Text role="caption" tone="muted">
+              TEXTFIELD LOOKS (DEFAULT · SOFT · GHOST)
+            </Text>
+            <Field
+              label="Default (clearable + reject shake)"
+              description="Box (Shell UI/Apple) · Beveled underline (WinUI 3) · Filled underline (Material 3)"
+            >
+              <View class="flex-row items-center gap-2">
+                <View class="min-w-0 flex-1">
+                  <TextField
+                    testID="demo-host"
+                    accessibilityLabel="Relay endpoint"
+                    placeholder="relay.xshell.app"
+                    leading={<Icon name="search" size={14} tone="muted" />}
+                    clearable
+                    reject={rejectTick()}
+                    value={host()}
+                    onValueChange={(v) => host.set(v)}
+                  />
+                </View>
+                <Button label="Shake" variant="outline" onPress={() => rejectTick.set(rejectTick() + 1)} />
+              </View>
+            </Field>
+            <Field label="Soft variant (muted fill, borderless)">
+              <TextField
+                variant="soft"
+                clearable
+                accessibilityLabel="Filter sessions"
+                placeholder="Filter by host or tag…"
+                leading={<Icon name="prompt" size={14} tone="muted" />}
+                value={searchQuery()}
+                onValueChange={(v) => searchQuery.set(v)}
+              />
+            </Field>
+            <Field label="Ghost variant (transparent inline)">
+              <TextField variant="ghost" accessibilityLabel="Inline note" defaultValue="Inline editable title" />
+            </Field>
+            <FieldSet
+              legend="FieldSet & Context Propagation"
+              description="Child controls automatically inherit invalid/disabled state from Field."
+            >
+              <Field label="Required peer token" required error="Verification failed: check peer public key">
+                <TextField testID="demo-field-ctx-token" accessibilityLabel="Token" defaultValue="invalid-key" />
+              </Field>
+              <Field label="Device fingerprint (read-only)">
+                <TextField accessibilityLabel="Device fingerprint" readOnly defaultValue="ed25519:7f3a…9c10" />
+              </Field>
+            </FieldSet>
+          </View>
+
+          <View class={props.narrow ? "w-full gap-3" : "min-w-72 flex-1 gap-3"}>
+            <Text role="caption" tone="muted">
+              SELECT (SEARCHABLE · GROUPED · 2 LOOKS) & DATETIMEFIELD
+            </Text>
+            <Field label="Select · searchable + grouped + leading icon">
+              <Select
+                testID="demo-select"
+                accessibilityLabel="Primary region"
+                items={REGIONS}
+                value={region()}
+                onValueChange={(v) => region.set(v)}
+                leading={<Icon name="shield" size={14} tone="muted" />}
+                searchable
+                cleanable
+              />
+            </Field>
+            <Field label="Select · soft variant">
+              <Select
+                variant="soft"
+                accessibilityLabel="Fallback region"
+                items={REGIONS}
+                placeholder="Choose fallback region…"
+              />
+            </Field>
+            <Field label="DateTimeField (segmented HH:mm entry)">
+              <View class="flex-row flex-wrap items-center gap-3">
+                <DateTimeField
+                  testID="demo-time"
+                  accessibilityLabel="Maintenance window"
+                  value={schedule()}
+                  onValueChange={(v) => schedule.set(v)}
+                />
+                <DateTimeField invalid defaultValue="12:00" accessibilityLabel="Invalid time" />
+              </View>
+            </Field>
+          </View>
+        </View>
+      </View>
+    </Surface>
+  );
+}

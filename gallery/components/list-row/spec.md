@@ -1,7 +1,7 @@
 # ListRow
 
 The spec summary for ListRow, as growth rule 3 asks. The design spec's rows are in
-[components.md](../../docs/design/components.md) ("Atoms v0", "Atom roles, states and keys").
+[components.md](../../../docs/design/components.md) ("Atoms v0", "Atom roles, states and keys").
 
 ## Wraps
 

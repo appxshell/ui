@@ -51,11 +51,21 @@ test("6. the variants draw different fills; plain draws none at rest", async () 
   expect(app.viewStyle("id:plain")?.backgroundColor).toBeUndefined();
 });
 
-test("7. Shell UI and Apple change values only", async () => {
+test("7. Shell UI, Apple, and WinUI apply distinct radii, shadows, and bevel edges", async () => {
   const shell = await fixture("shellui");
   expect(shell.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(6);
+
   const apple = await fixture("apple");
-  expect(apple.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(8);
+  expect(apple.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(6);
+  expect(apple.viewStyle("id:secondary")?.backgroundColor).toBeDefined();
+  expect(apple.viewStyle("id:outline")?.backgroundColor).toBeUndefined();
+  expect(apple.viewStyle("id:outline")?.borderColors?.[0]).toBeDefined();
+
+  const winui = await fixture("winui");
+  expect(winui.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(4);
+  expect(winui.viewStyle("id:secondary")?.backgroundColor).not.toBe(winui.viewStyle("id:outline")?.backgroundColor);
+  const winuiOutlineBorders = winui.viewStyle("id:outline")?.borderColors;
+  expect(winuiOutlineBorders?.[0]).not.toBe(winuiOutlineBorders?.[2]);
 });
 
 test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {

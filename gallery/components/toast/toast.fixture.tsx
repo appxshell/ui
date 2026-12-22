@@ -1,0 +1,36 @@
+// Toast acceptance fixture.
+
+import { mount, signal, Text, View } from "nsh";
+import { Window } from "nsh/desktop";
+import { applyTheme, Button, toast, ToastViewport } from "xshell-ui";
+import shellUi from "xshell-ui/themes/shellui";
+
+function Fixture() {
+  applyTheme(shellUi);
+  const undone = signal(false);
+  return (
+    <View class="bg-background flex-1 items-start gap-4 p-6">
+      <Button
+        testID="push-success"
+        label="Notify saved"
+        onPress={() =>
+          toast.success("Session saved", "Synced across 3 devices", {
+            label: "Undo",
+            onPress: () => undone.set(true),
+          })
+        }
+      />
+      <Button
+        testID="push-error"
+        variant="destructive"
+        label="Notify error"
+        onPress={() => toast.error("Handshake failed", "Peer key rejected")}
+      />
+      <Button testID="clear-all" variant="outline" label="Clear all" onPress={() => toast.dismissAll()} />
+      <Text testID="undone">{undone() ? "undone" : "ready"}</Text>
+      <ToastViewport testID="toasts" />
+    </View>
+  );
+}
+
+mount(() => <Window id="main">{Fixture}</Window>);

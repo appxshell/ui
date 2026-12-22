@@ -4,8 +4,20 @@
   "version": "0.0.0",
   "build": 1,
   "appearance": "system",
+  "window": {
+    "title": "ui.xshell Gallery",
+    "titleBar": {
+      "style": "hidden",
+      "height": 38
+    },
+    "backdrop": "window"
+  },
   "theme": "../theme/app-theme.json",
   "dependencies": {
-    "xshell-ui": { "path": ".." }
+    "xshell-ui": { "path": ".." },
+    "nsh-system-controls": {
+      "version": "^0.3",
+      "targets": ["ios", "android"]
+    }
   }
 }

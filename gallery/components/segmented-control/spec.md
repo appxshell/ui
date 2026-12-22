@@ -1,0 +1,12 @@
+# SegmentedControl
+
+Wraps `nsh/base` `ToggleGroup` + `Toggle` so exactly one option is selected at a time.
+
+## Parts
+
+`container`, `segment`, `label`.
+
+## Acceptance
+
+1. Renders every segment and marks the active one pressed.
+2. Pressing another segment updates the selected value.
