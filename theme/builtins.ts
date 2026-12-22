@@ -17,8 +17,8 @@ export const BUILT_INS: readonly ThemeFile[] = [INK, SHELL_UI, APPLE];
 export const CHOOSABLE: readonly ThemeFile[] = [SHELL_UI, APPLE];
 
 /**
- * The theme a platform gets when nobody chose one (Runtime resolution, step 1). Until the WinUI and
- * Material themes exist, Windows and Android get Shell UI.
+ * The theme a platform gets when nobody chose one (Runtime resolution, step 1). Until the WinUI and Material themes
+ * exist, Windows and Android get Shell UI.
  */
 export function defaultTheme(os: "ios" | "android" | "macos" | "windows" | "linux" | "web"): ThemeFile {
   return os === "ios" || os === "macos" ? APPLE : SHELL_UI;

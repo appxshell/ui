@@ -28,7 +28,7 @@ function edge(o: TextFieldLookOptions, s: Switches): string {
   if (o.readOnly) return "border-transparent";
   const color = o.invalid ? "border-destructive" : "border-input";
   return s["field-edge"] === "box"
-    ? cx("border-(length:--stroke-control) rounded-(--input-radius) corner-squircle", color)
+    ? cx("corner-squircle rounded-(--input-radius) border-(length:--stroke-control)", color)
     : cx("border-b-(length:--stroke-control)", color);
 }
 
@@ -60,7 +60,7 @@ export function textFieldLook(part: TextFieldPart, o: TextFieldLookOptions, s: S
       );
     case "input":
       return cx(
-        "flex-1 self-stretch text-(length:--text-body) leading-(--text-body--line-height) text-foreground",
+        "text-foreground flex-1 self-stretch text-(length:--text-body) leading-(--text-body--line-height)",
         "caret-primary-ink selection:bg-selection",
       );
     case "placeholder":

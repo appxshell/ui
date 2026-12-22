@@ -9,13 +9,13 @@ export function listRowLook(part: ListRowPart, _options: Record<string, never>, 
   switch (part) {
     case "container":
       return cx(
-        "flex-row items-center gap-(--space-control-gap) mx-(--space-item-inset) px-(--space-item-x) py-1",
-        "min-h-(--control-lg) rounded-(--radius-control) corner-squircle",
+        "mx-(--space-item-inset) flex-row items-center gap-(--space-control-gap) px-(--space-item-x) py-1",
+        "corner-squircle min-h-(--control-lg) rounded-(--radius-control)",
         "hover:bg-accent active:bg-accent selected:bg-selection",
         s.focus === "ring"
-          ? "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring"
-          : "border-b-(length:--focus-ring-width) border-transparent focus-visible:border-ring",
-        "motion-safe:transition-colors disabled:opacity-50",
+          ? "focus-visible:ring-ring focus-visible:ring-(length:--focus-ring-width)"
+          : "focus-visible:border-ring border-b-(length:--focus-ring-width) border-transparent",
+        "disabled:opacity-50 motion-safe:transition-colors",
       );
     case "content":
       return "flex-1 justify-center";

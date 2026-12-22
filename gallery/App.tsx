@@ -4,7 +4,7 @@
 import { mount, setColorScheme, signal, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { applyTheme, Button, ListRow, TextField } from "xshell-ui";
-import { type Accent } from "xshell-ui/theme";
+import type { Accent } from "xshell-ui/theme";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 

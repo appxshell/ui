@@ -35,7 +35,7 @@ export function knownToken(name: string): boolean {
   if (KNOWN.has(name)) return true;
   if (/^system-(accent|dynamic-[a-z0-9-]+)$/.test(name)) return true;
   if (/^radius-(xs|sm|md|lg|xl|2xl|3xl|4xl)$/.test(name)) return true;
-  if (/^syntax-/.test(name)) return true;
+  if (name.startsWith("syntax-")) return true;
   return false;
 }
 
@@ -90,7 +90,7 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
 
   // Safety: data only, nothing fetched, small.
   if (new TextEncoder().encode(text).length > MAX_BYTES) errors.push({ check: "safety", message: "larger than 1 MB" });
-  const scanned = text.replace(/"homepage"\s*:\s*"[^"]*"/g, "");
+  const scanned = text.replaceAll(/"homepage"\s*:\s*"[^"]*"/g, "");
   if (/url\(|https?:\/\/|<script|javascript:/i.test(scanned)) {
     errors.push({ check: "safety", message: "references an external file, URL or script" });
   }
@@ -217,7 +217,7 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         const colors = evaluateColors(theme, section);
         for (const name of Object.keys(section)) {
           const v = section[name];
-          if (typeof v === "string" && v.includes("var(") && !colors.has(name) && !/^syntax/.test(name)) {
+          if (typeof v === "string" && v.includes("var(") && !colors.has(name) && !name.startsWith("syntax")) {
             errors.push({
               check: "references",
               message: `${appearance}.${name}: its var() chain does not end in a color`,

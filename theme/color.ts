@@ -97,8 +97,8 @@ export function cssFunction(value: string): { name: string; body: string } | nul
 }
 
 /**
- * Reads a CSS color. `lookup` answers `var(--name)` with the named token's color, or null when the
- * name has none. Returns null for anything that is not a color it can read.
+ * Reads a CSS color. `lookup` answers `var(--name)` with the named token's color, or null when the name has none.
+ * Returns null for anything that is not a color it can read.
  */
 export function parseColor(value: string, lookup: (name: string) => Rgba | null = () => null): Rgba | null {
   const v = value.trim();
@@ -108,7 +108,7 @@ export function parseColor(value: string, lookup: (name: string) => Rgba | null 
   const hex = /^#([0-9a-f]{3,8})$/i.exec(v);
   if (hex) {
     let h = hex[1]!;
-    if (h.length === 3 || h.length === 4) h = h.replace(/./g, "$&$&");
+    if (h.length === 3 || h.length === 4) h = h.replaceAll(/./g, "$&$&");
     if (h.length !== 6 && h.length !== 8) return null;
     const byte = (i: number) => Number.parseInt(h.slice(i, i + 2), 16) / 255;
     return {
@@ -153,7 +153,7 @@ export function parseColor(value: string, lookup: (name: string) => Rgba | null 
     const space = args[0]!.split(/\s+/)[1]!.toLowerCase();
     const side = (arg: string) => {
       const parts = splitArgs(arg, " ");
-      const pct = parts.length > 1 && /%$/.test(parts.at(-1)!) ? parseNumber(parts.pop()!, 1) : null;
+      const pct = parts.length > 1 && parts.at(-1)!.endsWith("%") ? parseNumber(parts.pop()!, 1) : null;
       return { color: parseColor(parts.join(" "), lookup), pct };
     };
     const a = side(args[1]!);
@@ -213,7 +213,7 @@ export function luminance(c: Rgba): number {
 export function contrast(fg: Rgba, bg: Rgba): number {
   const back = bg.a < 1 ? over(bg, { r: 1, g: 1, b: 1, a: 1 }) : bg;
   const front = fg.a < 1 ? over(fg, back) : fg;
-  const [hi, lo] = [luminance(front), luminance(back)].sort((x, y) => y - x) as [number, number];
+  const [hi, lo] = [luminance(front), luminance(back)].toSorted((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
 
