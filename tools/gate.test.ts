@@ -23,13 +23,14 @@ function write(root: string, path: string, text: string) {
 
 /** A component that passes admission, so a test breaks exactly one rule. */
 function component(root: string, name: string, wiring: string, look = 'export const look = () => "bg-primary";\n') {
-  write(root, `ui/${name}/${name}.tsx`, wiring);
-  write(root, `ui/${name}/look.ts`, look);
-  write(root, `ui/${name}/index.ts`, `export * from "./${name}";\n`);
-  write(root, `gallery/${name}/spec.md`, "# spec\n");
-  write(root, `gallery/${name}/${name}.test.tsx`, "\n");
+  write(root, `components/${name}/${name}.tsx`, wiring);
+  write(root, `components/${name}/look.ts`, look);
+  write(root, `components/${name}/index.ts`, `export * from "./${name}";\n`);
+  write(root, `gallery/components/${name}/spec.md`, "# spec\n");
+  write(root, `gallery/components/${name}/${name}.test.tsx`, "\n");
+  write(root, `docs/reference/${name}.md`, `# ${name}\n\nBadge PasswordInput\n`);
   write(root, "gallery/COMPARISON.md", `| ${name} | 1 | 1 | 0 | 1 | 1 | 0 | |\n`);
-  write(root, "ui/index.ts", `export * from "./${name}";\n`);
+  write(root, "components/index.ts", `export * from "./${name}";\n`);
 }
 
 const checks = (root: string) => runGate(root).map((f) => f.check);
@@ -91,15 +92,15 @@ describe("gate", () => {
     expect(checks(root)).toContain("behavior");
   });
 
-  test("theme importing ui is blocked", () => {
+  test("theme importing components is blocked", () => {
     const root = copy();
-    write(root, "theme/leak.ts", 'import { applyTheme } from "../ui";\nexport const x = applyTheme;\n');
+    write(root, "theme/leak.ts", 'import { applyTheme } from "../components";\nexport const x = applyTheme;\n');
     expect(checks(root)).toContain("dependencies");
   });
 
-  test("the gallery reaching into ui by path is blocked", () => {
+  test("the gallery reaching into components by path is blocked", () => {
     const root = copy();
-    write(root, "gallery/leak.tsx", 'import { cx } from "../ui/core";\nexport const x = cx;\n');
+    write(root, "gallery/leak.tsx", 'import { cx } from "../components/core";\nexport const x = cx;\n');
     expect(checks(root)).toContain("dependencies");
   });
 
@@ -111,13 +112,13 @@ describe("gate", () => {
 
   test("a new core helper file needs approval", () => {
     const root = copy();
-    write(root, "ui/core/utils.ts", "export const x = 1;\n");
+    write(root, "components/core/utils.ts", "export const x = 1;\n");
     expect(checks(root)).toContain("caps");
   });
 
   test("a component without its spec summary or tests is blocked", () => {
     const root = copy();
-    write(root, "ui/badge/badge.tsx", "export function Badge() { return 1; }\n");
+    write(root, "kit/sample/sample.tsx", "export function Sample() { return 1; }\n");
     expect(checks(root)).toContain("admission");
   });
 
@@ -136,7 +137,7 @@ describe("gate", () => {
         name: "xshell-ui",
         version: "0.0.0",
         nsh: ">=0.10.1",
-        exports: { "xshell-ui": "ui/index.ts", "xshell-ui/internal": "ui/core/index.ts" },
+        exports: { "xshell-ui": "components/index.ts", "xshell-ui/internal": "components/core/index.ts" },
       }),
     );
     expect(checks(root)).toContain("exports");
@@ -144,11 +145,60 @@ describe("gate", () => {
 
   test("a built-in theme that fails contrast is blocked", () => {
     const root = copy();
-    const ink = JSON.parse(readFileSync(join(root, "theme/themes/ink.theme.json"), "utf8")) as {
+    const ink = JSON.parse(readFileSync(join(root, "theme/presets/ink.theme.json"), "utf8")) as {
       cssVars: { light: Record<string, string> };
     };
     ink.cssVars.light["muted-foreground"] = "oklch(0.8 0 0)";
-    write(root, "theme/themes/ink.theme.json", JSON.stringify(ink));
+    write(root, "theme/presets/ink.theme.json", JSON.stringify(ink));
     expect(checks(root)).toContain("themes");
+  });
+
+  test("importing nsh-system-controls inside ui is blocked (M0)", () => {
+    const root = copy();
+    write(root, "components/core/faces.ts", 'import "nsh-system-controls";\nexport const x = 1;\n');
+    expect(checks(root)).toContain("dependencies");
+  });
+
+  test("hardcoded corner-squircle in a look file is blocked", () => {
+    const root = copy();
+    component(
+      root,
+      "badge",
+      "export function Badge() { return 1; }\n",
+      'export const look = () => "rounded-(--radius-control) corner-squircle";\n',
+    );
+    expect(checks(root)).toContain("tokens");
+  });
+
+  test("multiline and arrow-component destructured props are blocked", () => {
+    const root = copy();
+    component(root, "badge", "export const Badge = ({\n  label,\n}: { label: string }) => label;\n");
+    expect(checks(root)).toContain("conventions");
+  });
+
+  test("size enum variants, Button.selected, and Switch.invalid are blocked", () => {
+    const root1 = copy();
+    component(
+      root1,
+      "badge",
+      'export type BadgeProps = { size?: "sm" | "md" | "lg" }; export function Badge() { return 1; }\n',
+    );
+    expect(checks(root1)).toContain("conventions");
+
+    const root2 = copy();
+    write(
+      root2,
+      "components/button/button.tsx",
+      "export type ButtonProps = { selected?: boolean }; export function Button() { return 1; }\n",
+    );
+    expect(checks(root2)).toContain("conventions");
+
+    const root3 = copy();
+    write(
+      root3,
+      "components/switch/switch.tsx",
+      "export type SwitchProps = { invalid?: boolean }; export function Switch() { return 1; }\n",
+    );
+    expect(checks(root3)).toContain("conventions");
   });
 });

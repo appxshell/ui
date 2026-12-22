@@ -10,7 +10,7 @@ import { validateTheme } from "../theme/validate";
 export type GateFinding = { check: string; file: string; message: string };
 
 /** Modules in dependency order: each imports only those before it. */
-const MODULES = ["theme", "styles", "ui", "kit"] as const;
+const MODULES = ["theme", "components", "kit"] as const;
 
 /** The design spec's atoms and overlays (docs/design/components.md), in kebab case. */
 export const ATOMS = [
@@ -40,22 +40,20 @@ export const ATOMS = [
 export const OVERLAYS = ["popover", "menu", "tooltip", "toast", "dialog", "sheet"] as const;
 const CAPS = { atoms: 22, overlays: 6 };
 
-/** The style switches the design spec allows (docs/design/tokens-and-themes.md, "Style switches"). */
-const SPEC_SWITCHES = [
-  "field-trigger",
-  "field-edge",
-  "focus",
-  "control-inset",
-  "thumb-stroke",
-  "selected-mark",
-  "tab-indicator",
-];
-
-/** The files of `ui/core`. Adding one is a reviewed change to this list. */
-const CORE_FILES = new Set(["classes.ts", "index.ts", "look.ts", "metrics.ts", "motion.ts", "theme.ts"]);
+/** Components/core's files. Adding one is a reviewed change to this list. */
+const CORE_FILES = new Set([
+  "classes.ts",
+  "faces.ts",
+  "index.ts",
+  "look.ts",
+  "material.ts",
+  "metrics.ts",
+  "motion.ts",
+  "theme.ts",
+]);
 
 /** Components allowed to handle keys, focus or presses themselves. Empty: behavior is nsh/base's. */
-const BEHAVIOR_ALLOW = new Set<string>();
+const BEHAVIOR_ALLOW = new Set<string>([]);
 
 /** Files at the root besides the folders `## Layout` lists. */
 const ROOT_FILES = new Set([
@@ -69,12 +67,12 @@ const ROOT_FILES = new Set([
   "nsh.lock",
   "package.json",
   "bun.lock",
-  "tsconfig.json",
   "bunfig.toml",
+  "tsconfig.json",
   ".gitignore",
   ".gitattributes",
 ]);
-const IGNORED = new Set([".git", ".github", ".githooks", "node_modules", ".nsh", ".DS_Store"]);
+const IGNORED = new Set([".git", ".githooks", ".github", "node_modules", ".nsh", ".DS_Store"]);
 
 // Whole words only: a token such as `primary-ink` or `terminal-bg` is a role, not a theme's name.
 const NAME_WORDS =
@@ -169,6 +167,12 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
             message: `imports ${spec}: ${from} may import only modules to its left`,
           });
         }
+      } else if (spec === "nsh-system-controls" && (from === "theme" || from === "components")) {
+        out.push({
+          check: "dependencies",
+          file: rel,
+          message: `imports ${spec}: ui keeps no native dependency (M0); apps register adapters via registerNativeControls()`,
+        });
       } else if (spec === "xshell-ui" || spec.startsWith("xshell-ui/")) {
         if (from !== "kit" && from !== "gallery") {
           out.push({
@@ -185,10 +189,10 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
   return out;
 }
 
-/** Component and look files: ui/<component>/ and kit/<component>/, not ui/core. */
+/** Component and look files: components/<component>/ and kit/<component>/, not components/core. */
 function componentFiles(root: string): string[] {
-  return code([...walk(join(root, "ui")), ...walk(join(root, "kit"))]).filter(
-    (f) => !relative(root, f).startsWith(join("ui", "core")) && !/ui[\\/]index\.ts$/.test(f),
+  return code([...walk(join(root, "components")), ...walk(join(root, "kit"))]).filter(
+    (f) => !relative(root, f).startsWith(join("components", "core")) && !/components[\\/]index\.ts$/.test(f),
   );
 }
 
@@ -222,6 +226,7 @@ const LITERALS: [RegExp, string][] = [
   [/\b(h|w|size|min-h|min-w|max-h|max-w)-\d/, "a literal size; sizes come from tokens"],
   [/\btext-(xs|sm|base|lg|[2-9]?xl)\b/, "a literal type size; use the type scale tokens"],
   [/\brounded-(none|xs|sm|md|lg|[2-4]?xl|\d)\b/, "a literal radius; use the radius tokens"],
+  [/\bcorner-squircle\b/, "hardcoded corner-squircle; use cornerClass(s) so themes control cornerCurve"],
 ];
 
 export function checkTokens(root: string): GateFinding[] {
@@ -249,7 +254,7 @@ export function checkBehavior(root: string): GateFinding[] {
       .forEach((line, i) => {
         const m =
           /\b(onKey\w*|keymap|onFocus|onBlur|onPressDown|onPressUp|PanResponder)\b|\.focus\(/.exec(line) ??
-          /\bonPress=\{(?!props\.onPress\})/.exec(line);
+          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*props\.onValueChange\?\.\()/.exec(line);
         if (m)
           out.push({
             check: "behavior",
@@ -263,27 +268,63 @@ export function checkBehavior(root: string): GateFinding[] {
 
 export function checkConventions(root: string): GateFinding[] {
   const out: GateFinding[] = [];
-  const files = code([...walk(join(root, "ui")), ...walk(join(root, "kit")), ...walk(join(root, "gallery"))]);
+  const files = code([...walk(join(root, "components")), ...walk(join(root, "kit")), ...walk(join(root, "gallery"))]);
   for (const file of files) {
     const rel = relative(root, file);
     const src = stripComments(read(file));
-    const componentFile = /^(ui|kit)[\\/][^\\/]+[\\/][^\\/]+\.tsx$/.test(rel) && !rel.startsWith(join("ui", "core"));
+    const componentFile =
+      /^(components|kit)[\\/][^\\/]+[\\/][^\\/]+\.tsx$/.test(rel) && !rel.startsWith(join("components", "core"));
+    const destructured =
+      /(?:function\s+[A-Z]\w*|const\s+[A-Z]\w*\s*=\s*(?:<[^>]+>\s*)?)\(\s*\{/.exec(src) ??
+      /\bconst\s*\{[\s\S]*?\}\s*=\s*props\b/.exec(src);
+    if (destructured) {
+      const lineNo = src.slice(0, destructured.index).split("\n").length;
+      out.push({
+        check: "conventions",
+        file: `${rel}:${lineNo}`,
+        message: "destructured props: read props in JSX, as NSH's guides say",
+      });
+    }
     src.split("\n").forEach((line, i) => {
       const at = `${rel}:${i + 1}`;
-      if (/function\s+[A-Z]\w*\s*\(\s*\{/.test(line) || /const\s*\{[^}]*\}\s*=\s*props\b/.test(line)) {
-        out.push({
-          check: "conventions",
-          file: at,
-          message: "destructured props: read props in JSX, as NSH's guides say",
-        });
-      }
       if (/\b\w*[cC]lass="/.test(line) && componentFile) {
         out.push({ check: "conventions", file: at, message: "a class in a wiring file: classes come from the look" });
       }
       if (/\b\w*[cC]lass=\{`/.test(line)) {
         out.push({ check: "conventions", file: at, message: "a template class name: join classes with cx()" });
       }
+      if (/\bicon=\{[^}]*<Icon\b[^>]*\btone="inverse"/.test(line)) {
+        out.push({
+          check: "conventions",
+          file: at,
+          message:
+            'hardcoded tone="inverse" on a button icon: omit tone so Icon inherits the button foreground (primary-foreground vs destructive-foreground)',
+        });
+      }
+      if (componentFile && /\bsize\??\s*:\s*["'](?:sm|md|lg)["']/.test(line)) {
+        out.push({
+          check: "conventions",
+          file: at,
+          message: "size enum variant on control: controls follow theme pointer/touch sizing, not sm/md/lg enums",
+        });
+      }
     });
+    if (/^components[\\/]button[\\/]button\.tsx$/.test(rel) && /\bselected\??\s*:\s*boolean\b/.test(src)) {
+      out.push({
+        check: "conventions",
+        file: rel,
+        message:
+          "Button/IconButton must not expose a `selected` prop; stateful selection belongs to Toggle/SegmentedControl/ListRow",
+      });
+    }
+    if (/^components[\\/](switch|checkbox)[\\/]\1\.tsx$/.test(rel) && /\binvalid\??\s*:\s*boolean\b/.test(src)) {
+      out.push({
+        check: "conventions",
+        file: rel,
+        message:
+          "Switch and Checkbox must not expose an `invalid` prop; validation belongs to entry fields and Field messages",
+      });
+    }
     if (file.endsWith("look.ts")) {
       for (const m of src.matchAll(/["'`]([^"'`]*)["'`]/g)) {
         for (const cls of m[1]!.split(/\s+/)) {
@@ -314,13 +355,12 @@ export function checkExports(root: string): GateFinding[] {
   }
   if (!manifest.nsh) out.push({ check: "exports", file: "nsh.json", message: "nsh (the NSH versions) is required" });
   const want: Record<string, string> = {
-    "xshell-ui": "ui/index.ts",
+    "xshell-ui": "components/index.ts",
     "xshell-ui/theme": "theme/index.ts",
-    "xshell-ui/styles": "styles/index.ts",
   };
-  for (const f of readdirSync(join(root, "theme/themes")).filter((n) => n.endsWith(".theme.json"))) {
+  for (const f of readdirSync(join(root, "theme/presets")).filter((n) => n.endsWith(".theme.json"))) {
     const id = f.replace(/\.theme\.json$/, "");
-    if (id !== "ink") want[`xshell-ui/themes/${id}`] = `theme/themes/${id}.ts`;
+    if (id !== "ink") want[`xshell-ui/themes/${id}`] = `theme/presets/${id}.ts`;
   }
   for (const c of existsSync(join(root, "kit")) ? readdirSync(join(root, "kit")) : []) {
     want[`xshell-ui/kit/${c}`] = `kit/${c}/index.ts`;
@@ -335,16 +375,16 @@ export function checkExports(root: string): GateFinding[] {
     if (!existsSync(join(root, path)))
       out.push({ check: "exports", file: "nsh.json", message: `${name}: ${path} does not exist` });
   }
-  const entry = existsSync(join(root, "ui/index.ts")) ? read(join(root, "ui/index.ts")) : "";
-  for (const c of components(root, "ui")) {
+  const entry = existsSync(join(root, "components/index.ts")) ? read(join(root, "components/index.ts")) : "";
+  for (const c of components(root, "components")) {
     if (!entry.includes(`"./${c}"`))
-      out.push({ check: "exports", file: "ui/index.ts", message: `does not export ${c}` });
+      out.push({ check: "exports", file: "components/index.ts", message: `does not export ${c}` });
   }
   return out;
 }
 
 /** The component folders of a module, core aside. */
-function components(root: string, mod: "ui" | "kit"): string[] {
+function components(root: string, mod: "components" | "kit"): string[] {
   const dir = join(root, mod);
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((n) => n !== "core" && statSync(join(dir, n)).isDirectory());
@@ -353,15 +393,34 @@ function components(root: string, mod: "ui" | "kit"): string[] {
 export function checkAdmission(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   const comparison = existsSync(join(root, "gallery/COMPARISON.md")) ? read(join(root, "gallery/COMPARISON.md")) : "";
-  for (const mod of ["ui", "kit"] as const) {
+  for (const mod of ["components", "kit"] as const) {
     for (const c of components(root, mod)) {
       for (const f of [`${c}.tsx`, "look.ts", "index.ts"]) {
         if (!existsSync(join(root, mod, c, f)))
           out.push({ check: "admission", file: `${mod}/${c}`, message: `has no ${f}` });
       }
       for (const f of ["spec.md", `${c}.test.tsx`]) {
-        if (!existsSync(join(root, "gallery", c, f)))
-          out.push({ check: "admission", file: `${mod}/${c}`, message: `has no gallery/${c}/${f}` });
+        if (!existsSync(join(root, "gallery", "components", c, f)))
+          out.push({ check: "admission", file: `${mod}/${c}`, message: `has no gallery/components/${c}/${f}` });
+      }
+      if (mod === "components") {
+        const refPath = join(root, "docs", "reference", `${c}.md`);
+        if (!existsSync(refPath)) {
+          out.push({ check: "admission", file: `${mod}/${c}`, message: `has no docs/reference/${c}.md` });
+        } else {
+          const refText = read(refPath);
+          const wiring = existsSync(join(root, mod, c, `${c}.tsx`)) ? read(join(root, mod, c, `${c}.tsx`)) : "";
+          for (const m of wiring.matchAll(/^export\s+(?:function|const)\s+([A-Za-z]\w*)/gm)) {
+            const sym = m[1]!;
+            if (!refText.includes(sym)) {
+              out.push({
+                check: "admission",
+                file: `docs/reference/${c}.md`,
+                message: `exported symbol ${sym} is not documented in docs/reference/${c}.md`,
+              });
+            }
+          }
+        }
       }
       if (!new RegExp(`^\\|\\s*${c}\\s*\\|`, "m").test(comparison)) {
         out.push({ check: "admission", file: `${mod}/${c}`, message: "has no row in gallery/COMPARISON.md" });
@@ -373,39 +432,28 @@ export function checkAdmission(root: string): GateFinding[] {
 
 export function checkCaps(root: string): GateFinding[] {
   const out: GateFinding[] = [];
-  const ui = components(root, "ui");
+  const ui = components(root, "components");
   const atoms = ui.filter((c) => (ATOMS as readonly string[]).includes(c));
   const overlays = ui.filter((c) => (OVERLAYS as readonly string[]).includes(c));
   for (const c of ui) {
     if (!atoms.includes(c) && !overlays.includes(c)) {
       out.push({
         check: "caps",
-        file: `ui/${c}`,
+        file: `components/${c}`,
         message: "is no atom or overlay of the design spec; that starts with a spec change",
       });
     }
   }
   if (atoms.length > CAPS.atoms)
-    out.push({ check: "caps", file: "ui", message: `${atoms.length} atoms, cap ${CAPS.atoms}` });
+    out.push({ check: "caps", file: "components", message: `${atoms.length} atoms, cap ${CAPS.atoms}` });
   if (overlays.length > CAPS.overlays)
-    out.push({ check: "caps", file: "ui", message: `${overlays.length} overlays, cap ${CAPS.overlays}` });
-  const switches = read(join(root, "styles/switches.ts"));
-  const declared = [
-    ...(/SWITCHES = \{([\s\S]*?)\} as const/.exec(switches)?.[1] ?? "").matchAll(/^\s*"?([a-z-]+)"?:/gm),
-  ].map((m) => m[1]!);
-  if (declared.join() !== SPEC_SWITCHES.join()) {
-    out.push({
-      check: "caps",
-      file: "styles/switches.ts",
-      message: `switches ${declared.join(", ")} differ from the spec's list`,
-    });
-  }
-  const core = existsSync(join(root, "ui/core")) ? readdirSync(join(root, "ui/core")).toSorted() : [];
+    out.push({ check: "caps", file: "components", message: `${overlays.length} overlays, cap ${CAPS.overlays}` });
+  const core = existsSync(join(root, "components/core")) ? readdirSync(join(root, "components/core")).toSorted() : [];
   for (const f of core) {
     if (!CORE_FILES.has(f))
       out.push({
         check: "caps",
-        file: `ui/core/${f}`,
+        file: `components/core/${f}`,
         message: "a new core helper file needs a reviewer's approval (CORE_FILES in tools/gate.ts)",
       });
   }
@@ -414,15 +462,24 @@ export function checkCaps(root: string): GateFinding[] {
 
 export function checkThemes(root: string): GateFinding[] {
   const out: GateFinding[] = [];
-  const dir = join(root, "theme/themes");
+  const dir = join(root, "theme/presets");
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".theme.json"))) {
-    const result = validateTheme(read(join(dir, f)), { builtins: BUILT_INS });
-    for (const e of result.errors)
-      out.push({ check: "themes", file: `theme/themes/${f}`, message: `${e.check}: ${e.message}` });
-    for (const w of result.warnings.filter((warning) => warning.check !== "contrast")) {
+    const raw = read(join(dir, f));
+    const nonOklch = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/.exec(raw);
+    if (nonOklch) {
       out.push({
         check: "themes",
-        file: `theme/themes/${f}`,
+        file: `theme/presets/${f}`,
+        message: `all theme colors must use OKLCH (found ${nonOklch[0]})`,
+      });
+    }
+    const result = validateTheme(raw, { builtins: BUILT_INS });
+    for (const e of result.errors)
+      out.push({ check: "themes", file: `theme/presets/${f}`, message: `${e.check}: ${e.message}` });
+    for (const w of result.warnings.filter((item) => item.check !== "contrast")) {
+      out.push({
+        check: "themes",
+        file: `theme/presets/${f}`,
         message: `built-in themes carry no unknown tokens: ${w.message}`,
       });
     }

@@ -1,0 +1,39 @@
+<!-- Generated from docs/reference/switch.md by `bun run fix`. Do not edit by hand. -->
+
+# Switch
+
+Binary on/off setting control wrapping `nsh/base` `Switch` with optional OS mobile switch delegation (`xshell-ui`).
+
+## Usage
+
+Toggle an immediate binary setting on or off. On matching mobile platform themes (`Apple` on iOS, `Material` on Android), delegates to the registered native adapter (`registerNativeControls()`) unless `native={false}`.
+
+Search terms: toggle switch, boolean setting, on off.
+
+## When not to use
+
+| Need                                                         | Use instead                  |
+| ------------------------------------------------------------ | ---------------------------- |
+| Multi-select form checklist or confirmation requiring Submit | `Checkbox` / `CheckboxGroup` |
+| Toolbar button holding pressed state                         | `Toggle`                     |
+
+## API
+
+### `SwitchProps`
+
+| Name                                                                                              | Type                         | Default            | Description                                |
+| ------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------ | ------------------------------------------ |
+| `checked`                                                                                         | `boolean`                    | `false`            | Whether the setting is on.                 |
+| `onCheckedChange`                                                                                 | `(checked: boolean) => void` | —                  | Runs when toggled.                         |
+| `label`                                                                                           | `string`                     | —                  | Visible label beside the switch.           |
+| `native`                                                                                          | `boolean`                    | theme/host default | Overrides native mobile switch delegation. |
+| `disabled`                                                                                        | `boolean`                    | `false`            | Inherits from `FieldContext`.              |
+| `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                            | —                  | Accessibility and styling props.           |
+
+## Examples
+
+```tsx
+import { Switch } from "xshell-ui";
+
+<Switch label="Auto relay fallback" checked={autoRelay()} onCheckedChange={(v) => autoRelay.set(v)} />;
+```

@@ -14,6 +14,6 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": ["theme", "styles", "tools"],
-  "exclude": ["ui", "gallery", "kit"]
+  "include": ["theme", "tools"],
+  "exclude": ["components", "gallery", "kit"]
 }

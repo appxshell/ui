@@ -1,5 +1,6 @@
 node_modules/
 .nsh/
+.worktree/
 target/
 *.tsbuildinfo
 .DS_Store
