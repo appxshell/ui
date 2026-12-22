@@ -1,0 +1,13 @@
+{
+  // components is NSH TSX: it takes the gallery's generated NSH settings and types (`nsh check gallery` writes them).
+  "extends": "../gallery/.nsh/tsconfig.json",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

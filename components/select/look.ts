@@ -1,0 +1,126 @@
+// Select's look: trigger surface obeying `controls.fieldEdge`, plus popup,
+// search input, list container, group headers, option rows obeying `menuHighlight` & `menuSelectedMark`,
+// cleanable clear button, mobile sheet backdrop, and empty state.
+
+import type { ResolvedControls } from "../../theme";
+import { cornerClass, cx, fieldEdgeClasses, focusClasses, STATE_DISABLED } from "../core";
+
+export type SelectPart =
+  | "trigger"
+  | "leading"
+  | "value"
+  | "placeholder"
+  | "chevronWrap"
+  | "clearButton"
+  | "backdrop"
+  | "popup"
+  | "search"
+  | "list"
+  | "item"
+  | "itemContent"
+  | "itemPill"
+  | "itemLabel"
+  | "itemCheck"
+  | "itemCheckRest"
+  | "itemCheckFocused"
+  | "groupHeader"
+  | "empty";
+export type SelectVariant = "default" | "soft";
+export type SelectLookOptions = {
+  variant: SelectVariant;
+  invalid: boolean;
+  translucent: boolean;
+};
+
+function triggerEdge(o: SelectLookOptions, c: ResolvedControls): string {
+  const curve = cornerClass(c);
+  if (o.variant === "soft") {
+    return cx(
+      "rounded-(--input-radius) border-(length:--stroke-hairline)",
+      curve,
+      o.invalid ? "border-destructive bg-muted" : "bg-muted hover:bg-accent border-transparent",
+    );
+  }
+  return fieldEdgeClasses(c, { invalid: o.invalid, hover: true });
+}
+
+export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedControls): string {
+  const primaryHighlight = c.menuHighlight === "primary";
+  const selectionHighlight = c.menuHighlight === "selection";
+  const pillMark = c.menuSelectedMark === "pill";
+  const curve = cornerClass(c);
+
+  switch (part) {
+    case "trigger":
+      return cx(
+        "h-(--control-md) w-full flex-row items-center justify-between gap-(--space-control-gap) px-(--space-control-x)",
+        triggerEdge(o, c),
+        focusClasses(c, "self", o.invalid),
+        STATE_DISABLED,
+      );
+    case "leading":
+      return "items-center justify-center";
+    case "value":
+      return "flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+    case "placeholder":
+      return "flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
+    case "chevronWrap":
+      return "items-center justify-center";
+    case "clearButton":
+      return "items-center justify-center rounded-full hover:bg-accent active:bg-accent disabled:opacity-50";
+    case "backdrop":
+      return "absolute inset-0";
+    case "popup":
+      return cx(
+        "rounded-(--popover-radius) p-1",
+        o.translucent
+          ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
+          : "bg-popover border-border border-(length:--stroke-hairline)",
+        curve,
+      );
+    case "search":
+      return cx(
+        "mb-1 w-full px-2",
+        "border-border/70 bg-muted/60 rounded-(--radius-control) border-(length:--stroke-hairline)",
+        c.focusStyle === "halo"
+          ? "focus:bg-background focus:border-primary-ink/50"
+          : "focus:bg-background focus:border-primary-ink/70",
+        curve,
+        "text-foreground placeholder:text-muted-foreground",
+      );
+    case "list":
+      return "gap-0.5";
+    case "item":
+      return cx(
+        "group rounded-(--radius-control)",
+        curve,
+        primaryHighlight
+          ? "focus:bg-primary"
+          : selectionHighlight
+            ? "selected:bg-selection/75 focus:bg-selection"
+            : "selected:bg-accent/55 focus:bg-accent",
+        STATE_DISABLED,
+      );
+    case "itemContent":
+      return cx("relative flex-row items-center gap-(--space-control-gap)", pillMark ? "pr-2 pl-3" : "px-2");
+    case "itemPill":
+      return pillMark
+        ? "hidden group-selected:flex absolute start-0.5 top-1.5 bottom-1.5 w-(--focus-ring-width) rounded-full bg-primary"
+        : "";
+    case "itemLabel":
+      return cx(
+        "text-popover-foreground flex-1 leading-none",
+        primaryHighlight && "group-focus:text-primary-foreground",
+      );
+    case "itemCheck":
+      return "hidden group-selected:flex items-center justify-center";
+    case "itemCheckRest":
+      return primaryHighlight ? "group-focus:hidden" : "";
+    case "itemCheckFocused":
+      return primaryHighlight ? "hidden group-focus:flex" : "hidden";
+    case "groupHeader":
+      return "px-2 pt-1.5 pb-0.5 text-(length:--text-caption) leading-(--text-caption--line-height) text-muted-foreground/80";
+    case "empty":
+      return "px-2 py-3 text-center text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+  }
+}

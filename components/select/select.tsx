@@ -1,0 +1,216 @@
+// Select: nsh/base Select wrapping a field-styled trigger with FieldContext inheritance,
+// searchable filtering, group headers, empty state, rotating chevron, cleanable clear button,
+// and theme-calibrated popup/sheet chrome.
+
+import { type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
+import { Select as BaseSelect } from "nsh/base";
+
+import {
+  controlStateStyles,
+  cornerCurve,
+  currentControls,
+  cx,
+  FieldContext,
+  fieldInputColors,
+  fontWeightFor,
+  haptic,
+  iconSize,
+  InsideTranslucent,
+  look,
+  popupChromeProps,
+  selectPopupMetrics,
+  springMotion,
+  surfaceMotion,
+} from "../core";
+import { Icon } from "../icon";
+import { selectLook, type SelectPart, type SelectVariant } from "./look";
+
+export type SelectOption<T extends string = string> = {
+  value: T;
+  label: string;
+  disabled?: boolean;
+  group?: string;
+};
+
+export type SelectProps<T extends string = string> = {
+  /** Available choices. */
+  items: readonly SelectOption<T>[];
+  /** Controlled selected value. */
+  value?: T | null;
+  /** Initial value when uncontrolled. */
+  defaultValue?: T | null;
+  /** Runs when the user selects another item or clears selection. */
+  onValueChange?: (value: T | null) => void;
+  placeholder?: string;
+  /** Trigger look: `"default"` (theme field edge) or `"soft"` (muted fill, borderless). */
+  variant?: SelectVariant;
+  /** Enables a filter search field inside the popup list. */
+  searchable?: boolean;
+  /** Placeholder copy for the popup search field (default `"Search…"`). */
+  searchPlaceholder?: string;
+  /** Copy shown when no items match search or the list is empty. */
+  emptyText?: string;
+  /** Optional leading icon or badge inside the trigger. */
+  leading?: JSX.Element;
+  cleanable?: boolean;
+  invalid?: boolean;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+  accessibilityDescribedBy?: ViewRef | null;
+  class?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+export function Select<T extends string = string>(props: SelectProps<T>) {
+  const field = FieldContext();
+  const open = signal(false);
+  const innerValue = signal<T | null>(untracked(() => props.defaultValue ?? null));
+  const isControlled = () => props.value !== undefined;
+  const currentValue = (): T | null => (isControlled() ? (props.value ?? null) : innerValue());
+  const variant = () => props.variant ?? "default";
+  const disabled = () => Boolean(props.disabled || field?.disabled());
+  const invalid = () => Boolean(props.invalid || field?.invalid());
+  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const selectedItem = () => props.items.find((it) => it.value === currentValue());
+  const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
+  const chrome = () => popupChromeProps("menu");
+  const options = () => ({
+    variant: variant(),
+    invalid: invalid(),
+    translucent: chrome().translucent,
+  });
+  const part = (name: SelectPart) => look(selectLook, name, options());
+  const popupDims = () => selectPopupMetrics();
+  const usePillMark = () => currentControls().menuSelectedMark === "pill";
+  const triggerState = () =>
+    variant() === "soft"
+      ? controlStateStyles("text-field-soft", { invalid: invalid() })
+      : controlStateStyles("select-trigger", { invalid: invalid() });
+
+  const baseItems = () =>
+    props.items.map((it) => ({
+      value: it.value,
+      title: it.label,
+      disabled: it.disabled,
+      group: it.group,
+    }));
+
+  return (
+    <BaseSelect
+      items={baseItems()}
+      value={props.value}
+      defaultValue={props.defaultValue ?? null}
+      presentation="auto"
+      cover={false}
+      offset={4}
+      margin={8}
+      searchable={props.searchable}
+      searchPlaceholder={props.searchPlaceholder ?? "Search…"}
+      onOpenChange={(event) => open.set(event.open)}
+      onChange={(event) => {
+        const next = (event.value ?? null) as T | null;
+        if (!isControlled()) innerValue.set(next);
+        haptic("selection");
+        props.onValueChange?.(next);
+      }}
+      placeholder={props.placeholder ?? "Select…"}
+      disabled={disabled()}
+      cleanable={props.cleanable}
+      clearButtonClass={part("clearButton")}
+      clearButtonStyle={popupDims().clearButton}
+      clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+      clearButtonAccessibilityLabel="Clear selection"
+      accessibilityLabel={props.accessibilityLabel}
+      testID={props.testID}
+      popupClass={part("popup")}
+      popupStyle={chrome().popupStyle}
+      popupStartingStyle={chrome().popupStartingStyle}
+      popupEndingStyle={chrome().popupEndingStyle}
+      popupMacos={chrome().popupMacos}
+      popupWindows={chrome().popupWindows}
+      backdropClass={part("backdrop")}
+      backdropStyle={chrome().scrimStyle}
+      searchClass={part("search")}
+      searchStyle={{
+        height: popupDims().searchHeight,
+        fontSize: popupDims().searchFontSize,
+        ...fieldInputColors(),
+      }}
+      listClass={part("list")}
+      itemClass={part("item")}
+      itemStyle={{ borderCurve: cornerCurve() }}
+      renderItem={(item) => (
+        <InsideTranslucent.Provider value={chrome().translucent}>
+          <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight }}>
+            <If when={usePillMark()}>
+              <View class={part("itemPill")} />
+            </If>
+            <Text class={part("itemLabel")} style={{ fontSize: popupDims().rowFontSize, numberOfLines: 1 }}>
+              {item.title}
+            </Text>
+            <If when={!usePillMark()}>
+              <View class={part("itemCheck")}>
+                <View class={part("itemCheckRest")}>
+                  <Icon name="check" size={iconSize("sm")} tone="accent" />
+                </View>
+                <View class={part("itemCheckFocused")}>
+                  <Icon name="check" size={iconSize("sm")} tone="inverse" />
+                </View>
+              </View>
+            </If>
+          </View>
+        </InsideTranslucent.Provider>
+      )}
+      renderGroup={(group) => (
+        <Text class={part("groupHeader")} style={{ fontWeight: fontWeightFor("label") }}>
+          {group.title}
+        </Text>
+      )}
+      empty={<Text class={part("empty")}>{props.emptyText ?? "No matches"}</Text>}
+      trigger={
+        <View
+          disabled={disabled()}
+          accessibilityLabel={props.accessibilityLabel}
+          accessibilityDescribedBy={describedBy()}
+          accessibilityState={{ invalid: invalid(), disabled: disabled() }}
+          class={cx(part("trigger"), props.class)}
+          hoverStyle={triggerState().hoverStyle}
+          activeStyle={triggerState().activeStyle}
+          focusVisibleStyle={triggerState().focusVisibleStyle}
+          style={[
+            {
+              borderCurve: cornerCurve(),
+              ...triggerState().style,
+              ...surfaceMotion(),
+            },
+            props.style ?? null,
+          ]}
+        >
+          <If when={props.leading}>
+            <View class={part("leading")}>{props.leading}</View>
+          </If>
+          <Text
+            class={selectedItem() ? part("value") : part("placeholder")}
+            style={{
+              fontWeight: selectedItem() ? fontWeightFor("label") : undefined,
+              numberOfLines: 1,
+            }}
+          >
+            {selectedItem()?.label ?? props.placeholder ?? "Select…"}
+          </Text>
+          <View
+            class={part("chevronWrap")}
+            style={{
+              opacity: showClear() ? 0 : 1,
+              transform: [{ rotate: open() ? "180deg" : "0deg" }],
+              ...springMotion("snappy", "transform"),
+            }}
+          >
+            <Icon name="chevron-down" size={iconSize("sm")} tone="muted" />
+          </View>
+        </View>
+      }
+    />
+  );
+}

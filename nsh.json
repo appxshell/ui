@@ -3,10 +3,11 @@
   "version": "0.0.0",
   "nsh": ">=0.10.1",
   "exports": {
-    "xshell-ui": "ui/index.ts",
+    "xshell-ui": "components/index.ts",
     "xshell-ui/theme": "theme/index.ts",
-    "xshell-ui/styles": "styles/index.ts",
-    "xshell-ui/themes/apple": "theme/themes/apple.ts",
-    "xshell-ui/themes/shellui": "theme/themes/shellui.ts"
+    "xshell-ui/themes/apple": "theme/presets/apple.ts",
+    "xshell-ui/themes/material": "theme/presets/material.ts",
+    "xshell-ui/themes/shellui": "theme/presets/shellui.ts",
+    "xshell-ui/themes/winui": "theme/presets/winui.ts"
   }
 }

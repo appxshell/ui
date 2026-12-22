@@ -1,0 +1,160 @@
+// Dialog: nsh/base Dialog wrapping a centered modal surface with scrim, focus trap,
+// optional close button, alertdialog confirmation semantics, and platform-calibrated spring entrance.
+
+import {
+  cleanup,
+  createAnimatedValue,
+  effect,
+  type JSX,
+  keyboardFrame,
+  safeArea,
+  type StyleProp,
+  Text,
+  untracked,
+  View,
+  type ViewStyle,
+  windowSize,
+} from "nsh";
+import { Dialog as BaseDialog } from "nsh/base";
+
+import { IconButton } from "../button";
+import {
+  animateSpring,
+  bindPress,
+  cx,
+  fontWeightFor,
+  iconSize,
+  InsideTranslucent,
+  look,
+  modalChromeProps,
+  titleBarInset,
+} from "../core";
+import { Icon } from "../icon";
+import { dialogLook, type DialogPart } from "./look";
+
+const DEFAULT_MAX_WIDTH = 460;
+
+export type DialogProps = {
+  /** Controlled open state. */
+  open: boolean;
+  /** Runs when the user requests closing via Escape, backdrop press or the close button. */
+  onOpenChange?: (open: boolean) => void;
+  /** Accessible dialog title shown at the top of the modal. */
+  title: string;
+  /** Optional supporting explanation read after the title. */
+  description?: string;
+  /** Modal body content. */
+  children?: JSX.Element;
+  /** Action buttons placed at the trailing edge of the footer. */
+  footer?: JSX.Element;
+  /** `"dialog"` (default) or `"alertdialog"` for urgent / destructive confirmations. */
+  role?: "dialog" | "alertdialog";
+  /** Shows a top-right dismiss button (default `true` for dialog, `false` for alertdialog). */
+  showClose?: boolean;
+  closeOnEscape?: boolean;
+  closeOnBackdropPress?: boolean;
+  class?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+export function Dialog(props: DialogProps) {
+  const chrome = () => modalChromeProps();
+  const part = (name: DialogPart) => look(dialogLook, name, { translucent: chrome().translucent });
+  const role = () => props.role ?? "dialog";
+  const showClose = () => props.showClose ?? role() !== "alertdialog";
+  const closeOnBackdrop = () => props.closeOnBackdropPress ?? role() !== "alertdialog";
+
+  const enter = createAnimatedValue(untracked(() => (props.open ? 1 : 0)));
+  let lastOpen = untracked(() => props.open);
+
+  effect(() => {
+    const next = props.open;
+    if (next && !lastOpen) {
+      lastOpen = true;
+      enter.set(0);
+      void animateSpring(enter, 1, chrome().enterFrom.spring);
+    } else if (!next && lastOpen) {
+      lastOpen = false;
+      enter.set(0);
+    }
+  });
+  cleanup(() => void enter.stop());
+
+  const panelScale = () => enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.scale, 1] });
+  const panelY = () => enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.y, 0] });
+
+  const maxPanelHeight = () =>
+    Math.max(
+      0,
+      windowSize().height -
+        safeArea().top -
+        titleBarInset("top") -
+        Math.max(safeArea().bottom, keyboardFrame().height) -
+        48,
+    );
+
+  return (
+    <BaseDialog
+      open={props.open}
+      role={role()}
+      animation="fade"
+      accessibilityLabel={props.title}
+      accessibilityDescription={props.description}
+      closeOnEscape={props.closeOnEscape ?? true}
+      closeOnBackdropPress={closeOnBackdrop()}
+      onOpenChange={(event) => props.onOpenChange?.(event.open)}
+      testID={props.testID}
+      backdropClass={part("backdrop")}
+      backdropStyle={chrome().scrimStyle}
+      class={part("center")}
+    >
+      <View
+        testID={props.testID === undefined ? undefined : props.testID + "-panel"}
+        class={cx(part("panel"), props.class)}
+        style={[
+          {
+            maxWidth: DEFAULT_MAX_WIDTH,
+            maxHeight: maxPanelHeight(),
+            ...chrome().panelStyle,
+            opacity: enter,
+            transform: [{ scale: panelScale() }, { translateY: panelY() }],
+          },
+          props.style ?? null,
+        ]}
+        {...chrome().hostProps}
+      >
+        <InsideTranslucent.Provider value={chrome().translucent}>
+          <View class={part("header")}>
+            <View class={part("headerText")}>
+              <Text class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
+                {props.title}
+              </Text>
+              <If when={props.description}>
+                <Text class={part("description")}>{props.description}</Text>
+              </If>
+            </View>
+            <If when={showClose()}>
+              <IconButton
+                variant="ghost"
+                class={part("close")}
+                accessibilityLabel="Close"
+                icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+                testID={props.testID === undefined ? undefined : props.testID + "-close"}
+                {...bindPress(() => props.onOpenChange?.(false))}
+              />
+            </If>
+          </View>
+
+          <If when={props.children}>
+            <View class={part("body")}>{props.children}</View>
+          </If>
+
+          <If when={props.footer}>
+            <View class={part("footer")}>{props.footer}</View>
+          </If>
+        </InsideTranslucent.Provider>
+      </View>
+    </BaseDialog>
+  );
+}

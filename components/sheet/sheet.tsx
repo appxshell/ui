@@ -1,0 +1,174 @@
+// Sheet: nsh/base Sheet wrapping an edge-docked drawer (bottom swipeable drawer with grabber on touch,
+// side or bottom panel on desktop) with safe-area insets and accessible close control.
+
+import {
+  type JSX,
+  keyboardFrame,
+  safeArea,
+  signal,
+  type StyleProp,
+  Text,
+  untracked,
+  View,
+  type ViewStyle,
+  windowSize,
+} from "nsh";
+import { Sheet as BaseSheet, type SheetProps as BaseSheetProps } from "nsh/base";
+
+import { IconButton } from "../button";
+import {
+  bindPress,
+  cx,
+  fontWeightFor,
+  iconSize,
+  InsideTranslucent,
+  look,
+  sheetChromeProps,
+  titleBarInset,
+} from "../core";
+import { Icon } from "../icon";
+import { sheetLook, type SheetPart } from "./look";
+
+export type SheetSide = "bottom" | "top" | "left" | "right";
+
+export type SheetProps = {
+  /** Controlled open state. */
+  open?: boolean | null;
+  defaultOpen?: boolean;
+  /** Runs when the sheet opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+  /** Screen edge the drawer docks to (default `"bottom"`). */
+  side?: SheetSide;
+  /** Accessible title shown at the top of the sheet. */
+  title?: string;
+  /** Optional subtitle below the title. */
+  description?: string;
+  children?: JSX.Element;
+  footer?: JSX.Element;
+  /** Shows a drag grabber handle at the top when `side="bottom"` (default `true`). */
+  grabber?: boolean;
+  /** Shows an explicit close button (default `true`, ensuring keyboard/screen-reader dismissal). */
+  showClose?: boolean;
+  detents?: BaseSheetProps["detents"];
+  detent?: BaseSheetProps["detent"];
+  defaultDetent?: BaseSheetProps["defaultDetent"];
+  onDetentChange?: BaseSheetProps["onDetentChange"];
+  closeOnEscape?: boolean;
+  closeOnBackdropPress?: boolean;
+  closeOnSwipe?: boolean;
+  /** Width in points for `"left"` / `"right"` side sheets (default 360). */
+  width?: number;
+  accessibilityLabel?: string;
+  class?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+export function Sheet(props: SheetProps) {
+  const innerOpen = signal(untracked(() => props.defaultOpen ?? false));
+  const isControlled = () => props.open !== undefined && props.open !== null;
+  const openState = () => (isControlled() ? Boolean(props.open) : innerOpen());
+  const setOpen = (next: boolean) => {
+    if (!isControlled()) innerOpen.set(next);
+    props.onOpenChange?.(next);
+  };
+  const side = (): SheetSide => props.side ?? "bottom";
+  const isVerticalEdge = () => side() === "bottom" || side() === "top";
+  const chrome = () => sheetChromeProps(side());
+  const part = (name: SheetPart) => look(sheetLook, name, { translucent: chrome().translucent });
+  const insets = () => safeArea();
+
+  const sizeStyle = (): ViewStyle => {
+    const s = side();
+    const area = insets();
+    const win = windowSize();
+    const kb = keyboardFrame();
+    const barInset = titleBarInset(s);
+    if (s === "bottom") {
+      return {
+        width: "100%",
+        maxHeight: Math.max(0, win.height - (area.top + Math.max(0, kb.height - area.bottom) + barInset) - 24),
+        paddingLeft: area.left + 16,
+        paddingRight: area.right + 16,
+        paddingBottom: Math.max(16, area.bottom + 12),
+      };
+    }
+    if (s === "top") {
+      return {
+        width: "100%",
+        maxHeight: Math.max(0, win.height - area.bottom - 24),
+        paddingTop: Math.max(16, area.top + 12) + barInset,
+        paddingLeft: area.left + 16,
+        paddingRight: area.right + 16,
+      };
+    }
+    return {
+      ...(barInset > 0 ? { top: barInset } : {}),
+      width: Math.min(props.width ?? 360, Math.max(240, win.width - 48)),
+      maxWidth: "90%",
+      paddingTop: Math.max(16, area.top + 12),
+      paddingBottom: Math.max(16, area.bottom + 12),
+      ...(s === "right"
+        ? { paddingLeft: 16, paddingRight: Math.max(16, area.right + 16) }
+        : { paddingLeft: Math.max(16, area.left + 16), paddingRight: 16 }),
+    };
+  };
+
+  return (
+    <BaseSheet
+      open={openState()}
+      side={side()}
+      detents={props.detents}
+      detent={props.detent}
+      defaultDetent={props.defaultDetent}
+      onDetentChange={props.onDetentChange}
+      closeOnEscape={props.closeOnEscape ?? true}
+      closeOnBackdropPress={props.closeOnBackdropPress ?? true}
+      closeOnSwipe={props.closeOnSwipe ?? side() === "bottom"}
+      grabber={props.grabber ?? side() === "bottom"}
+      grabberClass={part("grabber")}
+      grabberContent={<View class={part("grabberBar")} style={{ width: 36, height: 4 }} />}
+      accessibilityLabel={props.accessibilityLabel ?? props.title ?? "Sheet"}
+      onOpenChange={(event) => setOpen(event.open)}
+      testID={props.testID}
+      backdropClass={part("backdrop")}
+      backdropStyle={chrome().scrimStyle}
+      popupClass={cx(part("panel"), props.class)}
+      popupStyle={[{ ...chrome().panelStyle, ...sizeStyle() }, props.style ?? null]}
+      footer={props.footer}
+      footerClass={part("footer")}
+    >
+      <InsideTranslucent.Provider value={chrome().translucent}>
+        <If when={Boolean(props.title) || Boolean(props.description) || (props.showClose ?? true)}>
+          <View class={part("header")}>
+            <View class={part("headerText")}>
+              <If when={props.title}>
+                <Text class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
+                  {props.title}
+                </Text>
+              </If>
+              <If when={props.description}>
+                <Text class={part("description")}>{props.description}</Text>
+              </If>
+            </View>
+            <If when={props.showClose ?? true}>
+              <IconButton
+                variant="ghost"
+                class={part("close")}
+                accessibilityLabel="Close"
+                icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+                testID={props.testID === undefined ? undefined : props.testID + "-close"}
+                {...bindPress(() => setOpen(false))}
+              />
+            </If>
+          </View>
+        </If>
+        <If when={props.children}>
+          <View class={part("body")} style={isVerticalEdge() ? undefined : { flex: 1 }}>
+            {props.children}
+          </View>
+        </If>
+      </InsideTranslucent.Provider>
+    </BaseSheet>
+  );
+}
