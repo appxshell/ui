@@ -5,7 +5,7 @@ import { type JSX, Text, View } from "nsh";
 import { Button } from "nsh/base";
 
 import { look, motion } from "../core";
-import { type ListRowPart, listRowLook } from "./look";
+import { listRowLook, type ListRowPart } from "./look";
 
 export type ListRowProps = {
   title: string;

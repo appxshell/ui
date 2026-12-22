@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -144,7 +144,9 @@ describe("gate", () => {
 
   test("a built-in theme that fails contrast is blocked", () => {
     const root = copy();
-    const ink = JSON.parse(require("node:fs").readFileSync(join(root, "theme/themes/ink.theme.json"), "utf8"));
+    const ink = JSON.parse(readFileSync(join(root, "theme/themes/ink.theme.json"), "utf8")) as {
+      cssVars: { light: Record<string, string> };
+    };
     ink.cssVars.light["muted-foreground"] = "oklch(0.8 0 0)";
     write(root, "theme/themes/ink.theme.json", JSON.stringify(ink));
     expect(checks(root)).toContain("themes");

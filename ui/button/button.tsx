@@ -5,7 +5,7 @@ import { type JSX, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
 import { hitSlopFor, look, motion } from "../core";
-import { type ButtonPart, type ButtonSize, type ButtonVariant, buttonLook } from "./look";
+import { buttonLook, type ButtonPart, type ButtonSize, type ButtonVariant } from "./look";
 
 export type ButtonProps = {
   /** What the button does, in a few words. Also its name for screen readers. */

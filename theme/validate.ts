@@ -6,10 +6,10 @@ import { BASE_CSS_VARS, BASE_MODES, SIZE_FLOORS } from "./base";
 import { contrast, cssFunction, parseColor } from "./color";
 import {
   COMPONENT_OVERRIDES,
-  MATERIALS,
   CONTRAST_MIN,
   CONTRAST_PAIRS,
   type CssVarSection,
+  MATERIALS,
   NSH_KEPT,
   REQUIRED_COLORS,
   SPEC_VERSION,
@@ -17,7 +17,7 @@ import {
   TERMINAL_COLORS,
   type ThemeFile,
 } from "./format";
-import { evaluateColors, parentOf, resolveTheme, type ResolveOptions } from "./resolve";
+import { evaluateColors, parentOf, type ResolveOptions, resolveTheme } from "./resolve";
 
 export type Finding = { check: "format" | "completeness" | "references" | "contrast" | "safety"; message: string };
 

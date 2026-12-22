@@ -1,0 +1,28 @@
+# Format, lint and type check for everything in the repository, run by `check` and `fix` in package.json.
+
+[fmt]
+printWidth = 120
+sortPackageJson = true
+sortImports = true
+ignorePatterns = ["theme/app-theme.json"]
+
+# Sorting needs the tailwindcss package. Only class="..." is sorted: a look's cx() calls group classes by purpose.
+[fmt.sortTailwindcss]
+functions = []
+
+[lint]
+typeAware = true
+typeCheck = true
+
+[lint.categories]
+correctness = "error"
+
+[lint.rules]
+"unicorn/*" = "off"
+
+# NSH types a test's body as `() => void` but awaits it, so an async body is right.
+[[lint.overrides]]
+files = ["gallery/**/*.test.tsx"]
+
+[lint.overrides.rules]
+"@typescript-eslint/no-misused-promises" = "off"

@@ -5,7 +5,7 @@ import { type JSX, View } from "nsh";
 import { Input, type InputProps } from "nsh/base";
 
 import { cx, look } from "../core";
-import { type TextFieldPart, type TextFieldSize, textFieldLook } from "./look";
+import { textFieldLook, type TextFieldPart, type TextFieldSize } from "./look";
 
 export type TextFieldProps = {
   /** The text, controlled by the app; update it in `onValueChange`. */
