@@ -1,24 +1,44 @@
 # Format, lint and type check for everything in the repository, run by `check` and `fix` in package.json.
 
 [fmt]
-printWidth = 120
-sortPackageJson = true
+jsdoc = true
 sortImports = true
+sortPackageJson = true
+sortTailwindcss = true
+printWidth = 120
 ignorePatterns = ["theme/app-theme.json"]
-
-# Sorting needs the tailwindcss package. Only class="..." is sorted: a look's cx() calls group classes by purpose.
-[fmt.sortTailwindcss]
-functions = []
 
 [lint]
 typeAware = true
 typeCheck = true
 
+# On top of Bun's defaults: likely bugs, suspicious code and slow patterns, in every built-in plugin the code uses.
 [lint.categories]
 correctness = "error"
+suspicious = "error"
+perf = "error"
 
 [lint.rules]
-"unicorn/*" = "off"
+# Modern forms that no category above turns on.
+"eqeqeq" = "error"
+"object-shorthand" = "error"
+"@typescript-eslint/consistent-type-imports" = "error"
+"@typescript-eslint/no-deprecated" = "error"
+"@typescript-eslint/no-import-type-side-effects" = "error"
+"@typescript-eslint/prefer-nullish-coalescing" = ["error", { ignorePrimitives = { boolean = true } }]
+"@typescript-eslint/prefer-optional-chain" = "error"
+"@typescript-eslint/return-await" = "error"
+"@typescript-eslint/switch-exhaustiveness-check" = "error"
+"import/no-cycle" = "error"
+"import/no-duplicates" = "error"
+"unicorn/prefer-node-protocol" = "error"
+"unicorn/prefer-string-replace-all" = "error"
+# Too strict here: casts mark where parsed JSON gets its type, and small helpers stay next to their only use.
+"@typescript-eslint/no-unsafe-type-assertion" = "off"
+"unicorn/consistent-function-scoping" = "off"
+# The type checker already reports a switch that misses a case.
+"@typescript-eslint/consistent-return" = "off"
+"promise/always-return" = "off"
 
 # NSH types a test's body as `() => void` but awaits it, so an async body is right.
 [[lint.overrides]]

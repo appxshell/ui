@@ -15,8 +15,8 @@ export const LAYERS = ["base", "content", "chrome", "modal", "float"] as const;
 export type Layer = (typeof LAYERS)[number];
 
 /**
- * What a layer is drawn with: `none` is solid, `system` the platform's own material, `glass` ui's one glass
- * on every platform (decision 0008). Which material, and how glass is drawn on a device, is ui's.
+ * What a layer is drawn with: `none` is solid, `system` the platform's own material, `glass` ui's one glass on every
+ * platform (decision 0008). Which material, and how glass is drawn on a device, is ui's.
  */
 export const MATERIALS = ["none", "system", "glass"] as const;
 export type Material = (typeof MATERIALS)[number];

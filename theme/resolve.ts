@@ -106,8 +106,8 @@ function flatten(parent: ThemeFile, child: ThemeFile): ThemeFile {
 }
 
 /**
- * Every color of one appearance, evaluated: the appearance's own values first, then the shared
- * section's, following `var()` with cycle detection. Returns the colors it could read.
+ * Every color of one appearance, evaluated: the appearance's own values first, then the shared section's, following
+ * `var()` with cycle detection. Returns the colors it could read.
  */
 export function evaluateColors(theme: CssVarSection, section: CssVarSection): Map<string, Rgba> {
   const out = new Map<string, Rgba>();

@@ -36,8 +36,8 @@ export const currentTheme = () => current();
 export const currentSwitches = () => switches();
 
 /**
- * Applies a theme (the platform's default when none is given) and its style to the app. Call it again
- * to switch; components follow without remounting.
+ * Applies a theme (the platform's default when none is given) and its style to the app. Call it again to switch;
+ * components follow without remounting.
  */
 export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options: ApplyOptions = {}): ResolvedTheme {
   // Untracked: a component that applies a theme in its body must not re-run when what it read moves.

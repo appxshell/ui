@@ -34,12 +34,12 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, s: Switches):
       return cx(
         "flex-row items-center justify-center gap-(--space-control-gap) px-(--space-control-x)",
         HEIGHT[o.size],
-        "rounded-(--button-radius) corner-squircle",
+        "corner-squircle rounded-(--button-radius)",
         FILL[o.variant],
         s["control-inset"] === "inset" && o.variant === "secondary" && "inset-shadow-2xs",
         s.focus === "ring"
-          ? "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
-          : "border-b-(length:--focus-ring-width) border-transparent focus-visible:border-ring",
+          ? "focus-visible:ring-ring ring-offset-background focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-offset-2"
+          : "focus-visible:border-ring border-b-(length:--focus-ring-width) border-transparent",
         "motion-safe:transition motion-safe:active:scale-(--press-scale)",
         "disabled:opacity-50 aria-busy:opacity-70",
       );

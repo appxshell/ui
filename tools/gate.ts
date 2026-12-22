@@ -51,11 +51,11 @@ const SPEC_SWITCHES = [
   "tab-indicator",
 ];
 
-/** ui/core's files. Adding one is a reviewed change to this list. */
-const CORE_FILES = ["classes.ts", "index.ts", "look.ts", "metrics.ts", "motion.ts", "theme.ts"];
+/** The files of `ui/core`. Adding one is a reviewed change to this list. */
+const CORE_FILES = new Set(["classes.ts", "index.ts", "look.ts", "metrics.ts", "motion.ts", "theme.ts"]);
 
 /** Components allowed to handle keys, focus or presses themselves. Empty: behavior is nsh/base's. */
-const BEHAVIOR_ALLOW: string[] = [];
+const BEHAVIOR_ALLOW = new Set<string>();
 
 /** Files at the root besides the folders `## Layout` lists. */
 const ROOT_FILES = new Set([
@@ -96,7 +96,9 @@ const read = (path: string) => readFileSync(path, "utf8");
 
 /** The source with comments blanked, so rules judge code and strings only. */
 function stripComments(src: string): string {
-  return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+  return src
+    .replaceAll(/\/\*[\s\S]*?\*\//g, (m) => m.replaceAll(/[^\n]/g, " "))
+    .replaceAll(/(^|[^:"'`])\/\/.*$/gm, "$1");
 }
 
 function imports(src: string): string[] {
@@ -224,7 +226,7 @@ const LITERALS: [RegExp, string][] = [
 
 export function checkTokens(root: string): GateFinding[] {
   const out: GateFinding[] = [];
-  for (const file of componentFiles(root).filter((f) => /look\.ts$/.test(f))) {
+  for (const file of componentFiles(root).filter((f) => f.endsWith("look.ts"))) {
     stripComments(read(file))
       .split("\n")
       .forEach((line, i) => {
@@ -241,7 +243,7 @@ export function checkBehavior(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   for (const file of componentFiles(root).filter((f) => f.endsWith(".tsx"))) {
     const name = relative(root, file).split(sep)[1] ?? "";
-    if (BEHAVIOR_ALLOW.includes(name)) continue;
+    if (BEHAVIOR_ALLOW.has(name)) continue;
     stripComments(read(file))
       .split("\n")
       .forEach((line, i) => {
@@ -282,7 +284,7 @@ export function checkConventions(root: string): GateFinding[] {
         out.push({ check: "conventions", file: at, message: "a template class name: join classes with cx()" });
       }
     });
-    if (/look\.ts$/.test(file)) {
+    if (file.endsWith("look.ts")) {
       for (const m of src.matchAll(/["'`]([^"'`]*)["'`]/g)) {
         for (const cls of m[1]!.split(/\s+/)) {
           if (/(^|:)(transition|scale-|translate-|animate-)/.test(cls) && !cls.startsWith("motion-safe:")) {
@@ -398,9 +400,9 @@ export function checkCaps(root: string): GateFinding[] {
       message: `switches ${declared.join(", ")} differ from the spec's list`,
     });
   }
-  const core = existsSync(join(root, "ui/core")) ? readdirSync(join(root, "ui/core")).sort() : [];
+  const core = existsSync(join(root, "ui/core")) ? readdirSync(join(root, "ui/core")).toSorted() : [];
   for (const f of core) {
-    if (!CORE_FILES.includes(f))
+    if (!CORE_FILES.has(f))
       out.push({
         check: "caps",
         file: `ui/core/${f}`,
@@ -417,7 +419,7 @@ export function checkThemes(root: string): GateFinding[] {
     const result = validateTheme(read(join(dir, f)), { builtins: BUILT_INS });
     for (const e of result.errors)
       out.push({ check: "themes", file: `theme/themes/${f}`, message: `${e.check}: ${e.message}` });
-    for (const w of result.warnings.filter((w) => w.check !== "contrast")) {
+    for (const w of result.warnings.filter((warning) => warning.check !== "contrast")) {
       out.push({
         check: "themes",
         file: `theme/themes/${f}`,
