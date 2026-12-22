@@ -15,7 +15,8 @@ to this repository.
 Bun 1.5 or later (its formatter, linter and type checker, set up in `bunfig.toml`) and the NSH CLI named by
 `engines.nsh` in `package.json`. Node.js is not needed.
 
-- `bun install`: also turns on `.githooks/pre-commit`, which formats staged files on every commit.
+- `bun install`: also turns on `.githooks/pre-commit`, which fixes lint and formats staged files on every commit. In a
+  new clone run `bun run check` once first: it generates the NSH types that lint needs.
 - `bun run check`: `nsh check` on the gallery, the gate (`tools/gate.ts`), whether `theme/app-theme.json` is current,
   and format, lint and type checks. Reads only.
 - `bun run fix`: rewrites `theme/app-theme.json` and fixes what format and lint can.
