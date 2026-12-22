@@ -74,7 +74,7 @@ const ROOT_FILES = new Set([
   ".gitignore",
   ".gitattributes",
 ]);
-const IGNORED = new Set([".git", ".github", "node_modules", ".nsh", ".DS_Store"]);
+const IGNORED = new Set([".git", ".github", ".githooks", "node_modules", ".nsh", ".DS_Store"]);
 
 // Whole words only: a token such as `primary-ink` or `terminal-bg` is a role, not a theme's name.
 const NAME_WORDS =
