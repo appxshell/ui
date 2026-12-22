@@ -4,15 +4,16 @@ ui.xshell: the interface components, themes and styles every App X Shell app bui
 with shadcn-nsh as experience. M0 is in: the theme module with Shell UI and Apple, the gate, the gallery and three
 atoms (Button, TextField, ListRow). Nothing is released yet.
 
-Before changing anything, load the organization's skills: `npx skills add appxshell/skills` (and
-`npx skills add longbridge/nsh` for NSH work). They teach how to work at each stage. The rules (branches, commits, pull
+Before changing anything, load the organization's skills: `bunx skills add appxshell/skills` (and
+`bunx skills add longbridge/nsh` for NSH work). They teach how to work at each stage. The rules (branches, commits, pull
 requests, languages, releases, names) are written only in
 [CONTRIBUTING](https://github.com/appxshell/.github/blob/main/CONTRIBUTING.md); this file adds only what is particular
 to this repository.
 
 ## Commands
 
-Bun and the NSH CLI named by `engines.nsh` in `package.json`.
+Bun 1.5 or later (its formatter, linter and type checker, set up in `bunfig.toml`) and the NSH CLI named by
+`engines.nsh` in `package.json`. Node.js is not needed.
 
 - `bun run check`: `nsh check` on the gallery, the gate (`tools/gate.ts`), whether `theme/app-theme.json` is current,
   and format, lint and type checks. Reads only.

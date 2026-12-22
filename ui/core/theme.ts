@@ -4,7 +4,7 @@
 
 import { accentColor, platform, setTheme, signal, untracked } from "nsh";
 
-import { STYLES, type StyleName, type Switches } from "../../styles";
+import { type StyleName, STYLES, type Switches } from "../../styles";
 import { type Accent, BUILT_INS, defaultTheme, type ResolvedTheme, resolveTheme, type ThemeFile } from "../../theme";
 
 export type ApplyOptions = {

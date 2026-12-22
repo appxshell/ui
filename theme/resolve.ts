@@ -7,11 +7,11 @@ import { BASE_CSS_VARS, BASE_LAYERS, BASE_MODES, BASE_MOTION } from "./base";
 import { contrast, formatOklch, fromOklch, lightnessToContrast, over, parseColor, type Rgba, toOklch } from "./color";
 import {
   CONTRAST_MIN,
-  type CssVarSection,
   type CssVars,
+  type CssVarSection,
+  type Layer,
   LAYERS,
   type LayerSettings,
-  type Layer,
   type Motion,
   TERMINAL_COLORS,
   type ThemeFile,

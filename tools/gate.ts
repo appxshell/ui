@@ -70,7 +70,7 @@ const ROOT_FILES = new Set([
   "package.json",
   "bun.lock",
   "tsconfig.json",
-  "vite.config.ts",
+  "bunfig.toml",
   ".gitignore",
   ".gitattributes",
 ]);
