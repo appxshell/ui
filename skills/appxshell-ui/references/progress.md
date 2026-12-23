@@ -21,21 +21,21 @@ Search terms: progress bar, loading bar, meter, indeterminate.
 
 ### `ProgressProps`
 
-| Name                                             | Type                                                            | Default                   | Description                                                              |
-| ------------------------------------------------ | --------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------ |
-| `value`                                          | `number`                                                        | `0`                       | Completion percentage clamped to `0..100`.                               |
-| `indeterminate`                                  | `boolean`                                                       | `false`                   | Plays theme-configured `pingpong` or `dual` sweep animation.             |
-| `tone`                                           | `"accent" \| "info" \| "success" \| "warning" \| "destructive"` | `"accent"`                | Semantic fill color.                                                     |
-| `label`                                          | `string`                                                        | —                         | Optional heading drawn above the bar (also names it for screen readers). |
-| `showValue`                                      | `boolean`                                                       | `false`                   | Displays formatted value on the trailing side of the header.             |
-| `formatValue`                                    | `(value: number) => string`                                     | `` `${Math.round(v)}%` `` | Custom formatter for `showValue`.                                        |
-| `accessibilityLabel`, `class`, `style`, `testID` | —                                                               | —                         | Accessibility and styling props.                                         |
+| Name                                             | Type                                                            | Default        | Description                                                              |
+| ------------------------------------------------ | --------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------ |
+| `value`                                          | `number`                                                        | `0`            | Completion percentage clamped to `0..100`.                               |
+| `indeterminate`                                  | `boolean`                                                       | `false`        | Plays theme-configured `pingpong` or `dual` sweep animation.             |
+| `tone`                                           | `"accent" \| "info" \| "success" \| "warning" \| "destructive"` | `"accent"`     | Semantic fill color.                                                     |
+| `label`                                          | `string`                                                        | —              | Optional heading drawn above the bar (also names it for screen readers). |
+| `valueVisible`                                   | `boolean`                                                       | `false`        | Displays formatted value on the trailing side of the header.             |
+| `formatValue`                                    | `(value: number) => string`                                     | locale percent | Custom formatter for `valueVisible` (defaults to `locale()` percentage). |
+| `accessibilityLabel`, `class`, `style`, `testID` | —                                                               | —              | Accessibility and styling props.                                         |
 
 ## Examples
 
 ```tsx
 import { Progress } from "xshell-ui";
 
-<Progress label="Syncing keys" value={72} showValue />
+<Progress label="Syncing keys" value={72} valueVisible />
 <Progress indeterminate tone="info" accessibilityLabel="Connecting" />
 ```

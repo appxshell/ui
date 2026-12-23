@@ -20,22 +20,22 @@ Search terms: pressed button, toolbar toggle, filter chip, toggle group.
 
 ### `ToggleProps`
 
-| Name                                                         | Type                         | Default     | Description                                                                   |
-| ------------------------------------------------------------ | ---------------------------- | ----------- | ----------------------------------------------------------------------------- |
-| `label`                                                      | `string`                     | —           | Visible text label (omit for icon-only toggle; provide `accessibilityLabel`). |
-| `icon`                                                       | `JSX.Element`                | —           | Optional icon.                                                                |
-| `value`                                                      | `string`                     | —           | Item value when composed inside `<ToggleGroup>`.                              |
-| `pressed`                                                    | `boolean`                    | `false`     | Controlled pressed state (`aria-pressed`).                                    |
-| `onPressedChange`                                            | `(pressed: boolean) => void` | —           | Runs when toggled.                                                            |
-| `variant`                                                    | `"outline" \| "ghost"`       | `"outline"` | Bordered button or bare toolbar look.                                         |
-| `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                            | —           | State, accessibility, and styling props.                                      |
+| Name                                                         | Type                                    | Default     | Description                                                                   |
+| ------------------------------------------------------------ | --------------------------------------- | ----------- | ----------------------------------------------------------------------------- |
+| `label`                                                      | `string`                                | —           | Visible text label (omit for icon-only toggle; provide `accessibilityLabel`). |
+| `icon`                                                       | `JSX.Element`                           | —           | Optional icon.                                                                |
+| `value`                                                      | `string`                                | —           | Item value when composed inside `<ToggleGroup>`.                              |
+| `pressed`                                                    | `boolean`                               | `false`     | Controlled pressed state (`aria-pressed`).                                    |
+| `onChange`                                                   | `(event: { pressed: boolean }) => void` | —           | Runs when toggled.                                                            |
+| `variant`                                                    | `"outline" \| "ghost"`                  | `"outline"` | Bordered button or bare toolbar look.                                         |
+| `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                                       | —           | State, accessibility, and styling props.                                      |
 
 ### `ToggleGroupProps<T extends string = string>`
 
 | Name                                                                     | Type                                  | Default     | Description                                                                       |
 | ------------------------------------------------------------------------ | ------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
 | `value`                                                                  | `readonly T[]`                        | required    | Selected values.                                                                  |
-| `onValueChange`                                                          | `(value: T[]) => void`                | —           | Runs when selection changes.                                                      |
+| `onChange`                                                               | `(event: { value: T[] }) => void`     | —           | Runs when selection changes.                                                      |
 | `items`                                                                  | `readonly ToggleGroupItemOption<T>[]` | —           | Shorthand item list (`{ value, label?, icon?, accessibilityLabel?, disabled? }`). |
 | `multiple`                                                               | `boolean`                             | `false`     | Allows multiple active items simultaneously.                                      |
 | `deselectable`                                                           | `boolean`                             | `true`      | Allows unpressing the last active item.                                           |
@@ -51,14 +51,14 @@ import { Icon, Toggle, ToggleGroup } from "xshell-ui";
   variant="ghost"
   accessibilityLabel="Pin session"
   pressed={pinned()}
-  onPressedChange={(v) => pinned.set(v)}
+  onChange={({ pressed: v }) => pinned.set(v)}
   icon={<Icon name="sparkles" size={14} tone={pinned() ? "accent" : "muted"} />}
 />
 
 <ToggleGroup
   multiple
   value={flags()}
-  onValueChange={(v) => flags.set(v)}
+  onChange={({ value: v }) => flags.set(v)}
   items={[
     { value: "tls", label: "TLS" },
     { value: "gzip", label: "Gzip" },

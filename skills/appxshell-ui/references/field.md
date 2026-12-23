@@ -48,7 +48,7 @@ import { Field, FieldSet, TextField } from "xshell-ui";
 
 <FieldSet legend="Connection">
   <Field label="Relay host" required error={hostError()}>
-    <TextField value={host()} onValueChange={(v) => host.set(v)} />
+    <TextField value={host()} onChange={({ value: v }) => host.set(v)} />
   </Field>
 </FieldSet>;
 ```

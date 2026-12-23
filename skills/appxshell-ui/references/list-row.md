@@ -21,17 +21,18 @@ Search terms: list item, sidebar item, settings row, cell, menu row.
 
 ### `ListRowProps`
 
-| Name                                             | Type          | Default  | Description                                                    |
-| ------------------------------------------------ | ------------- | -------- | -------------------------------------------------------------- |
-| `title`                                          | `string`      | required | Primary row title.                                             |
-| `subtitle`                                       | `string`      | —        | Optional secondary line below the title.                       |
-| `leading`                                        | `JSX.Element` | —        | Leading icon or avatar slot.                                   |
-| `trailing`                                       | `JSX.Element` | —        | Trailing value, status, or `Badge`.                            |
-| `accessory`                                      | `JSX.Element` | —        | End-edge affordance (e.g. chevron icon).                       |
-| `selected`                                       | `boolean`     | `false`  | Marks the active/current item (`accessibilityState.selected`). |
-| `disabled`                                       | `boolean`     | `false`  | Disables presses and dims to 50%.                              |
-| `onPress`                                        | `() => void`  | —        | Runs when pressed.                                             |
-| `accessibilityLabel`, `class`, `style`, `testID` | —             | —        | Accessibility and styling props.                               |
+| Name                                                                                        | Type          | Default  | Description                                                                                                                                             |
+| ------------------------------------------------------------------------------------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                                                                                     | `string`      | required | Primary row title.                                                                                                                                      |
+| `subtitle`                                                                                  | `string`      | —        | Optional secondary line below the title.                                                                                                                |
+| `leading`                                                                                   | `JSX.Element` | —        | Leading icon or avatar slot.                                                                                                                            |
+| `trailing`                                                                                  | `JSX.Element` | —        | Trailing value, status, or `Badge`.                                                                                                                     |
+| `accessory`                                                                                 | `JSX.Element` | —        | End-edge affordance (e.g. chevron icon).                                                                                                                |
+| `selected`                                                                                  | `boolean`     | `false`  | Marks the active/current item (`accessibilityState.selected`).                                                                                          |
+| `disabled`                                                                                  | `boolean`     | `false`  | Disables presses and dims to 50%.                                                                                                                       |
+| `onPress`                                                                                   | `() => void`  | —        | Runs when pressed.                                                                                                                                      |
+| `dragValue`, `dragPreview`, `canDrop`, `onDragEnter`, `onDragOver`, `onDragLeave`, `onDrop` | `ViewProps`   | —        | Opt-in in-app drag-and-drop for list reordering and group drops (zero extra wrapper when omitted; `data-dragging:` dims, `data-drag-over:` highlights). |
+| `accessibilityLabel`, `class`, `style`, `testID`                                            | —             | —        | Accessibility and styling props.                                                                                                                        |
 
 ## Examples
 

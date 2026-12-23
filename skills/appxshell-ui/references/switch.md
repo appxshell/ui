@@ -21,19 +21,19 @@ Search terms: toggle switch, boolean setting, on off.
 
 ### `SwitchProps`
 
-| Name                                                                                              | Type                         | Default            | Description                                |
-| ------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------ | ------------------------------------------ |
-| `checked`                                                                                         | `boolean`                    | `false`            | Whether the setting is on.                 |
-| `onCheckedChange`                                                                                 | `(checked: boolean) => void` | —                  | Runs when toggled.                         |
-| `label`                                                                                           | `string`                     | —                  | Visible label beside the switch.           |
-| `native`                                                                                          | `boolean`                    | theme/host default | Overrides native mobile switch delegation. |
-| `disabled`                                                                                        | `boolean`                    | `false`            | Inherits from `FieldContext`.              |
-| `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                            | —                  | Accessibility and styling props.           |
+| Name                                                                                              | Type                                    | Default            | Description                                |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ | ------------------------------------------ |
+| `checked`                                                                                         | `boolean`                               | `false`            | Whether the setting is on.                 |
+| `onChange`                                                                                        | `(event: { checked: boolean }) => void` | —                  | Runs when toggled.                         |
+| `label`                                                                                           | `string`                                | —                  | Visible label beside the switch.           |
+| `native`                                                                                          | `boolean`                               | theme/host default | Overrides native mobile switch delegation. |
+| `disabled`                                                                                        | `boolean`                               | `false`            | Inherits from `FieldContext`.              |
+| `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                       | —                  | Accessibility and styling props.           |
 
 ## Examples
 
 ```tsx
 import { Switch } from "xshell-ui";
 
-<Switch label="Auto relay fallback" checked={autoRelay()} onCheckedChange={(v) => autoRelay.set(v)} />;
+<Switch label="Auto relay fallback" checked={autoRelay()} onChange={({ checked: v }) => autoRelay.set(v)} />;
 ```

@@ -117,20 +117,22 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    - Straight-alpha composition of `glass-tint` (already contrast-checked by step 5 of theme resolution).
    - 1-point directional specular rim (`glass-rim`), strongest along the top edge and softer along the remaining sides,
      giving crisp optical thickness without heavy borders.
-3. **`blur`** (popups, or hosts without GPU shader that support backdrop blur):
+3. **`css`** (popups, or hosts without GPU shader that support backdrop blur):
    - **iOS**: fixed `backdropFilter: "blur(30px)"` (30 pt = 100% `UIBlurEffect` intensity on NSH), with thickness driven
-     exclusively by `ios.backdropMaterial` (`ultraThin`, `regular`, `thick`, `chrome`).
+     exclusively by `ios.backdropMaterial` (`ultraThin`, `thin`, `regular`, `thick`, `chrome`).
    - **macOS**: semantic `NSVisualEffectMaterial` (`menu`, `popover`, `toolTip`, `sheet`, `headerView`, `sidebar`, `titlebar`,
-     `hudWindow`); separate popup windows (`host: "popup"`) and window-chrome slots (`sidebar`, `titlebar`) use
-     `blending: "behindWindow", state: "active"`, while in-window panels use `withinWindow`.
-   - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts only (`host: "popup"`); in-window panels rely on
-     window-level Mica or the WGSL optical glass shader.
-   - All clarity tier parameters live in `theme/material.ts` (`GLASS_CLARITIES`) and may be tuned per theme via
-     `ui.controls.glassClarities`.
+     `hudWindow`, `underWindowBackground`); separate popup windows (`host: "popup"`) and window-chrome slots (`sidebar`,
+     `titlebar`) use `blending: "behindWindow", state: "active"`, while in-window panels use `withinWindow`.
+   - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts when the preset enables `windowsBlur`; in-window
+     panels rely on window-level Mica or the WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`).
+   - All 7 named material presets (`glass-clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`), the 4
+     intensity tiers (`ultraThin`, `thin`, `regular`, `thick`), unified `MaterialProp` (`Surface`, `Button`,
+     `IconButton`), and global `Preferences.material` defaults live in `theme/material.ts` & `components/core/theme.ts`
+     and may be tuned per theme via `ui.controls.materials` (decision 0010).
 4. **`solid`** (High Contrast, Reduce Transparency, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
    `layer-<layer>-border`.
 
-**Nesting rule (material is drawn once):** any `Surface` rendered inside an active material (`glass` or `system`)—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
+**Nesting rule (material is drawn once):** any `Surface` rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 
 **Surface ownership boundary:**
 

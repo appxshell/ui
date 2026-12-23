@@ -25,7 +25,7 @@ Search terms: radio group, single choice, option cards.
 | Name                                                                                     | Type                            | Default      | Description                                                        |
 | ---------------------------------------------------------------------------------------- | ------------------------------- | ------------ | ------------------------------------------------------------------ |
 | `value`                                                                                  | `T`                             | —            | Controlled selected value.                                         |
-| `onValueChange`                                                                          | `(value: T) => void`            | —            | Runs when selection changes.                                       |
+| `onChange`                                                                               | `(event: { value: T }) => void` | —            | Runs when selection changes.                                       |
 | `items`                                                                                  | `readonly RadioItemOption<T>[]` | —            | Shorthand item list (`{ value, label, description?, disabled? }`). |
 | `variant`                                                                                | `"default" \| "card"`           | `"default"`  | Standard ring or choice card look.                                 |
 | `orientation`                                                                            | `"vertical" \| "horizontal"`    | `"vertical"` | Layout direction.                                                  |
@@ -50,7 +50,7 @@ import { RadioGroup } from "xshell-ui";
 <RadioGroup
   variant="card"
   value={mode()}
-  onValueChange={(v) => mode.set(v)}
+  onChange={({ value: v }) => mode.set(v)}
   items={[
     { value: "direct", label: "Direct P2P", description: "Lowest latency over WireGuard" },
     { value: "relay", label: "Encrypted Relay", description: "Traverses strict NAT" },
