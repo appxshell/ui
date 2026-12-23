@@ -1,7 +1,7 @@
 // Switch: nsh/base Switch wrapping an on/off setting with spring-gliding thumb,
 // FieldContext disabled/describedBy inheritance, and OS-native mobile switch delegation.
 
-import { type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Switch as BaseSwitch } from "nsh/base";
 
 import {
@@ -26,7 +26,7 @@ export type SwitchProps = {
   /** Whether the setting is on. */
   checked?: boolean;
   /** Runs when the user toggles the switch. */
-  onCheckedChange?: (checked: boolean) => void;
+  onChange?: (event: { checked: boolean }) => void;
   /** Visible label beside the switch. */
   label?: string;
   /** Override whether to render the OS-native mobile switch on supporting hosts. */
@@ -47,8 +47,8 @@ export function Switch(props: SwitchProps) {
   const part = (name: SwitchPart) => look(switchLook, name, {});
   const nativeSwitch = () =>
     (props.native ?? useNativeControl("switch")) ? (nativeControlsModule()?.Switch ?? null) : null;
-  const geom = () => switchMetrics(Boolean(props.checked));
-  const thumbFx = () => switchThumbInteraction(Boolean(props.checked), disabled());
+  const geom = computed(() => switchMetrics(Boolean(props.checked)));
+  const thumbFx = computed(() => switchThumbInteraction(Boolean(props.checked), disabled()));
 
   return (
     <If
@@ -58,7 +58,7 @@ export function Switch(props: SwitchProps) {
           checked={props.checked}
           onChange={(event) => {
             haptic("selection");
-            props.onCheckedChange?.(event.checked);
+            props.onChange?.({ checked: event.checked });
           }}
           disabled={disabled()}
           accessibilityLabel={props.accessibilityLabel}
@@ -98,9 +98,7 @@ export function Switch(props: SwitchProps) {
           }
         >
           <If when={props.label}>
-            <Text class={part("label")} style={{ userSelect: "none" }}>
-              {props.label}
-            </Text>
+            <Text class={part("label")}>{props.label}</Text>
           </If>
         </BaseSwitch>
       }
@@ -117,12 +115,10 @@ export function Switch(props: SwitchProps) {
               accessibilityDescribedBy={describedBy()}
               testID={props.testID}
               style={{ accentColor: primaryAccentColor() }}
-              onChange={(event) => props.onCheckedChange?.(event.checked)}
+              onChange={(event) => props.onChange?.({ checked: event.checked })}
             />
             <If when={props.label}>
-              <Text class={part("label")} style={{ userSelect: "none" }}>
-                {props.label}
-              </Text>
+              <Text class={part("label")}>{props.label}</Text>
             </If>
           </View>
         );

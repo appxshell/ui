@@ -353,6 +353,11 @@ export function badgeMetrics() {
   return { paddingHorizontal: 8, paddingVertical: 2, fontSize: 11 };
 }
 
+/** Drag grabber pill dimensions for bottom sheets and mobile action menus. */
+export function grabberMetrics(): ViewStyle {
+  return { width: 36, height: 4 };
+}
+
 /** SegmentedControl track, concentric plate corner radii, padding and font metrics per tier. */
 export function segmentedMetrics() {
   const touch = isTouchSizing();

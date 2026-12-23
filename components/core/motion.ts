@@ -8,7 +8,8 @@ import {
   createAnimatedValue,
   Easing,
   effect,
-  reduceMotion,
+  type MouseEvent as NshMouseEvent,
+  type PressEvent,
   signal,
   token,
   untracked,
@@ -16,7 +17,7 @@ import {
 } from "nsh";
 import { Haptics, isAvailable as hapticsAvailable } from "nsh/mobile";
 
-import { currentMotion } from "./theme";
+import { currentMotion, effectiveMotionMode, isHapticsEnabled } from "./theme";
 
 export type Duration = "instant" | "fast" | "base" | "slow" | "slower";
 export type Curve = "enter" | "exit" | "standard" | "press";
@@ -42,13 +43,28 @@ export function springSpec(role: SpringRole): SpringSpec {
   return FALLBACK_SPRINGS[role];
 }
 
+const stripTransform = (properties: string) =>
+  properties
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p && p !== "transform")
+    .join(", ") || "opacity";
+
 /**
- * Timed CSS transition from the active theme's duration token and curve. Under Reduce Motion every transition is
- * disabled immediately.
+ * Timed CSS transition from the active theme's duration token and curve. Honors `preferences.motion` and OS Reduce
+ * Motion (`"none"` disables transitions, `"reduced"` drops transform bounce and uses a gentle 120ms ease-out).
  */
 export function motion(duration: Duration, curve: Curve, properties: string = DEFAULT_PROPERTIES): ViewStyle {
-  if (reduceMotion()) {
+  const mode = effectiveMotionMode();
+  if (mode === "none") {
     return { transitionProperty: "none", transitionDuration: 0 };
+  }
+  if (mode === "reduced") {
+    return {
+      transitionProperty: stripTransform(properties),
+      transitionDuration: 120,
+      transitionTimingFunction: "ease-out",
+    };
   }
   const mot = currentMotion();
   return {
@@ -77,11 +93,19 @@ export function pressMotion(properties: string = DEFAULT_PROPERTIES): ViewStyle 
 
 /**
  * Physics-timed CSS spring transition using NSH's native `spring(stiffness, damping)` timing function, driven by the
- * active theme's `ui.motion[role]`. Under Reduce Motion transitions are turned off.
+ * active theme's `ui.motion[role]`. Degrades to a calm 120ms fade under `"reduced"` and 0ms under `"none"`.
  */
 export function springMotion(role: SpringRole, properties: string = DEFAULT_PROPERTIES): ViewStyle {
-  if (reduceMotion()) {
+  const mode = effectiveMotionMode();
+  if (mode === "none") {
     return { transitionProperty: "none", transitionDuration: 0 };
+  }
+  if (mode === "reduced") {
+    return {
+      transitionProperty: stripTransform(properties),
+      transitionDuration: 120,
+      transitionTimingFunction: "ease-out",
+    };
   }
   const { stiffness, damping } = springSpec(role);
   return {
@@ -91,23 +115,27 @@ export function springMotion(role: SpringRole, properties: string = DEFAULT_PROP
 }
 
 /**
- * Drives an NSH `AnimatedValue` to `target` with the active theme's named spring. Lands immediately when Reduce Motion
- * is enabled.
+ * Drives an NSH `AnimatedValue` to `target` with the active theme's named spring. Uses a damped 120ms timing under
+ * `"reduced"` and lands immediately under `"none"`.
  */
 export function animateSpring(value: AnimatedValue, target: number, role: SpringRole = "snappy"): Promise<unknown> {
-  if (reduceMotion()) {
+  const mode = effectiveMotionMode();
+  if (mode === "none") {
     value.set(target);
     return Promise.resolve({ finished: true });
+  }
+  if (mode === "reduced") {
+    return value.timing(target, { duration: 120, easing: Easing.out(Easing.cubic) });
   }
   return value.spring(target, springSpec(role));
 }
 
 /**
  * Drives a looping `AnimatedValue` sweep between 0 and 1 (for indeterminate progress bars). Rests at the center (0.5)
- * under Reduce Motion.
+ * under reduced/none motion.
  */
 export function startSweep(value: AnimatedValue, duration = 1350): void {
-  if (reduceMotion()) {
+  if (effectiveMotionMode() !== "full") {
     value.set(0.5);
     return;
   }
@@ -116,6 +144,7 @@ export function startSweep(value: AnimatedValue, duration = 1350): void {
     easing: Easing.inOut(Easing.cubic),
     iterations: "infinite",
     direction: "alternate",
+    frameRate: 60,
   });
 }
 
@@ -124,7 +153,7 @@ export function startSweep(value: AnimatedValue, duration = 1350): void {
  * left-to-right while a faster secondary bar chases halfway through each cycle.
  */
 export function startDualSweep(primary: AnimatedValue, secondary: AnimatedValue, duration = 1600): void {
-  if (reduceMotion()) {
+  if (effectiveMotionMode() !== "full") {
     primary.set(0.35);
     secondary.set(-1);
     return;
@@ -133,70 +162,52 @@ export function startDualSweep(primary: AnimatedValue, secondary: AnimatedValue,
     duration,
     easing: Easing.inOut(Easing.cubic),
     iterations: "infinite",
+    frameRate: 60,
   });
   void secondary.keyframes([-0.32, -0.32, 1.12], {
     duration,
     easing: Easing.out(Easing.cubic),
     iterations: "infinite",
+    frameRate: 60,
   });
 }
 
 /**
- * Drives a lightweight 0 -> 1 stroke-draw progress signal whenever `visible()` transitions from false to true (used for
- * native pen-drawn checkmarks in Checkbox). Completes immediately under Reduce Motion.
+ * Drives a native UI-thread 0 -> 1 `AnimatedValue` whenever `visible()` transitions from false to true (used for
+ * zero-JS-callback pen-drawn checkmarks on `<Canvas>`). Completes immediately when motion is off.
  */
-export function createStrokeDraw(visible: () => boolean): () => number {
-  const progress = signal(visible() ? 1 : 0);
-  let last = visible();
-  let timer: ReturnType<typeof setInterval> | null = null;
-
-  const stop = () => {
-    if (timer !== null) {
-      clearInterval(timer);
-      timer = null;
-    }
-  };
+export function createStrokeDraw(visible: () => boolean): AnimatedValue {
+  const initial = untracked(visible);
+  const progress = createAnimatedValue(initial ? 1 : 0);
+  let last = initial;
 
   effect(() => {
     const next = visible();
     if (next === last) return;
     last = next;
-    stop();
     if (!next) {
       progress.set(0);
       return;
     }
-    if (reduceMotion()) {
+    if (effectiveMotionMode() === "none") {
       progress.set(1);
       return;
     }
     const duration = token("duration-instant") || 120;
-    const totalSteps = Math.max(4, Math.round(duration / 16));
-    let step = 0;
-    progress.set(0.12);
-    timer = setInterval(() => {
-      step++;
-      const t = step / totalSteps;
-      // Ease-out cubic for brisk initial stroke entry and crisp tail settle.
-      const eased = 1 - (1 - t) * (1 - t) * (1 - t);
-      progress.set(eased);
-      if (step >= totalSteps) {
-        stop();
-        progress.set(1);
-      }
-    }, 16);
+    progress.set(0);
+    void progress.timing(1, { duration, easing: Easing.out(Easing.cubic) });
   });
 
-  cleanup(stop);
-  return () => progress();
+  cleanup(() => void progress.stop());
+  return progress;
 }
 
 /**
  * Native infinite loop animation (`spin` for Spinner, `pulse` for Skeleton / pending states). Caps pulse animations at
- * 30 Hz for mobile battery efficiency and stays still under Reduce Motion.
+ * 30 Hz for mobile battery efficiency and stays still when motion is reduced/off.
  */
 export function loopMotion(name: "spin" | "pulse", durationMs?: number): ViewStyle {
-  if (reduceMotion()) return {};
+  if (effectiveMotionMode() !== "full") return {};
   return {
     animationName: name,
     animationDuration: durationMs ?? (name === "spin" ? 750 : 1400),
@@ -209,11 +220,11 @@ export function loopMotion(name: "spin" | "pulse", durationMs?: number): ViewSty
 export type HapticKind = "selection" | "impact" | "success" | "warning" | "error";
 
 /**
- * Triggers native mobile haptic feedback (iOS Taptic Engine / Android VibrationEffect). Safe no-op on desktops, web,
- * and terminals.
+ * Triggers native mobile haptic feedback (iOS Taptic Engine / Android VibrationEffect) when `preferences.haptics` is
+ * enabled. Safe no-op on desktops, web, and terminals.
  */
 export function haptic(kind: HapticKind = "selection"): void {
-  if (!hapticsAvailable) return;
+  if (!hapticsAvailable || !isHapticsEnabled()) return;
   if (kind === "selection") {
     Haptics.selection();
   } else if (kind === "impact") {
@@ -225,38 +236,11 @@ export function haptic(kind: HapticKind = "selection"): void {
 
 /**
  * Horizontal damped reject shake played each time `tick()` increments to a new value (e.g. failed submit). Stays still
- * under Reduce Motion and triggers error haptics on mobile.
+ * under reduced/none motion and triggers error haptics on mobile.
  */
 export function createRejectShake(tick: () => number | undefined): () => ViewStyle | undefined {
   const offset = createAnimatedValue(0);
-  const shaking = signal(false);
   let seen = untracked(tick);
-  let generation = 0;
-
-  function run(gen: number) {
-    const steps: readonly [number, number][] = [
-      [-8, 0.12],
-      [8, 0.2],
-      [-6, 0.2],
-      [6, 0.2],
-      [-3, 0.16],
-      [0, 0.12],
-    ];
-    const total = 340;
-    const play = (index: number) => {
-      const pair = steps[index];
-      if (!pair) {
-        if (gen === generation) shaking.set(false);
-        return;
-      }
-      const [to, weight] = pair;
-      void offset.timing(to, { duration: total * weight, easing: Easing.out(Easing.cubic) }).then((res) => {
-        if (!res.finished || gen !== generation) return;
-        play(index + 1);
-      });
-    };
-    play(0);
-  }
 
   effect(() => {
     const next = tick();
@@ -266,18 +250,24 @@ export function createRejectShake(tick: () => number | undefined): () => ViewSty
     }
     seen = next;
     haptic("error");
-    if (reduceMotion()) return;
-    const mine = ++generation;
-    shaking.set(true);
-    run(mine);
+    if (effectiveMotionMode() !== "full") return;
+    void offset.keyframes(
+      [
+        { offset: 0, value: 0 },
+        { offset: 0.12, value: -8 },
+        { offset: 0.32, value: 8 },
+        { offset: 0.52, value: -6 },
+        { offset: 0.72, value: 6 },
+        { offset: 0.88, value: -3 },
+        { offset: 1, value: 0 },
+      ],
+      { duration: 340, easing: Easing.out(Easing.cubic) },
+    );
   });
 
-  cleanup(() => {
-    generation++;
-    void offset.stop();
-  });
+  cleanup(() => void offset.stop());
 
-  return () => (shaking() ? { transform: [{ translateX: offset }] } : undefined);
+  return () => (effectiveMotionMode() !== "full" ? undefined : { transform: [{ translateX: offset }] });
 }
 
 /**
@@ -315,4 +305,85 @@ export function bindPress(fn: (() => void) | undefined): { onPress: () => void }
       fn?.();
     },
   };
+}
+
+const INTERACTIVE_GLASS_SWELL = 1.03;
+
+/**
+ * Drives interactive liquid press response on WGSL surfaces using native `AnimatedValue`s: hue-preserving internal
+ * press glow (`L' = L^(1/(1+glow))`) from the pointer coordinate plus subtle spring swell (`1.03×`), matching native
+ * `glassEffect: "... interactive"`. Static (`enabled() === false`) surfaces stay motionless with zero overhead.
+ */
+export function createPressGlow(enabled: () => boolean) {
+  const amount = createAnimatedValue(0);
+  const scale = createAnimatedValue(1);
+  const x = createAnimatedValue(-1);
+  const y = createAnimatedValue(-1);
+  let holding = false;
+
+  const down = (e: PressEvent) => {
+    const mode = effectiveMotionMode();
+    if (!enabled() || mode === "none") return;
+    holding = true;
+    x.set(e.position.x);
+    y.set(e.position.y);
+    void amount.timing(1.35, { duration: 180, easing: Easing.out(Easing.cubic) });
+    if (mode === "full") {
+      void animateSpring(scale, INTERACTIVE_GLASS_SWELL, "snappy");
+    }
+  };
+
+  const release = () => {
+    if (!holding) return;
+    holding = false;
+    const mode = effectiveMotionMode();
+    if (mode === "none") {
+      amount.set(0);
+      scale.set(1);
+      return;
+    }
+    void amount.timing(0, { duration: 360, easing: Easing.out(Easing.cubic) });
+    if (mode === "full") {
+      void animateSpring(scale, 1, "snappy");
+    }
+  };
+
+  const move = (e: NshMouseEvent) => {
+    if (!holding || !enabled() || effectiveMotionMode() === "none") return;
+    if (e.pressedButton === null) {
+      release();
+      return;
+    }
+    x.set(e.position.x);
+    y.set(e.position.y);
+  };
+
+  effect(() => {
+    if (!enabled()) {
+      holding = false;
+      amount.set(0);
+      scale.set(1);
+    }
+  });
+
+  cleanup(() => {
+    holding = false;
+    void amount.stop();
+    void scale.stop();
+  });
+
+  const pressProps = () =>
+    enabled()
+      ? {
+          onPressDown: down,
+          onMouseMove: move,
+          onPressUp: release,
+          onMouseLeave: release,
+        }
+      : {};
+
+  const swellStyle = (): ViewStyle | undefined =>
+    enabled() && effectiveMotionMode() === "full" ? { transform: [{ scale }] } : undefined;
+
+  return { amount, x, y, pressProps, swellStyle };
 }

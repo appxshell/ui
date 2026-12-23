@@ -32,7 +32,7 @@ export function dialogLook(part: DialogPart, o: DialogLookOptions, c: ResolvedCo
     case "title":
       return "text-(length:--text-title) leading-(--text-title--line-height) text-foreground";
     case "description":
-      return "text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
+      return "text-pretty text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
     case "close":
       return "rounded-full";
     case "body":

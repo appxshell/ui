@@ -42,7 +42,7 @@ export function textFieldLook(part: TextFieldPart, o: TextFieldLookOptions, c: R
     case "container":
       return cx(
         "flex-row gap-(--space-control-gap) px-(--space-control-x)",
-        o.multiline ? "min-h-(--control-md) items-start py-1" : "h-(--control-md) items-center",
+        o.multiline ? "min-h-(--control-md) items-start py-1" : "min-h-(--control-md) items-center py-0.5",
         surfaceAndEdge(o, c),
         STATE_DISABLED,
       );

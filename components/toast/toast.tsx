@@ -4,10 +4,11 @@
 
 import {
   cleanup,
+  computed,
   effect,
   keyboardFrame,
   Overlay,
-  safeArea,
+  safeAreaInsets,
   signal,
   type StyleProp,
   Text,
@@ -82,8 +83,9 @@ const TONE_ICON_COLOR: Record<ToastTone, "muted" | "info" | "success" | "warning
 };
 
 export function Toast(props: ToastProps) {
+  const insideTranslucent = InsideTranslucent();
   const tone = (): ToastTone => props.tone ?? "neutral";
-  const chrome = () => toastChromeProps();
+  const chrome = computed(() => toastChromeProps(insideTranslucent()));
   const part = (name: ToastPart) => look(toastLook, name, { translucent: chrome().translucent });
   const isError = () => tone() === "destructive";
   const a11yLabel = () => (props.description ? `${props.title}. ${props.description}` : props.title);
@@ -103,7 +105,7 @@ export function Toast(props: ToastProps) {
       style={[chrome().style, props.style ?? null]}
       {...chrome().hostProps}
     >
-      <InsideTranslucent.Provider value={chrome().translucent}>
+      <InsideTranslucent.Provider value={() => chrome().translucent}>
         <View class={part("icon")}>
           <Icon name={TONE_ICON[tone()]} size={iconSize("sm")} tone={TONE_ICON_COLOR[tone()]} />
         </View>
@@ -272,9 +274,11 @@ export function ToastViewport(props: ToastViewportProps) {
     syncSharedTimer();
   });
 
+  const insets = safeAreaInsets();
+
   const anchorStyle = (): ViewStyle => {
     const p = placement();
-    const insets = safeArea();
+    const area = insets();
     const kb = keyboardFrame();
     const top = p.startsWith("top");
     const alignItems = p.endsWith("Left") ? "flex-start" : p.endsWith("Right") ? "flex-end" : "center";
@@ -283,16 +287,30 @@ export function ToastViewport(props: ToastViewportProps) {
       left: 0,
       right: 0,
       ...(top
-        ? { top: 0, paddingTop: Math.max(16, insets.top + 12) + titleBarInset("top") }
-        : { bottom: 0, paddingBottom: Math.max(16, insets.bottom + 12), marginBottom: kb.height }),
+        ? { top: 0, paddingTop: Math.max(16, area.top + 12) + titleBarInset("top") }
+        : {
+            bottom: 0,
+            paddingBottom: kb.height > 0 ? 16 : Math.max(16, area.bottom + 12),
+            marginBottom: "env(keyboard-inset-height)",
+          }),
       paddingHorizontal: 16,
       alignItems,
     };
   };
 
+  const allEnding = () => {
+    const list = entries();
+    return list.length > 0 && list.every((e) => e.status === "ending");
+  };
+
   return (
     <If when={entries().length > 0}>
-      <Overlay class={props.class} style={[anchorStyle(), props.style ?? null]} testID={props.testID}>
+      <Overlay
+        closing={allEnding()}
+        class={props.class}
+        style={[anchorStyle(), props.style ?? null]}
+        testID={props.testID}
+      >
         <ToastStack
           role="region"
           accessibilityLabel="Notifications"
@@ -300,25 +318,31 @@ export function ToastViewport(props: ToastViewportProps) {
           onExpandedChange={(e) => setExpanded(e.expanded)}
           onCancel={() => {
             const list = entries();
-            const newest = list[list.length - 1];
-            if (newest) dismiss(newest.id);
+            for (let i = list.length - 1; i >= 0; i--) {
+              if (list[i]!.status !== "ending") {
+                dismiss(list[i]!.id);
+                return;
+              }
+            }
           }}
           style={{ width: props.maxWidth ?? 340, maxWidth: "100%" }}
         >
           <Each of={entries()} key={(entry) => entry.id}>
             {(entry) => {
-              const data = () => store.get(entry().id);
+              const data = computed(() => store.get(entry().id));
               return (
                 <If when={data()}>
-                  <Toast
-                    title={data()!.title}
-                    description={data()!.description}
-                    tone={data()!.tone}
-                    action={data()!.action}
-                    transitionStatus={entry().status}
-                    onDismiss={() => dismiss(entry().id)}
-                    testID={props.testID === undefined ? undefined : props.testID + "-" + entry().id}
-                  />
+                  {(item) => (
+                    <Toast
+                      title={item().title}
+                      description={item().description}
+                      tone={item().tone}
+                      action={item().action}
+                      transitionStatus={entry().status}
+                      onDismiss={() => dismiss(entry().id)}
+                      testID={props.testID === undefined ? undefined : props.testID + "-" + entry().id}
+                    />
+                  )}
                 </If>
               );
             }}

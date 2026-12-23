@@ -49,6 +49,8 @@ export function Skeleton(props: SkeletonProps) {
         <View
           accessible={false}
           role="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
           testID={props.testID}
           class={cx(blockClass(), props.class)}
           style={[{ ...dims(0), ...pulse() }, props.style ?? null]}
@@ -58,6 +60,8 @@ export function Skeleton(props: SkeletonProps) {
       <View
         accessible={false}
         role="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
         testID={props.testID}
         class={cx(look(skeletonLook, "group", { shape: "line" }), props.class)}
         style={props.style}

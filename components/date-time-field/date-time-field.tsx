@@ -1,8 +1,8 @@
 // DateTimeField: segmented time entry wrapping nsh/base TimeField with FieldContext inheritance,
 // obeying `field-edge` and Pointer/Touch sizing, and delegating to native mobile pickers when active.
 
-import { type StyleProp, View, type ViewRef, type ViewStyle } from "nsh";
-import { TimeField as BaseTimeField } from "nsh/base";
+import { localeSettings, type StyleProp, View, type ViewRef, type ViewStyle } from "nsh";
+import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 
 import {
   controlStateStyles,
@@ -31,15 +31,19 @@ export type DateTimeFieldProps = {
   /** Initial value when uncontrolled (default `"09:30"`). */
   defaultValue?: string;
   /** Runs when any segment or native picker value changes. */
-  onValueChange?: (value: string) => void;
-  /** Earliest allowed value for native picker. */
+  onChange?: (event: { value: string }) => void;
+  /** Earliest allowed value. */
   min?: string;
-  /** Latest allowed value for native picker. */
+  /** Latest allowed value. */
   max?: string;
+  /** Smallest time unit edited by the segmented field (default `"minute"`). */
+  precision?: BaseTimeFieldProps["precision"];
+  /** 12. Or 24-hour clock for the segmented field (defaults to `localeSettings().hourCycle`). */
+  hourCycle?: BaseTimeFieldProps["hourCycle"];
   /** Minute interval step (1..30, divisor of 60) for native picker. */
   minuteInterval?: number;
   /** Shows a leading clock icon (default `true`). */
-  showIcon?: boolean;
+  icon?: boolean;
   /** Override whether to render the OS-native mobile picker on supporting hosts. */
   native?: boolean;
   invalid?: boolean;
@@ -58,6 +62,11 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const nativePicker = () =>
     (props.native ?? useNativeControl("datetime")) ? (nativeControlsModule()?.DateTimePicker ?? null) : null;
+  const hourCycle = (): BaseTimeFieldProps["hourCycle"] => {
+    if (props.hourCycle !== undefined) return props.hourCycle;
+    const sys = localeSettings().hourCycle;
+    return sys === "h11" || sys === "h12" ? "h12" : "h23";
+  };
   const options = () => ({ invalid: invalid() });
   const part = (name: DateTimeFieldPart) => look(dateTimeFieldLook, name, options());
 
@@ -80,7 +89,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
             props.style ?? null,
           ]}
         >
-          <If when={props.showIcon ?? true}>
+          <If when={props.icon ?? true}>
             <View class={part("leading")}>
               <Icon name="clock" size={iconSize("sm")} tone="muted" />
             </View>
@@ -88,7 +97,11 @@ export function DateTimeField(props: DateTimeFieldProps) {
           <BaseTimeField
             value={props.value}
             defaultValue={props.defaultValue ?? "09:30"}
-            onChange={(event) => props.onValueChange?.(event.value)}
+            min={props.min ?? null}
+            max={props.max ?? null}
+            precision={props.precision}
+            hourCycle={hourCycle()}
+            onChange={(event) => props.onChange?.({ value: event.value })}
             disabled={disabled()}
             accessibilityLabel={props.accessibilityLabel}
             accessibilityDescribedBy={describedBy()}
@@ -115,7 +128,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
             testID={props.testID}
             class={props.class}
             style={[{ accentColor: primaryAccentColor() }, props.style ?? null]}
-            onChange={(event) => props.onValueChange?.(event.value)}
+            onChange={(event) => props.onChange?.({ value: event.value })}
           />
         );
       }}

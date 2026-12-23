@@ -4,12 +4,17 @@ import type { ResolvedControls } from "../../theme";
 import { cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
 
 export type ListRowPart =
-  "container" | "indicator" | "leading" | "content" | "title" | "subtitle" | "trailing" | "accessory";
+  "dragWrap" | "container" | "indicator" | "leading" | "content" | "title" | "subtitle" | "trailing" | "accessory";
 
 export function listRowLook(part: ListRowPart, _o: Record<string, never>, c: ResolvedControls): string {
   const leadingBar = c.listSelectedMark === "bar";
   const capsuleRow = c.listSelectedMark === "capsule";
   switch (part) {
+    case "dragWrap":
+      return cx(
+        capsuleRow ? "rounded-full" : cx("rounded-(--radius-control)", cornerClass(c)),
+        "data-drag-over:bg-selection data-dragging:opacity-40",
+      );
     case "container":
       return cx(
         "group mx-(--space-item-inset) flex-row items-center gap-(--space-control-gap) px-(--space-item-x) py-1",
@@ -26,9 +31,9 @@ export function listRowLook(part: ListRowPart, _o: Record<string, never>, c: Res
     case "content":
       return "flex-1 justify-center";
     case "title":
-      return "text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
     case "subtitle":
-      return "text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return "select-none text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
     case "leading":
     case "trailing":
     case "accessory":

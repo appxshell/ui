@@ -1,7 +1,7 @@
 // Tooltip: nsh/base Tooltip bubble (hover / keyboard focus hint on desktop; silent on touch unless controlled)
 // plus TooltipTrigger convenience wrapper.
 
-import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Tooltip as BaseTooltip, type TooltipProps as BaseTooltipProps } from "nsh/base";
 
 import { cx, InsideTranslucent, look, tooltipChromeProps } from "../core";
@@ -29,7 +29,8 @@ export type TooltipProps = {
 };
 
 export function Tooltip(props: TooltipProps) {
-  const chrome = () => tooltipChromeProps();
+  const insideTranslucent = InsideTranslucent();
+  const chrome = computed(() => tooltipChromeProps(insideTranslucent()));
   const part = (name: TooltipPart) => look(tooltipLook, name, { translucent: chrome().translucent });
 
   return (
@@ -49,7 +50,7 @@ export function Tooltip(props: TooltipProps) {
       endingStyle={chrome().endingStyle}
       {...chrome().hostProps}
     >
-      <InsideTranslucent.Provider value={chrome().translucent}>
+      <InsideTranslucent.Provider value={() => chrome().translucent}>
         <If
           when={props.children}
           else={
@@ -61,7 +62,7 @@ export function Tooltip(props: TooltipProps) {
             </>
           }
         >
-          {props.children}
+          {(body) => body()}
         </If>
       </InsideTranslucent.Provider>
     </BaseTooltip>

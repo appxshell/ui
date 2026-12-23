@@ -61,8 +61,8 @@ export function radioLook(part: RadioPart, o: RadioLookOptions, c: ResolvedContr
     case "content":
       return "flex-1 gap-0.5";
     case "label":
-      return "text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
     case "description":
-      return "text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return "select-none text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
   }
 }

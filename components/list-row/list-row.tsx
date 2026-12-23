@@ -1,12 +1,22 @@
-// ListRow: nsh/base Button as a row of a list obeying theme selected-mark switches.
+// ListRow: nsh/base Button as a row of a list obeying theme selected-mark switches,
+// with zero-overhead opt-in drag-and-drop wrapper for list reordering and group drops.
 
-import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
 
-import { controlStateStyles, cornerCurve, cx, listRowMetrics, look, springMotion, surfaceMotion } from "../core";
+import {
+  controlStateStyles,
+  cornerCurve,
+  cx,
+  type DragDropProps,
+  listRowMetrics,
+  look,
+  springMotion,
+  surfaceMotion,
+} from "../core";
 import { listRowLook, type ListRowPart } from "./look";
 
-export type ListRowProps = {
+export type ListRowProps = DragDropProps & {
   title: string;
   subtitle?: string;
   /** An icon or avatar before the text. */
@@ -28,8 +38,16 @@ export type ListRowProps = {
 export function ListRow(props: ListRowProps) {
   const part = (name: ListRowPart) => look(listRowLook, name, {});
   const baseMinH = () => listRowMetrics(Boolean(props.subtitle)).minHeight;
-  const state = () => controlStateStyles("list-row");
-  return (
+  const state = computed(() => controlStateStyles("list-row"));
+  const hasDnd = () =>
+    (props.dragValue !== undefined && props.dragValue !== null) ||
+    props.canDrop !== undefined ||
+    props.onDragEnter !== undefined ||
+    props.onDragOver !== undefined ||
+    props.onDragLeave !== undefined ||
+    props.onDrop !== undefined;
+
+  const renderRow = () => (
     <Button
       onPress={props.onPress}
       selected={props.selected}
@@ -52,21 +70,34 @@ export function ListRow(props: ListRowProps) {
       <If when={part("indicator")}>
         <View class={part("indicator")} style={springMotion("snappy", "background-color, transform, opacity")} />
       </If>
-      <If when={props.leading}>
-        <View class={part("leading")}>{props.leading}</View>
-      </If>
+      <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
       <View class={part("content")}>
         <Text class={part("title")}>{props.title}</Text>
         <If when={props.subtitle}>
           <Text class={part("subtitle")}>{props.subtitle}</Text>
         </If>
       </View>
-      <If when={props.trailing}>
-        <View class={part("trailing")}>{props.trailing}</View>
-      </If>
-      <If when={props.accessory}>
-        <View class={part("accessory")}>{props.accessory}</View>
-      </If>
+      <If when={props.trailing}>{(el) => <View class={part("trailing")}>{el()}</View>}</If>
+      <If when={props.accessory}>{(el) => <View class={part("accessory")}>{el()}</View>}</If>
     </Button>
+  );
+
+  return (
+    <If when={hasDnd()} else={renderRow()}>
+      <View
+        disabled={props.disabled}
+        dragValue={props.dragValue}
+        dragPreview={props.dragPreview}
+        canDrop={props.canDrop}
+        onDragEnter={props.onDragEnter}
+        onDragOver={props.onDragOver}
+        onDragLeave={props.onDragLeave}
+        onDrop={props.onDrop}
+        class={part("dragWrap")}
+        style={{ borderCurve: cornerCurve() }}
+      >
+        {renderRow()}
+      </View>
+    </If>
   );
 }

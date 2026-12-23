@@ -46,7 +46,7 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
       );
     case "value":
       return cx(
-        vertical ? "text-center" : "min-w-(--control-lg) text-right",
+        vertical ? "text-center" : "min-w-(--control-lg) text-end",
         "text-muted-foreground font-mono text-(length:--text-detail) leading-(--text-detail--line-height) tabular-nums",
       );
   }

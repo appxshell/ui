@@ -51,7 +51,7 @@ export function segmentedControlLook(
       );
     case "label":
       return cx(
-        "text-muted-foreground leading-none",
+        "text-muted-foreground leading-none select-none",
         tonalFill ? "group-aria-pressed:text-primary-ink" : "group-aria-pressed:text-foreground",
       );
   }

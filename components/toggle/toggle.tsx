@@ -1,7 +1,7 @@
 // Toggle & ToggleGroup: two-state toggle buttons supporting `outline` and `ghost` variants,
 // icon-only mode, and single/multiple ToggleGroup selection.
 
-import { context, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, context, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Toggle as BaseToggle, ToggleGroup as BaseToggleGroup } from "nsh/base";
 
 import {
@@ -32,7 +32,8 @@ export type ToggleProps = {
   /** Value inside a `ToggleGroup`. */
   value?: string;
   pressed?: boolean;
-  onPressedChange?: (pressed: boolean) => void;
+  /** Runs when the user toggles the pressed state. */
+  onChange?: (event: { pressed: boolean }) => void;
   /** Visual variant: `"outline"` (default) or `"ghost"` (bare toolbar). */
   variant?: ToggleVariant;
   icon?: JSX.Element;
@@ -49,15 +50,16 @@ export function Toggle(props: ToggleProps) {
   const disabled = () => Boolean(props.disabled || group?.disabled());
   const pressed = () =>
     group && props.value !== undefined ? group.values().includes(props.value) : Boolean(props.pressed);
-  const iconOnly = () => Boolean(props.icon && !props.label);
+  const icon = computed(() => props.icon);
+  const iconOnly = () => Boolean(icon() && !props.label);
   const options = () => ({
     variant: variant(),
     iconOnly: iconOnly(),
-    hasIcon: Boolean(props.icon),
+    hasIcon: Boolean(icon()),
   });
   const part = (name: TogglePart) => look(toggleLook, name, options());
   const side = () => iconButtonSize();
-  const state = () => controlStateStyles("button-ghost");
+  const state = computed(() => controlStateStyles("button-ghost"));
 
   return (
     <BaseToggle
@@ -67,7 +69,7 @@ export function Toggle(props: ToggleProps) {
         if (group && props.value !== undefined) {
           group.toggle(props.value, event.pressed);
         } else {
-          props.onPressedChange?.(event.pressed);
+          props.onChange?.({ pressed: event.pressed });
         }
       }}
       disabled={disabled()}
@@ -88,14 +90,11 @@ export function Toggle(props: ToggleProps) {
         props.style ?? null,
       ]}
     >
-      <If when={props.icon}>
-        <View class={part("icon")}>{props.icon}</View>
-      </If>
+      <If when={icon()}>{(el) => <View class={part("icon")}>{el()}</View>}</If>
       <If when={props.label}>
         <Text
           class={part("label")}
           style={{
-            userSelect: "none",
             fontWeight: fontWeightFor("label"),
           }}
         >
@@ -118,7 +117,7 @@ export type ToggleGroupProps<T extends string = string> = {
   /** Selected values (controlled). */
   value: readonly T[];
   /** Runs when selection changes. */
-  onValueChange?: (value: T[]) => void;
+  onChange?: (event: { value: T[] }) => void;
   /** Optional shorthand item list. */
   items?: readonly ToggleGroupItemOption<T>[];
   /** Allow selecting multiple items simultaneously (default `false`). */
@@ -143,16 +142,16 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
     const current = [...props.value] as string[];
     if (multiple()) {
       if (nextPressed) {
-        if (!current.includes(val)) props.onValueChange?.([...current, val] as T[]);
+        if (!current.includes(val)) props.onChange?.({ value: [...current, val] as T[] });
       } else {
         if (current.length > 1 || deselectable()) {
-          props.onValueChange?.(current.filter((v) => v !== val) as T[]);
+          props.onChange?.({ value: current.filter((v) => v !== val) as T[] });
         }
       }
     } else if (nextPressed) {
-      props.onValueChange?.([val] as T[]);
+      props.onChange?.({ value: [val] as T[] });
     } else if (deselectable()) {
-      props.onValueChange?.([] as T[]);
+      props.onChange?.({ value: [] as T[] });
     }
   };
 

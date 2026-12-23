@@ -31,9 +31,9 @@ export function fieldLook(part: FieldPart, o: FieldLookOptions, _c: ResolvedCont
     case "required":
       return "text-(length:--text-label) text-destructive";
     case "description":
-      return "text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return "text-pretty text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
     case "error":
-      return "text-(length:--text-detail) leading-(--text-detail--line-height) text-destructive";
+      return "text-pretty text-(length:--text-detail) leading-(--text-detail--line-height) text-destructive";
     case "set":
       return "gap-(--space-container-gap)";
     case "legend":

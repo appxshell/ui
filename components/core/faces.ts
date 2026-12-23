@@ -9,9 +9,19 @@ import {
   signal,
   type StyleProp,
   token,
+  type ViewProps,
   type ViewRef,
   type ViewStyle,
 } from "nsh";
+
+/** In-app drag-and-drop props picked directly from NSH `ViewProps`. */
+export type DragDropProps = Pick<
+  ViewProps,
+  "dragValue" | "dragPreview" | "canDrop" | "onDragEnter" | "onDragOver" | "onDragLeave" | "onDrop"
+>;
+
+/** External OS file / link drop props picked directly from NSH `ViewProps`. */
+export type FileDropProps = Pick<ViewProps, "onFileDragEnter" | "onFileDragLeave" | "onFileDrop">;
 
 import type { FaceRecipe, InteractiveFace } from "../../theme";
 import { currentControls } from "./theme";
@@ -46,6 +56,26 @@ export function scaleColorAlpha(color: string, factor: number): string {
   if (!hex) return color;
   const baseA = hex[2] ? Number.parseInt(hex[2], 16) / 255 : 1;
   const nextA = Math.round(Math.min(1, Math.max(0, baseA * factor)) * 255)
+    .toString(16)
+    .padStart(2, "0");
+  return `#${hex[1]}${nextA}`;
+}
+
+/**
+ * Sets the absolute alpha channel (`0..1`) of a resolved runtime color string returned by NSH `token()`, keeping its
+ * hue/chroma/lightness intact across `oklch(...)` and `#rrggbb[aa]` outputs.
+ */
+export function setColorAlpha(color: string, alpha: number): string {
+  const clamped = Math.min(1, Math.max(0, alpha));
+  const trimmed = color.trim();
+  const oklch = /^oklch\(\s*([^/)]+?)(?:\s*\/\s*[0-9.]+%?)?\s*\)$/i.exec(trimmed);
+  if (oklch?.[1]) {
+    const nextA = Math.round(clamped * 1000) / 1000;
+    return `oklch(${oklch[1].trim()} / ${nextA})`;
+  }
+  const hex = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(trimmed);
+  if (!hex) return color;
+  const nextA = Math.round(clamped * 255)
     .toString(16)
     .padStart(2, "0");
   return `#${hex[1]}${nextA}`;

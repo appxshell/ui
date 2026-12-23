@@ -4,8 +4,10 @@
 
 import {
   cleanup,
+  computed,
   createAnimatedValue,
   effect,
+  fontScale,
   type JSX,
   signal,
   type StyleProp,
@@ -50,7 +52,8 @@ export type SegmentedItem<T extends string = string> = {
 export type SegmentedControlProps<T extends string = string> = {
   items: readonly SegmentedItem<T>[];
   value: T;
-  onValueChange?: (value: T) => void;
+  /** Runs when the user selects another segment. */
+  onChange?: (event: { value: T }) => void;
   /** Stretch across the available width so segments share space equally. */
   fill?: boolean;
   /** Override whether to render the OS-native segmented control on supporting mobile hosts. */
@@ -69,25 +72,31 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
   const tonalFill = () => currentControls().segmentedCapsule === "always";
   const nativeSegmented = () =>
     (props.native ?? useNativeControl("segmented")) ? (nativeControlsModule()?.SegmentedControl ?? null) : null;
-  const metrics = () => segmentedMetrics();
+  const metrics = computed(() => segmentedMetrics());
 
   const frameX = signal<number | undefined>(undefined);
   const boxes = signal<Record<string, SegmentBox>>({});
 
-  const plate = (): SegmentBox | undefined => {
+  const plate = computed((): SegmentBox | undefined => {
     const box = boxes()[props.value];
     const origin = frameX();
     if (!box || origin === undefined) return undefined;
     return { x: box.x - origin, width: box.width };
-  };
+  });
 
   const plateX = createAnimatedValue(0);
   const plateStretch = createAnimatedValue(1);
   let settled = false;
   let lastVal = untracked(() => props.value);
+  let lastFontScale = untracked(() => fontScale());
   let stretchGen = 0;
 
   effect(() => {
+    const scale = fontScale();
+    if (scale !== lastFontScale) {
+      lastFontScale = scale;
+      settled = false;
+    }
     const p = plate();
     const val = props.value;
     if (!p) return;
@@ -186,7 +195,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
                   onChange={(event) => {
                     if (event.pressed) {
                       haptic("selection");
-                      props.onValueChange?.(item().value);
+                      props.onChange?.({ value: item().value });
                     }
                   }}
                   onLayout={({ bounds }) => {
@@ -201,7 +210,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
                   focusVisibleStyle={focusRingStyle()}
                   style={{
                     borderCurve: cornerCurve(),
-                    height: metrics().plateHeight,
+                    minHeight: metrics().plateHeight,
                     minWidth: iconOnly() ? metrics().plateHeight : undefined,
                     paddingHorizontal: iconOnly() ? 0 : metrics().padX,
                     borderRadius: metrics().plateRadius,
@@ -212,8 +221,8 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
                   <If when={item().label}>
                     <Text
                       class={part("label")}
+                      maxFontSizeMultiplier={1.35}
                       style={{
-                        userSelect: "none",
                         fontSize: metrics().fontSize,
                         fontWeight: fontWeightFor("label"),
                         numberOfLines: 1,
@@ -248,7 +257,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
             }}
             onChange={(event) => {
               const picked = props.items[event.index];
-              if (picked) props.onValueChange?.(picked.value);
+              if (picked) props.onChange?.({ value: picked.value });
             }}
           />
         );

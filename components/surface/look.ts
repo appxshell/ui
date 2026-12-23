@@ -3,7 +3,7 @@
 import type { Layer, ResolvedControls } from "../../theme";
 import { cornerClass, cx } from "../core";
 
-export type SurfacePart = "container";
+export type SurfacePart = "container" | "progressive" | "progressiveContent";
 export type SurfaceVariant = "default" | "inset";
 export type SurfaceRadius = "none" | "control" | "container" | "modal";
 export type SurfaceLookOptions = {
@@ -39,6 +39,10 @@ const RADIUS: Record<SurfaceRadius, string> = {
 
 export function surfaceLook(part: SurfacePart, o: SurfaceLookOptions, c: ResolvedControls): string {
   switch (part) {
+    case "progressive":
+      return "relative overflow-hidden";
+    case "progressiveContent":
+      return "relative";
     case "container":
       if (o.variant === "inset") {
         return cx(
@@ -46,14 +50,16 @@ export function surfaceLook(part: SurfacePart, o: SurfaceLookOptions, c: Resolve
           o.bordered && "border-border border-(length:--stroke-hairline)",
           RADIUS[o.radius],
           o.radius !== "none" && cornerClass(c),
+          "data-drag-over:border-primary-ink data-dragging:opacity-40",
         );
       }
       return cx(
         o.layer === "base" && "flex-1",
-        o.translucent ? "overflow-hidden" : BG[o.layer],
-        o.bordered && (o.translucent ? "border-glass-rim border-(length:--stroke-hairline)" : BORDER[o.layer]),
+        o.translucent ? "relative overflow-hidden" : BG[o.layer],
+        o.bordered && !o.translucent && BORDER[o.layer],
         RADIUS[o.radius],
         o.radius !== "none" && cornerClass(c),
+        "data-drag-over:border-primary-ink data-dragging:opacity-40",
       );
   }
 }

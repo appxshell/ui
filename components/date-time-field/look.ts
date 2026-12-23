@@ -12,7 +12,7 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
   switch (part) {
     case "container":
       return cx(
-        "h-(--control-md) flex-row items-center gap-(--space-control-gap) self-start px-(--space-control-x)",
+        "min-h-(--control-md) flex-row items-center gap-(--space-control-gap) self-start px-(--space-control-x) py-1",
         fieldEdgeClasses(c, { invalid: o.invalid }),
         STATE_DISABLED,
       );

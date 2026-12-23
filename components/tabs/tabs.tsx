@@ -29,7 +29,8 @@ export type TabItem<T extends string = string> = {
 export type TabsProps<T extends string = string> = {
   items: readonly TabItem<T>[];
   value: T;
-  onValueChange?: (value: T) => void;
+  /** Runs when the user selects another tab. */
+  onChange?: (event: { value: T }) => void;
   /** Indicator style: `"default"` (follows active theme), `"line"`, `"pill"`, or `"fill"`. */
   variant?: TabsVariant;
   /** Strip direction: `"horizontal"` (default) or `"vertical"`. */
@@ -81,7 +82,7 @@ export function Tabs<T extends string = string>(props: TabsProps<T>) {
           <Tab
             selected={props.value === item().value}
             disabled={item().disabled}
-            onPress={() => props.onValueChange?.(item().value)}
+            onPress={() => props.onChange?.({ value: item().value })}
             testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
             class={part("tab")}
             focusVisibleStyle={focusRingStyle()}
@@ -91,7 +92,7 @@ export function Tabs<T extends string = string>(props: TabsProps<T>) {
             }}
           >
             <If when={item().icon}>{item().icon}</If>
-            <Text class={part("label")} style={{ userSelect: "none", fontWeight: fontWeightFor("label") }}>
+            <Text class={part("label")} maxFontSizeMultiplier={1.35} style={{ fontWeight: fontWeightFor("label") }}>
               {item().label}
             </Text>
           </Tab>

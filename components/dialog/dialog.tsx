@@ -3,11 +3,12 @@
 
 import {
   cleanup,
+  computed,
   createAnimatedValue,
   effect,
   type JSX,
   keyboardFrame,
-  safeArea,
+  safeAreaInsets,
   type StyleProp,
   Text,
   untracked,
@@ -15,7 +16,7 @@ import {
   type ViewStyle,
   windowSize,
 } from "nsh";
-import { Dialog as BaseDialog } from "nsh/base";
+import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
 import { IconButton } from "../button";
 import {
@@ -38,7 +39,7 @@ export type DialogProps = {
   /** Controlled open state. */
   open: boolean;
   /** Runs when the user requests closing via Escape, backdrop press or the close button. */
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: BaseDialogProps["onOpenChange"];
   /** Accessible dialog title shown at the top of the modal. */
   title: string;
   /** Optional supporting explanation read after the title. */
@@ -50,7 +51,7 @@ export type DialogProps = {
   /** `"dialog"` (default) or `"alertdialog"` for urgent / destructive confirmations. */
   role?: "dialog" | "alertdialog";
   /** Shows a top-right dismiss button (default `true` for dialog, `false` for alertdialog). */
-  showClose?: boolean;
+  closeButton?: boolean;
   closeOnEscape?: boolean;
   closeOnBackdropPress?: boolean;
   class?: string;
@@ -59,10 +60,11 @@ export type DialogProps = {
 };
 
 export function Dialog(props: DialogProps) {
-  const chrome = () => modalChromeProps();
+  const insideTranslucent = InsideTranslucent();
+  const chrome = computed(() => modalChromeProps(insideTranslucent()));
   const part = (name: DialogPart) => look(dialogLook, name, { translucent: chrome().translucent });
   const role = () => props.role ?? "dialog";
-  const showClose = () => props.showClose ?? role() !== "alertdialog";
+  const closeButtonVisible = () => props.closeButton ?? role() !== "alertdialog";
   const closeOnBackdrop = () => props.closeOnBackdropPress ?? role() !== "alertdialog";
 
   const enter = createAnimatedValue(untracked(() => (props.open ? 1 : 0)));
@@ -81,16 +83,19 @@ export function Dialog(props: DialogProps) {
   });
   cleanup(() => void enter.stop());
 
-  const panelScale = () => enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.scale, 1] });
-  const panelY = () => enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.y, 0] });
+  const panelScale = computed(() =>
+    enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.scale, 1] }),
+  );
+  const panelY = computed(() => enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.y, 0] }));
 
+  const insets = safeAreaInsets();
   const maxPanelHeight = () =>
     Math.max(
       0,
       windowSize().height -
-        safeArea().top -
+        insets().top -
         titleBarInset("top") -
-        Math.max(safeArea().bottom, keyboardFrame().height) -
+        Math.max(insets().bottom, keyboardFrame().height) -
         48,
     );
 
@@ -103,7 +108,7 @@ export function Dialog(props: DialogProps) {
       accessibilityDescription={props.description}
       closeOnEscape={props.closeOnEscape ?? true}
       closeOnBackdropPress={closeOnBackdrop()}
-      onOpenChange={(event) => props.onOpenChange?.(event.open)}
+      onOpenChange={props.onOpenChange}
       testID={props.testID}
       backdropClass={part("backdrop")}
       backdropStyle={chrome().scrimStyle}
@@ -124,7 +129,7 @@ export function Dialog(props: DialogProps) {
         ]}
         {...chrome().hostProps}
       >
-        <InsideTranslucent.Provider value={chrome().translucent}>
+        <InsideTranslucent.Provider value={() => chrome().translucent}>
           <View class={part("header")}>
             <View class={part("headerText")}>
               <Text class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
@@ -134,25 +139,21 @@ export function Dialog(props: DialogProps) {
                 <Text class={part("description")}>{props.description}</Text>
               </If>
             </View>
-            <If when={showClose()}>
+            <If when={closeButtonVisible()}>
               <IconButton
                 variant="ghost"
                 class={part("close")}
                 accessibilityLabel="Close"
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
                 testID={props.testID === undefined ? undefined : props.testID + "-close"}
-                {...bindPress(() => props.onOpenChange?.(false))}
+                {...bindPress(() => props.onOpenChange?.({ open: false, reason: "cancel" }))}
               />
             </If>
           </View>
 
-          <If when={props.children}>
-            <View class={part("body")}>{props.children}</View>
-          </If>
+          <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
 
-          <If when={props.footer}>
-            <View class={part("footer")}>{props.footer}</View>
-          </If>
+          <If when={props.footer}>{(footer) => <View class={part("footer")}>{footer()}</View>}</If>
         </InsideTranslucent.Provider>
       </View>
     </BaseDialog>

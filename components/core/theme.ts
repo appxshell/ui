@@ -3,18 +3,102 @@
 // hold (layers, motion, controls, contrastHigh) is split into fine-grained signals updated inside one
 // `batch()` with equality skipping so color/theme switches never trigger redundant full-tree work.
 
-import { accentColor, batch, context, platform, setTheme, signal, untracked, type ViewRef } from "nsh";
+import {
+  accentColor,
+  batch,
+  context,
+  locale,
+  platform,
+  reduceMotion,
+  setColorScheme,
+  setTheme,
+  signal,
+  untracked,
+  type ViewRef,
+} from "nsh";
 
 import {
   type Accent,
+  APPLE,
   BUILT_INS,
   defaultTheme,
+  MATERIAL,
+  type MaterialBackend,
+  type MaterialClarity,
   type ResolvedTheme,
   resolveTheme,
+  SHELL_UI,
+  type SurfaceIntensity,
   type ThemeFile,
   type WindowBackdrop,
+  WINUI,
 } from "../../theme";
 import { BASE_CONTROLS, BASE_LAYERS, BASE_MOTION, type ResolvedControls } from "../../theme/base";
+
+export type AppearancePreference = "system" | "light" | "dark";
+export type AccentPreference = "theme" | "system" | Accent;
+export type ContrastPreference = "system" | "normal" | "high";
+export type MotionPreference = "system" | "full" | "reduced" | "none";
+export type DensityPreference = "auto" | "compact" | "comfortable" | "touch";
+
+export type MaterialPreferences = {
+  /** Global transparency toggle (`false` = Reduce Transparency, degrading all translucent materials to solid). */
+  readonly enabled: boolean;
+  /** Default Liquid Glass optical clarity (`"regular"` frosted vs `"clear"` crystal) when not pinned per instance. */
+  readonly clarity: MaterialClarity;
+  /** Global optical thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` scale (default `"regular"`). */
+  readonly intensity: SurfaceIntensity;
+  /** Global rendering backend preference (`"auto" | "native" | "shader" | "css" | "solid"`). */
+  readonly backend: MaterialBackend;
+};
+
+/**
+ * Serializable application-wide UI preferences covering appearance, theme & accent, locale, contrast, motion strength,
+ * density/touch sizing, haptics, and global optical material defaults. Safe to persist directly in `nsh/storage`.
+ */
+export type Preferences = {
+  readonly appearance: AppearancePreference;
+  readonly theme: string;
+  readonly accent: AccentPreference;
+  /** `"system"` to follow OS `locale()`, or an explicit BCP-47 locale tag (e.g. `"zh-CN"`, `"en-US"`). */
+  readonly locale: string;
+  readonly contrast: ContrastPreference;
+  readonly motion: MotionPreference;
+  readonly density: DensityPreference;
+  readonly haptics: boolean;
+  readonly material: MaterialPreferences;
+};
+
+/** Partial update accepted by `applyPreferences()`. Nested `material` fields merge shallowly over current values. */
+export type PreferencesPatch = Partial<Omit<Preferences, "material">> & {
+  readonly material?: Partial<MaterialPreferences>;
+};
+
+export type ApplyPreferencesOptions = {
+  /** Extra user themes resolvable by `preferences.theme` (by `ui.id` or `ui.name`). */
+  themes?: readonly ThemeFile[];
+  /** Forwarded to `applyTheme({ nativeControls })` (default `true`). */
+  nativeControls?: boolean;
+};
+
+export const DEFAULT_MATERIAL_PREFERENCES: MaterialPreferences = {
+  enabled: true,
+  clarity: "regular",
+  intensity: "regular",
+  backend: "auto",
+};
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  appearance: "system",
+  theme: "system",
+  accent: "theme",
+  locale: "system",
+  contrast: "system",
+  motion: "system",
+  density: "auto",
+  haptics: true,
+  material: DEFAULT_MATERIAL_PREFERENCES,
+};
 
 export type ApplyOptions = {
   /** The app's accent: under Shell UI, the shell's product color. */
@@ -67,10 +151,21 @@ const contrastHighSignal = signal(false);
 const touchSizingSignal = signal(defaultTouch());
 const nativeControlsSignal = signal(false);
 
+const preferencesSignal = signal<Preferences>(DEFAULT_PREFERENCES);
+const localePrefSignal = signal<string>("system");
+const motionPrefSignal = signal<MotionPreference>("system");
+const hapticsPrefSignal = signal(true);
+const densityPrefSignal = signal<DensityPreference>("auto");
+const materialEnabledSignal = signal(true);
+const materialClaritySignal = signal<MaterialClarity>("regular");
+const materialIntensitySignal = signal<SurfaceIntensity>("regular");
+const materialBackendSignal = signal<MaterialBackend>("auto");
+
 let lastNshKey = "";
 let lastControlsKey = "";
 let lastMotionKey = "";
 let lastLayersKey = "";
+let lastAppearance: AppearancePreference | null = null;
 
 export type NativeControlKind = "switch" | "segmented" | "datetime";
 
@@ -94,6 +189,34 @@ export const isContrastHigh = () => contrastHighSignal();
 
 /** Whether touch (phone/pad) sizing is currently active. */
 export const isTouchSizing = () => touchSizingSignal();
+
+/** Serializable snapshot of the active UI preferences. */
+export const currentPreferences = () => preferencesSignal();
+
+/** Effective BCP-47 locale honoring `preferences.locale` (`"system"` delegates to NSH `locale()`). */
+export const activeLocale = (): string => {
+  const pref = localePrefSignal();
+  return pref === "system" ? locale() : pref;
+};
+
+/** Effective motion strength honoring `preferences.motion` and OS `reduceMotion()`. */
+export const effectiveMotionMode = (): "full" | "reduced" | "none" => {
+  const pref = motionPrefSignal();
+  if (pref === "system") return reduceMotion() ? "none" : "full";
+  return pref;
+};
+
+/** Whether mobile haptic feedback is enabled in preferences. */
+export const isHapticsEnabled = () => hapticsPrefSignal();
+
+/** Active density preference (`"auto" | "compact" | "comfortable" | "touch"`). */
+export const currentDensity = () => densityPrefSignal();
+
+/** Fine-grained accessors for global material preferences read by `resolveSurface()`. */
+export const isMaterialEnabled = () => materialEnabledSignal();
+export const preferredMaterialClarity = () => materialClaritySignal();
+export const preferredMaterialIntensity = () => materialIntensitySignal();
+export const preferredMaterialBackend = () => materialBackendSignal();
 
 /** Whether OS-native mobile controls are requested and supported on the current host. */
 export function useNativeControl(kind: NativeControlKind): boolean {
@@ -175,7 +298,7 @@ function resolveCached(
 }
 
 function effectiveWindowBackdrop(resolved: ResolvedTheme, contrastHigh: boolean): WindowBackdrop {
-  if (contrastHigh || platform.idiom === "terminal") return "none";
+  if (contrastHigh || !materialEnabledSignal() || platform.idiom === "terminal") return "none";
   if (platform.os !== "windows" && platform.os !== "macos") return "none";
   const requested = resolved.window.backdrop ?? "none";
   if (requested === "none") return "none";
@@ -228,4 +351,97 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
     });
     return resolved;
   });
+}
+
+const SHORT_THEME_MAP: Record<string, ThemeFile> = {
+  shellui: SHELL_UI,
+  apple: APPLE,
+  winui: WINUI,
+  material: MATERIAL,
+};
+
+function findThemeByKey(key: string, extra?: readonly ThemeFile[]): ThemeFile {
+  if (!key || key === "system") return defaultTheme(platform.os);
+  const lower = key.toLowerCase();
+  if (SHORT_THEME_MAP[lower]) return SHORT_THEME_MAP[lower];
+  const matches = (t: ThemeFile) =>
+    t.ui.id === key || (typeof t.ui.name === "string" && t.ui.name.toLowerCase() === lower);
+  for (const t of extra ?? []) {
+    if (matches(t)) return t;
+  }
+  for (const t of BUILT_INS) {
+    if (matches(t)) return t;
+  }
+  return defaultTheme(platform.os);
+}
+
+/**
+ * Updates global UI preferences in a single reactive `batch()`, synchronizing appearance (`setColorScheme`), active
+ * theme & accent (`applyTheme`), contrast, density/touch sizing, locale, motion strength, haptics, and optical material
+ * defaults across every `<Surface>`, overlay, and material-enabled control.
+ */
+export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPreferencesOptions = {}): Preferences {
+  return untracked(() => {
+    const prev = preferencesSignal();
+    const nextMaterial: MaterialPreferences = patch.material
+      ? {
+          enabled: patch.material.enabled ?? prev.material.enabled,
+          clarity: patch.material.clarity ?? prev.material.clarity,
+          intensity: patch.material.intensity ?? prev.material.intensity,
+          backend: patch.material.backend ?? prev.material.backend,
+        }
+      : prev.material;
+    const next: Preferences = {
+      appearance: patch.appearance ?? prev.appearance,
+      theme: patch.theme ?? prev.theme,
+      accent: patch.accent ?? prev.accent,
+      locale: patch.locale ?? prev.locale,
+      contrast: patch.contrast ?? prev.contrast,
+      motion: patch.motion ?? prev.motion,
+      density: patch.density ?? prev.density,
+      haptics: patch.haptics ?? prev.haptics,
+      material: nextMaterial,
+    };
+
+    const themeFile = findThemeByKey(next.theme, options.themes);
+    const contrastHigh = next.contrast === "high";
+    const touch = next.density === "auto" ? defaultTouch() : next.density === "touch";
+    const sysAccent = accentColor();
+    const resolvedAccent: Accent | undefined =
+      next.accent === "theme"
+        ? undefined
+        : next.accent === "system"
+          ? sysAccent
+            ? { light: sysAccent, dark: sysAccent }
+            : undefined
+          : next.accent;
+
+    batch(() => {
+      if (next.appearance !== lastAppearance) {
+        lastAppearance = next.appearance;
+        setColorScheme(next.appearance);
+      }
+      if (localePrefSignal() !== next.locale) localePrefSignal.set(next.locale);
+      if (motionPrefSignal() !== next.motion) motionPrefSignal.set(next.motion);
+      if (hapticsPrefSignal() !== next.haptics) hapticsPrefSignal.set(next.haptics);
+      if (densityPrefSignal() !== next.density) densityPrefSignal.set(next.density);
+      if (materialEnabledSignal() !== nextMaterial.enabled) materialEnabledSignal.set(nextMaterial.enabled);
+      if (materialClaritySignal() !== nextMaterial.clarity) materialClaritySignal.set(nextMaterial.clarity);
+      if (materialIntensitySignal() !== nextMaterial.intensity) materialIntensitySignal.set(nextMaterial.intensity);
+      if (materialBackendSignal() !== nextMaterial.backend) materialBackendSignal.set(nextMaterial.backend);
+      preferencesSignal.set(next);
+      applyTheme(themeFile, {
+        accent: resolvedAccent,
+        contrastHigh,
+        touch,
+        nativeControls: options.nativeControls,
+      });
+    });
+    return next;
+  });
+}
+
+/** Resets all UI preferences back to `DEFAULT_PREFERENCES`. */
+export function resetPreferences(options: ApplyPreferencesOptions = {}): Preferences {
+  return applyPreferences(DEFAULT_PREFERENCES, options);
 }

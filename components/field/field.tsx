@@ -1,7 +1,7 @@
 // Field & FieldSet: associates label, description and error with form controls via FieldContext
 // (propagating `invalid`, `disabled` and `accessibilityDescribedBy`), with vertical/horizontal/responsive layouts.
 
-import { type JSX, signal, type StyleProp, Text, View, type ViewRef, type ViewStyle, windowSize } from "nsh";
+import { fontScale, type JSX, signal, type StyleProp, Text, View, type ViewRef, type ViewStyle, windowSize } from "nsh";
 
 import { cx, FieldContext, fontWeightFor, look } from "../core";
 import { fieldLook, type FieldOrientation, type FieldPart } from "./look";
@@ -35,7 +35,7 @@ export function Field(props: FieldProps) {
   const isHorizontal = () => {
     const o = props.orientation ?? "vertical";
     if (o === "horizontal") return true;
-    if (o === "responsive") return windowSize().width >= 640;
+    if (o === "responsive") return windowSize().width >= 640 && fontScale() < 1.3;
     return false;
   };
   const part = (name: FieldPart) =>
@@ -58,7 +58,7 @@ export function Field(props: FieldProps) {
           </If>
           <If when={isHorizontal() && !props.error && props.description}>
             <Text
-              ref={(el) => noteRef.set(el)}
+              ref={noteRef}
               testID={props.testID === undefined ? undefined : props.testID + "-description"}
               class={part("description")}
             >
@@ -68,10 +68,15 @@ export function Field(props: FieldProps) {
         </View>
 
         <View class={part("control")}>
-          {typeof props.children === "function" ? props.children(noteRef) : props.children}
+          {(() => {
+            const child = props.children;
+            return typeof child === "function" ? child(noteRef) : child;
+          })()}
           <If when={props.error}>
             <Text
-              ref={(el) => noteRef.set(el)}
+              ref={noteRef}
+              role="alert"
+              accessibilityLiveRegion="assertive"
               testID={props.testID === undefined ? undefined : props.testID + "-error"}
               class={part("error")}
             >
@@ -80,7 +85,7 @@ export function Field(props: FieldProps) {
           </If>
           <If when={!isHorizontal() && !props.error && props.description}>
             <Text
-              ref={(el) => noteRef.set(el)}
+              ref={noteRef}
               testID={props.testID === undefined ? undefined : props.testID + "-description"}
               class={part("description")}
             >

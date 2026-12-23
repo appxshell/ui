@@ -1,7 +1,7 @@
 // Slider: nsh/base Slider supporting single-value and two-thumb ranges, horizontal and vertical axes,
 // FieldContext inheritance, custom thumb rendering, and tabular numeric readout.
 
-import { signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import {
   Slider as BaseSlider,
   type SliderProps as BaseSliderProps,
@@ -9,6 +9,7 @@ import {
 } from "nsh/base";
 
 import {
+  activeLocale,
   cx,
   FieldContext,
   focusRingStyle,
@@ -28,9 +29,9 @@ export type SliderProps<V extends SliderValue = number> = {
   /** Initial value when uncontrolled. */
   defaultValue?: V;
   /** Runs continuously while dragging or stepping with arrow keys. */
-  onValueChange?: (value: V) => void;
+  onChange?: (event: { value: V }) => void;
   /** Runs once when the user releases the thumb or finishes stepping. */
-  onValueCommit?: (value: V) => void;
+  onChangeEnd?: (event: { value: V }) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -40,8 +41,11 @@ export type SliderProps<V extends SliderValue = number> = {
   length?: number;
   disabled?: boolean;
   /** Displays a formatted value readout beside (or above) the track. */
-  showValue?: boolean;
-  /** Custom formatter for each numeric endpoint in `showValue` (default `${Math.round(v)}`). */
+  valueVisible?: boolean;
+  /**
+   * Custom formatter for each numeric endpoint in `valueVisible` (defaults to
+   * `Math.round(v).toLocaleString(locale())`).
+   */
   formatValue?: (value: number) => string;
   /** Optional custom thumb renderer forwarded to `nsh/base` Slider. */
   renderThumb?: BaseSliderProps["renderThumb"];
@@ -60,10 +64,11 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const part = (name: SliderPart) => look(sliderLook, name, { orientation: orientation() });
-  const geom = () => sliderMetrics();
-  const thumbFx = () => sliderThumbInteraction();
+  const geom = computed(() => sliderMetrics());
+  const thumbFx = computed(() => sliderThumbInteraction());
 
-  const formatOne = (n: number) => (props.formatValue ? props.formatValue(n) : String(Math.round(n)));
+  const formatOne = (n: number) =>
+    props.formatValue ? props.formatValue(n) : Math.round(n).toLocaleString(activeLocale());
   const displayValue = () => {
     const v = props.value ?? innerValue() ?? props.defaultValue ?? props.min ?? 0;
     return Array.isArray(v) ? `${formatOne(v[0])}–${formatOne(v[v.length - 1] ?? v[0])}` : formatOne(v);
@@ -125,10 +130,10 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
         onChange={(event) => {
           if (props.value === undefined) innerValue.set(event.value);
           emitHaptic(event.value);
-          props.onValueChange?.(event.value as V);
+          props.onChange?.({ value: event.value as V });
         }}
         onChangeEnd={(event) => {
-          props.onValueCommit?.(event.value as V);
+          props.onChangeEnd?.({ value: event.value as V });
         }}
         accessibilityLabel={props.accessibilityLabel}
         accessibilityDescribedBy={describedBy()}
@@ -144,7 +149,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
         thumbClass={cx(part("thumb"), thumbFx().className)}
         thumbStyle={thumbStyle()}
       />
-      <If when={props.showValue}>
+      <If when={props.valueVisible}>
         <Text class={part("value")}>{displayValue()}</Text>
       </If>
     </View>

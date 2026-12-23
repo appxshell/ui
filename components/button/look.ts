@@ -12,6 +12,8 @@ export type ButtonLookOptions = {
   hasIcon?: boolean;
   disabled?: boolean;
   busy?: boolean;
+  /** True when optical material (`material` prop) is actively rendering the button's background. */
+  translucent?: boolean;
 };
 
 function horizontalPadding(o: ButtonLookOptions): string {
@@ -35,6 +37,7 @@ function outlineSurface(c: ResolvedControls, expanded?: boolean): string {
 }
 
 function fill(o: ButtonLookOptions, c: ResolvedControls): string {
+  if (o.translucent) return "bg-transparent overflow-hidden";
   switch (o.variant) {
     case "primary":
       return "bg-primary hover:bg-primary/90 active:bg-primary/80";
@@ -57,13 +60,21 @@ const TEXT_COLOR: Record<ButtonVariant, string> = {
   destructive: "text-destructive-foreground",
 };
 
+const TRANSLUCENT_TEXT_COLOR: Record<ButtonVariant, string> = {
+  primary: "text-foreground",
+  secondary: "text-foreground",
+  outline: "text-foreground",
+  ghost: "text-foreground",
+  destructive: "text-foreground",
+};
+
 export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "container":
       return cx(
         "group relative flex-row items-center justify-center gap-(--space-control-gap)",
         horizontalPadding(o),
-        "h-(--control-md)",
+        o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md) py-1",
         "rounded-(--button-radius)",
         cornerClass(c),
         fill(o, c),
@@ -73,12 +84,16 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
       );
     case "label":
       return cx(
-        "text-(length:--text-label) leading-(--text-label--line-height)",
-        TEXT_COLOR[o.variant],
+        "text-(length:--text-label) leading-(--text-label--line-height) select-none",
+        o.translucent ? TRANSLUCENT_TEXT_COLOR[o.variant] : TEXT_COLOR[o.variant],
         activeLabelClass(c),
       );
     case "icon":
-      return cx("size-(--icon-md) items-center justify-center", TEXT_COLOR[o.variant], activeLabelClass(c));
+      return cx(
+        "size-(--icon-md) items-center justify-center",
+        o.translucent ? TRANSLUCENT_TEXT_COLOR[o.variant] : TEXT_COLOR[o.variant],
+        activeLabelClass(c),
+      );
     case "spinnerOverlay":
       return "absolute inset-0 items-center justify-center";
   }

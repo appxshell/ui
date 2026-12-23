@@ -31,7 +31,7 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
       return cx(
         "group flex-row items-center justify-center gap-(--space-control-gap)",
         horizontalPadding(o),
-        "h-(--control-md)",
+        o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md) py-1",
         "rounded-(--button-radius)",
         cornerClass(c),
         o.variant === "ghost"
@@ -43,7 +43,7 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
       );
     case "label":
       return cx(
-        "text-secondary-foreground text-(length:--text-label) leading-(--text-label--line-height)",
+        "text-secondary-foreground text-(length:--text-label) leading-(--text-label--line-height) select-none",
         "group-aria-pressed:text-primary-ink",
         activeLabelClass(c),
       );

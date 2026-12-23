@@ -53,7 +53,7 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
   switch (part) {
     case "trigger":
       return cx(
-        "h-(--control-md) w-full flex-row items-center justify-between gap-(--space-control-gap) px-(--space-control-x)",
+        "min-h-(--control-md) w-full flex-row items-center justify-between gap-(--space-control-gap) px-(--space-control-x) py-1",
         triggerEdge(o, c),
         focusClasses(c, "self", o.invalid),
         STATE_DISABLED,
@@ -61,9 +61,9 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
     case "leading":
       return "items-center justify-center";
     case "value":
-      return "flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
     case "placeholder":
-      return "flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
+      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
     case "chevronWrap":
       return "items-center justify-center";
     case "clearButton":
@@ -102,14 +102,14 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
         STATE_DISABLED,
       );
     case "itemContent":
-      return cx("relative flex-row items-center gap-(--space-control-gap)", pillMark ? "pr-2 pl-3" : "px-2");
+      return cx("relative flex-row items-center gap-(--space-control-gap)", pillMark ? "ps-3 pe-2" : "px-2");
     case "itemPill":
       return pillMark
         ? "hidden group-selected:flex absolute start-0.5 top-1.5 bottom-1.5 w-(--focus-ring-width) rounded-full bg-primary"
         : "";
     case "itemLabel":
       return cx(
-        "text-popover-foreground flex-1 leading-none",
+        "text-popover-foreground flex-1 leading-none select-none",
         primaryHighlight && "group-focus:text-primary-foreground",
       );
     case "itemCheck":
