@@ -48,7 +48,7 @@ with a hardcoded 16pt corner radius. That split left two problems:
    - Separable 2-pass sRGB Gaussian blur (`SURFACE_HBLUR_WGSL` horizontal 1D + `SURFACE_MATERIAL_WGSL` vertical 1D, up
      to 65×65 = 4,225 effective continuous samples with zero grain/moire or linear-light red/blue violet bleed for
      `blur >= 3.5pt`, and 16/24-tap Vogel disk below `3.5pt`) driven by dual-exponential slider curves
-     (`liquidGlassBlur`: `clear` `1.35 → 2.35 → 16.45 pt` with constant `T = 0.954`; `regular` `2.4 → 5.8 → 18.71 pt`
+     (`liquidGlassBlur`: `clear` `1.35 → 2.35 → 15.20 pt`; `regular` `2.4 → 4.50 → 18.71 pt`
      with neutral crisp-cool emission and progressive face transfer).
    - Separate luminance/chroma face transfer (`resolveGlassTransfer`: `emission + T · (Y + L · Y(1-Y)) + G · (backdrop - Y)`):
      dark regular uses `32/255` emission + strong midtone `L = 0.583..0.647` lift + near-lossless chroma; light regular

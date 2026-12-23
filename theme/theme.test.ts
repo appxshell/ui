@@ -535,8 +535,8 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect([customOptics.blur, customOptics.refract, customOptics.tintScale]).toEqual([2, 10, 0.3]);
 
     // Normalized 0..1 intensity tiers & Apple dual-exponential curves:
-    // - clear drives blur exponentially (1.35 -> 2.35 -> 16.45) while keeping tintScale & rimShine constant
-    // - regular drives blur (2.4 -> 5.8 -> 18.71) + progressive face transfer opacity
+    // - clear drives blur exponentially (1.35 -> 2.35 -> 15.20) while keeping tintScale & rimShine constant
+    // - regular drives blur (2.4 -> 4.50 -> 18.71) + progressive face transfer opacity
     const base = MATERIAL_REGISTRY["glass-clear"];
     const minK = resolveMaterialIntensity(base, 0);
     const ultra = resolveMaterialIntensity(base, "ultraThin");
@@ -549,16 +549,16 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(thin.blur).toBeLessThan(reg.blur);
     expect(reg.blur).toBeLessThan(thick.blur);
     expect(thick.blur).toBeLessThan(maxK.blur);
-    expect(maxK.blur).toBeCloseTo(16.45, 1);
+    expect(maxK.blur).toBeCloseTo(15.2, 1);
     expect(maxK.tintScale).toBe(base.tintScale);
     expect(maxK.rimShine).toBe(base.rimShine);
     expect(maxK.refract).toBeLessThan(reg.refract);
     expect(maxK.dispersion).toBe(0);
     expect(liquidGlassBlur("clear", 0)).toBeCloseTo(1.35, 2);
     expect(liquidGlassBlur("clear", 0.5)).toBeCloseTo(2.35, 1);
-    expect(liquidGlassBlur("clear", 1)).toBeCloseTo(16.45, 1);
+    expect(liquidGlassBlur("clear", 1)).toBeCloseTo(15.2, 1);
     expect(liquidGlassBlur("regular", 0)).toBeCloseTo(2.4, 2);
-    expect(liquidGlassBlur("regular", 0.5)).toBeCloseTo(5.8, 1);
+    expect(liquidGlassBlur("regular", 0.5)).toBeCloseTo(4.5, 1);
     expect(liquidGlassBlur("regular", 1)).toBeCloseTo(18.71, 1);
     expect(ultra.iosMaterial).toBe("ultraThin");
     expect(thin.iosMaterial).toBe("thin");
@@ -566,26 +566,41 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(resolveCssBlurRadius(0)).toBe(0);
     expect(resolveCssBlurRadius(1.35)).toBe(0.01);
     expect(resolveCssBlurRadius(2.4)).toBe(0.2);
-    expect(resolveCssBlurRadius(5.8)).toBeGreaterThan(3);
+    expect(resolveCssBlurRadius(4.5)).toBeCloseTo(1.91, 2);
     expect(resolveCssBlurRadius(20)).toBeCloseTo(17.6, 1);
 
     // Apple luminance/chroma face-transfer model distinguishes clear vs light/dark regular & specialty presets
     const clearDark = resolveGlassTransfer("glass-clear", true, 1);
     const clearLight = resolveGlassTransfer("glass-clear", false, 0);
+    const clearLight50 = resolveGlassTransfer("glass-clear", false, 0.5);
+    const clearLight1 = resolveGlassTransfer("glass-clear", false, 1);
     expect(clearDark.enabled).toBe(true);
     expect(clearDark.transmittance).toBe(0.954);
     expect(clearDark.glintFaceGain).toBe(3.58);
     expect(clearDark.emissionRgb).toEqual(clearLight.emissionRgb);
+    expect(clearLight50.transmittance).toBeCloseTo(0.875, 2);
+    expect(clearLight1.transmittance).toBe(0.68);
     const regDark0 = resolveGlassTransfer("glass", true, 0);
     const regDark50 = resolveGlassTransfer("glass", true, 0.5);
     const regDark1 = resolveGlassTransfer("glass", true, 1);
     expect(regDark0.emissionRgb[0]).toBeGreaterThan(0.16);
-    expect(regDark0.emissionRgb[2]).toBeGreaterThan(regDark0.emissionRgb[0]);
-    expect(regDark50.emissionRgb[0]).toBeGreaterThan(regDark0.emissionRgb[0]);
+    expect(regDark0.emissionRgb[0]).toBe(regDark0.emissionRgb[1]);
+    expect(regDark0.emissionRgb[1]).toBe(regDark0.emissionRgb[2]);
+    expect(regDark50.emissionRgb[0]).toBeGreaterThan(regDark1.emissionRgb[0]);
+    expect(regDark50.emissionRgb[0]).toBe(regDark50.emissionRgb[1]);
+    expect(regDark50.emissionRgb[1]).toBe(regDark50.emissionRgb[2]);
+    const regLight50 = resolveGlassTransfer("glass", false, 0.5);
+    expect(regLight50.emissionRgb[0]).toBe(regLight50.emissionRgb[1]);
+    expect(regLight50.emissionRgb[1]).toBe(regLight50.emissionRgb[2]);
+    expect(clearDark.emissionRgb[0]).toBe(clearDark.emissionRgb[1]);
+    expect(clearDark.emissionRgb[1]).toBe(clearDark.emissionRgb[2]);
+    expect(regDark1.emissionRgb[0]).toBeLessThan(regDark0.emissionRgb[0]);
     expect(regDark50.transmittance).toBeLessThan(regDark0.transmittance);
-    expect(regDark1.emissionRgb[0]).toBeLessThan(regDark50.emissionRgb[0]);
+    expect(regDark1.transmittance).toBeGreaterThan(regDark0.transmittance);
+    expect(regLight50.transmittance).toBeLessThan(0.32);
     expect(regDark1.chromaGain).toBeLessThan(regDark0.chromaGain);
-    expect(regDark1.contourStrength).toBeGreaterThan(regDark0.contourStrength);
+    expect(regDark1.contourStrength).toBeGreaterThan(regDark50.contourStrength);
+    expect(regDark50.contourStrength).toBeGreaterThan(regDark0.contourStrength);
     expect(resolveGlassTransfer("acrylic", true, 0.5).enabled).toBe(false);
 
     const custom: ThemeFile = {
@@ -656,12 +671,15 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.smoked, 1.35)).toBe(
       `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.smoked.blur)}px) brightness(0.86) saturate(135%)`,
     );
-    const liquidCssDark = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.glass, true);
+    const liquidCssDark = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.glass, true, 0.5);
     expect(liquidCssDark.backdropFilter).toContain("brightness(1.06)");
     expect(liquidCssDark.backgroundImage).toContain("135deg");
-    expect(liquidCssDark.rimShadow).toContain("inset 0 1px 0 oklch(1 0 0 /");
+    expect(liquidCssDark.rimShadow).toContain("inset 0 1px 0 oklch(1 0 0 / 0.085)");
     expect(liquidCssDark.rimShadow).not.toContain("oklch(0 0 0");
     expect(liquidCssDark.boxShadow).toContain("oklch(");
+    expect(resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.glass, false, 0.5).rimShadow).toContain(
+      "inset 0 1px 0 oklch(1 0 0 / 0.129)",
+    );
     const chromeCssLight = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.mist, false);
     expect(chromeCssLight.backgroundImage).toContain("180deg");
     expect(chromeCssLight.boxShadow).toContain("inset 0 4px 10px");
