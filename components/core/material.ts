@@ -32,6 +32,7 @@ import {
   type ProgressiveBlurEdge,
   resolveCssMaterialStyle,
   resolveEdgeFadeMask,
+  resolveGlassTransfer,
   resolveMaterialIntensity,
   resolveMaterialPath,
   resolvePlatformBackdrop,
@@ -143,10 +144,81 @@ export type ResolveSurfaceOptions = {
  * - IOS 26 45-degree diagonal dual-edge specular rim (`rim_shine`, softened 0.55x + subtle outer anchor in dark mode)
  * - Hue-preserving interactive press glow (`L' = L^(1/(1+glow))`) radiating from the pointer contact point
  */
+/**
+ * Pass 1 of separable 2-pass WGSL Gaussian blur (horizontal 1D sRGB convolution matching CoreAnimation UI blur without
+ * linear-light red/blue violet bleed, zero random jitter, zero moire/grain). Mounted directly beneath
+ * `SURFACE_MATERIAL_WGSL` when `blur >= 3.5pt`; combined with Pass 2's vertical 1D Gaussian pass it yields up to 65x65
+ * = 4,225 effective continuous 2D Gaussian samples at only 65+65 sequential taps.
+ */
+export const SURFACE_HBLUR_WGSL = `
+struct Uniforms {
+  blur: f32,
+  corner_r: f32,
+}
+
+fn sample_mirrored(uv: vec2f) -> vec4f {
+  let m = vec2f(1.0, 1.0) - abs(fract(uv * 0.5) * 2.0 - vec2f(1.0, 1.0));
+  return sample_backdrop(clamp(m, vec2f(0.001, 0.001), vec2f(0.999, 0.999)));
+}
+
+fn sd_round_box(p: vec2f, b: vec2f, r: f32) -> f32 {
+  let q = abs(p) - b + vec2f(r, r);
+  let m = max(q, vec2f(0.0));
+  let m2 = m * m;
+  let m4 = m2 * m2;
+  let corner_d = mix(length(m), sqrt(sqrt(m4.x + m4.y)), 0.42);
+  return corner_d + min(max(q.x, q.y), 0.0) - r;
+}
+
+fn shade(uv: vec2f) -> vec4f {
+  let size = max(nsh.size, vec2f(1.0, 1.0));
+  let half_size = size * 0.5;
+  let corner_r = min(max(uniforms.corner_r, 0.0), min(half_size.x, half_size.y));
+  let sigma = max(uniforms.blur, 0.5);
+  let reach = sigma * 2.25;
+  let steps = select(select(32, 20, sigma <= 12.0), 12, sigma <= 6.0);
+  let step_pt = reach / f32(steps);
+  let step_x = step_pt / size.x;
+  let inv_2s2 = 0.5 / (sigma * sigma);
+
+  let c0 = sample_mirrored(uv);
+  var acc = c0;
+  var total = 1.0;
+
+  for (var i: i32 = 1; i <= 32; i = i + 1) {
+    if (i > steps) {
+      break;
+    }
+    let d = f32(i) * step_pt;
+    let w_base = exp(-d * d * inv_2s2);
+    let dx = f32(i) * step_x;
+
+    let uv1 = uv + vec2f(dx, 0.0);
+    let w1 = w_base * step(sd_round_box(uv1 * size - half_size, half_size, corner_r), 0.5);
+    if (w1 > 0.0001) {
+      acc += sample_mirrored(uv1) * w1;
+      total += w1;
+    }
+
+    let uv2 = uv - vec2f(dx, 0.0);
+    let w2 = w_base * step(sd_round_box(uv2 * size - half_size, half_size, corner_r), 0.5);
+    if (w2 > 0.0001) {
+      acc += sample_mirrored(uv2) * w2;
+      total += w2;
+    }
+  }
+  return acc / max(total, 0.0001);
+}
+`;
+
 export const SURFACE_MATERIAL_WGSL = `
 struct Uniforms {
   tint: vec4f,
   rim: vec4f,
+  emission: vec4f,
+  transfer: vec4f,
+  glint_params: vec4f,
+  contour_cfg: vec4f,
   blur: f32,
   saturate: f32,
   tint_scale: f32,
@@ -166,8 +238,9 @@ struct Uniforms {
   glow_y: f32,
 }
 
-fn sample_clamped(uv: vec2f) -> vec4f {
-  return sample_backdrop(clamp(uv, vec2f(0.001, 0.001), vec2f(0.999, 0.999)));
+fn sample_mirrored(uv: vec2f) -> vec4f {
+  let m = vec2f(1.0, 1.0) - abs(fract(uv * 0.5) * 2.0 - vec2f(1.0, 1.0));
+  return sample_backdrop(clamp(m, vec2f(0.001, 0.001), vec2f(0.999, 0.999)));
 }
 
 fn hash_noise(p: vec2f) -> f32 {
@@ -178,8 +251,7 @@ fn hash_noise(p: vec2f) -> f32 {
   return f32(h & 0x00ffffffu) / 16777216.0;
 }
 
-// High-frequency Interleaved Gradient Noise (Jimenez) without trig: pushes Vogel-disk rotation energy into invisible
-// blue-noise frequencies instead of low-frequency water-ripple mottling at large blur radii.
+// High-frequency Interleaved Gradient Noise (Jimenez) aligned to 2x Retina physical pixels (zero beat-frequency aliasing).
 fn ign_blue(p: vec2f) -> f32 {
   let q = floor(p * 2.0);
   return fract(52.9829189 * fract(dot(q, vec2f(0.06711056, 0.00583715))));
@@ -200,20 +272,54 @@ fn bevel_height(d: f32, bev: f32) -> f32 {
   return sqrt(max(1.0 - (1.0 - t) * (1.0 - t), 0.0));
 }
 
+fn sample_vblur(center_uv: vec2f, sigma: f32, size: vec2f, half_size: vec2f, corner_r: f32) -> vec4f {
+  let reach = sigma * 2.25;
+  let steps = select(select(32, 20, sigma <= 12.0), 12, sigma <= 6.0);
+  let step_pt = reach / f32(steps);
+  let step_y = step_pt / size.y;
+  let inv_2s2 = 0.5 / (sigma * sigma);
+
+  let c0 = sample_mirrored(center_uv);
+  var acc = c0;
+  var total = 1.0;
+
+  for (var i: i32 = 1; i <= 32; i = i + 1) {
+    if (i > steps) {
+      break;
+    }
+    let d = f32(i) * step_pt;
+    let w_base = exp(-d * d * inv_2s2);
+    let dy = f32(i) * step_y;
+
+    let uv1 = center_uv + vec2f(0.0, dy);
+    let w1 = w_base * step(sd_round_box(uv1 * size - half_size, half_size, corner_r), 0.5);
+    if (w1 > 0.0001) {
+      acc += sample_mirrored(uv1) * w1;
+      total += w1;
+    }
+
+    let uv2 = center_uv - vec2f(0.0, dy);
+    let w2 = w_base * step(sd_round_box(uv2 * size - half_size, half_size, corner_r), 0.5);
+    if (w2 > 0.0001) {
+      acc += sample_mirrored(uv2) * w2;
+      total += w2;
+    }
+  }
+  return acc / max(total, 0.0001);
+}
+
 fn sample_vogel(center_uv: vec2f, radius: f32, inv: vec2f, rot: f32, size: vec2f, half_size: vec2f, corner_r: f32) -> vec4f {
-  let center = sample_clamped(center_uv);
-  if (radius < 0.5) {
+  let center = sample_mirrored(center_uv);
+  if (radius < 0.2) {
     return center;
   }
-  let taps = select(select(64, 32, radius <= 11.0), 16, radius <= 2.5);
+  let taps = select(24, 16, radius <= 2.2);
   let f_taps = f32(taps);
-  // Accumulate blur in fast linear-light space (gamma 2.0) and mask taps outside the rounded glass silhouette
-  // (inspired by liquid-glass frostedRadial) so outer page gray never bleeds into the glass rim.
   var accum_rgb = center.rgb * center.rgb;
   var accum_a = center.a;
   var total_w = 1.0;
   let golden = 2.39996323;
-  for (var i: i32 = 1; i <= 64; i = i + 1) {
+  for (var i: i32 = 1; i <= 24; i = i + 1) {
     if (i > taps) {
       break;
     }
@@ -223,9 +329,9 @@ fn sample_vogel(center_uv: vec2f, radius: f32, inv: vec2f, rot: f32, size: vec2f
     let offset = vec2f(cos(angle), sin(angle)) * (t * radius) * inv;
     let tap_uv = center_uv + offset;
     let tap_sdf = sd_round_box(tap_uv * size - half_size, half_size, corner_r);
-    let w = exp(-1.85 * t * t) * step(tap_sdf, 0.5);
+    let w = exp(-2.2 * t * t) * step(tap_sdf, 0.5);
     if (w > 0.0001) {
-      let s = sample_clamped(tap_uv);
+      let s = sample_mirrored(tap_uv);
       accum_rgb += (s.rgb * s.rgb) * w;
       accum_a += s.a * w;
       total_w += w;
@@ -267,15 +373,13 @@ fn shade(uv: vec2f) -> vec4f {
   var base_center_uv = uv;
   if (uniforms.refract > 2.0 && bev > 0.5) {
     let h_dome = bevel_height(sdf, max(bev, 1.0));
-    let mag_k = 0.032 * clamp(uniforms.refract / 10.0, 0.0, 1.0) * (1.0 - smoothstep(2.0, 12.0, radius));
+    let mag_k = 0.028 * clamp(uniforms.refract / 10.0, 0.0, 1.0) * (1.0 - smoothstep(2.0, 12.0, radius));
     base_center_uv = vec2f(0.5, 0.5) + (uv - vec2f(0.5, 0.5)) / (1.0 + mag_k * h_dome);
   }
 
   // Generic normalized dual-zone convex glass lens profile f(t), t = clamp(dist_in / lens_w, 0, 1):
-  // - Outer grazing lip (t -> 0): steep inward Snell total-internal-reflection bend (-way) producing the crisp
-  //   outer rim clearance and compressed edge caustics.
-  // - Convex lens body (t in 0.16..1): smooth outward sampling (+way) drawing surrounding rim color uniformly
-  //   inward across all edges and corners with zero shape-specific heuristics or hardcoded pixel constants.
+  // - Outer grazing lip (t -> 0): steep inward Snell total-internal-reflection bend (-way).
+  // - Convex lens body (t in 0.16..1): smooth outward sampling (+way) drawing surrounding rim color smoothly inward.
   var bend = vec2f(0.0, 0.0);
   var lip = 0.0;
   var dome = 0.0;
@@ -284,201 +388,173 @@ fn shade(uv: vec2f) -> vec4f {
     lip = exp(-pow(t / 0.1, 1.8));
     dome = sin(3.14159265 * pow(max(t, 0.0001), 0.85)) * (1.0 - lip) * (1.0 - t);
     let pull_in = min(uniforms.refract * 2.1, min(size.x, size.y) * 0.44) * lip;
-    let dome_blur_fade = 1.0 - smoothstep(4.0, 16.0, radius) * 0.65;
+    let dome_blur_fade = 1.0 - smoothstep(4.0, 16.0, radius) * 0.58;
     let pull_out = min(uniforms.refract * 0.72, lens_w * 0.36) * dome * dome_blur_fade;
     bend = -way * (pull_in - pull_out) * inv;
   }
   let base_uv = base_center_uv + bend;
 
-  // Generic normalized bezel & lens-dome optical feathering keeps refracted edges silky at every size.
-  let edge_band = select(0.0, 1.0 - smoothstep(0.0, max(bev * 0.75, 1.0), dist_in), bev > 0.5);
-  let low_blur_k = 1.0 - smoothstep(8.0, 18.0, radius);
-  let edge_blur = (edge_band * edge_band * min(uniforms.refract * 0.18, 2.2) + dome * min(uniforms.refract * 0.24, 2.4)) * low_blur_k;
-  let rot = ign_blue(px) * 6.2831853;
-  var bg = sample_vogel(base_uv, radius + edge_blur, inv, rot, size, half_size, corner_r);
-
-  // Subtle internal glass slab scatter (4-tap wide bloom on low-blur refractive glass): gives vivid bands behind
-  // clear glass a soft optical halo while keeping text legible.
-  if (radius < 6.0 && uniforms.refract > 2.0) {
-    let scatter_k = 0.12 * (1.0 - smoothstep(1.5, 6.0, radius));
-    let sc_r = 7.0 * inv;
-    let s1 = sample_clamped(base_uv + vec2f(sc_r.x, 0.0));
-    let s2 = sample_clamped(base_uv - vec2f(sc_r.x, 0.0));
-    let s3 = sample_clamped(base_uv + vec2f(0.0, sc_r.y));
-    let s4 = sample_clamped(base_uv - vec2f(0.0, sc_r.y));
-    let scatter = (s1 + s2 + s3 + s4) * 0.25;
-    bg = mix(bg, scatter, scatter_k);
+  let two_pass = uniforms.contour_cfg.z > 0.5;
+  var bg = vec4f(0.0);
+  if (two_pass) {
+    // Pass 1 already convolved horizontally with exact 1D Gaussian; complete the separable 2D Gaussian vertically
+    // at the refracted UV for silky, zero-grain, zero-ripple hardware-grade diffusion.
+    bg = sample_vblur(base_uv, max(radius, 0.5), size, half_size, corner_r);
+  } else {
+    let edge_band = select(0.0, 1.0 - smoothstep(0.0, max(bev * 0.75, 1.0), dist_in), bev > 0.5);
+    let low_blur_k = 1.0 - smoothstep(8.0, 18.0, radius);
+    let edge_blur = (edge_band * edge_band * min(uniforms.refract * 0.16, 1.8) + dome * min(uniforms.refract * 0.22, 2.2)) * low_blur_k;
+    let rot = ign_blue(px) * 6.2831853;
+    bg = sample_vogel(base_uv, radius + edge_blur, inv, rot, size, half_size, corner_r);
   }
 
-  // Subtle 7-tap spectral chromatic dispersion confined to the outermost grazing lip (zero orange/yellow fringing
-  // around interior corner blobs, fading cleanly as diffusion frost increases).
+  // Subtle 7-tap spectral chromatic dispersion confined to corners and the outermost grazing lip (keeps straight-edge text sharp).
   let bend_len = length(bend);
-  let disp_fade = (1.0 - smoothstep(4.0, 14.0, radius)) * lip;
+  let corner_weight = clamp(abs(p.x * p.y) / max(half_size.x * half_size.y, 1.0) * 2.6, 0.0, 1.0);
+  let disp_fade = (1.0 - smoothstep(4.0, 14.0, radius)) * lip * corner_weight;
   if (uniforms.dispersion > 0.001 && bend_len > 0.0002 && disp_fade > 0.02) {
     let spread = bend * uniforms.dispersion * 0.65 * disp_fade;
-    let sa = sample_clamped(base_uv + spread).rgb;
-    let sb = sample_clamped(base_uv + spread * 0.6667).rgb;
-    let sc = sample_clamped(base_uv + spread * 0.3333).rgb;
+    let sa = sample_mirrored(base_uv + spread).rgb;
+    let sb = sample_mirrored(base_uv + spread * 0.6667).rgb;
+    let sc = sample_mirrored(base_uv + spread * 0.3333).rgb;
     let sd = bg.rgb;
-    let sf = sample_clamped(base_uv - spread * 0.3333).rgb;
-    let sg = sample_clamped(base_uv - spread * 0.6667).rgb;
-    let sk = sample_clamped(base_uv - spread).rgb;
+    let sf = sample_mirrored(base_uv - spread * 0.3333).rgb;
+    let sg = sample_mirrored(base_uv - spread * 0.6667).rgb;
+    let sk = sample_mirrored(base_uv - spread).rgb;
     let spectral = vec3f(
       (sa.r + sb.r * 0.6667 + sc.r * 0.3333) * 0.5,
       (sb.g * 0.3333 + sc.g * 0.6667 + sd.g + sf.g * 0.6667 + sg.g * 0.3333) / 3.0,
       (sf.b * 0.3333 + sg.b * 0.6667 + sk.b) * 0.5,
     );
-    bg = vec4f(mix(bg.rgb, spectral, 0.42 * disp_fade), bg.a);
+    bg = vec4f(mix(bg.rgb, spectral, 0.45 * disp_fade), bg.a);
   }
 
-  // Glisse finish order: subtle white-point contrast lift in light mode -> saturation -> highlight lift.
-  let raw_gained = clamp(bg.rgb * max(uniforms.gain, 0.1), vec3f(0.0), vec3f(1.0));
-  let contrast_k = select(1.03, 1.0, uniforms.dark_mode > 0.5);
-  let gained = clamp((raw_gained - vec3f(0.5)) * contrast_k + vec3f(0.5), vec3f(0.0), vec3f(1.0));
-  let luma = dot(gained, vec3f(0.2126, 0.7152, 0.0722));
-  var color = clamp(mix(vec3f(luma), gained, uniforms.saturate), vec3f(0.0), vec3f(1.0));
+  let luma_w = vec3f(0.2126, 0.7152, 0.0722);
+  let use_glass_model = uniforms.emission.w > 0.5;
+  var rgb = vec3f(0.0);
+  var transmitted = vec3f(0.0);
+  let bg_luma = dot(bg.rgb, luma_w);
 
-  // Light-mode tone balance: restrained white-point lift on near-zero clear glass only (avoids bleached white-paper
-  // look), plus optical top-surface cool crystal absorption (liquid-glass topDim) and subtle cool-frost body color
-  // so frosted & acrylic glass read with tactile material presence instead of bare white transparency.
-  let base_tint_a = uniforms.tint.a * uniforms.tint_scale;
-  let pre_luma = dot(color, vec3f(0.2126, 0.7152, 0.0722));
-  if (uniforms.dark_mode < 0.5) {
-    let cur_sat = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
-    let neutral_hi = smoothstep(0.72, 0.95, pre_luma) * (1.0 - smoothstep(0.08, 0.28, cur_sat));
-    let lift_blur = mix(0.28, 0.02, smoothstep(1.2, 12.0, radius));
-    let lift_veil = 1.0 - smoothstep(0.14, 0.42, base_tint_a) * 0.75;
-    let lift_k = neutral_hi * lift_blur * lift_veil;
-    color = mix(color, vec3f(0.985, 0.99, 0.996), lift_k);
-    if (uniforms.refract > 1.0) {
-      let glass_k = mix(0.32, 1.0, 1.0 - smoothstep(6.0, 18.0, radius));
-      let ny = p.y / max(half_size.y, 1.0);
-      let nx = p.x / max(half_size.x, 1.0);
-      let top_refl = (1.0 - smoothstep(-0.15, 0.85, ny)) * (1.0 - nx * 0.12);
-      let top_k = (0.048 * top_refl + 0.015) * glass_k * (1.0 - base_tint_a * 0.65);
-      let top_dim = pow(clamp(vec3f(1.0) - vec3f(1.0, 1.0, 0.72) * top_k, vec3f(0.2), vec3f(1.0)), vec3f(1.0 / 2.2));
-      color *= top_dim;
-    }
-  }
+  if (use_glass_model) {
+    // Apple iOS/macOS 26/27 luminance/chroma split face transfer:
+    //   face = emission + T * (Y + L * Y * (1 - Y)) + G * (backdrop - Y)
+    // Keeps dark glass deep (32/255 emission) while lifting midtone luminance and preserving vivid color chroma,
+    // and keeps clear glass crisp and transmissive (T = 0.954) across the entire 0..1 slider.
+    let trans_t = uniforms.transfer.x;
+    let luma_lift = uniforms.transfer.y;
+    let chroma_gain = uniforms.transfer.z;
+    let has_explicit_tint = uniforms.transfer.w > 0.5;
 
-  if (uniforms.luminosity > 0.001) {
-    let target_luma = dot(uniforms.tint.rgb, vec3f(0.2126, 0.7152, 0.0722));
-    let blended_luma = mix(luma, target_luma, clamp(uniforms.luminosity, 0.0, 1.0));
-    color = clamp(color + vec3f(blended_luma - luma), vec3f(0.0), vec3f(1.0));
-  }
+    let lifted_y = clamp(bg_luma + luma_lift * bg_luma * (1.0 - bg_luma), 0.0, 1.0);
+    transmitted = vec3f(lifted_y * trans_t) + (bg.rgb - vec3f(bg_luma)) * chroma_gain;
+    rgb = clamp(uniforms.emission.rgb + transmitted, vec3f(0.0), vec3f(1.0));
 
-  let backdrop = mix(uniforms.tint.rgb, color, clamp(bg.a, 0.0, 1.0));
-
-  // Adaptive local-luminance legibility + frosted body tint:
-  // - Light mode: airy clear glass stays crisp while denser frosted/regular glass mixes in a tactile cool-silver
-  //   frosted body tone (~0.91) so regular & acrylic cards read as physical frosted glass rather than flat white.
-  // - Dark mode: lifts raw dark card tokens (~0.16) toward a luminous smoky frosted slate (~0.46) matching macOS 26.
-  let oppose_luma = select(1.0 - smoothstep(0.15, 0.45, luma), smoothstep(0.55, 0.85, luma), uniforms.dark_mode > 0.5);
-  let edge_soften = (1.0 - smoothstep(0.0, 9.0, dist_in)) * select(0.08 + 0.1 * base_tint_a, 0.08, uniforms.dark_mode > 0.5);
-  let tint_a = clamp(base_tint_a + oppose_luma * 0.06 * base_tint_a + edge_soften, 0.0, 0.96);
-  let light_frost_k = clamp(smoothstep(0.24, 0.62, base_tint_a) * 0.72 + smoothstep(3.0, 12.0, radius) * 0.28, 0.0, 0.84);
-  let light_frosted_tint = mix(uniforms.tint.rgb, vec3f(0.892, 0.905, 0.928), light_frost_k);
-  let dark_frosted_tint = mix(uniforms.tint.rgb, vec3f(0.46, 0.48, 0.52), 0.72);
-  let effective_tint_rgb = select(light_frosted_tint, dark_frosted_tint, uniforms.dark_mode > 0.5);
-  var rgb = mix(backdrop, effective_tint_rgb, tint_a);
-
-  // Physical glass front-surface reflection:
-  // - Light mode: soft overhead sky reflection over vivid/darker mid-bands.
-  // - Dark mode: ambient frosted glass surface scatter (top-to-bottom soft sheen) so even low-veil dark clear
-  //   glass reads as a tangible smoky crystal slab floating above dark backgrounds.
-  if (uniforms.dark_mode < 0.5) {
-    if (uniforms.refract > 1.0) {
-      let glass_k = mix(0.28, 1.0, 1.0 - smoothstep(6.0, 18.0, radius));
-      let v_pos = clamp(uv.y, 0.0, 1.0);
-      let dome_reflect = (0.55 + 0.45 * (1.0 - v_pos)) * (1.0 - smoothstep(0.0, 1.0, abs(v_pos - 0.38) * 1.45));
-      let surf_vis = 0.35 + 0.65 * (1.0 - pre_luma);
-      let reflect_tint = vec3f(0.94, 0.97, 1.0);
-      rgb = mix(rgb, reflect_tint, clamp((0.032 + 0.06 * dome_reflect) * surf_vis * glass_k, 0.0, 0.11));
+    if (has_explicit_tint && uniforms.tint.a > 0.001) {
+      let tint_a = clamp(uniforms.tint.a, 0.0, 0.85);
+      rgb = mix(rgb, uniforms.tint.rgb, tint_a);
+      transmitted *= (1.0 - tint_a);
     }
   } else {
-    let v_pos = clamp(uv.y, 0.0, 1.0);
-    let top_sheen = 0.65 + 0.35 * (1.0 - v_pos);
-    let ambient_frost = clamp(0.11 + base_tint_a * 0.14, 0.1, 0.24) * top_sheen;
-    rgb = mix(rgb, vec3f(0.62, 0.65, 0.7), ambient_frost);
+    // Specialty materials (acrylic, smoked, mica): Fluent luminosity flattening + HUD dimming + theme veil.
+    let raw_gained = clamp(bg.rgb * max(uniforms.gain, 0.1), vec3f(0.0), vec3f(1.0));
+    let luma = dot(raw_gained, luma_w);
+    var color = clamp(mix(vec3f(luma), raw_gained, uniforms.saturate), vec3f(0.0), vec3f(1.0));
+    if (uniforms.luminosity > 0.001) {
+      let target_luma = dot(uniforms.tint.rgb, luma_w);
+      let blended_luma = mix(luma, target_luma, clamp(uniforms.luminosity, 0.0, 1.0));
+      color = clamp(color + vec3f(blended_luma - luma), vec3f(0.0), vec3f(1.0));
+    }
+    let backdrop = mix(uniforms.tint.rgb, color, clamp(bg.a, 0.0, 1.0));
+    let base_tint_a = clamp(uniforms.tint.a * uniforms.tint_scale, 0.0, 0.94);
+    let dark_tint = mix(uniforms.tint.rgb, vec3f(0.22, 0.23, 0.26), 0.45);
+    let eff_tint = select(uniforms.tint.rgb, dark_tint, uniforms.dark_mode > 0.5);
+    transmitted = backdrop * (1.0 - base_tint_a);
+    rgb = mix(backdrop, eff_tint, base_tint_a);
   }
 
-  // Fine physical-pixel micro-frost grain (softened in dark mode where low-luminance noise is more perceptually salient).
+  // Ultra-fine 1-physical-pixel micro-frost grain (aligned to 2x Retina pixels with restrained amplitude).
   if (uniforms.noise > 0.0001) {
-    let grain_amp = uniforms.noise * select(1.0, 0.55, uniforms.dark_mode > 0.5);
+    let dark_frost_fade = select(1.0, 0.32 * (1.0 - smoothstep(8.0, 18.0, radius) * 0.65), uniforms.dark_mode > 0.5);
+    let grain_amp = uniforms.noise * dark_frost_fade;
     let grain = (hash_noise(px * 2.0 + vec2f(17.3, 31.7)) - 0.52) * grain_amp;
     rgb = clamp(rgb + vec3f(grain), vec3f(0.0), vec3f(1.0));
   }
 
-  // 3D bevel height field: dark-mode inner depth shading, Fresnel grazing lift & subtle bottom caustic (light mode stays clean).
-  let up = clamp(-dir.y, 0.0, 1.0);
-  let down = clamp(dir.y, 0.0, 1.0);
-  let left = clamp(-dir.x, 0.0, 1.0);
-  let right = clamp(dir.x, 0.0, 1.0);
-  if (uniforms.inner_shade > 0.001 && uniforms.bevel > 0.5) {
-    let bev_h = max(uniforms.bevel, 1.0);
-    let h = bevel_height(sdf, bev_h);
-    let hx = (bevel_height(sdf + dx, bev_h) - h) / e;
-    let hy = (bevel_height(sdf + dy, bev_h) - h) / e;
-    let normal = normalize(vec3f(-hx * 28.0, -hy * 28.0, 1.0));
-    let fresnel = pow(clamp(1.0 - normal.z, 0.0, 1.0), 5.0);
-    let depth = clamp(1.0 - h, 0.0, 1.0);
+  // Orthogonal dark contour, transmitted-only inner bevel shadow, and Apple super-SDR chromatic glint + 4x bleed:
+  let light_dir = vec2f(-0.70710678, -0.70710678);
+  let perp_dir = vec2f(0.70710678, -0.70710678);
+  let tangency = abs(dot(dir, perp_dir));
+  let contour_strength = uniforms.glint_params.w;
+  let contour_dir_cfg = uniforms.contour_cfg.x;
+  let bevel_shadow_strength = uniforms.contour_cfg.y;
 
-    if (uniforms.dark_mode > 0.5) {
-      let inner_band = 1.0 - smoothstep(0.0, bev_h * 0.24, dist_in);
-      let shade_dark = inner_band * (up * 0.32 + left * 0.22 + right * 0.1 + down * 0.06) * uniforms.inner_shade * 0.045;
-      rgb *= pow(clamp(1.0 - shade_dark, 0.2, 1.0), 1.0 / 2.2);
-    }
-
-    let lit_side = right * 0.55 + up * 0.45 + left * 0.35;
-    rgb = mix(rgb, uniforms.rim.rgb, clamp(fresnel * lit_side * uniforms.inner_shade * 0.28, 0.0, 0.24));
-
-    let caustic_fade = 1.0 - smoothstep(10.0, 22.0, radius);
-    let caustic = smoothstep(0.72, 0.98, depth) * down * uniforms.inner_shade * caustic_fade * mix(0.06, 0.04, uniforms.dark_mode);
-    rgb = clamp(rgb + vec3f(1.0, 1.0, 1.0) * caustic, vec3f(0.0), vec3f(1.0));
+  // 1. Dark contour concentrated perpendicular to the light axis so it never dims the lit +-45deg glint edges.
+  //    In light mode, absorb toward cool glass shadow rather than harsh pure black for a crystalline edge.
+  var edge_absorb = 0.0;
+  if (contour_strength > 0.001 && dist_in < 1.6) {
+    let contour_dir = mix(1.0, tangency, clamp(contour_dir_cfg, 0.0, 1.0));
+    let contour_band = 1.0 - smoothstep(0.0, 1.3, dist_in);
+    let mode_contour = select(0.62, 1.0, uniforms.dark_mode > 0.5);
+    edge_absorb = clamp(contour_band * contour_strength * contour_dir * mode_contour, 0.0, 0.88);
+    let contour_target = select(vec3f(0.24, 0.28, 0.34), vec3f(0.0, 0.0, 0.0), uniforms.dark_mode > 0.5);
+    rgb = mix(rgb, contour_target, edge_absorb);
   }
 
-  // Precision directional edge lighting calibrated against macOS 26 Liquid Glass & liquid-glass uBezelShine:
-  // - rim_mode == 0 (diagonal): 1.22pt dynamic-width 45° key/fill lip + broad inner halo, paired in light clear
-  //   glass with a delicate cool glass-thickness groove just inside the bright lip so the edge reads crisp on white.
-  // - rim_mode == 1 (along): top & bottom horizontal edge light (|dir.y|^3) + 8pt exponential inner glow.
+  // 2. Inner bevel shadow absorbs transmitted backdrop light only (never darkens emission over black backgrounds).
+  if (bevel_shadow_strength > 0.001 && dist_in < 22.0) {
+    let light_facing = dot(dir, -light_dir);
+    let shadow_shift = max(6.0 * light_facing, 0.0);
+    let penumbra = 2.0 * shadow_shift;
+    let lead = select(1.0, smoothstep(0.0, penumbra, dist_in), penumbra > 0.001);
+    let fall = 1.0 - smoothstep(0.0, 16.0, dist_in - shadow_shift);
+    let wrapped_dir = mix(1.0, smoothstep(0.0, 1.0, light_facing * 0.5 + 0.5), 0.5);
+    let bevel_shadow = clamp(lead * fall * wrapped_dir * bevel_shadow_strength, 0.0, 1.0);
+    rgb = max(rgb - max(transmitted, vec3f(0.0)) * (1.0 - edge_absorb) * bevel_shadow, vec3f(0.0));
+  }
+
+  // 3. Precision directional glint + 4x inward bleed glow (Apple CASDFGlassHighlightEffect + vibrantColorMatrix):
+  //    glintTarget = rim.rgb * glintLuma + rgb * glintFaceGain + (rgb - luma) * glintVibrancy
+  //    Regular pulls toward super-white with 2.85x face chroma; Clear amplifies its own face 3.58x + 2.34 white,
+  //    producing the luminous rim halo when blurred colors pool near the silhouette in dark mode.
   if (uniforms.rim_shine > 0.001) {
-    let luma_rim = mix(1.16, 0.86, smoothstep(0.55, 0.94, luma));
-    let mode_scale = mix(1.0, 0.78, uniforms.dark_mode) * luma_rim;
+    let g_luma = uniforms.glint_params.x;
+    let g_face_gain = uniforms.glint_params.y;
+    let g_vibrancy = uniforms.glint_params.z;
+
     if (uniforms.rim_mode > 0.5) {
       let facing = abs(dir.y);
       if (facing > 0.001 && dist_in < 8.0) {
-        let along = dist_in / 1.6;
-        let line = select(0.0, (1.0 - pow(along, 1.5)) * 0.55, along < 1.0);
-        let halo = 0.28 * exp(-dist_in / 2.6) * (1.0 - dist_in / 8.0);
-        let shine = uniforms.rim_shine * mode_scale * pow(facing, 3.0) * max(line, halo) * uniforms.rim.a;
-        rgb = mix(rgb, uniforms.rim.rgb, clamp(shine, 0.0, 0.52));
+        let line = clamp(1.0 - dist_in / 1.4, 0.0, 1.0);
+        let bleed = 0.24 * clamp(1.0 - dist_in / 6.0, 0.0, 1.0);
+        let glint = clamp(uniforms.rim_shine * 0.42 * pow(facing, 2.5) * (line + bleed), 0.0, 0.72);
+        let cur_l = dot(rgb, luma_w);
+        let glint_target = uniforms.rim.rgb * g_luma + rgb * g_face_gain + (rgb - vec3f(cur_l)) * g_vibrancy;
+        rgb = clamp(mix(rgb, glint_target, glint), vec3f(0.0), vec3f(1.0));
       }
-    } else {
-      // Subtle cool glass-edge thickness groove (1.2..3.6pt) on light clear/refractive glass so the bright outer lip pops.
-      if (uniforms.dark_mode < 0.5 && uniforms.refract > 2.0) {
-        let groove_d = (dist_in - 2.1) / 1.15;
-        let groove = exp(-groove_d * groove_d) * (1.0 - smoothstep(6.0, 18.0, radius)) * clamp(uniforms.refract / 8.0, 0.0, 1.0);
-        rgb = mix(rgb, rgb * vec3f(0.89, 0.915, 0.955), groove * 0.58);
-      }
-      let to_light = abs(dir.x + dir.y);
-      let along_w = 1.45 * sqrt(max(1.0, to_light));
-      let along = dist_in / along_w;
-      let crisp_lip = select(0.0, pow(min(1.0, to_light), 1.35) * (1.0 - pow(along, 1.5)), along < 1.0);
-      let key = clamp(dot(dir, vec2f(-0.7071, -0.7071)), 0.0, 1.0);
-      let fill = clamp(dot(dir, vec2f(0.7071, 0.7071)), 0.0, 1.0);
-      let dir_weight = 0.28 + 0.72 * max(key, 0.65 * fill);
-      let halo = clamp(1.0 - dist_in / 9.0, 0.0, 1.0);
-      let clear_boost = select(1.0, 1.24, uniforms.dark_mode < 0.5 && uniforms.refract > 3.5);
-      let profile = max(0.82 * crisp_lip * clear_boost, 0.36 * dir_weight * halo * halo);
-      let shine = uniforms.rim_shine * mode_scale * profile * uniforms.rim.a;
-      rgb = mix(rgb, uniforms.rim.rgb, clamp(shine, 0.0, 0.74));
+    } else if (dist_in < 7.5) {
+      let axis_align = 1.0 - tangency;
+      let glint_w = 1.25;
+      let is_clear_glint = g_face_gain > 1.0;
+      let bleed_reach = select(4.0, 4.8, is_clear_glint);
+      let bleed_amp = select(0.21, 0.27, is_clear_glint);
+      let glint_profile =
+        clamp(1.0 - dist_in / glint_w, 0.0, 1.0) +
+        bleed_amp * clamp(1.0 - dist_in / (glint_w * bleed_reach), 0.0, 1.0);
+      let eff_align = select(axis_align, mix(0.12, 1.0, axis_align), is_clear_glint);
+      let glint_gain = select(0.42, 0.44, is_clear_glint);
+      // Continuous rim floor: subtle silver edge on dark regular glass; whisper luminous halo on clear glass.
+      let regular_floor = select(0.0, 0.24 * clamp(1.0 - dist_in / 1.2, 0.0, 1.0), uniforms.dark_mode > 0.5 && !is_clear_glint);
+      let clear_floor = select(
+        0.0,
+        0.11 * clamp(1.0 - dist_in / 1.3, 0.0, 1.0) + 0.03 * clamp(1.0 - dist_in / 5.5, 0.0, 1.0),
+        is_clear_glint,
+      );
+      let rim_floor = max(regular_floor, clear_floor);
+      let glint = clamp(max(uniforms.rim_shine * glint_gain * eff_align * glint_profile, rim_floor), 0.0, 0.84);
+      let cur_l = dot(rgb, luma_w);
+      let glint_target = uniforms.rim.rgb * g_luma + rgb * g_face_gain + (rgb - vec3f(cur_l)) * g_vibrancy;
+      rgb = clamp(mix(rgb, glint_target, glint), vec3f(0.0), vec3f(1.0));
     }
-  }
-
-  // Subtle dark outer hairline in dark mode only; light mode stays clean & luminous (depth comes from outer drop shadow).
-  if (uniforms.dark_mode > 0.5) {
-    let outer = 1.0 - smoothstep(0.0, 1.2, dist_in);
-    rgb = mix(rgb, vec3f(0.0, 0.0, 0.0), outer * 0.22);
   }
 
   // Hue-preserving interactive press glow: L' = L^(1 / (1 + g)), keeping blacks black and hues vibrant.
@@ -487,7 +563,7 @@ fn shade(uv: vec2f) -> vec4f {
     let gr = clamp(max(size.x, size.y) * 0.72, 48.0, 220.0);
     let gd = (px - gp) / gr;
     let g = uniforms.glow * exp(-dot(gd, gd) * 1.8);
-    let cur_l = max(dot(rgb, vec3f(0.2126, 0.7152, 0.0722)), 0.0001);
+    let cur_l = max(dot(rgb, luma_w), 0.0001);
     let lifted_l = pow(cur_l, 1.0 / (1.0 + g));
     rgb = clamp(rgb * (lifted_l / cur_l), vec3f(0.0), vec3f(1.0));
     rgb = mix(rgb, vec3f(1.0, 1.0, 1.0), clamp(g * mix(0.14, 0.08, uniforms.dark_mode), 0.0, 0.26));
@@ -527,7 +603,13 @@ export type SurfaceRender = {
   cssSheenOverlayStyle?: ViewStyle;
   /** Platform-specific native backdrop props (`ios`, `macos`, `windows`), kept opaque to component files. */
   hostProps?: SurfaceHostProps;
-  /** Uniforms for `<Shader>` when `path === "shader"`. */
+  /** Optional Pass 1 horizontal 1D Gaussian pre-blur shader mounted beneath Pass 2 when `blur >= 3.5pt`. */
+  shaderPreBlur?: {
+    source: string;
+    uniforms: Record<string, number>;
+    renderScale?: number;
+  };
+  /** Uniforms for `<Shader>` when `path === "shader"` (Pass 2 vertical Gaussian + refraction + face transfer + glint). */
   shaderUniforms?: Record<string, ShaderUniform>;
   /** Render resolution scale for `<Shader>` (`0.5` for soft large-blur materials without fine refraction/grain). */
   shaderRenderScale?: number;
@@ -1014,6 +1096,9 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
 
   if (path === "shader") {
     const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
+    const useTwoPass = spec.blur >= 3.5;
+    const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
+    const hasExplicitTint = tintOverride !== undefined && tintOverride !== null;
     const shaderTint = tintOverride === null ? setColorAlpha(rawTint, 0) : (tintOverride ?? tunedTint);
     const shaderTintScale = tintOverride === null ? 0 : 1;
     const shaderShadow =
@@ -1023,19 +1108,37 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           ? "0 8px 24px oklch(0 0 0 / 0.34)"
           : "0 5px 16px oklch(0 0 0 / 0.055), 0 1px 2px oklch(0 0 0 / 0.025)"
         : undefined);
+    const [emR, emG, emB] = transfer.emissionRgb;
     return {
       translucent: true,
       material: preset,
       path: "shader",
       style: {
         ...baseStyle,
-        backgroundColor: effectiveTint ?? tunedTint,
         ...(shaderShadow ? { boxShadow: shaderShadow } : {}),
       },
       shaderRenderScale: softLowRes ? 0.5 : 1,
+      ...(useTwoPass
+        ? {
+            shaderPreBlur: {
+              source: SURFACE_HBLUR_WGSL,
+              uniforms: { blur: spec.blur, corner_r: cornerRadius },
+              renderScale: softLowRes ? 0.5 : 1,
+            },
+          }
+        : {}),
       shaderUniforms: {
         tint: shaderTint,
         rim: readColor("glass-rim"),
+        emission: [emR, emG, emB, transfer.enabled ? 1 : 0],
+        transfer: [transfer.transmittance, transfer.lumaLift, transfer.chromaGain, hasExplicitTint ? 1 : 0],
+        glint_params: [
+          transfer.glintLuminance,
+          transfer.glintFaceGain,
+          transfer.glintVibrancy,
+          transfer.contourStrength,
+        ],
+        contour_cfg: [transfer.contourDirectionality, transfer.bevelShadowStrength, useTwoPass ? 1 : 0, 0],
         blur: spec.blur,
         saturate: sat,
         tint_scale: shaderTintScale,
@@ -1058,37 +1161,49 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   }
 
   // Pure cross-platform CSS backdrop backend: never attaches `macos.backdrop` / `ios.backdropMaterial` so NSH runs the
-  // exact `backdropFilter` (+ solid-alpha `maskImage` on iOS/macOS to strip Apple's tinted vibrancy layer).
+  // exact `backdropFilter` (+ isolated rounded solid-alpha `maskImage` on iOS/macOS to strip Apple vibrancy tint).
   const canAdditiveOverlay = platform.os !== "windows" && platform.idiom !== "terminal" && !isContrastHigh();
-  // On iOS/macOS, `backdropFilter` only blurs (ignoring brightness/contrast).
-  // - Light mode: restrained cool-pearl glass body tint + minimal `plus-lighter` lift on near-zero clear glass only
-  //   so frosted & acrylic surfaces keep tangible material color instead of bleaching pure white.
-  // - Dark mode: luminous smoky-slate frosted tint (`oklch(0.42 0.01 255)`) matching macOS 26 Native & WGSL.
+  const cssTransfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
+  const isClearCss = spec.nativeGlass === "clear";
+  // Align CSS base fill with Apple's fitted emission/transmittance model:
+  // - Clear (light & dark): crisp constant ~15-16% neutral veil; slider 0..1 drives blur + edge glow rather than turning opaque.
+  // - Dark regular: calibrated cool-slate charcoal glass (`oklch(0.33..0.48 0.012 250 / 0.44..0.56)`).
+  // - Light regular: clean pearl white (`oklch(0.99 0.004 245 / 0.53..0.62)`).
   const clearLiftBias = Math.max(0, 1 - spec.blur / 6) * Math.max(0, 1 - spec.tintScale / 0.45);
   const lightWhiteLiftAlpha =
-    !dark && canAdditiveOverlay && spec.dim >= 0.95 ? Math.round(0.045 * clearLiftBias * 1000) / 1000 : 0;
-  const darkFrostAlpha = dark ? Math.round(Math.min(0.68, 0.18 + spec.tintScale * 0.48) * 1000) / 1000 : 0;
-  const lightGlassAlpha = Math.round(targetVeilAlpha * 1000) / 1000;
+    !dark && canAdditiveOverlay && spec.dim >= 0.95 ? Math.round(0.04 * clearLiftBias * 1000) / 1000 : 0;
+  const lowRegularBias = Math.max(0, 1 - spec.blur / 5.8);
+  const darkRegularAlpha =
+    Math.round(Math.min(0.56, Math.max(0.44, (1 - cssTransfer.transmittance) * 0.72)) * 1000) / 1000;
+  const darkRegularL =
+    Math.round((0.33 + Math.max(0, cssTransfer.emissionRgb[0] - 0.19) * 1.3 + 0.24 * lowRegularBias) * 1000) / 1000;
+  const lightRegularAlpha = Math.round(Math.min(0.62, Math.max(0.53, cssTransfer.emissionRgb[0] * 0.85)) * 1000) / 1000;
   const cssBaseTint =
     tintOverride === null
       ? undefined
       : (tintOverride ??
-        (dark
-          ? `oklch(0.46 0.01 255 / ${darkFrostAlpha})`
-          : spec.blur >= 6 && spec.tintScale >= 0.35 && spec.dim >= 0.95
-            ? `oklch(0.935 0.008 248 / ${lightGlassAlpha})`
-            : spec.blur >= 3 && spec.dim >= 0.95
-              ? `oklch(0.962 0.006 245 / ${lightGlassAlpha})`
-              : lightWhiteLiftAlpha > 0
-                ? setColorAlpha(rawTint, Math.max(0.06, targetVeilAlpha - lightWhiteLiftAlpha * 0.3))
-                : tunedTint));
+        (isClearCss
+          ? dark
+            ? "oklch(1 0 0 / 0.15)"
+            : "oklch(1 0 0 / 0.16)"
+          : cssTransfer.enabled
+            ? dark
+              ? `oklch(${darkRegularL} 0.012 250 / ${darkRegularAlpha})`
+              : `oklch(0.99 0.004 245 / ${lightRegularAlpha})`
+            : dark
+              ? `oklch(0.3 0.006 255 / ${Math.round(Math.min(0.72, 0.24 + spec.tintScale * 0.48) * 1000) / 1000})`
+              : tunedTint));
 
   const cornerStyle: ViewStyle = {
     ...(cornerRadius > 0 ? { borderRadius: cornerRadius } : {}),
     borderCurve: cornerCurve(),
   };
+  const separateMaskedBackdrop = Boolean(cssMaterial.maskImage);
+  const useAdditiveSheen = canAdditiveOverlay && (spec.rimShine >= 0.4 || lightWhiteLiftAlpha > 0);
+  // Render specular sheen + inner white rim ABOVE `cssBackdropClipStyle` so the masked backdrop child never occludes
+  // the glass highlight edge (preventing dark-mode CSS edges from looking like black shadow outlines).
   const cssSheenOverlayStyle: ViewStyle | undefined =
-    canAdditiveOverlay && (spec.rimShine >= 0.4 || lightWhiteLiftAlpha > 0)
+    useAdditiveSheen || separateMaskedBackdrop
       ? {
           position: "absolute",
           top: 0,
@@ -1099,11 +1214,11 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           ...cornerStyle,
           ...(lightWhiteLiftAlpha > 0 ? { backgroundColor: `oklch(1 0 0 / ${lightWhiteLiftAlpha})` } : {}),
           backgroundImage: cssMaterial.backgroundImage,
-          mixBlendMode: "plus-lighter",
+          ...(separateMaskedBackdrop ? { boxShadow: cssMaterial.rimShadow } : {}),
+          ...(useAdditiveSheen ? { mixBlendMode: "plus-lighter" } : {}),
         }
       : undefined;
 
-  const separateMaskedBackdrop = Boolean(cssMaterial.maskImage);
   const cssBackdropClipStyle: ViewStyle | undefined = separateMaskedBackdrop
     ? {
         position: "absolute",
@@ -1129,12 +1244,18 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
       }
     : undefined;
 
-  const cssOuterShadow = !dark && spec.nativeGlass !== "none" ? undefined : dropShadow;
+  const cssElevationShadow = elevation ? (dropShadow ?? cssMaterial.outerShadow) : undefined;
+  const hostBoxShadow = separateMaskedBackdrop
+    ? cssElevationShadow
+    : combineShadow(cssMaterial.rimShadow, cssElevationShadow);
   const activeStyle: ViewStyle | undefined = interactive
     ? {
         ...(allowSwell ? { transform: [{ scale: 1.03 }] } : {}),
         backgroundImage: `${pressGlowLayer}, ${cssMaterial.backgroundImage}`,
-        boxShadow: combineShadow(`${pressRimLift}, ${cssMaterial.boxShadow}`, cssOuterShadow),
+        boxShadow: combineShadow(
+          separateMaskedBackdrop ? pressRimLift : `${pressRimLift}, ${cssMaterial.rimShadow}`,
+          cssElevationShadow,
+        ),
       }
     : undefined;
 
@@ -1145,7 +1266,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     style: {
       ...baseStyle,
       ...(interactive ? springMotion("snappy", "transform") : {}),
-      boxShadow: combineShadow(cssMaterial.boxShadow, cssOuterShadow),
+      ...(hostBoxShadow ? { boxShadow: hostBoxShadow } : { boxShadow: undefined }),
       ...(cssBaseTint ? { backgroundColor: cssBaseTint } : {}),
       ...(cssSheenOverlayStyle ? {} : { backgroundImage: cssMaterial.backgroundImage }),
       ...(separateMaskedBackdrop ? {} : { backdropFilter: cssMaterial.backdropFilter }),

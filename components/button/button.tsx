@@ -91,14 +91,28 @@ function MaterialLayers(p: { render: () => SurfaceRender | null; radius: () => n
     <>
       <If when={p.render()?.path === "shader" ? p.render() : null}>
         {(mat) => (
-          <Shader
-            source={SURFACE_MATERIAL_WGSL}
-            uniforms={mat().shaderUniforms}
-            renderScale={mat().shaderRenderScale}
-            paused
-            onError={p.onShaderError}
-            style={{ ...FULL_BLEED_SHADER, borderRadius: p.radius(), borderCurve: cornerCurve() }}
-          />
+          <>
+            <If when={mat().shaderPreBlur}>
+              {(pre) => (
+                <Shader
+                  source={pre().source}
+                  uniforms={pre().uniforms}
+                  renderScale={pre().renderScale}
+                  paused
+                  onError={p.onShaderError}
+                  style={{ ...FULL_BLEED_SHADER, borderRadius: p.radius(), borderCurve: cornerCurve() }}
+                />
+              )}
+            </If>
+            <Shader
+              source={SURFACE_MATERIAL_WGSL}
+              uniforms={mat().shaderUniforms}
+              renderScale={mat().shaderRenderScale}
+              paused
+              onError={p.onShaderError}
+              style={{ ...FULL_BLEED_SHADER, borderRadius: p.radius(), borderCurve: cornerCurve() }}
+            />
+          </>
         )}
       </If>
       <If when={p.render()?.cssBackdropClipStyle}>

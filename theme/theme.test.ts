@@ -7,6 +7,7 @@ import {
   applyMaterialOptics,
   DEFAULT_LAYER_MATERIAL,
   IOS_BLUR_FULL_RADIUS,
+  liquidGlassBlur,
   MATERIAL_CLARITIES,
   MATERIAL_INTENSITIES,
   MATERIAL_PRESETS,
@@ -19,6 +20,7 @@ import {
   resolveCssBlurRadius,
   resolveCssMaterialStyle,
   resolveEdgeFadeMask,
+  resolveGlassTransfer,
   resolveMaterialIntensity,
   resolveMaterialPath,
   resolvePlatformBackdrop,
@@ -532,7 +534,9 @@ describe("unified material registry and routing (decision 0010)", () => {
     });
     expect([customOptics.blur, customOptics.refract, customOptics.tintScale]).toEqual([2, 10, 0.3]);
 
-    // Normalized 0..1 intensity tiers & numeric values scale blur & veil monotonically while softening refract on frost
+    // Normalized 0..1 intensity tiers & Apple dual-exponential curves:
+    // - clear drives blur exponentially (1.35 -> 2.35 -> 16.45) while keeping tintScale & rimShine constant
+    // - regular drives blur (2.4 -> 5.8 -> 18.71) + progressive face transfer opacity
     const base = MATERIAL_REGISTRY["glass-clear"];
     const minK = resolveMaterialIntensity(base, 0);
     const ultra = resolveMaterialIntensity(base, "ultraThin");
@@ -545,15 +549,44 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(thin.blur).toBeLessThan(reg.blur);
     expect(reg.blur).toBeLessThan(thick.blur);
     expect(thick.blur).toBeLessThan(maxK.blur);
-    expect(maxK.blur).toBeGreaterThanOrEqual(20);
+    expect(maxK.blur).toBeCloseTo(16.45, 1);
+    expect(maxK.tintScale).toBe(base.tintScale);
+    expect(maxK.rimShine).toBe(base.rimShine);
     expect(maxK.refract).toBeLessThan(reg.refract);
     expect(maxK.dispersion).toBe(0);
+    expect(liquidGlassBlur("clear", 0)).toBeCloseTo(1.35, 2);
+    expect(liquidGlassBlur("clear", 0.5)).toBeCloseTo(2.35, 1);
+    expect(liquidGlassBlur("clear", 1)).toBeCloseTo(16.45, 1);
+    expect(liquidGlassBlur("regular", 0)).toBeCloseTo(2.4, 2);
+    expect(liquidGlassBlur("regular", 0.5)).toBeCloseTo(5.8, 1);
+    expect(liquidGlassBlur("regular", 1)).toBeCloseTo(18.71, 1);
     expect(ultra.iosMaterial).toBe("ultraThin");
     expect(thin.iosMaterial).toBe("thin");
     expect(thick.iosMaterial).toBe("thick");
     expect(resolveCssBlurRadius(0)).toBe(0);
-    expect(resolveCssBlurRadius(1.26)).toBe(0.004);
-    expect(resolveCssBlurRadius(20)).toBe(20);
+    expect(resolveCssBlurRadius(1.35)).toBe(0.01);
+    expect(resolveCssBlurRadius(2.4)).toBe(0.2);
+    expect(resolveCssBlurRadius(5.8)).toBeGreaterThan(3);
+    expect(resolveCssBlurRadius(20)).toBeCloseTo(17.6, 1);
+
+    // Apple luminance/chroma face-transfer model distinguishes clear vs light/dark regular & specialty presets
+    const clearDark = resolveGlassTransfer("glass-clear", true, 1);
+    const clearLight = resolveGlassTransfer("glass-clear", false, 0);
+    expect(clearDark.enabled).toBe(true);
+    expect(clearDark.transmittance).toBe(0.954);
+    expect(clearDark.glintFaceGain).toBe(3.58);
+    expect(clearDark.emissionRgb).toEqual(clearLight.emissionRgb);
+    const regDark0 = resolveGlassTransfer("glass", true, 0);
+    const regDark50 = resolveGlassTransfer("glass", true, 0.5);
+    const regDark1 = resolveGlassTransfer("glass", true, 1);
+    expect(regDark0.emissionRgb[0]).toBeGreaterThan(0.16);
+    expect(regDark0.emissionRgb[2]).toBeGreaterThan(regDark0.emissionRgb[0]);
+    expect(regDark50.emissionRgb[0]).toBeGreaterThan(regDark0.emissionRgb[0]);
+    expect(regDark50.transmittance).toBeLessThan(regDark0.transmittance);
+    expect(regDark1.emissionRgb[0]).toBeLessThan(regDark50.emissionRgb[0]);
+    expect(regDark1.chromaGain).toBeLessThan(regDark0.chromaGain);
+    expect(regDark1.contourStrength).toBeGreaterThan(regDark0.contourStrength);
+    expect(resolveGlassTransfer("acrylic", true, 0.5).enabled).toBe(false);
 
     const custom: ThemeFile = {
       ui: {
@@ -578,10 +611,12 @@ describe("unified material registry and routing (decision 0010)", () => {
   });
   test("platform backdrop, pure CSS blur + Apple maskImage, and 5-band progressive blur behave deterministically", () => {
     // Pure CSS backdropFilter uses exact preset blur on every OS; iOS/macOS pair it with a solid-alpha OKLCH maskImage
-    expect(resolveCssBackdropFilter("ios", MATERIAL_REGISTRY["glass-clear"], 1.75)).toBe(
-      "blur(0.174px) saturate(175%)",
+    expect(resolveCssBackdropFilter("ios", MATERIAL_REGISTRY["glass-clear"], 1.06)).toBe(
+      `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY["glass-clear"].blur)}px) saturate(106%)`,
     );
-    expect(resolveCssBackdropFilter("ios", MATERIAL_REGISTRY.frosted, 1.42)).toBe("blur(22px) saturate(142%)");
+    expect(resolveCssBackdropFilter("ios", MATERIAL_REGISTRY.frosted, 1.06)).toBe(
+      `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.frosted.blur)}px) saturate(106%)`,
+    );
     expect(resolveCssMaterialStyle("ios", MATERIAL_REGISTRY.frosted, false).maskImage).toBe(
       "linear-gradient(oklch(0 0 0), oklch(0 0 0))",
     );
@@ -612,16 +647,20 @@ describe("unified material registry and routing (decision 0010)", () => {
     );
 
     // macOS popups and sidebar/titlebar use behindWindow + active; in-window panels use withinWindow
-    expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.glass, 1.65)).toBe("blur(5.447px) saturate(165%)");
+    expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.glass, 1.65)).toBe(
+      `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.glass.blur)}px) saturate(165%)`,
+    );
     expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.glass, 1.45, 1.1)).toBe(
-      "blur(5.447px) brightness(1.1) saturate(145%)",
+      `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.glass.blur)}px) brightness(1.1) saturate(145%)`,
     );
     expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.smoked, 1.35)).toBe(
-      "blur(20px) brightness(0.86) saturate(135%)",
+      `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.smoked.blur)}px) brightness(0.86) saturate(135%)`,
     );
     const liquidCssDark = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.glass, true);
-    expect(liquidCssDark.backdropFilter).toContain("brightness(1.08)");
+    expect(liquidCssDark.backdropFilter).toContain("brightness(1.06)");
     expect(liquidCssDark.backgroundImage).toContain("135deg");
+    expect(liquidCssDark.rimShadow).toContain("inset 0 1px 0 oklch(1 0 0 /");
+    expect(liquidCssDark.rimShadow).not.toContain("oklch(0 0 0");
     expect(liquidCssDark.boxShadow).toContain("oklch(");
     const chromeCssLight = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.mist, false);
     expect(chromeCssLight.backgroundImage).toContain("180deg");

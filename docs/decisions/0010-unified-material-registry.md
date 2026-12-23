@@ -40,15 +40,21 @@ with a hardcoded 16pt corner radius. That split left two problems:
    and CSS `backdropFilter` fallback parameters, calibrated against macOS 26 real-device Liquid Glass at 0% / 50% / 100%
    in both light and dark modes. Themes can tune presets via `ui.controls.materials`.
 4. **One physical-optics WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`)**: a single compiled GPU pipeline parameterizes all
-   7 presets via uniforms (`blur`, `saturate`, `tint_scale`, `bevel`, `refract`, `dispersion`, `rim_shine`,
-   `inner_shade`, `noise`, `luminosity`, `dim`, `corner_r`, `dark_mode`, `glow`, `glow_x`, `glow_y`), delivering:
+   7 presets via uniforms, combining Apple's measured iOS/macOS 26/27 Liquid Glass color-transfer model with Fluent
+   Acrylic / Smoked / Mica optics:
    - Generic normalized dual-zone convex lens (`lens_w = min(bevel * 1.6, min(half_size))`, `field_r = min(max(corner_r, lens_w), min(half_size))`)
-     combining a steep outer lip (`exp(-(t / 0.1)^1.8)`) with a smooth inner dome (`sin(π * t^0.85) * (1 - lip) * (1 - t)`)
-     so corner shapes curve smoothly into corner arcs on arbitrary aspect ratios.
-   - 16/32/64-tap adaptive linear-light Vogel-disk Gaussian blur with 2× physical-pixel Jimenez blue-noise IGN and
-     silhouette masking (`step(tap_sdf, 0.5)`), 7-tap spectral dispersion on the outer lip, cool-crystal absorption
-     (`topDim`), calibrated frosted body tones (cool silver in light, smoky slate in dark), `0.78×` dark specular rim,
-     and hue-preserving interactive press glow (`L' = L^(1/(1+glow))`).
+     with mirrored backdrop sampling (`sample_mirrored`) eliminating stretched edge artifacts and corner-weighted
+     7-tap spectral dispersion keeping straight-edge text razor sharp.
+   - Separable 2-pass sRGB Gaussian blur (`SURFACE_HBLUR_WGSL` horizontal 1D + `SURFACE_MATERIAL_WGSL` vertical 1D, up
+     to 65×65 = 4,225 effective continuous samples with zero grain/moire or linear-light red/blue violet bleed for
+     `blur >= 3.5pt`, and 16/24-tap Vogel disk below `3.5pt`) driven by dual-exponential slider curves
+     (`liquidGlassBlur`: `clear` `1.35 → 2.35 → 16.45 pt` with constant `T = 0.954`; `regular` `2.4 → 5.8 → 18.71 pt`
+     with neutral crisp-cool emission and progressive face transfer).
+   - Separate luminance/chroma face transfer (`resolveGlassTransfer`: `emission + T · (Y + L · Y(1-Y)) + G · (backdrop - Y)`):
+     dark regular uses `32/255` emission + strong midtone `L = 0.583..0.647` lift + near-lossless chroma; light regular
+     uses warm-white emission + vivid chroma; clear uses `0.126` emission + `T = 0.954` identically in light and dark.
+   - Orthogonal dark contour (`lightAxisTangency`), transmitted-only inner bevel shadow, and super-SDR chromatic glint
+     (`rim · gLuma + face · gFaceGain + chroma · gVibrancy`) with 4×–4.8× inward bleed halo (`3.58× face` on `clear`).
 5. **Decoupled Native vs pure CSS backends + Progressive Blur**:
    - `native` covers both Apple/Android Liquid Glass (`glassEffect` + `glassTintColor` for `glass-clear`, `glass`,
      `mist`, `frosted`) and semantic OS vibrancy (`macos.backdrop` `NSVisualEffectMaterial`, `ios.backdropMaterial`,
