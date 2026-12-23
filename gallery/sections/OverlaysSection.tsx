@@ -63,7 +63,7 @@ export function OverlaysSection(props: {
             trigger={<Button variant="secondary" label="Open Popover" />}
           >
             <View class="gap-2">
-              <Progress label="Encryption" tone="success" value={100} showValue />
+              <Progress label="Encryption" tone="success" value={100} valueVisible />
               <Text role="detail" tone="muted">
                 Press Escape or outside to close.
               </Text>
@@ -165,7 +165,7 @@ export function GalleryModals(props: {
     <>
       <Dialog
         open={props.dialogOpen}
-        onOpenChange={(v) => props.onDialogOpenChange(v)}
+        onOpenChange={({ open: v }) => props.onDialogOpenChange(v)}
         title="Trust new remote host"
         description="Verify the Ed25519 fingerprint before saving to known hosts."
         footer={
@@ -191,7 +191,7 @@ export function GalleryModals(props: {
         role="alertdialog"
         style={{ maxWidth: 360 }}
         open={props.alertOpen}
-        onOpenChange={(v) => props.onAlertOpenChange(v)}
+        onOpenChange={({ open: v }) => props.onAlertOpenChange(v)}
         title="Revoke peer credentials?"
         description="Active sessions on this device will be terminated immediately."
         footer={
@@ -212,13 +212,13 @@ export function GalleryModals(props: {
       <Sheet
         side={props.sheetSide}
         open={props.sheetOpen}
-        onOpenChange={(v) => props.onSheetOpenChange(v)}
+        onOpenChange={({ open: v }) => props.onSheetOpenChange(v)}
         title="Session inspector"
         description="Live transport telemetry and cipher negotiation"
         footer={<Button variant="primary" label="Done" onPress={() => props.onSheetOpenChange(false)} />}
       >
         <View class="gap-3">
-          <Progress label="Tunnel health" tone="success" value={96} showValue />
+          <Progress label="Tunnel health" tone="success" value={96} valueVisible />
           <ListRow
             class="border-border bg-card border-(length:--stroke-hairline)"
             title="Cipher suite"

@@ -12,7 +12,7 @@ function Fixture() {
         testID="main"
         accessibilityLabel="Scheduled window"
         value={time()}
-        onValueChange={(v) => time.set(v)}
+        onChange={({ value: v }) => time.set(v)}
       />
       <DateTimeField testID="disabled" value="08:00" disabled />
       <Text testID="value">{`time ${time()}`}</Text>

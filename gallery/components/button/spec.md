@@ -23,6 +23,7 @@ held selection belongs to `Toggle` / `ToggleGroup`.
 | `label`                                             | `string`                                                            | required      |
 | `onPress`                                           | `() => unknown`                                                     | none          |
 | `variant`                                           | `"primary" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `material`                                          | `boolean \| Material \| MaterialOptions`                            | none (solid)  |
 | `icon`                                              | `JSX.Element`                                                       | none          |
 | `expanded`                                          | `boolean` (anchored popup trigger only, `aria-expanded`)            | `false`       |
 | `disabled`, `busy`                                  | `boolean`                                                           | `false`       |
@@ -52,3 +53,5 @@ announced busy.
 7. Shell UI and Apple change values only: Shell UI's radius is 6, Apple's 8.
 8. Pointer sizing on the desktop (28 points for `md`), touch sizing on a phone (44 points).
 9. Dark appearance changes the fill.
+10. Touch capsule buttons take wider horizontal padding than ghost and desktop buttons.
+11. `material` renders translucent glass orthogonally to `variant` without breaking presses or roles, and degrades cleanly under High Contrast or `Preferences.material.enabled === false`.

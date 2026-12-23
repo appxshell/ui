@@ -23,8 +23,14 @@ test("1. desktop gallery renders all 22 atoms and switches across all axes", asy
   await app.press("id:nav-theme-shellui");
   await app.press("id:nav-product-dsh");
   await app.waitFor("text:DSH Shell");
+  await app.press("id:nav-clarity-clear");
+  await app.press("id:nav-motion-reduced");
+  await app.press("id:nav-locale-zh-CN");
+  await app.press("id:nav-transparency");
+  await app.press("id:nav-transparency");
   await app.press("id:nav-appearance-dark");
   await app.press("id:nav-contrast");
+  expect(app.shows("id:demo-glass-btn")).toBe(true);
   expect(app.shows("text:3 unread")).toBe(true);
   expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
   expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);

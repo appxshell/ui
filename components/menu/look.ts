@@ -65,13 +65,13 @@ export function menuLook(part: MenuPart, o: MenuLookOptions, c: ResolvedControls
       );
     case "itemLabel":
       return cx(
-        "text-popover-foreground flex-1 text-(length:--text-body) leading-(--text-body--line-height)",
+        "text-popover-foreground flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
         primaryHighlight && "group-hover:text-primary-foreground group-focus:text-primary-foreground",
         "group-data-destructive:text-destructive",
       );
     case "itemShortcut":
       return cx(
-        "text-muted-foreground font-mono text-(length:--text-caption) leading-(--text-caption--line-height)",
+        "text-muted-foreground font-mono text-(length:--text-caption) leading-(--text-caption--line-height) select-none",
         primaryHighlight && "group-hover:text-primary-foreground/80 group-focus:text-primary-foreground/80",
       );
     case "itemCheck":

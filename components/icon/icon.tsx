@@ -165,11 +165,15 @@ export function Icon(props: IconProps) {
   const directional = () => (props.name ? DIRECTIONAL.has(props.name) : false);
   const weight = () => props.strokeWidth ?? (px() <= 14 ? 2.25 : 2);
 
+  const decorative = () => props.accessibilityLabel === undefined;
+
   return (
     <View
-      accessible={props.accessibilityLabel !== undefined}
-      role={props.accessibilityLabel !== undefined ? "image" : "none"}
+      accessible={!decorative()}
+      role={decorative() ? "none" : "image"}
       accessibilityLabel={props.accessibilityLabel}
+      accessibilityElementsHidden={decorative()}
+      importantForAccessibility={decorative() ? "no-hide-descendants" : "auto"}
       testID={props.testID}
       class={props.class}
       style={[{ width: px(), height: px(), alignItems: "center", justifyContent: "center" }, props.style ?? null]}

@@ -65,7 +65,7 @@ export function badgeLook(part: BadgePart, o: BadgeLookOptions, c: ResolvedContr
       );
     case "label":
       return cx(
-        "text-(length:--text-caption) leading-(--text-caption--line-height)",
+        "text-(length:--text-caption) leading-(--text-caption--line-height) select-none",
         o.variant === "solid" ? SOLID_TEXT[o.tone] : TINTED_TEXT[o.tone],
       );
   }

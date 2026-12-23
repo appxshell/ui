@@ -36,6 +36,6 @@ export function switchLook(part: SwitchPart, _options: Record<string, never>, c:
       }
       return "rounded-full bg-card group-checked:bg-primary-foreground shadow-sm";
     case "label":
-      return "text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
   }
 }

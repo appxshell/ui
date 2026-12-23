@@ -6,6 +6,7 @@ import { announce, cleanup, createAnimatedValue, effect, type StyleProp, Text, V
 import { Progress as BaseProgress } from "nsh/base";
 
 import {
+  activeLocale,
   cx,
   fontWeightFor,
   look,
@@ -28,8 +29,8 @@ export type ProgressProps = {
   /** Optional label drawn above the track (also names the bar for screen readers). */
   label?: string;
   /** Displays a formatted percentage readout on the trailing end of the heading row. */
-  showValue?: boolean;
-  /** Custom formatter for `showValue` (default `${Math.round(v)}%`). */
+  valueVisible?: boolean;
+  /** Custom formatter for `valueVisible` (defaults to locale-aware percentage via `locale()`). */
   formatValue?: (value: number) => string;
   accessibilityLabel?: string;
   class?: string;
@@ -48,7 +49,7 @@ export function Progress(props: ProgressProps) {
   const sweep2 = createAnimatedValue(-1);
   const trackWidth = createAnimatedValue(0);
   const pingPongTravel = createAnimatedValue(0);
-  const hasHeader = () => Boolean(props.label) || Boolean(props.showValue);
+  const hasHeader = () => Boolean(props.label) || Boolean(props.valueVisible);
   const dualMode = () => progressSweepMode() === "dual";
 
   effect(() => {
@@ -70,6 +71,9 @@ export function Progress(props: ProgressProps) {
     void sweep2.stop();
   });
 
+  const formatPercent = (v: number) =>
+    (Math.round(v) / 100).toLocaleString(activeLocale(), { style: "percent", maximumFractionDigits: 0 });
+
   let announced = false;
   let lastBucket = -1;
   effect(() => {
@@ -88,15 +92,15 @@ export function Progress(props: ProgressProps) {
     if (bucket !== lastBucket) {
       lastBucket = bucket;
       const name = props.accessibilityLabel ?? props.label;
-      const pct = Math.round(v);
-      announce(name ? `${name}: ${pct}%` : `${pct}%`);
+      const pct = props.formatValue ? props.formatValue(v) : formatPercent(v);
+      announce(name ? `${name}: ${pct}` : pct);
     }
   });
 
   const valueText = () => {
     if (props.indeterminate) return "—";
     const v = clamp(props.value ?? 0);
-    return props.formatValue ? props.formatValue(v) : `${Math.round(v)}%`;
+    return props.formatValue ? props.formatValue(v) : formatPercent(v);
   };
 
   const indicatorStyle = (): ViewStyle => {
@@ -119,7 +123,7 @@ export function Progress(props: ProgressProps) {
     };
   };
 
-  const bar = (
+  const renderBar = () => (
     <View class={part("barWrap")}>
       <BaseProgress
         value={props.value}
@@ -152,17 +156,17 @@ export function Progress(props: ProgressProps) {
   );
 
   return (
-    <If when={hasHeader()} else={bar}>
+    <If when={hasHeader()} else={renderBar()}>
       <View class={cx(part("root"), props.class)} style={props.style}>
         <View class={part("header")}>
           <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
             {props.label ?? ""}
           </Text>
-          <If when={props.showValue}>
+          <If when={props.valueVisible}>
             <Text class={part("value")}>{valueText()}</Text>
           </If>
         </View>
-        {bar}
+        {renderBar()}
       </View>
     </If>
   );

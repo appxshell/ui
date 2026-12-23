@@ -1,27 +1,17 @@
 // The gallery: App X Shell design system workbench displaying all 22 atoms and 6 overlays
-// under a floating 4-axis glass top bar (Theme · Appearance · Product · Desktop/Mobile + High contrast).
+// under a floating glass preferences bar (Theme · Appearance · Product · Density · Contrast · Motion · Glass · Locale).
 
-import {
-  batch,
-  effect,
-  mount,
-  platform,
-  safeArea,
-  Scroll,
-  setColorScheme,
-  signal,
-  untracked,
-  View,
-  windowSize,
-} from "nsh";
+import { batch, effect, mount, platform, Scroll, signal, untracked, View, windowSize } from "nsh";
 import { TitleBar } from "nsh/base";
 import { currentWindow, isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
 import { Icon as TabBarIcon, isAvailable as mobileAvailable, TabBar } from "nsh/mobile";
 import {
-  applyTheme,
+  applyPreferences,
   Badge,
   hasNativeControlHost,
   Icon,
+  type MaterialClarity,
+  type MotionPreference,
   registerNativeControls,
   SegmentedControl,
   Surface,
@@ -40,7 +30,7 @@ import winui from "xshell-ui/themes/winui";
 import { ActionsNavigationSection } from "./sections/ActionsNavigationSection";
 import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
 import { ChoicesSection, InputsSection } from "./sections/FormsInputsSection";
-import { MaterialLabSection } from "./sections/MaterialLabSection";
+import { MaterialComparisonSection, ThemeSurfacesSection } from "./sections/MaterialLabSection";
 import { GalleryModals, OverlaysSection } from "./sections/OverlaysSection";
 
 if ((platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal") {
@@ -62,6 +52,7 @@ const THEMES = {
 type ThemeKey = keyof typeof THEMES;
 type AppearanceKey = "light" | "dark";
 type DensityKey = "desktop" | "mobile";
+type LocaleKey = "system" | "zh-CN" | "en-US";
 
 /** Product lines strictly override only the primary accent hue; structure, surface and glass stay the theme's. */
 const PRODUCTS: Record<"neutral" | "dsh" | "link" | "ops", { label: string; accent?: Accent }> = {
@@ -108,12 +99,16 @@ function App() {
   const density = signal<DensityKey>(isPhoneDevice ? "mobile" : "desktop");
   const highContrast = signal(false);
   const nativeControls = signal(true);
+  const motionPref = signal<Exclude<MotionPreference, "system">>("full");
+  const transparency = signal(true);
+  const glassClarity = signal<MaterialClarity>("regular");
+  const localePref = signal<LocaleKey>("system");
   const supportsNativeControls = () =>
     hasNativeControlHost() &&
     ((platform.os === "ios" && theme() === "apple") || (platform.os === "android" && theme() === "material"));
   const mobileControlsOpen = signal(false);
   const mobileTab = signal(0);
-  const headerHeight = signal(isPhoneDevice ? 72 : 112);
+  const headerHeight = signal(isPhoneDevice ? 72 : 148);
 
   // Shared state across Choices + Overlays sections
   const transport = signal<"direct" | "relay" | "tor">("direct");
@@ -132,23 +127,32 @@ function App() {
     return group === "glass" || group === "display";
   };
 
+  const apply = () => {
+    const productAccent = PRODUCTS[product()].accent;
+    applyPreferences(
+      {
+        appearance: appearance(),
+        theme: theme(),
+        accent: productAccent ?? "theme",
+        locale: localePref(),
+        contrast: highContrast() ? "high" : "normal",
+        motion: motionPref(),
+        density: density() === "mobile" ? "touch" : "comfortable",
+        material: {
+          enabled: transparency(),
+          clarity: glassClarity(),
+        },
+      },
+      { nativeControls: nativeControls() },
+    );
+  };
   const applyAppearance = (next: AppearanceKey) => {
     batch(() => {
       appearance.set(next);
-      setColorScheme(next);
-    });
-  };
-
-  const apply = () => {
-    applyTheme(THEMES[theme()].file, {
-      accent: PRODUCTS[product()].accent,
-      contrastHigh: highContrast(),
-      touch: density() === "mobile",
-      nativeControls: nativeControls(),
+      apply();
     });
   };
   untracked(() => {
-    setColorScheme(appearance());
     apply();
   });
 
@@ -167,6 +171,7 @@ function App() {
         <Scroll
           testID="gallery-scroll"
           keyboardDismissMode="interactive"
+          keyboardShouldPersistTaps="handled"
           class="w-full flex-1"
           contentClass="w-full min-w-0"
           scrollbarInset={{ top: headerHeight(), bottom: mobileAvailable ? 72 : 0 }}
@@ -178,7 +183,9 @@ function App() {
               width: "100%",
               maxWidth: "100%",
               paddingTop: headerHeight() + 12,
-              paddingBottom: (mobileAvailable ? 96 : 48) + safeArea().bottom,
+              paddingBottom: mobileAvailable
+                ? "calc(env(safe-area-inset-bottom) + 96px)"
+                : "calc(env(safe-area-inset-bottom) + 48px)",
             }}
           >
             <If when={showSection("controls")}>
@@ -206,7 +213,11 @@ function App() {
             </If>
 
             <If when={showSection("glass")}>
-              <MaterialLabSection narrow={isNarrow()} appearance={appearance()} />
+              <ThemeSurfacesSection narrow={isNarrow()} appearance={appearance()} />
+            </If>
+
+            <If when={showSection("glass")}>
+              <MaterialComparisonSection narrow={isNarrow()} appearance={appearance()} />
             </If>
           </View>
         </Scroll>
@@ -253,7 +264,7 @@ function App() {
           class="absolute inset-x-0 px-3 pb-2"
           style={{
             top: desktopAvailable ? Math.max(38, titleBar().height) : 0,
-            paddingTop: desktopAvailable ? 4 : Math.max(12, safeArea().top + 6),
+            paddingTop: desktopAvailable ? 4 : "calc(env(safe-area-inset-top) + 12px)",
           }}
           onLayout={({ bounds }) => {
             const total = bounds.size.height + (desktopAvailable ? Math.max(38, titleBar().height) : 0);
@@ -295,9 +306,21 @@ function App() {
                           { value: "mobile", label: "Mobile" },
                         ]}
                         value={density()}
-                        onValueChange={(v) => {
+                        onChange={({ value: v }) => {
                           batch(() => {
                             density.set(v);
+                            apply();
+                          });
+                        }}
+                      />
+                      <Switch
+                        testID="nav-transparency"
+                        native={false}
+                        label="Transparency"
+                        checked={transparency()}
+                        onChange={({ checked: v }) => {
+                          batch(() => {
+                            transparency.set(v);
                             apply();
                           });
                         }}
@@ -307,7 +330,7 @@ function App() {
                         native={false}
                         label="High contrast"
                         checked={highContrast()}
-                        onCheckedChange={(v) => {
+                        onChange={({ checked: v }) => {
                           batch(() => {
                             highContrast.set(v);
                             apply();
@@ -322,7 +345,7 @@ function App() {
                       testID="nav-mobile-controls"
                       label="Controls"
                       pressed={mobileControlsOpen()}
-                      onPressedChange={(v) => mobileControlsOpen.set(v)}
+                      onChange={({ pressed: v }) => mobileControlsOpen.set(v)}
                       icon={<Icon name="settings" size={14} tone={mobileControlsOpen() ? "accent" : "muted"} />}
                     />
                   </View>
@@ -346,7 +369,7 @@ function App() {
                         { value: "material", label: "Material" },
                       ]}
                       value={theme()}
-                      onValueChange={(v) => {
+                      onChange={({ value: v }) => {
                         batch(() => {
                           theme.set(v);
                           apply();
@@ -368,7 +391,7 @@ function App() {
                         { value: "dark", label: "Dark" },
                       ]}
                       value={appearance()}
-                      onValueChange={(v) => {
+                      onChange={({ value: v }) => {
                         applyAppearance(v);
                       }}
                     />
@@ -389,9 +412,77 @@ function App() {
                         { value: "ops", label: "Ops" },
                       ]}
                       value={product()}
-                      onValueChange={(v) => {
+                      onChange={({ value: v }) => {
                         batch(() => {
                           product.set(v);
+                          apply();
+                        });
+                      }}
+                    />
+                  </View>
+
+                  <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
+                    <Text role="caption" tone="muted">
+                      GLASS
+                    </Text>
+                    <SegmentedControl
+                      testID="nav-clarity"
+                      native={false}
+                      fill={isNarrow()}
+                      items={[
+                        { value: "regular", label: "Regular" },
+                        { value: "clear", label: "Clear" },
+                      ]}
+                      value={glassClarity()}
+                      onChange={({ value: v }) => {
+                        batch(() => {
+                          glassClarity.set(v);
+                          apply();
+                        });
+                      }}
+                    />
+                  </View>
+
+                  <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
+                    <Text role="caption" tone="muted">
+                      MOTION
+                    </Text>
+                    <SegmentedControl
+                      testID="nav-motion"
+                      native={false}
+                      fill={isNarrow()}
+                      items={[
+                        { value: "full", label: "Full" },
+                        { value: "reduced", label: "Reduced" },
+                        { value: "none", label: "None" },
+                      ]}
+                      value={motionPref()}
+                      onChange={({ value: v }) => {
+                        batch(() => {
+                          motionPref.set(v);
+                          apply();
+                        });
+                      }}
+                    />
+                  </View>
+
+                  <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
+                    <Text role="caption" tone="muted">
+                      LOCALE
+                    </Text>
+                    <SegmentedControl
+                      testID="nav-locale"
+                      native={false}
+                      fill={isNarrow()}
+                      items={[
+                        { value: "system", label: "Auto" },
+                        { value: "zh-CN", label: "zh-CN" },
+                        { value: "en-US", label: "en-US" },
+                      ]}
+                      value={localePref()}
+                      onChange={({ value: v }) => {
+                        batch(() => {
+                          localePref.set(v);
                           apply();
                         });
                       }}
@@ -408,9 +499,21 @@ function App() {
                           { value: "mobile", label: "Touch" },
                         ]}
                         value={density()}
-                        onValueChange={(v) => {
+                        onChange={({ value: v }) => {
                           batch(() => {
                             density.set(v);
+                            apply();
+                          });
+                        }}
+                      />
+                      <Switch
+                        testID="nav-transparency"
+                        native={false}
+                        label="Glass"
+                        checked={transparency()}
+                        onChange={({ checked: v }) => {
+                          batch(() => {
+                            transparency.set(v);
                             apply();
                           });
                         }}
@@ -420,7 +523,7 @@ function App() {
                         native={false}
                         label="Contrast"
                         checked={highContrast()}
-                        onCheckedChange={(v) => {
+                        onChange={({ checked: v }) => {
                           batch(() => {
                             highContrast.set(v);
                             apply();
@@ -433,7 +536,7 @@ function App() {
                           native={false}
                           label="Native OS controls"
                           checked={nativeControls()}
-                          onCheckedChange={(v) => {
+                          onChange={({ checked: v }) => {
                             batch(() => {
                               nativeControls.set(v);
                               apply();

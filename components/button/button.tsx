@@ -1,9 +1,10 @@
 // Button & IconButton: nsh/base Button with automatic Promise pending tracking, in-place busy spinner,
-// per-style elevation sheen, expanded state, and square/round icon-only buttons.
+// per-style elevation sheen, expanded state, optional orthogonal optical `material`, and square/round icon buttons.
 
-import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, type JSX, Shader, signal, type StyleProp, Text, token, View, type ViewStyle } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
+import type { MaterialProp } from "../../theme";
 import {
   buttonMetrics,
   type ControlInteractionKind,
@@ -18,6 +19,9 @@ import {
   iconSize,
   look,
   pressMotion,
+  resolveControlMaterial,
+  SURFACE_MATERIAL_WGSL,
+  type SurfaceRender,
 } from "../core";
 import { Spinner } from "../spinner";
 import { buttonLook, type ButtonPart, type ButtonVariant } from "./look";
@@ -27,8 +31,17 @@ export type ButtonProps = {
   label: string;
   /** Runs once per press. If it returns a Promise, the button enters busy/pending state until settled. */
   onPress?: () => unknown;
-  /** `primary` for a view's main action, `secondary` (default), `outline`, `ghost`, or `destructive`. */
+  /**
+   * Semantic action intent: `primary` for a view's main action, `secondary` (default), `outline`, `ghost`, or
+   * `destructive`.
+   */
   variant?: ButtonVariant;
+  /**
+   * Optional optical material rendered behind the button (`true`, `"glass"`, `"glass-clear"`, `"mist"`, `"frosted"`,
+   * `"acrylic"`, `"smoked"`, `"mica"`, or a `MaterialOptions` config). Orthogonal to `variant`: `primary` and
+   * `destructive` automatically derive matching semantic glass tints unless overridden.
+   */
+  material?: MaterialProp;
   /** An icon before the label. */
   icon?: JSX.Element;
   /** Keeps the active/hover fill while an anchored menu or popover is open. */
@@ -51,70 +64,150 @@ const FOREGROUND_TOKEN: Record<ButtonVariant, string> = {
   destructive: "destructive-foreground",
 };
 
-export function Button(props: ButtonProps) {
-  const variant = () => props.variant ?? "secondary";
-  const pending = createPendingPress(
-    () => props.onPress,
-    () => Boolean(props.busy),
+const FULL_BLEED_SHADER: ViewStyle = {
+  position: "absolute",
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  pointerEvents: "none",
+};
+
+function buttonCornerRadius(iconOnly: boolean): number {
+  const override = buttonMetrics().borderRadius;
+  const raw = override ?? Number.parseFloat(String(token("button-radius")));
+  const cap = iconOnly ? iconButtonSize() / 2 : 20;
+  return Number.isFinite(raw) && raw >= 0 ? Math.min(raw, cap) : 8;
+}
+
+function controlTone(variant: ButtonVariant): "neutral" | "primary" | "destructive" {
+  if (variant === "primary") return "primary";
+  if (variant === "destructive") return "destructive";
+  return "neutral";
+}
+
+function MaterialLayers(p: { render: () => SurfaceRender | null; radius: () => number; onShaderError: () => void }) {
+  return (
+    <>
+      <If when={p.render()?.path === "shader" ? p.render() : null}>
+        {(mat) => (
+          <Shader
+            source={SURFACE_MATERIAL_WGSL}
+            uniforms={mat().shaderUniforms}
+            renderScale={mat().shaderRenderScale}
+            paused
+            onError={p.onShaderError}
+            style={{ ...FULL_BLEED_SHADER, borderRadius: p.radius(), borderCurve: cornerCurve() }}
+          />
+        )}
+      </If>
+      <If when={p.render()?.cssBackdropClipStyle}>
+        {(clip) => (
+          <View style={clip()}>
+            <View style={p.render()?.cssBackdropStyle} />
+          </View>
+        )}
+      </If>
+      <If when={p.render()?.cssSheenOverlayStyle}>{(sheen) => <View style={sheen()} />}</If>
+    </>
   );
+}
+
+function ButtonBody(p: {
+  props: ButtonProps;
+  variant: () => ButtonVariant;
+  mat: () => SurfaceRender | null;
+  onShaderError: () => void;
+}) {
+  const icon = computed(() => p.props.icon);
+  const pending = createPendingPress(
+    () => p.props.onPress,
+    () => Boolean(p.props.busy),
+  );
+  const radius = () => buttonCornerRadius(false);
+  const translucent = () => Boolean(p.mat());
   const options = () => ({
-    variant: variant(),
-    expanded: Boolean(props.expanded),
-    disabled: Boolean(props.disabled),
+    variant: p.variant(),
+    expanded: Boolean(p.props.expanded),
+    hasIcon: Boolean(icon()),
+    disabled: Boolean(p.props.disabled),
     busy: pending.active(),
+    translucent: translucent(),
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
-  const state = () => controlStateStyles(`button-${variant()}` as ControlInteractionKind);
-  const fgToken = () => FOREGROUND_TOKEN[variant()];
+  const state = computed(() => controlStateStyles(`button-${p.variant()}` as ControlInteractionKind));
 
   return (
     <BaseButton
       {...pending.pressProps()}
-      disabled={props.disabled || pending.active()}
+      disabled={p.props.disabled || pending.active()}
       busy={pending.active()}
-      expanded={props.expanded}
-      accessibilityLabel={props.accessibilityLabel}
-      accessibilityHint={props.accessibilityHint}
+      expanded={p.props.expanded}
+      accessibilityLabel={p.props.accessibilityLabel}
+      accessibilityHint={p.props.accessibilityHint}
       hitSlop={hitSlopFor()}
-      testID={props.testID}
-      class={cx(part("container"), props.class)}
-      hoverStyle={pending.active() ? undefined : state().hoverStyle}
-      activeStyle={pending.active() ? undefined : state().activeStyle}
+      testID={p.props.testID}
+      class={cx(part("container"), p.props.class)}
+      hoverStyle={pending.active() || translucent() ? undefined : state().hoverStyle}
+      activeStyle={
+        pending.active() ? undefined : (p.mat()?.activeStyle ?? (translucent() ? undefined : state().activeStyle))
+      }
       focusVisibleStyle={state().focusVisibleStyle}
-      disabledStyle={props.disabled ? state().disabledStyle : undefined}
+      disabledStyle={p.props.disabled ? state().disabledStyle : undefined}
+      {...(p.mat()?.hostProps ?? {})}
       style={[
         {
           borderCurve: cornerCurve(),
-          ...state().style,
+          ...(translucent() ? p.mat()?.style : state().style),
           ...pressMotion(),
           ...(buttonMetrics().borderRadius !== undefined ? { borderRadius: buttonMetrics().borderRadius } : {}),
         },
-        props.style ?? null,
+        p.props.style ?? null,
       ]}
     >
-      <ForegroundTokenContext.Provider value={fgToken}>
-        <If when={props.icon}>
+      <MaterialLayers render={p.mat} radius={radius} onShaderError={p.onShaderError} />
+      <If when={icon()}>
+        {(el) => (
           <View class={part("icon")} style={pending.active() ? { opacity: 0 } : undefined}>
-            {props.icon}
+            {el()}
           </View>
-        </If>
-        <Text
-          class={part("label")}
-          style={{
-            userSelect: "none",
-            fontWeight: fontWeightFor("label"),
-            opacity: pending.active() ? 0 : 1,
-          }}
-        >
-          {props.label}
-        </Text>
-        <If when={pending.active()}>
-          <View class={part("spinnerOverlay")}>
-            <Spinner size={iconSize("sm")} accessibilityLabel={props.label} />
-          </View>
-        </If>
-      </ForegroundTokenContext.Provider>
+        )}
+      </If>
+      <Text
+        class={part("label")}
+        style={{
+          fontWeight: fontWeightFor("label"),
+          opacity: pending.active() ? 0 : 1,
+        }}
+      >
+        {p.props.label}
+      </Text>
+      <If when={pending.active()}>
+        <View class={part("spinnerOverlay")}>
+          <Spinner size={iconSize("sm")} accessibilityLabel={p.props.label} />
+        </View>
+      </If>
     </BaseButton>
+  );
+}
+
+export function Button(props: ButtonProps) {
+  const variant = () => props.variant ?? "secondary";
+  const shaderRefused = signal(false);
+  const mat = computed(() =>
+    resolveControlMaterial({
+      material: props.material,
+      tone: controlTone(variant()),
+      cornerRadius: buttonCornerRadius(false),
+      interactive: !props.disabled && !props.busy,
+      allowShader: !shaderRefused(),
+    }),
+  );
+  const fgToken = () => (mat() ? "foreground" : FOREGROUND_TOKEN[variant()]);
+  return (
+    <ForegroundTokenContext.Provider value={fgToken}>
+      <ButtonBody props={props} variant={variant} mat={mat} onShaderError={() => shaderRefused.set(true)} />
+    </ForegroundTokenContext.Provider>
   );
 }
 
@@ -125,8 +218,10 @@ export type IconButtonProps = {
   accessibilityLabel: string;
   /** Runs once per press. Supports returning a Promise for automatic pending state. */
   onPress?: () => unknown;
-  /** Visual variant: `"ghost"` (default), `"secondary"`, `"outline"`, `"primary"`, or `"destructive"`. */
+  /** Semantic action intent: `"ghost"` (default), `"secondary"`, `"outline"`, `"primary"`, or `"destructive"`. */
   variant?: ButtonVariant;
+  /** Optional optical material rendered behind the button (`true`, `"glass"`, `"glass-clear"`, or `MaterialOptions`). */
+  material?: MaterialProp;
   expanded?: boolean;
   disabled?: boolean;
   busy?: boolean;
@@ -137,21 +232,34 @@ export type IconButtonProps = {
 
 export function IconButton(props: IconButtonProps) {
   const variant = () => props.variant ?? "ghost";
+  const shaderRefused = signal(false);
   const pending = createPendingPress(
     () => props.onPress,
     () => Boolean(props.busy),
   );
+  const radius = () => buttonCornerRadius(true);
+  const mat = computed(() =>
+    resolveControlMaterial({
+      material: props.material,
+      tone: controlTone(variant()),
+      cornerRadius: radius(),
+      interactive: !props.disabled && !pending.active(),
+      allowShader: !shaderRefused(),
+    }),
+  );
+  const translucent = () => Boolean(mat());
   const options = () => ({
     variant: variant(),
     expanded: Boolean(props.expanded),
     iconOnly: true,
     disabled: Boolean(props.disabled),
     busy: pending.active(),
+    translucent: translucent(),
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
   const side = () => iconButtonSize();
-  const state = () => controlStateStyles(`button-${variant()}` as ControlInteractionKind);
-  const fgToken = () => FOREGROUND_TOKEN[variant()];
+  const state = computed(() => controlStateStyles(`button-${variant()}` as ControlInteractionKind));
+  const fgToken = () => (translucent() ? "foreground" : FOREGROUND_TOKEN[variant()]);
 
   return (
     <BaseButton
@@ -163,21 +271,25 @@ export function IconButton(props: IconButtonProps) {
       hitSlop={hitSlopFor()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
-      hoverStyle={pending.active() ? undefined : state().hoverStyle}
-      activeStyle={pending.active() ? undefined : state().activeStyle}
+      hoverStyle={pending.active() || translucent() ? undefined : state().hoverStyle}
+      activeStyle={
+        pending.active() ? undefined : (mat()?.activeStyle ?? (translucent() ? undefined : state().activeStyle))
+      }
       focusVisibleStyle={state().focusVisibleStyle}
       disabledStyle={props.disabled ? state().disabledStyle : undefined}
+      {...(mat()?.hostProps ?? {})}
       style={[
         {
           borderCurve: cornerCurve(),
           width: side(),
           height: side(),
-          ...state().style,
+          ...(translucent() ? mat()?.style : state().style),
           ...pressMotion(),
         },
         props.style ?? null,
       ]}
     >
+      <MaterialLayers render={mat} radius={radius} onShaderError={() => shaderRefused.set(true)} />
       <ForegroundTokenContext.Provider value={fgToken}>
         <If when={pending.active()} else={<View class={part("icon")}>{props.icon}</View>}>
           <Spinner size={iconSize("sm")} />

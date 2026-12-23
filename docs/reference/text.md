@@ -19,15 +19,18 @@ Search terms: typography, heading, label, body, caption, mono, tabular.
 
 ### `TextProps`
 
-| Name                                                         | Type                                                                                    | Default     | Description                                                          |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------- |
-| `role`                                                       | `"caption" \| "detail" \| "body" \| "label" \| "title" \| "headline" \| "display"`      | `"body"`    | Type scale step.                                                     |
-| `tone`                                                       | `"neutral" \| "muted" \| "accent" \| "destructive" \| "info" \| "success" \| "warning"` | `"neutral"` | Semantic ink color.                                                  |
-| `mono`                                                       | `boolean`                                                                               | `false`     | Switches to the theme's monospace font stack.                        |
-| `tabular`                                                    | `boolean`                                                                               | `false`     | Enables equal-width `tabular-nums` for live counters and timestamps. |
-| `headingLevel`                                               | `1 \| 2 \| 3 \| 4 \| 5 \| 6`                                                            | —           | Announces as a heading of the given level for screen readers.        |
-| `numberOfLines`                                              | `number`                                                                                | —           | Caps visible lines with truncation.                                  |
-| `children`, `accessibilityLabel`, `class`, `style`, `testID` | —                                                                                       | —           | Content, accessibility, and styling props.                           |
+| Name                                                         | Type                                                                                    | Default      | Description                                                                                 |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------- |
+| `role`                                                       | `"caption" \| "detail" \| "body" \| "label" \| "title" \| "headline" \| "display"`      | `"body"`     | Type scale step.                                                                            |
+| `tone`                                                       | `"neutral" \| "muted" \| "accent" \| "destructive" \| "info" \| "success" \| "warning"` | `"neutral"`  | Semantic ink color.                                                                         |
+| `mono`                                                       | `boolean`                                                                               | `false`      | Switches to the theme's monospace font stack.                                               |
+| `tabular`                                                    | `boolean`                                                                               | `false`      | Enables equal-width `tabular-nums` for live counters and timestamps.                        |
+| `selectable`                                                 | `boolean`                                                                               | `false`      | Allows selecting and copying text with the active theme's `selectionColor`.                 |
+| `headingLevel`                                               | `1 \| 2 \| 3 \| 4 \| 5 \| 6`                                                            | —            | Announces as a heading of the given level for screen readers.                               |
+| `numberOfLines`                                              | `number`                                                                                | —            | Caps visible lines with truncation.                                                         |
+| `textOverflow`                                               | `"ellipsis" \| "ellipsis-start" \| "ellipsis-middle" \| "clip"`                         | `"ellipsis"` | Truncation strategy when `numberOfLines` clips the text (e.g. `"ellipsis-middle"`).         |
+| `maxFontSizeMultiplier`                                      | `number`                                                                                | role cap     | Caps Dynamic Type scaling (`1.4` for `"display"`, `1.5` for `"headline"`, uncapped others). |
+| `children`, `accessibilityLabel`, `class`, `style`, `testID` | —                                                                                       | —            | Content, accessibility, and styling props.                                                  |
 
 ## Examples
 

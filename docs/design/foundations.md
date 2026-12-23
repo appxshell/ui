@@ -54,7 +54,8 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
   - Touch sizing (`control-sm/md/lg` = 36 / 44 / 48 pt, `icon-sm/md/lg` = 16 / 20 / 24 pt, `hit-min` = 44 pt).
   - Visual controls smaller than `hit-min` extend their pressable area via `hitSlop` without distorting layout.
 - **Regional density:** Standard is the window default. Compact (`control-sm/md/lg` = 20 / 24 / 28 pt,
-  `space-control-x` = 4 pt) applies only per region (toolbars, menus, sidebars, tables) and only under pointer sizing.
+  `space-control-x` = 4 pt, `space-button-x` = 8 pt) applies only per region (toolbars, menus, sidebars, tables) and
+  only under pointer sizing.
 
 ## 4. Concentric corners and hairlines
 

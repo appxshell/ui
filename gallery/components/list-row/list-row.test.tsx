@@ -71,3 +71,10 @@ test("9. Shell UI and Apple change values only", async () => {
   const apple = await fixture("macos", "apple");
   expect(apple.viewStyle("id:inbox")?.cornerRadii?.[0]).toBe(8);
 });
+
+test("10. dragging a draggable ListRow onto a Surface drop zone delivers its value without pressing", async () => {
+  const app = await fixture();
+  await app.drag("id:drag-src", "id:drag-dst");
+  await app.waitFor("text:dropped scout");
+  expect(app.shows("text:current inbox count 0")).toBe(true);
+});

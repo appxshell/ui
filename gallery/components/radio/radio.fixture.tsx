@@ -12,7 +12,7 @@ function Fixture() {
         testID="modes"
         accessibilityLabel="Transport mode"
         value={mode()}
-        onValueChange={(v) => mode.set(v)}
+        onChange={({ value: v }) => mode.set(v)}
         items={[
           { value: "direct", label: "Direct peer" },
           { value: "relay", label: "Encrypted relay" },
@@ -23,7 +23,7 @@ function Fixture() {
         testID="tiles"
         variant="card"
         value={mode()}
-        onValueChange={(v) => mode.set(v)}
+        onChange={({ value: v }) => mode.set(v)}
         items={[
           { value: "direct", label: "Direct", description: "Lowest latency" },
           { value: "relay", label: "Relay", description: "Traverses strict NAT" },

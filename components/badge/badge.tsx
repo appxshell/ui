@@ -40,6 +40,7 @@ export function Badge(props: BadgeProps) {
     >
       <Text
         class={part("label")}
+        maxFontSizeMultiplier={1.35}
         style={{
           fontSize: dims().fontSize,
           fontWeight: fontWeightFor("label"),

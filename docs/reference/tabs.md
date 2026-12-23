@@ -23,7 +23,7 @@ Search terms: tablist, tab bar, navigation tabs, views.
 | ------------------------------------------------ | ----------------------------------------- | -------------- | -------------------------------------------------------------- |
 | `items`                                          | `readonly TabItem<T>[]`                   | required       | Tab items (`{ value, label, icon?, disabled? }`).              |
 | `value`                                          | `T`                                       | required       | Selected tab value.                                            |
-| `onValueChange`                                  | `(value: T) => void`                      | —              | Runs when another tab is selected.                             |
+| `onChange`                                       | `(event: { value: T }) => void`           | —              | Runs when another tab is selected.                             |
 | `variant`                                        | `"default" \| "line" \| "pill" \| "fill"` | `"default"`    | Indicator style (`"default"` follows `controls.tabIndicator`). |
 | `orientation`                                    | `"horizontal" \| "vertical"`              | `"horizontal"` | Strip axis.                                                    |
 | `fill`                                           | `boolean`                                 | `false`        | Stretches horizontal tabs evenly across available width.       |
@@ -36,7 +36,7 @@ import { Tabs } from "xshell-ui";
 
 <Tabs
   value={tab()}
-  onValueChange={(v) => tab.set(v)}
+  onChange={({ value: v }) => tab.set(v)}
   items={[
     { value: "overview", label: "Overview" },
     { value: "keys", label: "SSH Keys" },

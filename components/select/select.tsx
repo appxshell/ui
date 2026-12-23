@@ -2,7 +2,7 @@
 // searchable filtering, group headers, empty state, rotating chevron, cleanable clear button,
 // and theme-calibrated popup/sheet chrome.
 
-import { type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import { Select as BaseSelect } from "nsh/base";
 
 import {
@@ -40,7 +40,7 @@ export type SelectProps<T extends string = string> = {
   /** Initial value when uncontrolled. */
   defaultValue?: T | null;
   /** Runs when the user selects another item or clears selection. */
-  onValueChange?: (value: T | null) => void;
+  onChange?: (event: { value: T | null }) => void;
   placeholder?: string;
   /** Trigger look: `"default"` (theme field edge) or `"soft"` (muted fill, borderless). */
   variant?: SelectVariant;
@@ -64,6 +64,7 @@ export type SelectProps<T extends string = string> = {
 
 export function Select<T extends string = string>(props: SelectProps<T>) {
   const field = FieldContext();
+  const insideTranslucent = InsideTranslucent();
   const open = signal(false);
   const innerValue = signal<T | null>(untracked(() => props.defaultValue ?? null));
   const isControlled = () => props.value !== undefined;
@@ -74,19 +75,20 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
-  const chrome = () => popupChromeProps("menu");
+  const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
   const options = () => ({
     variant: variant(),
     invalid: invalid(),
     translucent: chrome().translucent,
   });
   const part = (name: SelectPart) => look(selectLook, name, options());
-  const popupDims = () => selectPopupMetrics();
+  const popupDims = computed(() => selectPopupMetrics());
   const usePillMark = () => currentControls().menuSelectedMark === "pill";
-  const triggerState = () =>
+  const triggerState = computed(() =>
     variant() === "soft"
       ? controlStateStyles("text-field-soft", { invalid: invalid() })
-      : controlStateStyles("select-trigger", { invalid: invalid() });
+      : controlStateStyles("select-trigger", { invalid: invalid() }),
+  );
 
   const baseItems = () =>
     props.items.map((it) => ({
@@ -112,7 +114,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
         const next = (event.value ?? null) as T | null;
         if (!isControlled()) innerValue.set(next);
         haptic("selection");
-        props.onValueChange?.(next);
+        props.onChange?.({ value: next });
       }}
       placeholder={props.placeholder ?? "Select…"}
       disabled={disabled()}
@@ -141,7 +143,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       itemClass={part("item")}
       itemStyle={{ borderCurve: cornerCurve() }}
       renderItem={(item) => (
-        <InsideTranslucent.Provider value={chrome().translucent}>
+        <InsideTranslucent.Provider value={() => chrome().translucent}>
           <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight }}>
             <If when={usePillMark()}>
               <View class={part("itemPill")} />
@@ -187,9 +189,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
             props.style ?? null,
           ]}
         >
-          <If when={props.leading}>
-            <View class={part("leading")}>{props.leading}</View>
-          </If>
+          <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
           <Text
             class={selectedItem() ? part("value") : part("placeholder")}
             style={{

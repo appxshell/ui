@@ -21,15 +21,15 @@ Search terms: segmented bar, mode switcher, pill switcher.
 
 ### `SegmentedControlProps<T extends string = string>`
 
-| Name                                             | Type                          | Default            | Description                                                                     |
-| ------------------------------------------------ | ----------------------------- | ------------------ | ------------------------------------------------------------------------------- |
-| `items`                                          | `readonly SegmentedItem<T>[]` | required           | Segments (`{ value, label?, icon?, symbol?, accessibilityLabel?, disabled? }`). |
-| `value`                                          | `T`                           | required           | Active segment value.                                                           |
-| `onValueChange`                                  | `(value: T) => void`          | —                  | Runs when another segment is chosen.                                            |
-| `fill`                                           | `boolean`                     | `false`            | Stretches segments evenly across container width.                               |
-| `native`                                         | `boolean`                     | theme/host default | Overrides native iOS `UISegmentedControl` delegation when registered.           |
-| `disabled`                                       | `boolean`                     | `false`            | Disables all segments.                                                          |
-| `accessibilityLabel`, `class`, `style`, `testID` | —                             | —                  | Accessibility and styling props.                                                |
+| Name                                             | Type                            | Default            | Description                                                                     |
+| ------------------------------------------------ | ------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
+| `items`                                          | `readonly SegmentedItem<T>[]`   | required           | Segments (`{ value, label?, icon?, symbol?, accessibilityLabel?, disabled? }`). |
+| `value`                                          | `T`                             | required           | Active segment value.                                                           |
+| `onChange`                                       | `(event: { value: T }) => void` | —                  | Runs when another segment is chosen.                                            |
+| `fill`                                           | `boolean`                       | `false`            | Stretches segments evenly across container width.                               |
+| `native`                                         | `boolean`                       | theme/host default | Overrides native iOS `UISegmentedControl` delegation when registered.           |
+| `disabled`                                       | `boolean`                       | `false`            | Disables all segments.                                                          |
+| `accessibilityLabel`, `class`, `style`, `testID` | —                               | —                  | Accessibility and styling props.                                                |
 
 ## Examples
 
@@ -38,7 +38,7 @@ import { SegmentedControl } from "xshell-ui";
 
 <SegmentedControl
   value={mode()}
-  onValueChange={(v) => mode.set(v)}
+  onChange={({ value: v }) => mode.set(v)}
   items={[
     { value: "auto", label: "Auto" },
     { value: "fast", label: "Fast" },

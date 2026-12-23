@@ -29,7 +29,7 @@ export function linkLook(part: LinkPart, o: LinkLookOptions, c: ResolvedControls
       );
     case "label":
       return cx(
-        "text-(length:--text-body) leading-(--text-body--line-height)",
+        "text-(length:--text-body) leading-(--text-body--line-height) select-none",
         o.disabled ? "text-muted-foreground" : TONE[o.variant],
       );
     case "underline":

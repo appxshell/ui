@@ -32,6 +32,8 @@
           "control-md": "44px",
           "control-lg": "48px",
           "space-control-x": "14px",
+          "space-button-x": "18px",
+          "space-button-icon-x": "14px",
           "space-container": "16px",
           "space-item-inset": "8px",
           "space-item-x": "12px",
@@ -42,10 +44,10 @@
     "window": { "backdrop": "window" },
     "layers": {
       "chrome": {
-        "material": "glass"
+        "material": "mist"
       },
       "modal": {
-        "material": "glass",
+        "material": "frosted",
         "shadow": {
           "light": "0 16px 48px oklch(0.15 0.005 106 / 0.16), 0 0 0 1px oklch(0.15 0.005 106 / 0.06)",
           "dark": "0 16px 48px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.08)"
@@ -123,6 +125,8 @@
       "radius-container": "10px",
       "radius-modal": "16px",
       "space-control-x": "10px",
+      "space-button-x": "12px",
+      "space-button-icon-x": "10px",
       "space-control-gap": "8px",
       "space-item-inset": "4px",
       "space-item-x": "8px",

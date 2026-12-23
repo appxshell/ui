@@ -19,18 +19,20 @@ Search terms: time field, time input, date picker, clock, schedule.
 
 ### `DateTimeFieldProps`
 
-| Name                                                                         | Type                             | Default            | Description                                                                             |
-| ---------------------------------------------------------------------------- | -------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
-| `mode`                                                                       | `"date" \| "time" \| "dateTime"` | `"time"`           | Picker mode (full date/dateTime picker activates on registered native mobile adapters). |
-| `value`                                                                      | `string`                         | —                  | Controlled value (`"HH:mm"`, `"YYYY-MM-DD"`, or `"YYYY-MM-DDTHH:mm"`).                  |
-| `defaultValue`                                                               | `string`                         | `"09:30"`          | Initial value when uncontrolled.                                                        |
-| `onValueChange`                                                              | `(value: string) => void`        | —                  | Runs when a segment or native picker value changes.                                     |
-| `min`, `max`                                                                 | `string`                         | —                  | Lower and upper bounds for native mobile pickers.                                       |
-| `minuteInterval`                                                             | `number`                         | —                  | Minute step (1–30, divisor of 60) for native mobile pickers.                            |
-| `showIcon`                                                                   | `boolean`                        | `true`             | Shows a leading clock icon on the segmented field.                                      |
-| `native`                                                                     | `boolean`                        | theme/host default | Overrides native mobile picker delegation.                                              |
-| `invalid`, `disabled`                                                        | `boolean`                        | `false`            | Inherits from `FieldContext` when inside `<Field>`.                                     |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                | —                  | Accessibility and styling props.                                                        |
+| Name                                                                         | Type                                 | Default            | Description                                                                             |
+| ---------------------------------------------------------------------------- | ------------------------------------ | ------------------ | --------------------------------------------------------------------------------------- |
+| `mode`                                                                       | `"date" \| "time" \| "dateTime"`     | `"time"`           | Picker mode (full date/dateTime picker activates on registered native mobile adapters). |
+| `value`                                                                      | `string`                             | —                  | Controlled value (`"HH:mm"`, `"YYYY-MM-DD"`, or `"YYYY-MM-DDTHH:mm"`).                  |
+| `defaultValue`                                                               | `string`                             | `"09:30"`          | Initial value when uncontrolled.                                                        |
+| `onChange`                                                                   | `(event: { value: string }) => void` | —                  | Runs when a segment or native picker value changes.                                     |
+| `min`, `max`                                                                 | `string`                             | —                  | Lower and upper time/date bounds.                                                       |
+| `precision`                                                                  | `"minute" \| "second"`               | `"minute"`         | Smallest unit edited by the segmented time field.                                       |
+| `hourCycle`                                                                  | `"h12" \| "h23"`                     | `localeSettings()` | 12- or 24-hour clock for the segmented field (follows system/region `hourCycle`).       |
+| `minuteInterval`                                                             | `number`                             | —                  | Minute step (1–30, divisor of 60) for native mobile pickers.                            |
+| `icon`                                                                       | `boolean`                            | `true`             | Shows a leading clock icon on the segmented field.                                      |
+| `native`                                                                     | `boolean`                            | theme/host default | Overrides native mobile picker delegation.                                              |
+| `invalid`, `disabled`                                                        | `boolean`                            | `false`            | Inherits from `FieldContext` when inside `<Field>`.                                     |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | —                  | Accessibility and styling props.                                                        |
 
 ## Examples
 
@@ -38,6 +40,6 @@ Search terms: time field, time input, date picker, clock, schedule.
 import { DateTimeField, Field } from "xshell-ui";
 
 <Field label="Maintenance window">
-  <DateTimeField value={schedule()} onValueChange={(v) => schedule.set(v)} />
+  <DateTimeField value={schedule()} onChange={({ value: v }) => schedule.set(v)} />
 </Field>;
 ```

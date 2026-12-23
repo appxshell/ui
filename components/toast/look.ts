@@ -33,7 +33,7 @@ export function toastLook(part: ToastPart, o: ToastLookOptions, c: ResolvedContr
     case "title":
       return "text-(length:--text-label) leading-(--text-label--line-height) text-popover-foreground";
     case "description":
-      return "text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return "text-pretty text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
     case "actions":
       return "flex-row items-center gap-1";
     case "close":

@@ -81,10 +81,11 @@ docs/                       architecture, glossary, decisions, design specs, and
 theme names in component code
 _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
-**Surface material** (`theme/material.ts` + `components/core/material.ts`): resolves a stacking layer and host
-(`view` vs `popup`) to the best available backdrop path
-_Adapters_: native `glassEffect`, cross-platform WGSL `OPTICAL_GLASS_WGSL` shader, platform backdrop blur (`ios`, `macos`,
-`windows` popups), opaque solid fallback
+**Surface & control material** (`theme/material.ts` + `components/core/material.ts`): maps 7 named optical material
+presets (`glass-clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`), unified `MaterialProp` (`Surface`,
+`Button`, `IconButton`), global `Preferences.material`, and host (`view` vs `popup`) to the best available backend
+_Adapters_: native `glassEffect` / window `backdrop`, unified WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`), platform CSS
+`backdropFilter` (`ios`, `macos`, `windows` popups), opaque solid fallback
 
 **Native controls** (`components/core/faces.ts`): allows an atom to delegate to an OS-native mobile control behind the
 same props while keeping `xshell-ui` free of native dependencies

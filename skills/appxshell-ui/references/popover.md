@@ -22,19 +22,19 @@ Search terms: flyout, callout, anchored panel, floating card.
 
 ### `PopoverProps`
 
-| Name                                            | Type                          | Default                 | Description                                 |
-| ----------------------------------------------- | ----------------------------- | ----------------------- | ------------------------------------------- |
-| `trigger`                                       | `JSX.Element`                 | required                | Element that opens and anchors the popover. |
-| `children`                                      | `JSX.Element`                 | —                       | Panel body content.                         |
-| `title`, `description`                          | `string`                      | —                       | Optional header title and subtitle.         |
-| `open`, `defaultOpen`                           | `boolean \| null` / `boolean` | —                       | Controlled or initial open state.           |
-| `placement`, `align`                            | `Placement` / `Align`         | `"bottom"` / `"center"` | Anchor side and alignment.                  |
-| `offset`, `margin`                              | `number`                      | `6` / `8`               | Trigger gap and viewport margin.            |
-| `minWidth`, `maxWidth`                          | `number`                      | `220` / `340`           | Width bounds in points.                     |
-| `anchor`                                        | `ViewRef \| null`             | —                       | Custom anchor node.                         |
-| `closeOnEscape`, `closeOnPressOutside`          | `boolean`                     | `true`                  | Dismissal flags.                            |
-| `onOpenChange`, `onOpen`, `onClose`, `onCancel` | callbacks                     | —                       | Lifecycle callbacks.                        |
-| `class`, `style`, `testID`                      | —                             | —                       | Styling and test hooks.                     |
+| Name                                                          | Type                          | Default                 | Description                                                                                  |
+| ------------------------------------------------------------- | ----------------------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
+| `trigger`                                                     | `JSX.Element`                 | required                | Element that opens and anchors the popover.                                                  |
+| `children`                                                    | `JSX.Element`                 | —                       | Panel body content.                                                                          |
+| `title`, `description`                                        | `string`                      | —                       | Optional header title and subtitle.                                                          |
+| `open`, `defaultOpen`                                         | `boolean \| null` / `boolean` | —                       | Controlled or initial open state.                                                            |
+| `placement`, `align`                                          | `Placement` / `Align`         | `"bottom"` / `"center"` | Anchor side and alignment.                                                                   |
+| `offset`, `margin`                                            | `number`                      | `6` / `8`               | Trigger gap and viewport margin.                                                             |
+| `minWidth`, `maxWidth`                                        | `number`                      | `220` / `340`           | Width bounds in points.                                                                      |
+| `anchor`                                                      | `ViewRef \| null`             | —                       | Custom anchor node.                                                                          |
+| `closeOnEscape`, `closeOnPressOutside`                        | `boolean`                     | `true`                  | Dismissal flags.                                                                             |
+| `onOpenChange`, `onOpen`, `onClose`, `onCancel`, `onPosition` | callbacks                     | —                       | Lifecycle and placement callbacks (`onPosition` reports `{ placement, bounds, available }`). |
+| `class`, `style`, `testID`                                    | —                             | —                       | Styling and test hooks.                                                                      |
 
 ## Examples
 

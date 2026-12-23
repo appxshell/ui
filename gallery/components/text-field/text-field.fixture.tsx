@@ -22,8 +22,8 @@ function Fixture() {
           accessibilityLabel="Name"
           placeholder="Your name"
           value={name()}
-          onValueChange={(v) => name.set(v)}
-          onSubmit={(v) => submitted.set(v)}
+          onChange={({ value: v }) => name.set(v)}
+          onSubmit={({ value: v }) => submitted.set(v)}
         />
         <TextField testID="plain" accessibilityLabel="Plain" />
         <TextField testID="disabled" accessibilityLabel="Disabled" disabled defaultValue="Off" />

@@ -19,17 +19,17 @@ Search terms: dropdown menu, context menu, right-click menu, submenu, action men
 
 ### `MenuProps` & `ContextMenuProps`
 
-| Name                                            | Type                            | Default                | Description                                                                                  |
-| ----------------------------------------------- | ------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
-| `trigger`                                       | `JSX.Element`                   | required               | Element opening the menu (press for `Menu`, secondary click / long press for `ContextMenu`). |
-| `children`                                      | `JSX.Element`                   | —                      | `MenuItem`, `MenuLabel`, `MenuSeparator`, `Submenu`.                                         |
-| `open`, `defaultOpen`                           | `boolean \| null` / `boolean`   | —                      | Controlled or initial open state (`defaultOpen` on `Menu`).                                  |
-| `presentation`                                  | `BaseMenuProps["presentation"]` | `"auto"`               | Popup on desktop or sheet on phone.                                                          |
-| `placement`, `align`                            | `Placement` / `Align`           | `"bottom"` / `"start"` | Anchor side and alignment (`Menu`).                                                          |
-| `offset`, `margin`                              | `number`                        | `4` / `8`              | Gap from trigger and viewport margin.                                                        |
-| `minWidth`                                      | `number`                        | `180`                  | Minimum popup width in points.                                                               |
-| `onOpenChange`, `onOpen`, `onClose`, `onCancel` | callbacks                       | —                      | Lifecycle callbacks.                                                                         |
-| `class`, `style`, `testID`                      | —                               | —                      | Popup styling and test hooks.                                                                |
+| Name                                                          | Type                            | Default                | Description                                                                                  |
+| ------------------------------------------------------------- | ------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
+| `trigger`                                                     | `JSX.Element`                   | required               | Element opening the menu (press for `Menu`, secondary click / long press for `ContextMenu`). |
+| `children`                                                    | `JSX.Element`                   | —                      | `MenuItem`, `MenuLabel`, `MenuSeparator`, `Submenu`.                                         |
+| `open`, `defaultOpen`                                         | `boolean \| null` / `boolean`   | —                      | Controlled or initial open state (`defaultOpen` on `Menu`).                                  |
+| `presentation`                                                | `BaseMenuProps["presentation"]` | `"auto"`               | Popup on desktop or sheet on phone.                                                          |
+| `placement`, `align`                                          | `Placement` / `Align`           | `"bottom"` / `"start"` | Anchor side and alignment (`Menu`).                                                          |
+| `offset`, `margin`                                            | `number`                        | `4` / `8`              | Gap from trigger and viewport margin.                                                        |
+| `minWidth`                                                    | `number`                        | `180`                  | Minimum popup width in points.                                                               |
+| `onOpenChange`, `onOpen`, `onClose`, `onCancel`, `onPosition` | callbacks                       | —                      | Lifecycle and placement callbacks (`onPosition` reports `{ placement, bounds, available }`). |
+| `class`, `style`, `testID`                                    | —                               | —                      | Popup styling and test hooks.                                                                |
 
 ### `MenuItemProps`
 

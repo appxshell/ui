@@ -2,7 +2,9 @@
 // and a `ui` section for what cssVars cannot hold. The spec is docs/design/tokens-and-themes.md, "Theme
 // file"; this file is its code form, and the token lists below are its tables.
 
-import type { GlassClarity, GlassClaritySpec } from "./material";
+import { type Layer, LAYERS, type Material, type MaterialPreset, MATERIALS, type MaterialSpec } from "./material";
+
+export { LAYERS, type Layer, type Material, type MaterialPreset, MATERIALS, type MaterialSpec };
 
 /** A theme's values for one section of cssVars. `syntax` holds the code colors. */
 export type CssVarSection = { [token: string]: string | number | SyntaxGroup | undefined; syntax?: SyntaxGroup };
@@ -11,17 +13,6 @@ export type SyntaxStyle = { color?: string; font_style?: "italic" | "normal"; fo
 export type SyntaxGroup = { [key: string]: SyntaxStyle };
 
 export type CssVars = { theme?: CssVarSection; light?: CssVarSection; dark?: CssVarSection };
-
-/** The five layers, bottom to top. The order is fixed and is not a token. */
-export const LAYERS = ["base", "content", "chrome", "modal", "float"] as const;
-export type Layer = (typeof LAYERS)[number];
-
-/**
- * What a layer is drawn with: `none` is solid, `system` the platform's own material, `glass` ui's one glass on every
- * platform (decision 0008). Which material, and how glass is drawn on a device, is ui's.
- */
-export const MATERIALS = ["none", "system", "glass"] as const;
-export type Material = (typeof MATERIALS)[number];
 
 /** System window backdrop material (Windows 11 Mica / Mica Alt / Acrylic, macOS NSVisualEffectMaterial). */
 export const WINDOW_BACKDROPS = ["none", "window", "sidebar", "popover", "hud"] as const;
@@ -223,8 +214,8 @@ export type ControlsSettings = {
     clear?: { light?: string; dark?: string };
     regular?: { light?: string; dark?: string };
   };
-  /** Optional per-theme overrides for the optical glass clarity parameter table (`GLASS_CLARITIES`). */
-  glassClarities?: Partial<Record<GlassClarity, Partial<GlassClaritySpec>>>;
+  /** Optional per-theme overrides for the named material registry (`MATERIAL_REGISTRY`). */
+  materials?: Partial<Record<MaterialPreset, Partial<MaterialSpec>>>;
   switch?: SwitchControls;
   slider?: SliderControls;
   choice?: ChoiceControls;

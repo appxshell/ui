@@ -75,8 +75,11 @@ const ROOT_FILES = new Set([
 const IGNORED = new Set([".git", ".githooks", ".github", "node_modules", ".nsh", ".DS_Store"]);
 
 // Whole words only: a token such as `primary-ink` or `terminal-bg` is a role, not a theme's name.
+// `material` as a prop name (`material?: MaterialProp`, `props.material`) is the optical material API, so only
+// Material theme references (`"material"`, `MATERIAL`, `material3`/`material-3`, or `themes/material`) are blocked.
 const NAME_WORDS =
-  /(?<![\w-])(ink|shell-?ui|apple|winui|material|terminal|ios|android|macos|windows|linux|web)(?![\w-])|platform\.(os|idiom)|currentTheme/i;
+  /(?<![\w-])(ink|shell-?ui|apple|winui|material-?3|terminal|ios|android|macos|windows|linux|web)(?![\w-])|["']material["']|platform\.(os|idiom)|currentTheme/i;
+const MATERIAL_THEME_CONST = /(?<![\w-])MATERIAL(?![\w-])/;
 
 function walk(dir: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
@@ -202,7 +205,7 @@ export function checkUnaware(root: string): GateFinding[] {
     const src = stripComments(read(file));
     src.split("\n").forEach((line, i) => {
       if (/^\s*import\b/.test(line) && !/themes?\//.test(line)) return;
-      const m = NAME_WORDS.exec(line) ?? /from\s+["'][^"']*theme[s]?\//.exec(line);
+      const m = NAME_WORDS.exec(line) ?? MATERIAL_THEME_CONST.exec(line) ?? /from\s+["'][^"']*theme[s]?\//.exec(line);
       if (m) {
         out.push({
           check: "unaware",
@@ -254,7 +257,7 @@ export function checkBehavior(root: string): GateFinding[] {
       .forEach((line, i) => {
         const m =
           /\b(onKey\w*|keymap|onFocus|onBlur|onPressDown|onPressUp|PanResponder)\b|\.focus\(/.exec(line) ??
-          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*props\.onValueChange\?\.\()/.exec(line);
+          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*props\.onChange\?\.\()/.exec(line);
         if (m)
           out.push({
             check: "behavior",

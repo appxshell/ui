@@ -80,3 +80,29 @@ test("9. dark appearance changes the fill", async () => {
   const dark = await fixture("shellui", "macos", "dark");
   expect(dark.viewStyle("id:secondary")?.backgroundColor).not.toBe(light.viewStyle("id:secondary")?.backgroundColor);
 });
+
+test("10. touch capsule buttons take wider horizontal padding than ghost buttons and desktop buttons", async () => {
+  const desktop = await fixture("apple", "macos");
+  const phone = await fixture("apple", "ios");
+
+  const desktopPrimaryW = desktop.layout("id:primary")?.width ?? 0;
+  const phonePrimaryW = phone.layout("id:primary")?.width ?? 0;
+  const phoneGhostW = phone.layout("id:ghost-save")?.width ?? 0;
+  const phoneIconW = phone.layout("id:with-icon")?.width ?? 0;
+
+  // Apple touch primary uses 20+20=40px horizontal padding vs ghost 14+14=28px (exact +12px delta).
+  expect(phonePrimaryW).toBeGreaterThan(desktopPrimaryW + 10);
+  expect(phonePrimaryW - phoneGhostW).toBeGreaterThanOrEqual(10);
+  // Leading icon button uses optical pl(16) + pr(20) + icon(20) + gap(8) = +24px over pure-label primary.
+  expect(phoneIconW - phonePrimaryW).toBeGreaterThanOrEqual(20);
+});
+
+test("11. material prop adds translucent material orthogonally without breaking presses or roles", async () => {
+  const app = await fixture("shellui", "macos", "light");
+  expect(app.accessibility("id:glass-secondary")?.role).toBe("button");
+  expect(app.accessibility("id:glass-secondary")?.name).toBe("Glass");
+  expect(app.accessibility("id:glass-clear")?.name).toBe("Clear");
+  expect(app.accessibility("id:glass-primary")?.name).toBe("Glass Save");
+  await app.press("id:glass-secondary");
+  await app.waitFor("text:count 10000");
+});

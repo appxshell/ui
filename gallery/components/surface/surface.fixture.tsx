@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Surface } from "xshell-ui";
+import { applyTheme, ProgressiveBlur, Surface } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 
@@ -27,15 +27,42 @@ function Fixture() {
               <Text>Nested surface</Text>
             </Surface>
           </Surface>
-          <Surface testID="modal" layer="modal" class="p-(--space-container)" solid>
+          <Surface testID="modal" layer="modal" class="p-(--space-container)" material={false}>
             <Text>Modal panel</Text>
           </Surface>
-          <Surface testID="modal-flat" layer="modal" class="p-(--space-container)" solid elevation={false}>
+          <Surface testID="modal-flat" layer="modal" class="p-(--space-container)" material={false} elevation={false}>
             <Text>Flat modal panel</Text>
           </Surface>
           <Surface testID="float" layer="float" class="p-(--space-control-x)">
             <Text>Float panel</Text>
           </Surface>
+          <Surface
+            testID="acrylic-css"
+            layer="float"
+            material={{ kind: "acrylic", backend: "css", intensity: "thin" }}
+            class="p-(--space-control-x)"
+          >
+            <Text>Acrylic CSS</Text>
+          </Surface>
+          <Surface
+            testID="smoked-solid"
+            layer="float"
+            material={{ kind: "smoked", backend: "solid" }}
+            class="p-(--space-control-x)"
+          >
+            <Text>Smoked Solid</Text>
+          </Surface>
+          <Surface
+            testID="optics-custom"
+            layer="float"
+            material={{ kind: "glass-clear", backend: "shader", blur: 2, refract: 10 }}
+            class="p-(--space-control-x)"
+          >
+            <Text>Custom Lens</Text>
+          </Surface>
+          <ProgressiveBlur testID="progressive-blur" edge="bottom" radius={20} class="p-(--space-control-x)">
+            <Text>Progressive edge</Text>
+          </ProgressiveBlur>
         </View>
       </Surface>
     </If>

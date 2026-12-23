@@ -13,7 +13,12 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View class="bg-background flex-1 gap-3 p-4">
-        <Checkbox testID="main" label="Remember node" checked={checked()} onCheckedChange={(v) => checked.set(v)} />
+        <Checkbox
+          testID="main"
+          label="Remember node"
+          checked={checked()}
+          onChange={({ checked: v }) => checked.set(v)}
+        />
         <Checkbox testID="mixed" label="Select all" indeterminate />
         <Checkbox testID="disabled" label="Disabled" disabled />
         <Text testID="state">{checked() ? "checked yes" : "checked no"}</Text>

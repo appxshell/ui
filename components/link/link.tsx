@@ -1,7 +1,7 @@
 // Link: nsh/base Link with `default` and `muted` variants,
 // animated hover underline, and optional external indicator icon.
 
-import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Link as BaseLink } from "nsh/base";
 
 import { cornerCurve, cx, focusRingStyle, fontWeightFor, iconSize, look, springMotion, surfaceMotion } from "../core";
@@ -32,6 +32,7 @@ export function Link(props: LinkProps) {
   const variant = () => props.variant ?? "default";
   const options = () => ({ variant: variant(), disabled: Boolean(props.disabled) });
   const part = (name: LinkPart) => look(linkLook, name, options());
+  const icon = computed(() => props.icon);
   const iconTone = () => (props.disabled || variant() === "muted" ? "muted" : "accent");
 
   return (
@@ -56,10 +57,10 @@ export function Link(props: LinkProps) {
           <View class={part("hoverline")} style={springMotion("snappy", "transform, opacity")} />
         </If>
       </View>
-      <If when={props.icon || props.external}>
+      <If when={icon() || props.external}>
         <View class={part("icon")} style={springMotion("snappy", "transform")}>
-          <If when={props.icon} else={<Icon name="external-link" size={iconSize("sm")} tone={iconTone()} />}>
-            {props.icon}
+          <If when={icon()} else={<Icon name="external-link" size={iconSize("sm")} tone={iconTone()} />}>
+            {(el) => el()}
           </If>
         </View>
       </If>

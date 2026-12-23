@@ -28,7 +28,10 @@
           "control-sm": "32px",
           "control-md": "40px",
           "control-lg": "48px",
-          "space-control-gap": "12px",
+          "space-control-x": "12px",
+          "space-button-x": "16px",
+          "space-button-icon-x": "12px",
+          "space-control-gap": "8px",
           "space-container": "16px",
           "space-item-x": "12px",
           "hit-min": "44px"
@@ -37,7 +40,7 @@
     },
     "window": { "backdrop": "window" },
     "layers": {
-      "base": { "material": "system" },
+      "base": { "material": "none" },
       "chrome": {
         "material": "none",
         "shadow": {
@@ -57,7 +60,7 @@
         }
       },
       "float": {
-        "material": "none",
+        "material": "acrylic",
         "border": {
           "light": "oklch(0 0 0 / 0.059)",
           "dark": "oklch(0 0 0 / 0.22)"
@@ -281,7 +284,9 @@
       "control-sm": "24px",
       "control-md": "32px",
       "control-lg": "40px",
-      "space-control-x": "6px",
+      "space-control-x": "10px",
+      "space-button-x": "12px",
+      "space-button-icon-x": "10px",
       "space-control-gap": "8px",
       "space-item-inset": "4px",
       "space-item-x": "11px",

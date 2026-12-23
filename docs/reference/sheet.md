@@ -19,20 +19,20 @@ Search terms: drawer, bottom sheet, side panel, inspector, modal drawer.
 
 ### `SheetProps`
 
-| Name                                                   | Type                                     | Default             | Description                                                                      |
-| ------------------------------------------------------ | ---------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
-| `open`, `defaultOpen`                                  | `boolean \| null` / `boolean`            | —                   | Controlled or uncontrolled initial open state.                                   |
-| `onOpenChange`                                         | `(open: boolean) => void`                | —                   | Runs when opened or dismissed.                                                   |
-| `side`                                                 | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"`          | Edge the drawer docks to.                                                        |
-| `title`, `description`                                 | `string`                                 | —                   | Optional header heading and subtitle.                                            |
-| `children`, `footer`                                   | `JSX.Element`                            | —                   | Scrollable body content and sticky footer slot.                                  |
-| `grabber`                                              | `boolean`                                | `side === "bottom"` | Shows top drag handle on bottom sheets.                                          |
-| `showClose`                                            | `boolean`                                | `true`              | Shows accessible close button (works in both controlled and uncontrolled modes). |
-| `detents`, `detent`, `defaultDetent`, `onDetentChange` | `BaseSheetProps`                         | —                   | Snap heights for bottom sheets.                                                  |
-| `closeOnEscape`, `closeOnBackdropPress`                | `boolean`                                | `true`              | Dismissal rules.                                                                 |
-| `closeOnSwipe`                                         | `boolean`                                | `side === "bottom"` | Swipe-to-dismiss toggle.                                                         |
-| `width`                                                | `number`                                 | `360`               | Panel width in points for `left`/`right` side sheets.                            |
-| `accessibilityLabel`, `class`, `style`, `testID`       | —                                        | —                   | Accessibility and styling props.                                                 |
+| Name                                                   | Type                                                           | Default             | Description                                                                      |
+| ------------------------------------------------------ | -------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
+| `open`, `defaultOpen`                                  | `boolean \| null` / `boolean`                                  | —                   | Controlled or uncontrolled initial open state.                                   |
+| `onOpenChange`                                         | `(event: { open: boolean; reason: OpenChangeReason }) => void` | —                   | Runs when opened or dismissed.                                                   |
+| `side`                                                 | `"bottom" \| "top" \| "left" \| "right"`                       | `"bottom"`          | Edge the drawer docks to.                                                        |
+| `title`, `description`                                 | `string`                                                       | —                   | Optional header heading and subtitle.                                            |
+| `children`, `footer`                                   | `JSX.Element`                                                  | —                   | Scrollable body content and sticky footer slot.                                  |
+| `grabber`                                              | `boolean`                                                      | `side === "bottom"` | Shows top drag handle on bottom sheets.                                          |
+| `closeButton`                                          | `boolean`                                                      | `true`              | Shows accessible close button (works in both controlled and uncontrolled modes). |
+| `detents`, `detent`, `defaultDetent`, `onDetentChange` | `BaseSheetProps`                                               | —                   | Snap heights for bottom sheets.                                                  |
+| `closeOnEscape`, `closeOnBackdropPress`                | `boolean`                                                      | `true`              | Dismissal rules.                                                                 |
+| `closeOnSwipe`                                         | `boolean`                                                      | `side === "bottom"` | Swipe-to-dismiss toggle.                                                         |
+| `width`                                                | `number`                                                       | `360`               | Panel width in points for `left`/`right` side sheets.                            |
+| `accessibilityLabel`, `class`, `style`, `testID`       | —                                                              | —                   | Accessibility and styling props.                                                 |
 
 ## Examples
 
@@ -42,7 +42,7 @@ import { Button, Sheet, Text } from "xshell-ui";
 <Sheet
   side="right"
   open={open()}
-  onOpenChange={(v) => open.set(v)}
+  onOpenChange={({ open: next }) => open.set(next)}
   title="Session inspector"
   footer={<Button variant="primary" label="Done" onPress={() => open.set(false)} />}
 >

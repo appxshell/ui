@@ -29,6 +29,9 @@
           "control-md": "44px",
           "control-lg": "56px",
           "button-radius": "999px",
+          "space-control-x": "14px",
+          "space-button-x": "20px",
+          "space-button-icon-x": "16px",
           "space-container": "16px",
           "space-item-inset": "0px",
           "space-item-x": "16px",
@@ -38,9 +41,9 @@
     },
     "window": { "backdrop": "sidebar" },
     "layers": {
-      "chrome": { "material": "system" },
+      "chrome": { "material": "mist" },
       "modal": {
-        "material": "system",
+        "material": "frosted",
         "border": "transparent",
         "shadow": {
           "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)",
@@ -48,7 +51,7 @@
         }
       },
       "float": {
-        "material": "system",
+        "material": "glass",
         "border": "transparent",
         "shadow": {
           "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
@@ -238,6 +241,9 @@
       "button-radius": "6px",
       "radius-container": "12px",
       "radius-modal": "16px",
+      "space-control-x": "10px",
+      "space-button-x": "12px",
+      "space-button-icon-x": "10px",
       "stroke-hairline": "0.5px",
       "focus-ring-width": 3,
       "press-scale": 0.98,

@@ -9,6 +9,7 @@ import {
   signal,
   type StyleProp,
   Text,
+  untracked,
   View,
   type ViewRef,
   type ViewStyle,
@@ -36,7 +37,8 @@ import { checkboxLook, type CheckboxOrientation, type CheckboxPart, type Checkbo
 export type CheckboxProps = {
   checked?: boolean;
   indeterminate?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
+  /** Runs when the user toggles the checkbox. */
+  onChange?: (event: { checked: boolean }) => void;
   label?: string;
   /** Optional secondary copy (especially helpful with `variant="card"`). */
   description?: string;
@@ -59,10 +61,17 @@ export function Checkbox(props: CheckboxProps) {
   const visible = () => Boolean(props.indeterminate || props.checked);
   const options = () => ({ variant: variant(), lit: visible() });
   const part = (name: CheckboxPart) => look(checkboxLook, name, options());
-  const progress = createAnimatedValue(visible() ? 1 : 0);
+  const initialVisible = untracked(visible);
+  const progress = createAnimatedValue(initialVisible ? 1 : 0);
   const drawProgress = createStrokeDraw(visible);
   const markScale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.82, 1] });
-  let lastVisible = visible();
+  const dashStart = drawProgress.interpolate({ inputRange: [0, 1], outputRange: [12, 5] });
+  const dashEnd = drawProgress.interpolate({ inputRange: [0, 1], outputRange: [12, 19] });
+  const checkMidX = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [4.5, 9.5, 9.5] });
+  const checkMidY = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [12.2, 17.2, 17.2] });
+  const checkTipX = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [4.5, 9.5, 19.5] });
+  const checkTipY = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [12.2, 17.2, 6.8] });
+  let lastVisible = initialVisible;
   effect(() => {
     const next = visible();
     if (next !== lastVisible) {
@@ -80,7 +89,7 @@ export function Checkbox(props: CheckboxProps) {
       indeterminate={props.indeterminate}
       onChange={(event) => {
         haptic("selection");
-        props.onCheckedChange?.(event.checked);
+        props.onChange?.({ checked: event.checked });
       }}
       disabled={disabled()}
       accessibilityLabel={props.accessibilityLabel}
@@ -116,8 +125,6 @@ export function Checkbox(props: CheckboxProps) {
                 height: metrics().mark.size,
               }}
               draw={(ctx, { width }) => {
-                const p = drawProgress();
-                if (p <= 0) return;
                 ctx.scale(width / 24, width / 24);
                 ctx.strokeStyle = toneColorFor("inverse");
                 ctx.lineWidth = metrics().mark.strokeWidth;
@@ -125,25 +132,13 @@ export function Checkbox(props: CheckboxProps) {
                 ctx.lineJoin = "round";
                 ctx.beginPath();
                 if (props.indeterminate) {
-                  const half = 7 * p;
-                  ctx.moveTo(12 - half, 12);
-                  ctx.lineTo(12 + half, 12);
+                  ctx.moveTo(dashStart, 12);
+                  ctx.lineTo(dashEnd, 12);
                 } else {
-                  // Pen-drawn checkmark: short left leg (0 -> 0.36), then crisp upward right leg (0.36 -> 1).
-                  const split = 0.36;
-                  const t1 = Math.min(1, p / split);
-                  const x0 = 4.5;
-                  const y0 = 12.2;
-                  const xm = 9.5;
-                  const ym = 17.2;
-                  const x1 = 19.5;
-                  const y1 = 6.8;
-                  ctx.moveTo(x0, y0);
-                  ctx.lineTo(x0 + (xm - x0) * t1, y0 + (ym - y0) * t1);
-                  if (p > split) {
-                    const t2 = Math.min(1, (p - split) / (1 - split));
-                    ctx.lineTo(xm + (x1 - xm) * t2, ym + (y1 - ym) * t2);
-                  }
+                  // Pen-drawn checkmark on UI thread: short left leg (0 -> 0.36), then upward right leg (0.36 -> 1).
+                  ctx.moveTo(4.5, 12.2);
+                  ctx.lineTo(checkMidX, checkMidY);
+                  ctx.lineTo(checkTipX, checkTipY);
                 }
                 ctx.stroke();
               }}
@@ -186,7 +181,7 @@ export type CheckboxGroupProps<T extends string = string> = {
   /** Initial selected values when uncontrolled. */
   defaultValue?: readonly T[];
   /** Runs when any item or the select-all parent changes. */
-  onValueChange?: (value: T[]) => void;
+  onChange?: (event: { value: T[] }) => void;
   /** Option items rendered in the group. */
   items: readonly CheckboxGroupItem<T>[];
   /** When set, renders a parent "select all" checkbox synced with all enabled items. */
@@ -205,7 +200,7 @@ export type CheckboxGroupProps<T extends string = string> = {
 
 export function CheckboxGroup<T extends string = string>(props: CheckboxGroupProps<T>) {
   const field = FieldContext();
-  const internal = signal<T[]>([...(props.defaultValue ?? [])]);
+  const internal = signal<T[]>(untracked(() => [...(props.defaultValue ?? [])]));
   const selected = (): readonly T[] => props.value ?? internal();
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
@@ -220,7 +215,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
 
   const commit = (next: T[]) => {
     if (props.value === undefined) internal.set(next);
-    props.onValueChange?.(next);
+    props.onChange?.({ value: next });
   };
 
   const toggleItem = (itemValue: T, checked: boolean) => {
@@ -262,7 +257,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
           checked={allChecked()}
           indeterminate={someChecked()}
           disabled={disabled()}
-          onCheckedChange={toggleAll}
+          onChange={({ checked }) => toggleAll(checked)}
           testID={props.testID === undefined ? undefined : props.testID + "-all"}
         />
       </If>
@@ -275,7 +270,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
               checked={selected().includes(item().value)}
               variant={variant()}
               disabled={disabled() || item().disabled}
-              onCheckedChange={(checked) => toggleItem(item().value, checked)}
+              onChange={({ checked }) => toggleItem(item().value, checked)}
               testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
             />
           )}

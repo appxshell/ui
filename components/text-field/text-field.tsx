@@ -1,7 +1,18 @@
 // TextField: nsh/base Input inside a well container with FieldContext inheritance, damped reject shake,
 // optional clear button, auto-growing multiline support, and leading/trailing slots.
 
-import { type InputRef, type JSX, signal, type StyleProp, untracked, View, type ViewRef, type ViewStyle } from "nsh";
+import {
+  computed,
+  fontScale,
+  type InputRef,
+  type JSX,
+  signal,
+  type StyleProp,
+  untracked,
+  View,
+  type ViewRef,
+  type ViewStyle,
+} from "nsh";
 import { Button as BaseButton, Input, type InputProps } from "nsh/base";
 
 import {
@@ -14,6 +25,7 @@ import {
   fieldFocusWithinStyle,
   fieldInputColors,
   fieldRestRingStyle,
+  hitSlopFor,
   iconSize,
   inputHostProps,
   look,
@@ -24,14 +36,14 @@ import { Icon } from "../icon";
 import { textFieldLook, type TextFieldPart, type TextFieldVariant } from "./look";
 
 export type TextFieldProps = {
-  /** The text, controlled by the app; update it in `onValueChange`. */
+  /** The text, controlled by the app; update it in `onChange`. */
   value?: string;
   /** The first text of an uncontrolled field. */
   defaultValue?: string;
   /** The text changed. */
-  onValueChange?: (value: string) => void;
+  onChange?: (event: { value: string }) => void;
   /** Return was pressed, outside IME composition. */
-  onSubmit?: (value: string) => void;
+  onSubmit?: (event: { value: string }) => void;
   placeholder?: string;
   /** Visual look: `default` (theme edge), `soft` (muted fill, borderless), or `ghost` (transparent inline). */
   variant?: TextFieldVariant;
@@ -54,6 +66,24 @@ export type TextFieldProps = {
   leading?: JSX.Element;
   /** Content after the input, such as a unit or a clear button. */
   trailing?: JSX.Element;
+  /** Receives the underlying `InputRef` for focus chaining (`nextRef?.focus()`) or imperative actions. */
+  inputRef?: (el: InputRef) => void;
+  /** Maximum character count (Unicode code points). */
+  maxLength?: number;
+  /** Return key behavior: `"submit"`, `"blurAndSubmit"`, or `"newline"`. */
+  submitBehavior?: InputProps["submitBehavior"];
+  /** Focus the input automatically when it mounts. */
+  autoFocus?: boolean;
+  /** Select all text when focus arrives. */
+  selectTextOnFocus?: boolean;
+  /** Controls whether pasted text is inserted natively (`"insert"`) or only reported via `onPaste` (`"report"`). */
+  pasteBehavior?: InputProps["pasteBehavior"];
+  /** Maximum pasted file size in bytes read into `onPaste` `files`; larger files appear in `tooLarge`. */
+  pasteMaxSize?: number;
+  /** Fires on paste (text, images as `File`, or local file `file:` URIs). */
+  onPaste?: InputProps["onPaste"];
+  /** Fires when IME composition starts, updates, or ends. */
+  onCompositionChange?: InputProps["onCompositionChange"];
   keyboardType?: InputProps["keyboardType"];
   returnKeyType?: InputProps["returnKeyType"];
   autoCapitalize?: InputProps["autoCapitalize"];
@@ -77,7 +107,7 @@ export function TextField(props: TextFieldProps) {
   const innerValue = signal(untracked(() => props.defaultValue ?? ""));
   const isControlled = () => props.value !== undefined;
   const textValue = () => (isControlled() ? (props.value ?? "") : innerValue());
-  let inputRef: InputRef | null = null;
+  const inputRef = signal<InputRef | undefined>(undefined);
   const shakeStyle = createRejectShake(() => props.reject);
 
   const options = () => ({
@@ -91,16 +121,17 @@ export function TextField(props: TextFieldProps) {
   const grownHeight = () => {
     if (!props.multiline || !props.grow || contentHeight() <= 0) return undefined;
     const maxLines = typeof props.grow === "number" ? props.grow : 5;
-    const lineH = textFieldMetrics().fontSize + 12;
+    const lineH = textFieldMetrics().fontSize * fontScale() + 12;
     return Math.min(contentHeight() + 12, maxLines * lineH);
   };
 
-  const fieldState = () =>
+  const fieldState = computed(() =>
     variant() === "soft"
       ? controlStateStyles("text-field-soft", { invalid: invalid(), readOnly: props.readOnly })
       : variant() === "default"
         ? controlStateStyles("text-field", { invalid: invalid(), readOnly: props.readOnly })
-        : {};
+        : {},
+  );
 
   return (
     <View
@@ -120,21 +151,22 @@ export function TextField(props: TextFieldProps) {
         props.style ?? null,
       ]}
     >
-      <If when={props.leading}>
-        <View class={part("leading")}>{props.leading}</View>
-      </If>
+      <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
       <Input
         ref={(el) => {
-          inputRef = el;
+          inputRef.set(el);
+          props.inputRef?.(el);
         }}
         {...inputHostProps()}
         value={isControlled() ? props.value : props.clearable ? innerValue() : undefined}
         defaultValue={props.defaultValue}
         onChange={(event) => {
           if (!isControlled()) innerValue.set(event.value);
-          props.onValueChange?.(event.value);
+          props.onChange?.({ value: event.value });
         }}
-        onSubmit={(event) => props.onSubmit?.(event.text)}
+        onSubmit={(event) => props.onSubmit?.({ value: event.text })}
+        onPaste={props.onPaste}
+        onCompositionChange={props.onCompositionChange}
         onContentSizeChange={(event) => {
           if (props.grow && props.multiline) contentHeight.set(event.size.height);
         }}
@@ -143,6 +175,12 @@ export function TextField(props: TextFieldProps) {
         masked={props.masked}
         readonly={props.readOnly}
         disabled={disabled()}
+        maxLength={props.maxLength}
+        submitBehavior={props.submitBehavior}
+        autoFocus={props.autoFocus}
+        selectTextOnFocus={props.selectTextOnFocus}
+        pasteBehavior={props.pasteBehavior}
+        pasteMaxSize={props.pasteMaxSize}
         keyboardType={props.keyboardType}
         returnKeyType={props.returnKeyType}
         autoCapitalize={props.autoCapitalize}
@@ -158,10 +196,11 @@ export function TextField(props: TextFieldProps) {
       <If when={showClear()}>
         <BaseButton
           accessibilityLabel="Clear"
+          hitSlop={hitSlopFor()}
           {...bindPress(() => {
-            inputRef?.commitComposition();
             if (!isControlled()) innerValue.set("");
-            props.onValueChange?.("");
+            props.onChange?.({ value: "" });
+            inputRef()?.commitComposition();
           })}
           class={part("trailing")}
           style={{ opacity: 0.75 }}
@@ -169,9 +208,7 @@ export function TextField(props: TextFieldProps) {
           <Icon name="x" size={iconSize("sm")} tone="muted" />
         </BaseButton>
       </If>
-      <If when={props.trailing}>
-        <View class={part("trailing")}>{props.trailing}</View>
-      </If>
+      <If when={props.trailing}>{(el) => <View class={part("trailing")}>{el()}</View>}</If>
     </View>
   );
 }

@@ -22,19 +22,19 @@ Search terms: modal, alert dialog, confirmation, popup dialog.
 
 ### `DialogProps`
 
-| Name                       | Type                        | Default                  | Description                                                                            |
-| -------------------------- | --------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
-| `open`                     | `boolean`                   | required                 | Controlled open state.                                                                 |
-| `onOpenChange`             | `(open: boolean) => void`   | —                        | Called on Escape, scrim press, or close button press.                                  |
-| `title`                    | `string`                    | required                 | Visible heading and accessible dialog name.                                            |
-| `description`              | `string`                    | —                        | Supporting explanation below the title.                                                |
-| `children`                 | `JSX.Element`               | —                        | Modal body content.                                                                    |
-| `footer`                   | `JSX.Element`               | —                        | Action buttons rendered in the trailing footer row.                                    |
-| `role`                     | `"dialog" \| "alertdialog"` | `"dialog"`               | `alertdialog` hides the close button and disables backdrop-press dismissal by default. |
-| `showClose`                | `boolean`                   | `role !== "alertdialog"` | Shows top-right close `IconButton`.                                                    |
-| `closeOnEscape`            | `boolean`                   | `true`                   | Allows Escape dismissal.                                                               |
-| `closeOnBackdropPress`     | `boolean`                   | `role !== "alertdialog"` | Allows dismissing by pressing the scrim.                                               |
-| `class`, `style`, `testID` | —                           | —                        | Styling and test hooks (`<testID>-panel`, `<testID>-close`).                           |
+| Name                       | Type                                                             | Default                  | Description                                                                            |
+| -------------------------- | ---------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| `open`                     | `boolean`                                                        | required                 | Controlled open state.                                                                 |
+| `onOpenChange`             | `(event: { open: boolean; reason: DialogChangeReason }) => void` | —                        | Called on Escape, scrim press, or close button press.                                  |
+| `title`                    | `string`                                                         | required                 | Visible heading and accessible dialog name.                                            |
+| `description`              | `string`                                                         | —                        | Supporting explanation below the title.                                                |
+| `children`                 | `JSX.Element`                                                    | —                        | Modal body content.                                                                    |
+| `footer`                   | `JSX.Element`                                                    | —                        | Action buttons rendered in the trailing footer row.                                    |
+| `role`                     | `"dialog" \| "alertdialog"`                                      | `"dialog"`               | `alertdialog` hides the close button and disables backdrop-press dismissal by default. |
+| `closeButton`              | `boolean`                                                        | `role !== "alertdialog"` | Shows top-right close `IconButton`.                                                    |
+| `closeOnEscape`            | `boolean`                                                        | `true`                   | Allows Escape dismissal.                                                               |
+| `closeOnBackdropPress`     | `boolean`                                                        | `role !== "alertdialog"` | Allows dismissing by pressing the scrim.                                               |
+| `class`, `style`, `testID` | —                                                                | —                        | Styling and test hooks (`<testID>-panel`, `<testID>-close`).                           |
 
 ## Examples
 
@@ -44,7 +44,7 @@ import { Button, Dialog } from "xshell-ui";
 <Dialog
   role="alertdialog"
   open={open()}
-  onOpenChange={(v) => open.set(v)}
+  onOpenChange={({ open: next }) => open.set(next)}
   title="Revoke credentials?"
   description="Active sessions on this device will close immediately."
   footer={

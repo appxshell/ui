@@ -40,7 +40,7 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
         );
       }
       return vertical
-        ? "self-start flex-col items-stretch gap-1 border-l-(length:--stroke-hairline) border-line pl-1"
+        ? "self-start flex-col items-stretch gap-1 border-s-(length:--stroke-hairline) border-line ps-1"
         : cx(o.fill ? "w-full" : "", "border-line flex-row items-center gap-1 border-b-(length:--stroke-hairline)");
     case "indicator":
       if (kind === "pill") {
@@ -54,14 +54,14 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
         return cx(vertical ? "inset-x-0" : "inset-y-0", "bg-selection rounded-full");
       }
       return vertical
-        ? "left-0 w-(--stroke-control) bg-primary-ink rounded-full"
+        ? "start-0 w-(--stroke-control) bg-primary-ink rounded-full"
         : "bottom-0 h-(--stroke-control) bg-primary-ink rounded-full";
     case "tab":
       return cx(
         "group flex-row items-center gap-(--space-control-gap) px-(--space-control-x)",
         vertical ? "justify-start" : "justify-center",
         !vertical && o.fill && "flex-1",
-        kind === "pill" ? "h-(--control-sm)" : "h-(--control-md)",
+        kind === "pill" ? "min-h-(--control-sm) py-0.5" : "min-h-(--control-md) py-1",
         kind === "pill" && cx("rounded-(--radius-control)", cornerClass(c)),
         kind === "fill" && "rounded-full px-(--space-container)",
         kind === "line" && cx("hover:bg-accent/50 rounded-(--radius-control)", cornerClass(c)),
@@ -70,7 +70,7 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
       );
     case "label":
       return cx(
-        "text-muted-foreground text-(length:--text-label) leading-(--text-label--line-height)",
+        "text-muted-foreground text-(length:--text-label) leading-(--text-label--line-height) select-none",
         kind === "fill" || kind === "line" ? "group-selected:text-primary-ink" : "group-selected:text-foreground",
       );
   }

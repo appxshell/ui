@@ -2,7 +2,7 @@
 // wraps nsh/base command menus with platform-calibrated popup/sheet chrome, keyboard navigation,
 // check/radio/destructive items, shortcuts, and theme-aware selection marks.
 
-import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
   type ContextMenuProps as BaseContextMenuProps,
@@ -18,6 +18,7 @@ import {
 import {
   cx,
   fontWeightFor,
+  grabberMetrics,
   haptic,
   iconSize,
   InsideTranslucent,
@@ -45,6 +46,8 @@ export type MenuProps = {
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
+  /** Runs when NSH places or flips the popup, reporting final `placement`, `bounds`, and `available` room. */
+  onPosition?: BaseMenuProps["onPosition"];
   minWidth?: number;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -52,7 +55,8 @@ export type MenuProps = {
 };
 
 export function Menu(props: MenuProps) {
-  const chrome = () => popupChromeProps("menu");
+  const insideTranslucent = InsideTranslucent();
+  const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
   const part = (name: MenuPart) => look(menuLook, name, { translucent: chrome().translucent });
 
   return (
@@ -69,6 +73,7 @@ export function Menu(props: MenuProps) {
       onOpen={props.onOpen}
       onClose={props.onClose}
       onCancel={props.onCancel}
+      onPosition={props.onPosition}
       trigger={props.trigger}
       testID={props.testID}
       popupClass={cx(part("popup"), props.class)}
@@ -81,9 +86,9 @@ export function Menu(props: MenuProps) {
       backdropStyle={chrome().scrimStyle}
       grabber
       grabberClass={part("grabber")}
-      grabberContent={<View class={part("grabberBar")} style={{ width: 36, height: 4 }} />}
+      grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      <InsideTranslucent.Provider value={chrome().translucent}>{props.children}</InsideTranslucent.Provider>
+      <InsideTranslucent.Provider value={() => chrome().translucent}>{props.children}</InsideTranslucent.Provider>
     </BaseMenu>
   );
 }
@@ -103,6 +108,8 @@ export type ContextMenuProps = {
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
+  /** Runs when NSH places or flips the popup, reporting final `placement`, `bounds`, and `available` room. */
+  onPosition?: BaseContextMenuProps["onPosition"];
   minWidth?: number;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -110,7 +117,8 @@ export type ContextMenuProps = {
 };
 
 export function ContextMenu(props: ContextMenuProps) {
-  const chrome = () => popupChromeProps("menu");
+  const insideTranslucent = InsideTranslucent();
+  const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
   const part = (name: MenuPart) => look(menuLook, name, { translucent: chrome().translucent });
 
   return (
@@ -125,6 +133,7 @@ export function ContextMenu(props: ContextMenuProps) {
       onOpen={props.onOpen}
       onClose={props.onClose}
       onCancel={props.onCancel}
+      onPosition={props.onPosition}
       trigger={props.trigger}
       testID={props.testID}
       popupClass={cx(part("popup"), props.class)}
@@ -137,9 +146,9 @@ export function ContextMenu(props: ContextMenuProps) {
       backdropStyle={chrome().scrimStyle}
       grabber
       grabberClass={part("grabber")}
-      grabberContent={<View class={part("grabberBar")} style={{ width: 36, height: 4 }} />}
+      grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      <InsideTranslucent.Provider value={chrome().translucent}>{props.children}</InsideTranslucent.Provider>
+      <InsideTranslucent.Provider value={() => chrome().translucent}>{props.children}</InsideTranslucent.Provider>
     </BaseContextMenu>
   );
 }
@@ -189,16 +198,12 @@ export function MenuItem(props: MenuItemProps) {
       <If when={usePill() && props.checked}>
         <View class={part("itemPill")} />
       </If>
-      <If when={props.icon}>
-        <View class={part("itemIcon")}>{props.icon}</View>
-      </If>
-      <Text class={part("itemLabel")} style={{ userSelect: "none", numberOfLines: 1 }}>
+      <If when={props.icon}>{(el) => <View class={part("itemIcon")}>{el()}</View>}</If>
+      <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
         {props.label}
       </Text>
       <If when={props.shortcut}>
-        <Text class={part("itemShortcut")} style={{ userSelect: "none" }}>
-          {props.shortcut}
-        </Text>
+        <Text class={part("itemShortcut")}>{props.shortcut}</Text>
       </If>
       <If when={!usePill() && props.checked}>
         <View class={part("itemCheck")}>
@@ -273,10 +278,8 @@ export function Submenu(props: SubmenuProps) {
           class={cx(part("item"), props.class)}
           style={[{ minHeight: selectPopupMetrics().rowMinHeight }, props.style ?? null]}
         >
-          <If when={props.icon}>
-            <View class={part("itemIcon")}>{props.icon}</View>
-          </If>
-          <Text class={part("itemLabel")} style={{ userSelect: "none", numberOfLines: 1 }}>
+          <If when={props.icon}>{(el) => <View class={part("itemIcon")}>{el()}</View>}</If>
+          <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
             {props.label}
           </Text>
           <Icon name="chevron-right" size={iconSize("sm")} tone="muted" />

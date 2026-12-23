@@ -102,12 +102,19 @@ the layer decides background, border, shadow and material.
 _Avoid_: tier, z-index, elevation level
 
 **Material**:
-How a layer's background is drawn: a system material, glass, a drawn blur, or a solid fill.
+How a surface or control's translucent backdrop is drawn: one of 7 named optical presets (`glass`, `glass-clear`, `mist`,
+`frosted`, `acrylic`, `smoked`, `mica`), routed across Native, WGSL, CSS, or solid fallback via a unified `material` prop.
+Distinct from desktop OS window-level `Window.backdrop`.
 
 **Glass**:
-ui's one glass material, the same on every platform: NSH's `glassEffect` where NSH draws it, ui's glass shader
-elsewhere. Shell UI uses it on bars, modals and overlays (decision 0008).
+ui's Liquid Glass material family (`glass`, `glass-clear`, `mist`, `frosted`), calibrated identically across NSH's native
+`glassEffect`, ui's WGSL Uber-Shader, and CSS fallback. Shell UI uses it on bars, modals, overlays, and opt-in material
+controls (decision 0010).
 _Avoid_: system glass (that is Apple's), frosted layer
+
+**Preferences**:
+Application-wide serializable user settings (`appearance`, `theme`, `accent`, `locale`, `contrast`, `motion`, `density`,
+`haptics`, `material`) applied atomically via `applyPreferences()`.
 
 **Sizing**:
 The set of control sizes chosen by input: pointer sizing for mouse and trackpad, touch sizing for touch.

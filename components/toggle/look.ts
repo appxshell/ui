@@ -8,7 +8,15 @@ export type ToggleVariant = "outline" | "ghost";
 export type ToggleLookOptions = {
   variant: ToggleVariant;
   iconOnly?: boolean;
+  hasIcon?: boolean;
 };
+
+function horizontalPadding(o: ToggleLookOptions): string {
+  if (o.iconOnly) return "";
+  if (o.variant === "ghost") return "px-(--space-control-x)";
+  if (o.hasIcon) return "pl-(--space-button-icon-x) pr-(--space-button-x)";
+  return "px-(--space-button-x)";
+}
 
 export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedControls): string {
   switch (part) {
@@ -22,8 +30,8 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
     case "container":
       return cx(
         "group flex-row items-center justify-center gap-(--space-control-gap)",
-        !o.iconOnly && "px-(--space-control-x)",
-        "h-(--control-md)",
+        horizontalPadding(o),
+        o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md) py-1",
         "rounded-(--button-radius)",
         cornerClass(c),
         o.variant === "ghost"
@@ -35,7 +43,7 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
       );
     case "label":
       return cx(
-        "text-secondary-foreground text-(length:--text-label) leading-(--text-label--line-height)",
+        "text-secondary-foreground text-(length:--text-label) leading-(--text-label--line-height) select-none",
         "group-aria-pressed:text-primary-ink",
         activeLabelClass(c),
       );

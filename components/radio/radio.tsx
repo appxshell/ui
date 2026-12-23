@@ -53,7 +53,7 @@ export type RadioGroupProps<T extends string = string> = {
   /** Controlled selected value. */
   value?: T;
   /** Runs when another option is selected. */
-  onValueChange?: (value: T) => void;
+  onChange?: (event: { value: T }) => void;
   /** Shorthand item list (alternative to composing `<Radio>` children). */
   items?: readonly RadioItemOption<T>[];
   /** `"default"` ring beside label, or `"card"` choice card. */
@@ -89,7 +89,7 @@ export function RadioGroup<T extends string = string>(props: RadioGroupProps<T>)
     <GroupContext.Provider
       value={{
         value: () => props.value,
-        onSelect: (v) => props.onValueChange?.(v as T),
+        onSelect: (v) => props.onChange?.({ value: v as T }),
         disabled,
         invalid,
         variant,

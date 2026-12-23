@@ -25,7 +25,7 @@ export function popoverLook(part: PopoverPart, o: PopoverLookOptions, c: Resolve
     case "title":
       return "text-(length:--text-label) leading-(--text-label--line-height) text-popover-foreground";
     case "description":
-      return "text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return "text-pretty text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
     case "body":
       return "gap-(--space-control-gap)";
   }

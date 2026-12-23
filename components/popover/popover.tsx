@@ -1,7 +1,7 @@
 // Popover: nsh/base Popover wrapping an anchored float layer with platform-calibrated glass, shadow,
 // entrance/exit choreography, and optional title/description header.
 
-import { type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Popover as BasePopover, type PopoverProps as BasePopoverProps } from "nsh/base";
 
 import { cx, fontWeightFor, InsideTranslucent, look, popupChromeProps } from "../core";
@@ -23,6 +23,8 @@ export type PopoverProps = {
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
+  /** Runs when NSH places or flips the popup, reporting final `placement`, `bounds`, and `available` room. */
+  onPosition?: BasePopoverProps["onPosition"];
   placement?: BasePopoverProps["placement"];
   align?: BasePopoverProps["align"];
   offset?: number;
@@ -40,7 +42,8 @@ export type PopoverProps = {
 };
 
 export function Popover(props: PopoverProps) {
-  const chrome = () => popupChromeProps("popover");
+  const insideTranslucent = InsideTranslucent();
+  const chrome = computed(() => popupChromeProps("popover", insideTranslucent()));
   const part = (name: PopoverPart) => look(popoverLook, name, { translucent: chrome().translucent });
 
   return (
@@ -51,6 +54,7 @@ export function Popover(props: PopoverProps) {
       onOpen={props.onOpen}
       onClose={props.onClose}
       onCancel={props.onCancel}
+      onPosition={props.onPosition}
       placement={props.placement ?? "bottom"}
       align={props.align ?? "center"}
       offset={props.offset ?? 6}
@@ -74,7 +78,7 @@ export function Popover(props: PopoverProps) {
       popupMacos={chrome().popupMacos}
       popupWindows={chrome().popupWindows}
     >
-      <InsideTranslucent.Provider value={chrome().translucent}>
+      <InsideTranslucent.Provider value={() => chrome().translucent}>
         <If when={Boolean(props.title) || Boolean(props.description)}>
           <View class={part("header")}>
             <If when={props.title}>
@@ -87,9 +91,7 @@ export function Popover(props: PopoverProps) {
             </If>
           </View>
         </If>
-        <If when={props.children}>
-          <View class={part("body")}>{props.children}</View>
-        </If>
+        <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
       </InsideTranslucent.Provider>
     </BasePopover>
   );
