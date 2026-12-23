@@ -4,12 +4,25 @@ import { APPLE, BUILT_INS, INK, MATERIAL, SHELL_UI, WINUI } from "./builtins";
 import { contrast, over, parseColor, toOklch } from "./color";
 import type { ThemeFile } from "./format";
 import {
-  DEFAULT_LAYER_CLARITY,
-  GLASS_CLARITIES,
-  glassPath,
+  applyMaterialOptics,
+  DEFAULT_LAYER_MATERIAL,
   IOS_BLUR_FULL_RADIUS,
-  resolveBlurFilter,
+  MATERIAL_CLARITIES,
+  MATERIAL_INTENSITIES,
+  MATERIAL_PRESETS,
+  MATERIAL_REGISTRY,
+  type MaterialHost,
+  type MaterialPreset,
+  normalizeMaterialProp,
+  PROGRESSIVE_BLUR_LAYERS,
+  resolveCssBackdropFilter,
+  resolveCssBlurRadius,
+  resolveCssMaterialStyle,
+  resolveEdgeFadeMask,
+  resolveMaterialIntensity,
+  resolveMaterialPath,
   resolvePlatformBackdrop,
+  resolveProgressiveBlurLayers,
 } from "./material";
 import { evaluateColors, resolveTheme } from "./resolve";
 import { validateTheme } from "./validate";
@@ -332,22 +345,34 @@ describe("resolution", () => {
 });
 
 describe("glass (decision 0008)", () => {
-  test("Shell UI puts one glass on bars, modals and overlays", () => {
-    const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
-    expect([r.layers.chrome.material, r.layers.modal.material, r.layers.float.material]).toEqual([
-      "glass",
-      "glass",
+  test("Shell UI, Apple, and WinUI declare named optical materials per layer", () => {
+    const shell = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
+    expect([shell.layers.chrome.material, shell.layers.modal.material, shell.layers.float.material]).toEqual([
+      "mist",
+      "frosted",
       "glass",
     ]);
-    expect([r.layers.base.material, r.layers.content.material]).toEqual(["none", "none"]);
+    expect([shell.layers.base.material, shell.layers.content.material]).toEqual(["none", "none"]);
+
+    const apple = resolveTheme(APPLE, { builtins: BUILT_INS });
+    expect([apple.layers.chrome.material, apple.layers.modal.material, apple.layers.float.material]).toEqual([
+      "mist",
+      "frosted",
+      "glass",
+    ]);
+
+    const winui = resolveTheme(WINUI, { builtins: BUILT_INS });
+    expect([winui.layers.base.material, winui.layers.float.material]).toEqual(["none", "acrylic"]);
   });
-  test("Apple keeps the system's own materials", () => {
-    const r = resolveTheme(APPLE, { builtins: BUILT_INS });
-    expect(r.layers.chrome.material).toBe("system");
-  });
-  test("high contrast turns glass solid", () => {
-    const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh: true });
-    expect(r.layers.float.material).toBe("none");
+  test("high contrast turns every translucent layer solid", () => {
+    const shell = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh: true });
+    expect([shell.layers.chrome.material, shell.layers.modal.material, shell.layers.float.material]).toEqual([
+      "none",
+      "none",
+      "none",
+    ]);
+    const winui = resolveTheme(WINUI, { builtins: BUILT_INS, contrastHigh: true });
+    expect([winui.layers.base.material, winui.layers.float.material]).toEqual(["none", "none"]);
   });
   for (const appearance of ["light", "dark"] as const) {
     test(`${appearance}: text on Shell UI's glass reads over the backdrop range`, () => {
@@ -379,96 +404,250 @@ describe("glass (decision 0008)", () => {
   });
 });
 
-describe("how glass is drawn (decision 0008)", () => {
-  const path = (os: string, version: string, more: Partial<Parameters<typeof glassPath>[0]> = {}) =>
-    glassPath({ os, version, idiom: "desktop", shaders: true, ...more });
+describe("unified material registry and routing (decision 0010)", () => {
+  const route = (
+    preset: MaterialPreset,
+    os: string,
+    version: string,
+    more: Partial<MaterialHost> = {},
+    opts: Parameters<typeof resolveMaterialPath>[2] = {},
+  ) => resolveMaterialPath(preset, { os, version, idiom: "desktop", shaders: true, ...more }, opts);
 
-  test("the system draws it on iOS 26, macOS 26 and Android 13 and later", () => {
-    expect([path("ios", "26.0"), path("macos", "26.1"), path("android", "33")]).toEqual(["native", "native", "native"]);
+  test("Liquid Glass presets pick native glass on iOS 26 / macOS 26 / Android 13+; smoked uses native OS vibrancy on Apple", () => {
+    expect([route("glass", "ios", "26.0"), route("glass", "macos", "26.1"), route("glass", "android", "33")]).toEqual([
+      "native",
+      "native",
+      "native",
+    ]);
+    expect([
+      route("glass-clear", "macos", "26.1"),
+      route("frosted", "ios", "26.0"),
+      route("mist", "macos", "26.1"),
+      route("smoked", "macos", "26.1"),
+    ]).toEqual(["native", "native", "native", "native"]);
+    // On Android 13+, Liquid Glass presets (glass-clear, glass, mist, frosted) use native glassEffect;
+    // specialty non-liquid presets (smoked, acrylic, mica) route through WGSL shader.
+    expect(route("mist", "android", "33")).toBe("native");
+    expect(route("frosted", "android", "33")).toBe("native");
+    expect(route("smoked", "android", "33")).toBe("shader");
   });
-  test("ui's shader draws it everywhere else", () => {
-    expect([path("windows", "10.0"), path("linux", "6.12"), path("web", "0.0")]).toEqual([
+  test("acrylic and view-level mica prefer WGSL shader for faithful grain/luminosity optics when shaders are available", () => {
+    expect(route("acrylic", "macos", "26.1")).toBe("shader");
+    expect(route("acrylic", "windows", "11.0")).toBe("shader");
+    expect(route("mica", "macos", "26.1")).toBe("shader");
+    // Popup host disallows WGSL shader, routing to native Windows popup blur (`windows.backdrop`)
+    expect(route("acrylic", "windows", "11.0", {}, { allowShader: false, hostKind: "popup" })).toBe("native");
+    // View host without shaders degrades to pure CSS on Windows
+    expect(route("acrylic", "windows", "11.0", {}, { allowShader: false, hostKind: "view" })).toBe("css");
+  });
+  test("glass falls back to WGSL shader on older OSes, Windows, Linux and Web", () => {
+    expect([route("glass", "windows", "10.0"), route("glass", "linux", "6.12"), route("glass", "web", "0.0")]).toEqual([
       "shader",
       "shader",
       "shader",
     ]);
-    expect([path("macos", "15.4"), path("ios", "18.2"), path("android", "31")]).toEqual(["shader", "shader", "shader"]);
+    expect([route("glass", "macos", "15.4"), route("glass", "ios", "18.2"), route("glass", "android", "31")]).toEqual([
+      "shader",
+      "shader",
+      "shader",
+    ]);
   });
-  test("without shaders it is a blur where the platform draws one, otherwise solid", () => {
-    expect(path("web", "0.0", { shaders: false })).toBe("blur");
-    expect(path("windows", "10.0", { shaders: false })).toBe("blur");
-    expect(path("linux", "6.12", { shaders: false })).toBe("solid");
-    expect(path("android", "30", { shaders: false })).toBe("solid");
+  test("explicit backend overrides route predictably and degrade gracefully when unsupported", () => {
+    expect(route("glass", "macos", "26.1", {}, { backend: "shader" })).toBe("shader");
+    expect(route("glass", "macos", "26.1", {}, { backend: "css" })).toBe("css");
+    expect(route("glass", "macos", "26.1", {}, { backend: "solid" })).toBe("solid");
+    expect(route("glass", "windows", "11.0", {}, { backend: "native" })).toBe("css");
+    expect(route("glass", "linux", "6.12", { shaders: false }, { backend: "shader" })).toBe("solid");
   });
-  test("terminals and high contrast are solid", () => {
-    expect(path("linux", "6.12", { idiom: "terminal" })).toBe("solid");
-    expect(path("macos", "26.1", { contrastHigh: true })).toBe("solid");
+  test("without shaders it falls back to CSS blur where supported, otherwise solid", () => {
+    expect(route("glass", "web", "0.0", { shaders: false })).toBe("css");
+    expect(route("glass", "windows", "10.0", { shaders: false })).toBe("css");
+    expect(route("glass", "linux", "6.12", { shaders: false })).toBe("solid");
+    expect(route("glass", "android", "30", { shaders: false })).toBe("solid");
   });
-  test("theme clarity table defines all four tiers, iOS full-strength blur radius, and supports per-theme overrides", () => {
+  test("terminals and high contrast always force solid", () => {
+    expect(route("glass", "linux", "6.12", { idiom: "terminal" }, { backend: "shader" })).toBe("solid");
+    expect(route("glass", "macos", "26.1", { contrastHigh: true }, { backend: "native" })).toBe("solid");
+  });
+  test("material registry defines all 7 presets, intensity tiers, and supports per-theme ui.controls.materials overrides", () => {
     expect(IOS_BLUR_FULL_RADIUS).toBe(30);
-    expect(DEFAULT_LAYER_CLARITY).toEqual({
-      base: "bar",
-      content: "regular",
-      chrome: "bar",
+    expect(DEFAULT_LAYER_MATERIAL).toEqual({
+      base: "mica",
+      content: "glass",
+      chrome: "mist",
       modal: "frosted",
-      float: "regular",
+      float: "glass",
     });
-    expect(Object.keys(GLASS_CLARITIES).toSorted()).toEqual(["bar", "clear", "frosted", "regular"]);
-    expect(GLASS_CLARITIES.clear.iosMaterial).toBe("ultraThin");
-    expect(GLASS_CLARITIES.regular.iosMaterial).toBe("regular");
-    expect(GLASS_CLARITIES.frosted.iosMaterial).toBe("thick");
-    expect(GLASS_CLARITIES.bar.iosMaterial).toBe("chrome");
+    expect([...MATERIAL_PRESETS]).toEqual(["glass-clear", "glass", "mist", "frosted", "acrylic", "smoked", "mica"]);
+    expect([...MATERIAL_CLARITIES]).toEqual(["regular", "clear"]);
+    expect([...MATERIAL_INTENSITIES]).toEqual(["ultraThin", "thin", "regular", "thick"]);
+    expect(Object.keys(MATERIAL_REGISTRY).toSorted()).toEqual([...MATERIAL_PRESETS].toSorted());
+    expect(MATERIAL_REGISTRY["glass-clear"].iosMaterial).toBe("ultraThin");
+    expect(MATERIAL_REGISTRY["glass-clear"].bevel).toBeGreaterThan(0);
+    expect(MATERIAL_REGISTRY["glass-clear"].dispersion).toBeGreaterThan(0);
+    expect(MATERIAL_REGISTRY["glass-clear"].rimShine).toBeGreaterThan(0.4);
+    expect(MATERIAL_REGISTRY.glass.refract).toBeGreaterThan(0);
+    expect(MATERIAL_REGISTRY.acrylic.refract).toBe(0);
+    expect(MATERIAL_REGISTRY.acrylic.dispersion).toBe(0);
+    expect(MATERIAL_REGISTRY.acrylic.noise).toBeGreaterThan(0);
+    expect(MATERIAL_REGISTRY.acrylic.luminosity).toBeGreaterThan(0);
+    expect(MATERIAL_REGISTRY.smoked.dim).toBeLessThan(1);
+    expect(MATERIAL_REGISTRY.mica.blur).toBeGreaterThan(30);
+    expect(MATERIAL_REGISTRY.mist.iosMaterial).toBe("chrome");
+
+    // Unified MaterialProp normalization & per-instance optics override
+    expect(normalizeMaterialProp(false, "glass", "regular")).toEqual({ preset: "none" });
+    expect(normalizeMaterialProp(true, "none", "regular")).toEqual({ preset: "glass", clarity: undefined });
+    expect(normalizeMaterialProp(true, "none", "clear")).toEqual({ preset: "glass-clear", clarity: "clear" });
+    expect(normalizeMaterialProp("glass-clear", "glass", "regular")).toEqual({
+      preset: "glass-clear",
+      clarity: "clear",
+    });
+    expect(normalizeMaterialProp("glass", "none", "clear")).toEqual({ preset: "glass-clear", clarity: "clear" });
+    expect(normalizeMaterialProp({ kind: "glass", clarity: "regular" }, "none", "clear")).toEqual({
+      preset: "glass",
+      clarity: "regular",
+      intensity: undefined,
+      tint: undefined,
+      backend: undefined,
+      optics: undefined,
+    });
+    expect(normalizeMaterialProp({ kind: "glass-clear", blur: 2, refract: 10 }, "none", "regular")).toEqual({
+      preset: "glass-clear",
+      clarity: "clear",
+      intensity: undefined,
+      tint: undefined,
+      backend: undefined,
+      optics: { blur: 2, refract: 10 },
+    });
+
+    const clearFrosted = applyMaterialOptics(MATERIAL_REGISTRY.frosted, undefined, "clear");
+    expect(clearFrosted.nativeGlass).toBe("clear");
+    expect(clearFrosted.blur).toBeLessThan(MATERIAL_REGISTRY.frosted.blur);
+    expect(clearFrosted.tintScale).toBeLessThan(MATERIAL_REGISTRY.frosted.tintScale);
+    const customOptics = applyMaterialOptics(MATERIAL_REGISTRY["glass-clear"], {
+      blur: 2,
+      refract: 10,
+      tintScale: 0.3,
+    });
+    expect([customOptics.blur, customOptics.refract, customOptics.tintScale]).toEqual([2, 10, 0.3]);
+
+    // Normalized 0..1 intensity tiers & numeric values scale blur & veil monotonically while softening refract on frost
+    const base = MATERIAL_REGISTRY["glass-clear"];
+    const minK = resolveMaterialIntensity(base, 0);
+    const ultra = resolveMaterialIntensity(base, "ultraThin");
+    const thin = resolveMaterialIntensity(base, "thin");
+    const reg = resolveMaterialIntensity(base, "regular");
+    const thick = resolveMaterialIntensity(base, "thick");
+    const maxK = resolveMaterialIntensity(base, 1);
+    expect(minK.blur).toBeLessThan(ultra.blur);
+    expect(ultra.blur).toBeLessThan(thin.blur);
+    expect(thin.blur).toBeLessThan(reg.blur);
+    expect(reg.blur).toBeLessThan(thick.blur);
+    expect(thick.blur).toBeLessThan(maxK.blur);
+    expect(maxK.blur).toBeGreaterThanOrEqual(20);
+    expect(maxK.refract).toBeLessThan(reg.refract);
+    expect(maxK.dispersion).toBe(0);
+    expect(ultra.iosMaterial).toBe("ultraThin");
+    expect(thin.iosMaterial).toBe("thin");
+    expect(thick.iosMaterial).toBe("thick");
+    expect(resolveCssBlurRadius(0)).toBe(0);
+    expect(resolveCssBlurRadius(1.26)).toBe(0.004);
+    expect(resolveCssBlurRadius(20)).toBe(20);
 
     const custom: ThemeFile = {
       ui: {
-        id: "dev.example.custom-glass",
-        name: "Custom Glass",
+        id: "dev.example.custom-material",
+        name: "Custom Material",
         version: "1.0.0",
         spec: 1,
         kind: "user",
         extends: SHELL_UI.ui.id,
         controls: {
-          glassClarities: {
+          materials: {
             frosted: { blur: 28, tintScale: 0.9 },
+            acrylic: { noise: 0.03 },
           },
         },
       },
       cssVars: {},
     };
     const resolved = resolveTheme(custom, { builtins: BUILT_INS });
-    expect(resolved.controls.glassClarities?.frosted).toEqual({ blur: 28, tintScale: 0.9 });
+    expect(resolved.controls.materials?.frosted).toEqual({ blur: 28, tintScale: 0.9 });
+    expect(resolved.controls.materials?.acrylic).toEqual({ noise: 0.03 });
   });
-  test("platform backdrop & blur filter obey iOS 30px, macOS semantic blending, and Windows popup-only rules", () => {
-    // iOS always emits fixed blur(30px) and selects thickness solely via ios.backdropMaterial
-    expect(resolveBlurFilter("ios", GLASS_CLARITIES.clear, 1.75)).toBe("blur(30px)");
-    expect(resolveBlurFilter("ios", GLASS_CLARITIES.frosted, 1.42)).toBe("blur(30px)");
-    expect(resolvePlatformBackdrop("ios", "float", GLASS_CLARITIES.clear, "popup", "menu")).toEqual({
+  test("platform backdrop, pure CSS blur + Apple maskImage, and 5-band progressive blur behave deterministically", () => {
+    // Pure CSS backdropFilter uses exact preset blur on every OS; iOS/macOS pair it with a solid-alpha OKLCH maskImage
+    expect(resolveCssBackdropFilter("ios", MATERIAL_REGISTRY["glass-clear"], 1.75)).toBe(
+      "blur(0.174px) saturate(175%)",
+    );
+    expect(resolveCssBackdropFilter("ios", MATERIAL_REGISTRY.frosted, 1.42)).toBe("blur(22px) saturate(142%)");
+    expect(resolveCssMaterialStyle("ios", MATERIAL_REGISTRY.frosted, false).maskImage).toBe(
+      "linear-gradient(oklch(0 0 0), oklch(0 0 0))",
+    );
+    expect(resolveCssMaterialStyle("windows", MATERIAL_REGISTRY.frosted, false).maskImage).toBeUndefined();
+    expect(resolvePlatformBackdrop("ios", MATERIAL_REGISTRY["glass-clear"], "popup", "menu")).toEqual({
       ios: { backdropMaterial: "ultraThin" },
     });
-    expect(resolvePlatformBackdrop("ios", "chrome", GLASS_CLARITIES.bar, "view", "header")).toEqual({
+    expect(resolvePlatformBackdrop("ios", MATERIAL_REGISTRY.mist, "view", "header")).toEqual({
       ios: { backdropMaterial: "chrome" },
     });
 
+    // ProgressiveBlur generates 5 doubling-radius bands fading toward the declared edge in OKLCH
+    const topBands = resolveProgressiveBlurLayers("top", 20);
+    expect(topBands).toHaveLength(PROGRESSIVE_BLUR_LAYERS);
+    expect(topBands.map((b) => b.blur)).toEqual([1.25, 2.5, 5, 10, 20]);
+    expect(topBands[0]?.maskImage).toBe("linear-gradient(to top, oklch(0 0 0 / 0) 0%, oklch(0 0 0) 20%)");
+    expect(topBands[4]?.maskImage).toBe("linear-gradient(to top, oklch(0 0 0 / 0) 80%, oklch(0 0 0) 100%)");
+    const bottomBands = resolveProgressiveBlurLayers("bottom", 16);
+    expect(bottomBands[0]?.maskImage).toContain("to bottom");
+    expect(bottomBands[4]?.blur).toBe(16);
+
+    // Edge fade masks generate OKLCH linear gradients along horizontal/vertical axes
+    expect(resolveEdgeFadeMask()).toBe(
+      "linear-gradient(90deg, oklch(0 0 0 / 0) 0%, oklch(0 0 0) 10%, oklch(0 0 0) calc(100% - 10%), oklch(0 0 0 / 0) 100%)",
+    );
+    expect(resolveEdgeFadeMask({ axis: "vertical", edges: "end", size: "24px" })).toBe(
+      "linear-gradient(180deg, oklch(0 0 0) 0%, oklch(0 0 0) calc(100% - 24px), oklch(0 0 0 / 0) 100%)",
+    );
+
     // macOS popups and sidebar/titlebar use behindWindow + active; in-window panels use withinWindow
-    expect(resolveBlurFilter("macos", GLASS_CLARITIES.regular, 1.65)).toBe("blur(14px) saturate(165%)");
-    expect(resolvePlatformBackdrop("macos", "float", GLASS_CLARITIES.regular, "popup", "menu")).toEqual({
+    expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.glass, 1.65)).toBe("blur(5.447px) saturate(165%)");
+    expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.glass, 1.45, 1.1)).toBe(
+      "blur(5.447px) brightness(1.1) saturate(145%)",
+    );
+    expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.smoked, 1.35)).toBe(
+      "blur(20px) brightness(0.86) saturate(135%)",
+    );
+    const liquidCssDark = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.glass, true);
+    expect(liquidCssDark.backdropFilter).toContain("brightness(1.08)");
+    expect(liquidCssDark.backgroundImage).toContain("135deg");
+    expect(liquidCssDark.boxShadow).toContain("oklch(");
+    const chromeCssLight = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.mist, false);
+    expect(chromeCssLight.backgroundImage).toContain("180deg");
+    expect(chromeCssLight.boxShadow).toContain("inset 0 4px 10px");
+    expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.glass, "popup", "menu")).toEqual({
       macos: { backdrop: { material: "menu", blending: "behindWindow", state: "active" } },
     });
-    expect(resolvePlatformBackdrop("macos", "float", GLASS_CLARITIES.regular, "popup", "tooltip")).toEqual({
+    expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.glass, "popup", "tooltip")).toEqual({
       macos: { backdrop: { material: "toolTip", blending: "behindWindow", state: "active" } },
     });
-    expect(resolvePlatformBackdrop("macos", "chrome", GLASS_CLARITIES.bar, "view", "sidebar")).toEqual({
+    expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.mist, "view", "sidebar")).toEqual({
       macos: { backdrop: { material: "sidebar", blending: "behindWindow", state: "active" } },
     });
-    expect(resolvePlatformBackdrop("macos", "modal", GLASS_CLARITIES.frosted, "view", "sheet")).toEqual({
+    expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.frosted, "view", "sheet")).toEqual({
       macos: { backdrop: { material: "sheet", blending: "withinWindow" } },
     });
+    expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.smoked, "view")).toEqual({
+      macos: { backdrop: { material: "hudWindow", blending: "withinWindow" } },
+    });
 
-    // Windows emits blur backdrop only on popup hosts, never on in-window views
-    expect(resolvePlatformBackdrop("windows", "float", GLASS_CLARITIES.regular, "popup", "popover")).toEqual({
+    // Windows emits blur backdrop only on popup hosts when spec.windowsBlur is true
+    expect(resolvePlatformBackdrop("windows", MATERIAL_REGISTRY.acrylic, "popup", "popover")).toEqual({
       windows: { backdrop: { material: "blur" } },
     });
-    expect(resolvePlatformBackdrop("windows", "modal", GLASS_CLARITIES.frosted, "view", "sheet")).toEqual({});
+    expect(resolvePlatformBackdrop("windows", MATERIAL_REGISTRY.mica, "popup")).toEqual({});
+    expect(resolvePlatformBackdrop("windows", MATERIAL_REGISTRY.frosted, "view", "sheet")).toEqual({});
   });
   test("extending a theme deep-merges nested ui.controls faces and switch overrides without losing parent keys", () => {
     const custom: ThemeFile = {
@@ -548,12 +727,12 @@ describe("import checks", () => {
   });
   test("an unknown material is refused", () => {
     const r = validateTheme(
-      user({}, { extends: SHELL_UI.ui.id, layers: { chrome: { material: "frosted" as "glass" } } }),
+      user({}, { extends: SHELL_UI.ui.id, layers: { chrome: { material: "hologram" as "glass" } } }),
       {
         builtins: BUILT_INS,
       },
     );
-    expect(r.errors.some((e) => e.message.includes("frosted"))).toBe(true);
+    expect(r.errors.some((e) => e.message.includes("hologram"))).toBe(true);
   });
   test("an unknown window backdrop is refused", () => {
     const r = validateTheme(user({}, { extends: SHELL_UI.ui.id, window: { backdrop: "mica" as "window" } }), {
@@ -565,7 +744,7 @@ describe("import checks", () => {
     const r = validateTheme(user({}, { extends: "dev.example.other" }), { builtins: BUILT_INS });
     expect(r.errors.some((e) => e.check === "completeness")).toBe(true);
   });
-  test("invalid ui.controls enums, glassClarities ranges, and non-OKLCH face paints are rejected", () => {
+  test("invalid ui.controls enums, materials ranges, and non-OKLCH face paints are rejected", () => {
     const bad = validateTheme(
       user(
         {},
@@ -573,8 +752,17 @@ describe("import checks", () => {
           extends: SHELL_UI.ui.id,
           controls: {
             menuHighlight: "neon" as "accent",
-            glassClarities: {
-              frosted: { blur: -5, tintScale: 1.5 },
+            materials: {
+              frosted: {
+                blur: -5,
+                darkGain: 3,
+                tintScale: 1.5,
+                dispersion: 2,
+                rimMode: "radial" as "diagonal",
+                rimShine: 3,
+                noise: 0.5,
+                dim: 0,
+              },
             },
             faces: {
               card: { light: { background: "#ffffff", border: "token:does-not-exist" } },
@@ -585,8 +773,14 @@ describe("import checks", () => {
       { builtins: BUILT_INS },
     );
     expect(bad.errors.some((e) => e.message.includes("menuHighlight"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("glassClarities.frosted.blur"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("glassClarities.frosted.tintScale"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.blur"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.darkGain"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.tintScale"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.dispersion"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.rimMode"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.rimShine"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.noise"))).toBe(true);
+    expect(bad.errors.some((e) => e.message.includes("materials.frosted.dim"))).toBe(true);
     expect(bad.errors.some((e) => e.message.includes("OKLCH"))).toBe(true);
     expect(bad.errors.some((e) => e.check === "references" && e.message.includes("does-not-exist"))).toBe(true);
   });

@@ -21,6 +21,7 @@ import {
   type ThemeFile,
   type WindowBackdrop,
 } from "./format";
+import { MATERIAL_PRESETS } from "./material";
 
 export type Appearance = "light" | "dark";
 
@@ -145,14 +146,14 @@ function mergeControls(base: ControlsSettings | undefined, override: ControlsSet
           regular: mergeModePair(base?.glassSheen?.regular, override.glassSheen.regular),
         }
       : base?.glassSheen,
-    glassClarities: override.glassClarities
-      ? {
-          clear: { ...base?.glassClarities?.clear, ...override.glassClarities.clear },
-          regular: { ...base?.glassClarities?.regular, ...override.glassClarities.regular },
-          frosted: { ...base?.glassClarities?.frosted, ...override.glassClarities.frosted },
-          bar: { ...base?.glassClarities?.bar, ...override.glassClarities.bar },
-        }
-      : base?.glassClarities,
+    materials: override.materials
+      ? Object.fromEntries(
+          MATERIAL_PRESETS.filter((k) => Boolean(base?.materials?.[k]) || Boolean(override.materials?.[k])).map((k) => [
+            k,
+            { ...base?.materials?.[k], ...override.materials?.[k] },
+          ]),
+        )
+      : base?.materials,
     buttonCorners: override.buttonCorners ? { ...base?.buttonCorners, ...override.buttonCorners } : base?.buttonCorners,
     progressHeight: override.progressHeight
       ? { ...base?.progressHeight, ...override.progressHeight }
@@ -579,15 +580,14 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
     LAYERS.map((l) => [l, { material: "none", ...BASE_LAYERS[l], ...own.ui.layers?.[l] }]),
   ) as ResolvedTheme["layers"];
   for (const l of ["base", "content"] as const) delete layers[l].shadow;
-  // High contrast draws every glass layer solid and turns off window backdrop translucency.
+  // High contrast draws every translucent layer solid and turns off window backdrop translucency.
   if (options.contrastHigh) {
-    for (const l of LAYERS)
-      if (layers[l].material === "glass" || layers[l].material === "system") layers[l].material = "none";
+    for (const l of LAYERS) layers[l].material = "none";
   }
   const windowBackdrop: WindowBackdrop = options.contrastHigh ? "none" : (own.ui.window?.backdrop ?? "none");
-  const glass = LAYERS.some((l) => layers[l].material === "glass");
-  light = merge(light, guaranteeLegibility(theme, light, "light", adjustments, glass));
-  dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments, glass));
+  const hasTranslucent = LAYERS.some((l) => l !== "base" && layers[l].material !== "none");
+  light = merge(light, guaranteeLegibility(theme, light, "light", adjustments, hasTranslucent));
+  dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments, hasTranslucent));
 
   const mergedControls = mergeControls(BASE_CONTROLS, own.ui.controls) as typeof BASE_CONTROLS;
   const resolvedControls = materializeControlColors(

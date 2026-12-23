@@ -45,10 +45,14 @@ describe("gate", () => {
     expect(runGate(repo)).toEqual([]);
   });
 
-  test("a component that reads a theme name is blocked", () => {
+  test("a component that reads a theme name is blocked (including material theme), while optical material prop is allowed", () => {
     const root = copy();
     component(root, "badge", 'export function Badge() { return theme === "apple" ? 1 : 0; }\n');
     expect(checks(root)).toContain("unaware");
+
+    const rootMatTheme = copy();
+    component(rootMatTheme, "badge", 'export function Badge() { return theme === "material" ? 1 : 0; }\n');
+    expect(checks(rootMatTheme)).toContain("unaware");
   });
 
   test("a component that checks the platform is blocked", () => {

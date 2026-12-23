@@ -40,7 +40,7 @@
     },
     "window": { "backdrop": "window" },
     "layers": {
-      "base": { "material": "system" },
+      "base": { "material": "none" },
       "chrome": {
         "material": "none",
         "shadow": {
@@ -60,7 +60,7 @@
         }
       },
       "float": {
-        "material": "none",
+        "material": "acrylic",
         "border": {
           "light": "oklch(0 0 0 / 0.059)",
           "dark": "oklch(0 0 0 / 0.22)"

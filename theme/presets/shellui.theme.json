@@ -44,10 +44,10 @@
     "window": { "backdrop": "window" },
     "layers": {
       "chrome": {
-        "material": "glass"
+        "material": "mist"
       },
       "modal": {
-        "material": "glass",
+        "material": "frosted",
         "shadow": {
           "light": "0 16px 48px oklch(0.15 0.005 106 / 0.16), 0 0 0 1px oklch(0.15 0.005 106 / 0.06)",
           "dark": "0 16px 48px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.08)"

@@ -19,7 +19,7 @@ import {
   type ThemeFile,
   WINDOW_BACKDROPS,
 } from "./format";
-import { GLASS_CLARITIES } from "./material";
+import { IOS_BACKDROP_MATERIALS, MACOS_BACKDROP_MATERIALS, MATERIAL_PRESETS, RIM_MODES } from "./material";
 import { evaluateColors, parentOf, type ResolveOptions, resolveTheme } from "./resolve";
 
 export type Finding = { check: "format" | "completeness" | "references" | "contrast" | "safety"; message: string };
@@ -208,33 +208,69 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
       checkPaint(`ui.controls.slider.thumbBorder.${mode}`, ctl.slider?.thumbBorder?.[mode]);
       checkShadow(`ui.controls.slider.thumbShadow.${mode}`, ctl.slider?.thumbShadow?.[mode]);
     }
-    if (ctl.glassClarities) {
-      const allowedClarities = Object.keys(GLASS_CLARITIES);
-      const iosMaterials = ["ultraThin", "thin", "regular", "thick", "chrome"];
-      for (const [tier, spec] of Object.entries(ctl.glassClarities)) {
-        if (!allowedClarities.includes(tier)) {
+    if (ctl.materials) {
+      const allowedPresets = MATERIAL_PRESETS as readonly string[];
+      for (const [preset, spec] of Object.entries(ctl.materials)) {
+        if (!allowedPresets.includes(preset)) {
           errors.push({
             check: "format",
-            message: `ui.controls.glassClarities.${tier}: not one of ${allowedClarities.join(", ")}`,
+            message: `ui.controls.materials.${preset}: not one of ${allowedPresets.join(", ")}`,
           });
           continue;
         }
         if (!spec || typeof spec !== "object") continue;
         if (spec.blur !== undefined && (typeof spec.blur !== "number" || spec.blur < 0))
-          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.blur must be >= 0` });
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.blur must be >= 0` });
         if (spec.lightSat !== undefined && (typeof spec.lightSat !== "number" || spec.lightSat <= 0))
-          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.lightSat must be > 0` });
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.lightSat must be > 0` });
         if (spec.darkSat !== undefined && (typeof spec.darkSat !== "number" || spec.darkSat <= 0))
-          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.darkSat must be > 0` });
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.darkSat must be > 0` });
+        if (
+          spec.darkGain !== undefined &&
+          (typeof spec.darkGain !== "number" || spec.darkGain <= 0 || spec.darkGain > 2)
+        )
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.darkGain must be in (0, 2]` });
         if (
           spec.tintScale !== undefined &&
           (typeof spec.tintScale !== "number" || spec.tintScale < 0 || spec.tintScale > 1)
         )
-          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.tintScale must be in [0, 1]` });
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.tintScale must be in [0, 1]` });
         if (spec.refract !== undefined && (typeof spec.refract !== "number" || spec.refract < 0))
-          errors.push({ check: "format", message: `ui.controls.glassClarities.${tier}.refract must be >= 0` });
-        checkEnum(`glassClarities.${tier}.nativeKind`, spec.nativeKind, ["clear", "regular"]);
-        checkEnum(`glassClarities.${tier}.iosMaterial`, spec.iosMaterial, iosMaterials);
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.refract must be >= 0` });
+        if (spec.bevel !== undefined && (typeof spec.bevel !== "number" || spec.bevel < 0))
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.bevel must be >= 0` });
+        if (
+          spec.dispersion !== undefined &&
+          (typeof spec.dispersion !== "number" || spec.dispersion < 0 || spec.dispersion > 1)
+        )
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.dispersion must be in [0, 1]` });
+        if (
+          spec.rimShine !== undefined &&
+          (typeof spec.rimShine !== "number" || spec.rimShine < 0 || spec.rimShine > 1.5)
+        )
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.rimShine must be in [0, 1.5]` });
+        if (
+          spec.innerShade !== undefined &&
+          (typeof spec.innerShade !== "number" || spec.innerShade < 0 || spec.innerShade > 1)
+        )
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.innerShade must be in [0, 1]` });
+        if (spec.noise !== undefined && (typeof spec.noise !== "number" || spec.noise < 0 || spec.noise > 0.2))
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.noise must be in [0, 0.2]` });
+        if (
+          spec.luminosity !== undefined &&
+          (typeof spec.luminosity !== "number" || spec.luminosity < 0 || spec.luminosity > 1)
+        )
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.luminosity must be in [0, 1]` });
+        if (spec.dim !== undefined && (typeof spec.dim !== "number" || spec.dim <= 0 || spec.dim > 1.5))
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.dim must be in (0, 1.5]` });
+        if (spec.preferShader !== undefined && typeof spec.preferShader !== "boolean")
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.preferShader must be boolean` });
+        if (spec.windowsBlur !== undefined && typeof spec.windowsBlur !== "boolean")
+          errors.push({ check: "format", message: `ui.controls.materials.${preset}.windowsBlur must be boolean` });
+        checkEnum(`materials.${preset}.rimMode`, spec.rimMode, RIM_MODES);
+        checkEnum(`materials.${preset}.nativeGlass`, spec.nativeGlass, ["clear", "regular", "none"]);
+        checkEnum(`materials.${preset}.iosMaterial`, spec.iosMaterial, IOS_BACKDROP_MATERIALS);
+        checkEnum(`materials.${preset}.macosMaterial`, spec.macosMaterial, MACOS_BACKDROP_MATERIALS);
       }
     }
     if (ctl.faces) {
