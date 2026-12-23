@@ -24,7 +24,7 @@ function Fixture() {
             { value: "tokens", label: "Tokens" },
           ]}
           value={tab()}
-          onValueChange={(v) => tab.set(v)}
+          onChange={({ value: v }) => tab.set(v)}
         />
         <Text testID="current">{"tab " + tab()}</Text>
       </View>

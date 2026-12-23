@@ -44,7 +44,7 @@ function Fixture() {
         testID="sheet"
         side={side()}
         open={open()}
-        onOpenChange={(v) => open.set(v)}
+        onOpenChange={({ open: v }) => open.set(v)}
         title="Connection inspector"
         description="Live WireGuard & SSH transport details"
         footer={<Button testID="sheet-done" variant="primary" label="Done" onPress={() => open.set(false)} />}

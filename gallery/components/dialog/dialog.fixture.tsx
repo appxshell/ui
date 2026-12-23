@@ -19,7 +19,7 @@ function Fixture() {
       <Dialog
         testID="dlg"
         open={open()}
-        onOpenChange={(v) => open.set(v)}
+        onOpenChange={({ open: v }) => open.set(v)}
         title="Pair new device"
         description="Verify the fingerprint before trusting this peer."
         footer={
@@ -45,7 +45,7 @@ function Fixture() {
         role="alertdialog"
         style={{ maxWidth: 360 }}
         open={alertOpen()}
-        onOpenChange={(v) => alertOpen.set(v)}
+        onOpenChange={({ open: v }) => alertOpen.set(v)}
         title="Revoke host key?"
         description="This action cannot be undone."
         footer={

@@ -21,17 +21,17 @@ are the platform's own. The label, description and error are Field's (a later at
 
 ## Props
 
-| Prop                                                                             | Type                             | Default     |
-| -------------------------------------------------------------------------------- | -------------------------------- | ----------- |
-| `value`, `defaultValue`                                                          | `string`                         | none        |
-| `onValueChange`                                                                  | `(value: string) => void`        | none        |
-| `onSubmit`                                                                       | `(value: string) => void`        | none        |
-| `placeholder`                                                                    | `string`                         | none        |
-| `variant`                                                                        | `"default" \| "soft" \| "ghost"` | `"default"` |
-| `multiline`, `clearable`, `masked`, `disabled`, `readOnly`, `invalid`            | `boolean`                        | `false`     |
-| `leading`, `trailing`                                                            | `JSX.Element`                    | none        |
-| `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | as nsh/base `Input`              | `Input`'s   |
-| `accessibilityLabel`, `testID`                                                   | `string`                         | none        |
+| Prop                                                                             | Type                                 | Default     |
+| -------------------------------------------------------------------------------- | ------------------------------------ | ----------- |
+| `value`, `defaultValue`                                                          | `string`                             | none        |
+| `onChange`                                                                       | `(event: { value: string }) => void` | none        |
+| `onSubmit`                                                                       | `(event: { value: string }) => void` | none        |
+| `placeholder`                                                                    | `string`                             | none        |
+| `variant`                                                                        | `"default" \| "soft" \| "ghost"`     | `"default"` |
+| `multiline`, `clearable`, `masked`, `disabled`, `readOnly`, `invalid`            | `boolean`                            | `false`     |
+| `leading`, `trailing`                                                            | `JSX.Element`                        | none        |
+| `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | as nsh/base `Input`                  | `Input`'s   |
+| `accessibilityLabel`, `testID`                                                   | `string`                             | none        |
 
 `testID` names the input; the container takes `<testID>-container`, so tests can read its edge and size.
 

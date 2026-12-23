@@ -1,7 +1,7 @@
 // Gallery Sections 04 & 05: Choices & Range (Switch, Checkbox, Radio, Slider)
 // and Inputs & Pickers (TextField, Select, DateTimeField, Field, FieldSet).
 
-import { signal, View } from "nsh";
+import { locale, signal, View } from "nsh";
 import {
   Badge,
   Button,
@@ -42,6 +42,10 @@ export function ChoicesSection(props: {
   const stepGain = signal(50);
   const portRange = signal<[number, number]>([25, 75]);
   const vertLevel = signal(60);
+  const formatPercent = (v: number) =>
+    (Math.round(v) / 100).toLocaleString(locale(), { style: "percent", maximumFractionDigits: 0 });
+  const formatSeconds = (v: number) =>
+    Math.round(v).toLocaleString(locale(), { style: "unit", unit: "second", unitDisplay: "narrow" });
 
   return (
     <Surface layer="content" class="p-(--space-container)">
@@ -51,13 +55,13 @@ export function ChoicesSection(props: {
         </Text>
 
         <View class="flex-row flex-wrap items-center gap-4">
-          <Switch label="Auto relay fallback" checked={autoRelay()} onCheckedChange={(v) => autoRelay.set(v)} />
+          <Switch label="Auto relay fallback" checked={autoRelay()} onChange={({ checked: v }) => autoRelay.set(v)} />
           <Switch label="Off" checked={false} />
           <Switch label="Disabled" checked disabled />
         </View>
 
         <View class="flex-row flex-wrap items-center gap-4">
-          <Checkbox label="Trust local peer" checked={remember()} onCheckedChange={(v) => remember.set(v)} />
+          <Checkbox label="Trust local peer" checked={remember()} onChange={({ checked: v }) => remember.set(v)} />
           <Checkbox label="Mixed state" indeterminate />
           <Checkbox label="Disabled box" disabled />
         </View>
@@ -74,7 +78,7 @@ export function ChoicesSection(props: {
               orientation="horizontal"
               selectAllLabel="Select all protocols"
               value={capabilities()}
-              onValueChange={(next) => capabilities.set(next)}
+              onChange={({ value: next }) => capabilities.set(next)}
               items={[
                 { value: "ssh", label: "SSH" },
                 { value: "sftp", label: "SFTP" },
@@ -86,14 +90,14 @@ export function ChoicesSection(props: {
               label="Push approval alerts"
               description="Notify paired desktop & phone before executing remote commands"
               checked={cardNotify()}
-              onCheckedChange={(v) => cardNotify.set(v)}
+              onChange={({ checked: v }) => cardNotify.set(v)}
             />
             <Checkbox
               variant="card"
               label="Session audit log"
               description="Record encrypted command digests locally"
               checked={cardAudit()}
-              onCheckedChange={(v) => cardAudit.set(v)}
+              onChange={({ checked: v }) => cardAudit.set(v)}
             />
           </View>
 
@@ -104,7 +108,7 @@ export function ChoicesSection(props: {
             <RadioGroup
               orientation="horizontal"
               value={props.transport}
-              onValueChange={(v) => props.onTransportChange(v)}
+              onChange={({ value: v }) => props.onTransportChange(v)}
               items={[
                 { value: "direct", label: "Direct" },
                 { value: "relay", label: "Relay" },
@@ -114,7 +118,7 @@ export function ChoicesSection(props: {
             <RadioGroup
               variant="card"
               value={props.transport}
-              onValueChange={(v) => props.onTransportChange(v)}
+              onChange={({ value: v }) => props.onTransportChange(v)}
               items={[
                 { value: "direct", label: "Direct P2P", description: "Lowest latency over LAN / WireGuard" },
                 { value: "relay", label: "Encrypted Relay", description: "Traverses strict enterprise NAT" },
@@ -135,9 +139,9 @@ export function ChoicesSection(props: {
                 <Slider
                   accessibilityLabel="Relay bandwidth cap"
                   value={gain()}
-                  onValueChange={(v) => gain.set(v)}
-                  showValue
-                  formatValue={(v) => `${Math.round(v)}%`}
+                  onChange={({ value: v }) => gain.set(v)}
+                  valueVisible
+                  formatValue={formatPercent}
                 />
               </Field>
               <Field label="Stepped retry budget (step 10)">
@@ -145,9 +149,9 @@ export function ChoicesSection(props: {
                   accessibilityLabel="Stepped retry budget"
                   value={stepGain()}
                   step={10}
-                  onValueChange={(v) => stepGain.set(v)}
-                  showValue
-                  formatValue={(v) => `${Math.round(v)}s`}
+                  onChange={({ value: v }) => stepGain.set(v)}
+                  valueVisible
+                  formatValue={formatSeconds}
                 />
               </Field>
             </View>
@@ -156,13 +160,13 @@ export function ChoicesSection(props: {
                 <Slider<[number, number]>
                   accessibilityLabel="Port window"
                   value={portRange()}
-                  onValueChange={(v) => portRange.set(v)}
-                  showValue
-                  formatValue={(v) => `${Math.round(v)}%`}
+                  onChange={({ value: v }) => portRange.set(v)}
+                  valueVisible
+                  formatValue={formatPercent}
                 />
               </Field>
               <Field label="Disabled slider">
-                <Slider accessibilityLabel="Disabled slider" value={35} disabled showValue />
+                <Slider accessibilityLabel="Disabled slider" value={35} disabled valueVisible />
               </Field>
             </View>
             <View class="items-center gap-1">
@@ -174,9 +178,9 @@ export function ChoicesSection(props: {
                 length={112}
                 accessibilityLabel="Vertical gain"
                 value={vertLevel()}
-                onValueChange={(v) => vertLevel.set(v)}
-                showValue
-                formatValue={(v) => `${Math.round(v)}%`}
+                onChange={({ value: v }) => vertLevel.set(v)}
+                valueVisible
+                formatValue={formatPercent}
               />
             </View>
           </View>
@@ -224,7 +228,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                     clearable
                     reject={rejectTick()}
                     value={host()}
-                    onValueChange={(v) => host.set(v)}
+                    onChange={({ value: v }) => host.set(v)}
                   />
                 </View>
                 <Button label="Shake" variant="outline" onPress={() => rejectTick.set(rejectTick() + 1)} />
@@ -238,7 +242,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                 placeholder="Filter by host or tag…"
                 leading={<Icon name="prompt" size={14} tone="muted" />}
                 value={searchQuery()}
-                onValueChange={(v) => searchQuery.set(v)}
+                onChange={({ value: v }) => searchQuery.set(v)}
               />
             </Field>
             <Field label="Ghost variant (transparent inline)">
@@ -267,7 +271,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                 accessibilityLabel="Primary region"
                 items={REGIONS}
                 value={region()}
-                onValueChange={(v) => region.set(v)}
+                onChange={({ value: v }) => region.set(v)}
                 leading={<Icon name="shield" size={14} tone="muted" />}
                 searchable
                 cleanable
@@ -287,7 +291,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                   testID="demo-time"
                   accessibilityLabel="Maintenance window"
                   value={schedule()}
-                  onValueChange={(v) => schedule.set(v)}
+                  onChange={({ value: v }) => schedule.set(v)}
                 />
                 <DateTimeField invalid defaultValue="12:00" accessibilityLabel="Invalid time" />
               </View>

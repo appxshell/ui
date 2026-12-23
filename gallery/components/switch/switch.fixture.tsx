@@ -14,7 +14,7 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View class="bg-background flex-1 gap-3 p-4">
-        <Switch testID="main" label="Auto relay" checked={on()} onCheckedChange={(v) => on.set(v)} />
+        <Switch testID="main" label="Auto relay" checked={on()} onChange={({ checked: v }) => on.set(v)} />
         <Switch testID="disabled" label="Locked" checked disabled />
         <Text testID="state">{on() ? "state on" : "state off"}</Text>
       </View>

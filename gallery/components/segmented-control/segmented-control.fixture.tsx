@@ -20,7 +20,7 @@ function Fixture() {
             { value: "dark", label: "Dark" },
           ]}
           value={mode()}
-          onValueChange={(v) => mode.set(v)}
+          onChange={({ value: v }) => mode.set(v)}
         />
         <Text testID="value">{"mode " + mode()}</Text>
       </View>

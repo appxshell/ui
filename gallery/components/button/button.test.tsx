@@ -96,3 +96,13 @@ test("10. touch capsule buttons take wider horizontal padding than ghost buttons
   // Leading icon button uses optical pl(16) + pr(20) + icon(20) + gap(8) = +24px over pure-label primary.
   expect(phoneIconW - phonePrimaryW).toBeGreaterThanOrEqual(20);
 });
+
+test("11. material prop adds translucent material orthogonally without breaking presses or roles", async () => {
+  const app = await fixture("shellui", "macos", "light");
+  expect(app.accessibility("id:glass-secondary")?.role).toBe("button");
+  expect(app.accessibility("id:glass-secondary")?.name).toBe("Glass");
+  expect(app.accessibility("id:glass-clear")?.name).toBe("Clear");
+  expect(app.accessibility("id:glass-primary")?.name).toBe("Glass Save");
+  await app.press("id:glass-secondary");
+  await app.waitFor("text:count 10000");
+});

@@ -19,7 +19,7 @@ function Fixture() {
         accessibilityLabel="Relay region"
         items={REGIONS}
         value={region()}
-        onValueChange={(v) => region.set(v)}
+        onChange={({ value: v }) => region.set(v)}
       />
       <Select testID="soft" variant="soft" items={REGIONS} placeholder="Pick fallback" />
       <Select testID="uncontrolled" items={REGIONS} defaultValue="singapore" />

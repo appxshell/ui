@@ -68,11 +68,11 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
               <Text role="caption" tone="muted">
                 PROGRESS · SEMANTIC TONES & INLINE HEADER
               </Text>
-              <Progress label="Syncing keys (accent)" value={72} showValue />
-              <Progress label="Uploading diagnostics (info)" tone="info" value={54} showValue />
-              <Progress label="Tunnel verified (success)" tone="success" value={100} showValue />
-              <Progress label="Relay quota (warning)" tone="warning" value={84} showValue />
-              <Progress label="Storage critical (destructive)" tone="destructive" value={94} showValue />
+              <Progress label="Syncing keys (accent)" value={72} valueVisible />
+              <Progress label="Uploading diagnostics (info)" tone="info" value={54} valueVisible />
+              <Progress label="Tunnel verified (success)" tone="success" value={100} valueVisible />
+              <Progress label="Relay quota (warning)" tone="warning" value={84} valueVisible />
+              <Progress label="Storage critical (destructive)" tone="destructive" value={94} valueVisible />
             </View>
 
             <Separator />

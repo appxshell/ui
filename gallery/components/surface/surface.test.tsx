@@ -76,3 +76,19 @@ test("9. elevation={false} omits the layer drop shadow on modal", async () => {
   expect(app.viewStyle("id:modal")?.boxShadow?.length).toBeGreaterThan(0);
   expect(app.viewStyle("id:modal-flat")?.boxShadow ?? []).toEqual([]);
 });
+
+test("10. explicit named material, backend, and optics overrides render predictably", async () => {
+  const app = await fixture("shellui", "macos", "light");
+  expect(app.shows("text:Acrylic CSS")).toBe(true);
+  expect(app.viewStyle("id:acrylic-css")?.backgroundColor).toBeDefined();
+  expect(app.shows("text:Smoked Solid")).toBe(true);
+  expect(app.viewStyle("id:smoked-solid")?.backgroundColor).toBeDefined();
+  expect(app.shows("text:Custom Lens")).toBe(true);
+  expect(app.layout("id:optics-custom")?.height).toBeGreaterThan(16);
+});
+
+test("11. progressive blur renders its edge-fading bands and foreground content", async () => {
+  const app = await fixture("shellui", "macos", "light");
+  expect(app.shows("text:Progressive edge")).toBe(true);
+  expect(app.layout("id:progressive-blur")?.height).toBeGreaterThan(20);
+});

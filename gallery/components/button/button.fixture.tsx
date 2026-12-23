@@ -25,6 +25,9 @@ function Fixture() {
         <Button testID="ghost-save" variant="ghost" label="Save" />
         <Button testID="with-icon" variant="primary" label="Save" icon={<Icon name="plus" />} />
         <Button testID="destructive" variant="destructive" label="Delete" />
+        <Button testID="glass-secondary" material="glass" label="Glass" onPress={add(10000)} />
+        <Button testID="glass-clear" material="glass-clear" label="Clear" />
+        <Button testID="glass-primary" variant="primary" material label="Glass Save" />
         <Button testID="disabled" label="Disabled" disabled onPress={add(100)} />
         <Button testID="busy" label="Saving" busy onPress={add(1000)} />
         <Text testID="count">{"count " + count()}</Text>

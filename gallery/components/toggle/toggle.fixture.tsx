@@ -13,7 +13,7 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View class="bg-background flex-1 items-start gap-3 p-4">
-        <Toggle testID="main" label="Pin" pressed={pressed()} onPressedChange={(v) => pressed.set(v)} />
+        <Toggle testID="main" label="Pin" pressed={pressed()} onChange={({ pressed: v }) => pressed.set(v)} />
         <Toggle testID="disabled" label="Locked" disabled />
         <Text testID="state">{pressed() ? "pressed yes" : "pressed no"}</Text>
       </View>

@@ -12,8 +12,8 @@ function Fixture() {
         testID="main"
         accessibilityLabel="Output gain"
         value={volume()}
-        onValueChange={(v) => volume.set(v)}
-        showValue
+        onChange={({ value: v }) => volume.set(v)}
+        valueVisible
         formatValue={(v) => `${Math.round(v)}%`}
       />
       <Slider testID="disabled" accessibilityLabel="Locked gain" value={40} disabled />

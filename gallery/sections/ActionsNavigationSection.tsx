@@ -115,7 +115,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                   progressVal.set(Math.min(100, progressVal() + 20));
                 }}
               />
-              <Toggle label="Sweep" pressed={sweeping()} onPressedChange={(v) => sweeping.set(v)} />
+              <Toggle label="Sweep" pressed={sweeping()} onChange={({ pressed: v }) => sweeping.set(v)} />
             </View>
           </View>
         </View>
@@ -184,6 +184,41 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <Button label="Settings" variant="secondary" icon={<Icon name="settings" />} />
             </View>
 
+            <View class="gap-1.5">
+              <Text role="caption" tone="muted">
+                MATERIAL BUTTONS (ORTHOGONAL variant × material)
+              </Text>
+              <Surface variant="inset" radius="container" class="relative overflow-hidden p-3">
+                <View class="pointer-events-none absolute inset-0 flex-row items-center justify-around opacity-85">
+                  <View class="bg-primary size-12 rounded-full" />
+                  <View class="bg-info size-10 rounded-(--radius-control)" />
+                  <View class="bg-success size-12 rounded-full" />
+                  <View class="bg-warning size-10 rounded-(--radius-control)" />
+                  <View class="bg-destructive size-12 rounded-full" />
+                </View>
+                <View class="relative flex-row flex-wrap items-center gap-2">
+                  <Button testID="demo-glass-btn" label="Glass" material />
+                  <Button label="Glass Clear" material="glass-clear" />
+                  <Button label="Primary Glass" variant="primary" material />
+                  <Button label="Destructive" variant="destructive" material />
+                  <Button label="Custom Lens" material={{ kind: "glass-clear", blur: 2, refract: 10 }} />
+                  <IconButton
+                    accessibilityLabel="Glass Sparkles"
+                    material="glass-clear"
+                    class="rounded-full"
+                    icon={<Icon name="sparkles" size={14} />}
+                  />
+                  <IconButton
+                    variant="primary"
+                    accessibilityLabel="Glass Add"
+                    material
+                    class="rounded-full"
+                    icon={<Icon name="plus" size={14} />}
+                  />
+                </View>
+              </Surface>
+            </View>
+
             <View class="flex-row flex-wrap items-center gap-2">
               <Text role="caption" tone="muted">
                 TOGGLE & GROUP
@@ -191,21 +226,21 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <Toggle
                 accessibilityLabel="Toggle shield"
                 pressed={shieldOn()}
-                onPressedChange={(v) => shieldOn.set(v)}
+                onChange={({ pressed: v }) => shieldOn.set(v)}
                 icon={<Icon name="shield" size={14} tone={shieldOn() ? "accent" : "muted"} />}
               />
               <Toggle
                 accessibilityLabel="Toggle filter"
                 variant="ghost"
                 pressed={filterOn()}
-                onPressedChange={(v) => filterOn.set(v)}
+                onChange={({ pressed: v }) => filterOn.set(v)}
                 icon={<Icon name="search" size={14} tone={filterOn() ? "accent" : "muted"} />}
               />
               <Toggle
                 accessibilityLabel="Pin session"
                 variant="ghost"
                 pressed={pinned()}
-                onPressedChange={(v) => pinned.set(v)}
+                onChange={({ pressed: v }) => pinned.set(v)}
                 icon={<Icon name="sparkles" size={14} tone={pinned() ? "accent" : "muted"} />}
               />
               <ToggleGroup
@@ -213,7 +248,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                 variant="ghost"
                 accessibilityLabel="Toolbar actions"
                 value={toolbarIcons()}
-                onValueChange={(v) => toolbarIcons.set(v)}
+                onChange={({ value: v }) => toolbarIcons.set(v)}
                 items={[
                   {
                     value: "prompt",
@@ -246,7 +281,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <Toggle
                 label="Pinned"
                 pressed={pinned()}
-                onPressedChange={(v) => pinned.set(v)}
+                onChange={({ pressed: v }) => pinned.set(v)}
                 icon={<Icon name="sparkles" size={14} tone={pinned() ? "accent" : "muted"} />}
               />
               <ToggleGroup
@@ -254,7 +289,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                 multiple
                 variant="outline"
                 value={toggleStyles()}
-                onValueChange={(v) => toggleStyles.set(v)}
+                onChange={({ value: v }) => toggleStyles.set(v)}
                 items={[
                   { value: "tls", label: "TLS" },
                   { value: "gzip", label: "Gzip" },
@@ -298,7 +333,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                     { value: "tokens", label: "Tokens", icon: <Icon name="shield" size={14} tone="muted" /> },
                   ]}
                   value={tabTheme()}
-                  onValueChange={(v) => tabTheme.set(v)}
+                  onChange={({ value: v }) => tabTheme.set(v)}
                 />
               </View>
 
@@ -315,7 +350,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                       { value: "c", label: "Keys" },
                     ]}
                     value={tabLine()}
-                    onValueChange={(v) => tabLine.set(v)}
+                    onChange={({ value: v }) => tabLine.set(v)}
                   />
                 </View>
                 <View class="gap-1">
@@ -330,7 +365,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                       { value: "c", label: "Keys" },
                     ]}
                     value={tabPill()}
-                    onValueChange={(v) => tabPill.set(v)}
+                    onChange={({ value: v }) => tabPill.set(v)}
                   />
                 </View>
                 <View class="gap-1">
@@ -346,7 +381,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                       { value: "logs", label: "Audit Logs" },
                     ]}
                     value={tabVert()}
-                    onValueChange={(v) => tabVert.set(v)}
+                    onChange={({ value: v }) => tabVert.set(v)}
                   />
                 </View>
               </View>
@@ -365,7 +400,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                       { value: "safe", label: "Safe" },
                     ]}
                     value={segDefault()}
-                    onValueChange={(v) => segDefault.set(v)}
+                    onChange={({ value: v }) => segDefault.set(v)}
                   />
                   <SegmentedControl
                     items={[
@@ -383,7 +418,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                       },
                     ]}
                     value={segIcons()}
-                    onValueChange={(v) => segIcons.set(v)}
+                    onChange={({ value: v }) => segIcons.set(v)}
                   />
                   <SegmentedControl
                     items={[
@@ -401,7 +436,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                       },
                     ]}
                     value={segIcons()}
-                    onValueChange={(v) => segIcons.set(v)}
+                    onChange={({ value: v }) => segIcons.set(v)}
                   />
                 </View>
               </View>
