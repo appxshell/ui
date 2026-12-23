@@ -8,7 +8,15 @@ export type ToggleVariant = "outline" | "ghost";
 export type ToggleLookOptions = {
   variant: ToggleVariant;
   iconOnly?: boolean;
+  hasIcon?: boolean;
 };
+
+function horizontalPadding(o: ToggleLookOptions): string {
+  if (o.iconOnly) return "";
+  if (o.variant === "ghost") return "px-(--space-control-x)";
+  if (o.hasIcon) return "pl-(--space-button-icon-x) pr-(--space-button-x)";
+  return "px-(--space-button-x)";
+}
 
 export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedControls): string {
   switch (part) {
@@ -22,7 +30,7 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
     case "container":
       return cx(
         "group flex-row items-center justify-center gap-(--space-control-gap)",
-        !o.iconOnly && "px-(--space-control-x)",
+        horizontalPadding(o),
         "h-(--control-md)",
         "rounded-(--button-radius)",
         cornerClass(c),

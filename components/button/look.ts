@@ -9,9 +9,17 @@ export type ButtonLookOptions = {
   variant: ButtonVariant;
   expanded?: boolean;
   iconOnly?: boolean;
+  hasIcon?: boolean;
   disabled?: boolean;
   busy?: boolean;
 };
+
+function horizontalPadding(o: ButtonLookOptions): string {
+  if (o.iconOnly) return "";
+  if (o.variant === "ghost") return "px-(--space-control-x)";
+  if (o.hasIcon) return "pl-(--space-button-icon-x) pr-(--space-button-x)";
+  return "px-(--space-button-x)";
+}
 
 function outlineSurface(c: ResolvedControls, expanded?: boolean): string {
   if (c.outlineRaised) {
@@ -54,7 +62,7 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
     case "container":
       return cx(
         "group relative flex-row items-center justify-center gap-(--space-control-gap)",
-        !o.iconOnly && "px-(--space-control-x)",
+        horizontalPadding(o),
         "h-(--control-md)",
         "rounded-(--button-radius)",
         cornerClass(c),

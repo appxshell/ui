@@ -50,7 +50,11 @@ export function Toggle(props: ToggleProps) {
   const pressed = () =>
     group && props.value !== undefined ? group.values().includes(props.value) : Boolean(props.pressed);
   const iconOnly = () => Boolean(props.icon && !props.label);
-  const options = () => ({ variant: variant(), iconOnly: iconOnly() });
+  const options = () => ({
+    variant: variant(),
+    iconOnly: iconOnly(),
+    hasIcon: Boolean(props.icon),
+  });
   const part = (name: TogglePart) => look(toggleLook, name, options());
   const side = () => iconButtonSize();
   const state = () => controlStateStyles("button-ghost");

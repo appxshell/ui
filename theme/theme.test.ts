@@ -148,6 +148,16 @@ describe("resolution", () => {
     expect(appleTouch.cssVars.theme["button-radius"]).toBe("999px");
     expect(appleTouch.cssVars.theme["control-md"]).toBe("44px");
     expect(appleTouch.cssVars.theme["hit-min"]).toBe("44px");
+    expect(appleDesktop.cssVars.theme["space-button-x"]).toBe("12px");
+    expect(appleDesktop.cssVars.theme["space-button-icon-x"]).toBe("10px");
+    expect(appleTouch.cssVars.theme["space-control-x"]).toBe("14px");
+    expect(appleTouch.cssVars.theme["space-button-x"]).toBe("20px");
+    expect(appleTouch.cssVars.theme["space-button-icon-x"]).toBe("16px");
+
+    const shellTouch = resolveTheme(SHELL_UI, { builtins: BUILT_INS, touch: true });
+    expect(shellTouch.cssVars.theme["space-control-x"]).toBe("14px");
+    expect(shellTouch.cssVars.theme["space-button-x"]).toBe("18px");
+    expect(shellTouch.cssVars.theme["space-button-icon-x"]).toBe("14px");
 
     const winuiDesktop = resolveTheme(WINUI, { builtins: BUILT_INS, touch: false });
     const winuiTouch = resolveTheme(WINUI, { builtins: BUILT_INS, touch: true });
@@ -175,6 +185,13 @@ describe("resolution", () => {
     expect(m3Touch.cssVars.theme["control-md"]).toBe("40px");
     expect(m3Touch.cssVars.theme["control-lg"]).toBe("56px");
     expect(m3Touch.cssVars.theme["hit-min"]).toBe("48px");
+    expect(m3Desktop.cssVars.theme["space-button-x"]).toBe("16px");
+    expect(m3Desktop.cssVars.theme["space-button-icon-x"]).toBe("12px");
+    expect(m3Touch.cssVars.theme["space-control-x"]).toBe("16px");
+    expect(m3Touch.cssVars.theme["space-button-x"]).toBe("24px");
+    expect(m3Touch.cssVars.theme["space-button-icon-x"]).toBe("16px");
+    expect(winuiTouch.cssVars.theme["space-button-x"]).toBe("16px");
+    expect(winuiTouch.cssVars.theme["space-button-icon-x"]).toBe("12px");
     expect(m3Desktop.cssVars.theme["radius-container"]).toBe("16px");
     expect(m3Desktop.cssVars.theme["duration-instant"]).toBe(100);
     expect(m3Desktop.cssVars.theme["duration-fast"]).toBe(150);

@@ -159,14 +159,15 @@ theme file's `input-touch` mode. Lengths are in points, as in NSH.
 
 ### Size and spacing
 
-| Token                                      | Use                                                                             | Pointer initial value | Touch initial value         |
-| ------------------------------------------ | ------------------------------------------------------------------------------- | --------------------- | --------------------------- |
-| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                    | 24 / 28 / 32          | 36 / 44 / 48                |
-| `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                | 12 / 16 / 20          | 16 / 20 / 24                |
-| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller | No limit              | 44, the same in every theme |
-| `space-control-x` / `space-control-gap`    | Control padding, spacing between elements inside a control                      | 8 / 8                 | 8 / 8                       |
-| `space-item-inset` / `space-item-x`        | List row: background to list edge, background to text                           | 4 / 8                 | 8 / 8                       |
-| `space-container` / `space-container-gap`  | Padding of cards and groups, spacing between children                           | 12 / 12               | 12 / 12                     |
+| Token                                      | Use                                                                               | Pointer initial value | Touch initial value         |
+| ------------------------------------------ | --------------------------------------------------------------------------------- | --------------------- | --------------------------- |
+| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                      | 24 / 28 / 32          | 36 / 44 / 48                |
+| `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                  | 12 / 16 / 20          | 16 / 20 / 24                |
+| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller   | No limit              | 44, the same in every theme |
+| `space-control-x` / `space-control-gap`    | Input/ghost control horizontal padding, spacing between elements inside a control | 10 / 8                | 12 / 8                      |
+| `space-button-x` / `space-button-icon-x`   | Filled/outlined button horizontal padding (pure label / optical start with icon)  | 12 / 10               | 18 / 14                     |
+| `space-item-inset` / `space-item-x`        | List row: background to list edge, background to text                             | 4 / 8                 | 8 / 8                       |
+| `space-container` / `space-container-gap`  | Padding of cards and groups, spacing between children                             | 12 / 12               | 12 / 12                     |
 
 All other spacing uses NSH's spacing steps (`gap-2`, `p-3`, 4 points per step), with no extra tokens.
 
@@ -446,7 +447,14 @@ needs a second file.
     "modes": {
       "contrast-high": { "light": { "border": "oklch(0.4 0 0)" }, "dark": { "border": "oklch(0.75 0 0)" } },
       "input-touch": { "theme": { "control-md": "44px", "text-body": "15px" } },
-      "density-compact": { "theme": { "control-md": "24px", "space-control-x": "4px" } }
+      "density-compact": {
+        "theme": {
+          "control-md": "24px",
+          "space-control-x": "4px",
+          "space-button-x": "8px",
+          "space-button-icon-x": "6px"
+        }
+      }
     },
     "layers": {
       "chrome": { "material": "none" },

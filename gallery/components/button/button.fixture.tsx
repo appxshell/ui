@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button } from "xshell-ui";
+import { applyTheme, Button, Icon } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 import winui from "xshell-ui/themes/winui";
@@ -22,6 +22,8 @@ function Fixture() {
         <Button testID="secondary" label="Cancel" onPress={add(10)} />
         <Button testID="outline" variant="outline" label="Outline" />
         <Button testID="plain" variant="ghost" label="Skip" />
+        <Button testID="ghost-save" variant="ghost" label="Save" />
+        <Button testID="with-icon" variant="primary" label="Save" icon={<Icon name="plus" />} />
         <Button testID="destructive" variant="destructive" label="Delete" />
         <Button testID="disabled" label="Disabled" disabled onPress={add(100)} />
         <Button testID="busy" label="Saving" busy onPress={add(1000)} />

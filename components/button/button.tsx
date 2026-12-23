@@ -60,6 +60,7 @@ export function Button(props: ButtonProps) {
   const options = () => ({
     variant: variant(),
     expanded: Boolean(props.expanded),
+    hasIcon: Boolean(props.icon),
     disabled: Boolean(props.disabled),
     busy: pending.active(),
   });

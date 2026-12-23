@@ -174,7 +174,8 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
 - **Standard (default)**: comfortable reading, forms, conversation panes, settings (`control-md: 28 pt` pointer,
   `44 pt` touch).
 - **Compact (regional, pointer only)**: toolbars, sidebars, menus, data tables (`control-md: 24 pt`,
-  `space-control-x: 4 pt`). Touch devices always stay Standard to honor the 44 pt hit-target floor.
+  `space-control-x: 4 pt`, `space-button-x: 8 pt`). Touch devices always stay Standard to honor the 44 pt hit-target
+  floor.
 
 ## 6. Interaction state matrix and precision motion
 
