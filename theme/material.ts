@@ -305,7 +305,7 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     windowsBlur: true,
   },
   glass: {
-    blur: 5.8,
+    blur: 4.5,
     lightSat: 1.12,
     darkSat: 0.94,
     darkGain: 1.06,
@@ -452,15 +452,15 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /**
  * Apple-measured dual-exponential blur curve for Liquid Glass along the system slider `t ∈ [0, 1]`:
  *
- * - `clear`: `1.35 * exp(1.11 * min(t, 0.5) + 3.89 * max(t - 0.5, 0))` → `1.35 / 2.35 / 16.45 pt`
- * - `regular`: `2.4 * exp(1.765 * min(t, 0.5) + 2.342 * max(t - 0.5, 0))` → `2.4 / 5.8 / 18.71 pt`
+ * - `clear`: `1.35 * exp(1.11 * min(t, 0.5) + 3.732 * max(t - 0.5, 0))` → `1.35 / 2.35 / 15.20 pt`
+ * - `regular`: `2.4 * exp(1.25722 * min(t, 0.5) + 2.84975 * max(t - 0.5, 0))` → `2.4 / 4.50 / 18.71 pt`
  */
 export function liquidGlassBlur(kind: "clear" | "regular", t: number): number {
   const s = Math.min(1, Math.max(0, t));
   if (kind === "clear") {
-    return round3(1.35 * Math.exp(1.11 * Math.min(s, 0.5) + 3.89 * Math.max(s - 0.5, 0)));
+    return round3(1.35 * Math.exp(1.11 * Math.min(s, 0.5) + 3.732 * Math.max(s - 0.5, 0)));
   }
-  return round3(2.4 * Math.exp(1.765 * Math.min(s, 0.5) + 2.342 * Math.max(s - 0.5, 0)));
+  return round3(2.4 * Math.exp(1.25722 * Math.min(s, 0.5) + 2.84975 * Math.max(s - 0.5, 0)));
 }
 
 /**
@@ -493,19 +493,21 @@ export function resolveGlassTransfer(
 
   const isClear = preset === "glass-clear" || clarity === "clear";
   if (isClear) {
-    // Apple `Glass.clear` is identical in light and dark: pure 0.126 neutral emission (lifts black to 32/255),
-    // 95.4% transmittance, 1.057 chroma passthrough, and self-amplifying glint (`3.58 * face + 2.34 * white`).
-    // The 0..1 slider drives blur only — never turns clear glass into an opaque milky veil.
+    // Apple `Glass.clear` stays crisp and transmissive across 0..1: dark mode keeps constant 0.126 neutral emission,
+    // 95.4% transmittance, and 3.58x self-amplifying glint; light mode restrains glint so edges stay blurry and
+    // colorful instead of blowing out to solid white, while gently tempering 100% transmittance (0.954 -> 0.78).
+    const clearS = !dark ? materialIntensityFactor(intensity) ** 1.8 : 0;
+    const clearEm = round3(lerp(0.126, 0.342, clearS));
     return {
       enabled: true,
-      emissionRgb: [0.125, 0.126, 0.128],
-      transmittance: 0.954,
+      emissionRgb: [clearEm, clearEm, clearEm],
+      transmittance: round3(lerp(0.954, 0.68, clearS)),
       lumaLift: 0,
-      chromaGain: 1.057,
-      glintLuminance: 2.34,
-      glintFaceGain: 3.58,
+      chromaGain: round3(lerp(1.057, 0.68, clearS)),
+      glintLuminance: dark ? 2.34 : 1.75,
+      glintFaceGain: dark ? 3.58 : 1.15,
       glintVibrancy: 0.78,
-      contourStrength: dark ? 0.37 : 0.32,
+      contourStrength: dark ? 0.37 : 0.22,
       contourDirectionality: 1,
       bevelShadowStrength: 0,
     };
@@ -513,19 +515,21 @@ export function resolveGlassTransfer(
 
   const baseT = materialIntensityFactor(intensity);
   const s = preset === "mist" ? Math.max(0, baseT - 0.12) : preset === "frosted" ? Math.min(1, baseT + 0.28) : baseT;
+  // Smooth C-infinity midpoint bell (`0` at 0% & 100%, `1` at 50%) so midpoint calibration never disturbs locked endpoints.
+  const midBump = 4 * s * (1 - s);
 
   if (dark) {
-    // macOS 26 real-device calibrated dark regular glass (matched to 0% / 50% / 100% native captures):
-    // - Cool slate-blue emission (neutral R/G with whisper cool B) peaking at 50% (~0.228) and settling to ~0.13 at 100%
-    // - Balanced transmittance (0.46 -> 0.36 -> 0.49), midtone lift (0.20 -> 0.26), and restrained chroma (0.48 -> 0.34 -> 0.47)
-    const transmittance = round3(s <= 0.5 ? lerp(0.46, 0.36, s * 2) : lerp(0.36, 0.49, (s - 0.5) * 2));
-    const lumaLift = round3(lerp(0.2, 0.26, s));
-    const chromaGain = round3(s <= 0.5 ? lerp(0.48, 0.34, s * 2) : lerp(0.34, 0.47, (s - 0.5) * 2));
-    const em = s <= 0.5 ? lerp(0.2, 0.228, s * 2) : lerp(0.228, 0.13, (s - 0.5) * 2);
+    // macOS 26 real-device calibrated dark regular glass (strictly neutral emission + backdrop-driven color bleed):
+    // - Zero hardcoded blue/cool bias in emission (`[em, em, em]`): hue comes purely from transmitted backdrop chroma
+    //   and WGSL dual-scale ambient color bleed so cool wallpapers bloom slate-blue and warm wallpapers bloom warm-gray.
+    const transmittance = round3(lerp(0.46, 0.6, s ** 2.5) - 0.2 * midBump);
+    const lumaLift = round3(0.2 + 0.1 * midBump);
+    const chromaGain = round3(lerp(0.48, 0.47, s) - 0.01 * midBump);
+    const em = round3(lerp(0.2, 0.088, s ** 1.8) + 0.124 * midBump);
     const contourStrength = round3(0.42 * (1 + 0.35 * s));
     return {
       enabled: true,
-      emissionRgb: [round3(em * 0.985), round3(em * 0.99), round3(em * 1.02)],
+      emissionRgb: [em, em, em],
       transmittance,
       lumaLift,
       chromaGain,
@@ -538,21 +542,22 @@ export function resolveGlassTransfer(
     };
   }
 
-  // Apple light regular glass: crisp milky-white emission (0.54 -> 0.74), transmittance (0.45 -> 0.26),
-  // restrained luminance lift (0.18 -> 0.24), and balanced chroma (0.78 -> 0.58) matching macOS 26 regular 0%..100%.
-  const emAlpha = lerp(0.54, 0.74, s);
+  // Apple light regular glass: strictly neutral pearl-gray frosted veil paired with WGSL dual-scale ambient color bleed.
+  // Zero hardcoded hue in emission (`[emAlpha, emAlpha, emAlpha]`): ambient backdrop chroma naturally tints the face
+  // slate-blue over blue content, warm-rose over red/orange content, and pure neutral over white/gray surfaces.
+  const emAlpha = round3(lerp(0.54, 0.49, s ** 2.5) + 0.259 * midBump);
   return {
     enabled: true,
-    emissionRgb: [round3(0.992 * emAlpha), round3(0.995 * emAlpha), round3(1.0 * emAlpha)],
-    transmittance: round3(lerp(0.45, 0.26, s)),
-    lumaLift: round3(lerp(0.18, 0.24, s)),
-    chromaGain: round3(lerp(0.78, 0.58, s)),
+    emissionRgb: [emAlpha, emAlpha, emAlpha],
+    transmittance: round3(lerp(0.45, 0.53, s ** 2.5) - 0.304 * midBump),
+    lumaLift: round3(lerp(0.18, 0.06, s) + 0.26 * midBump),
+    chromaGain: round3(lerp(0.78, 0.4, s) - 0.41 * midBump),
     glintLuminance: 1.6,
     glintFaceGain: 0,
     glintVibrancy: 2.85,
-    contourStrength: 0.43,
-    contourDirectionality: 0.77,
-    bevelShadowStrength: preset === "mist" ? 0 : 0.036,
+    contourStrength: 0.54,
+    contourDirectionality: 0.48,
+    bevelShadowStrength: preset === "mist" ? 0 : 0.062,
   };
 }
 
@@ -561,9 +566,9 @@ export function resolveGlassTransfer(
  * scale (`0` = Clear end, `0.5` = Regular midpoint, `1` = Tinted end), calibrated against Apple's iOS/macOS 26/27
  * Liquid Glass dual-exponential curves:
  *
- * - `clear` (`nativeGlass === "clear"`): drives blur exponentially (`1.35 → 2.35 → 16.45 pt`) while keeping `tintScale`
+ * - `clear` (`nativeGlass === "clear"`): drives blur exponentially (`1.35 → 2.35 → 15.20 pt`) while keeping `tintScale`
  *   and specular glint constant so clear glass never degrades into an opaque gray slab.
- * - `regular` (`glass` / `mist` / `frosted`): drives dual-exponential blur (`2.4 → 5.8 → 18.71 pt` scaled to preset)
+ * - `regular` (`glass` / `mist` / `frosted`): drives dual-exponential blur (`2.4 → 4.50 → 18.71 pt` scaled to preset)
  *   together with progressive opacity (`tintScale`) while keeping specular glint crisp.
  */
 export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceIntensity | undefined): MaterialSpec {
@@ -580,7 +585,7 @@ export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceI
     // Clear glass keeps constant neutral transmission across 0..1; only blur rises with the slider.
     tintScale = spec.tintScale;
   } else if (spec.nativeGlass === "regular") {
-    const scale = spec.blur / 5.8;
+    const scale = spec.blur / 4.5;
     blur = liquidGlassBlur("regular", t) * scale;
     const minVeil = Math.max(0.32, spec.tintScale * 0.72);
     const maxVeil = Math.min(0.84, spec.tintScale + 0.17);
@@ -879,7 +884,7 @@ export function resolvePlatformBackdrop(
  * - `0` → `0px`
  * - `0..1.35pt` (`clear` 0% `1.35pt`) maps smoothly to `0.01px`
  * - `1.35..2.4pt` (`regular` 0% `2.4pt`) ramps smoothly from `0.01px` to `0.2px`
- * - `2.4..16pt` (`regular` 50% `5.8pt` → `~3.14px`) converges to `0.88x` at `>= 16pt`
+ * - `2.4..16pt` (`regular` 50% `4.50pt` → `~1.91px`) converges to `0.88x` at `>= 16pt`
  */
 export function resolveCssBlurRadius(blur: number): number {
   if (blur <= 0) return 0;
@@ -918,10 +923,20 @@ export function resolveCssBackdropFilter(
  * `backgroundImage`, and multi-layer `boxShadow`) in OKLCH so the CSS fallback maintains crisp glass depth without GPU
  * shaders.
  */
-export function resolveCssMaterialStyle(os: string, spec: MaterialSpec, dark: boolean): CssMaterialStyle {
+export function resolveCssMaterialStyle(
+  os: string,
+  spec: MaterialSpec,
+  dark: boolean,
+  intensity?: SurfaceIntensity,
+): CssMaterialStyle {
+  const isClear = spec.nativeGlass === "clear";
+  const s =
+    intensity !== undefined
+      ? materialIntensityFactor(intensity)
+      : Math.min(1, Math.max(0, Math.log(Math.max(spec.blur, 2.4) / 2.4) / Math.log(18.708 / 2.4)));
   const sat = dark ? spec.darkSat : spec.lightSat;
-  const lightLift = !dark ? 1.04 - 0.03 * Math.min(1, spec.blur / 20) : spec.darkGain;
-  const contrast = !dark ? 1.02 : 1;
+  const lightLift = !dark ? (isClear ? 1.04 + 0.04 * s : 1.04 - 0.03 * Math.min(1, spec.blur / 20)) : spec.darkGain;
+  const contrast = !dark && !isClear ? 1.02 : 1;
   const gain = lightLift * spec.dim;
   const backdropFilter = resolveCssBackdropFilter(os, spec, sat, gain, contrast);
   const maskImage = os === "macos" || os === "ios" ? "linear-gradient(oklch(0 0 0), oklch(0 0 0))" : undefined;
@@ -947,40 +962,48 @@ export function resolveCssMaterialStyle(os: string, spec: MaterialSpec, dark: bo
     };
   }
 
-  // Clean diagonal 45° glass sheen + Apple-style crisp inner glint + soft bleed glow on clear glass
-  const isClear = spec.nativeGlass === "clear";
-  const darkRegularLowBias = dark && !isClear ? Math.max(0, 1 - spec.blur / 5.8) : 0;
-  const keyGrad = round3((dark ? (isClear ? 0.09 : 0.03 + 0.015 * darkRegularLowBias) : isClear ? 0.14 : 0.07) * shine);
+  // Clean diagonal 45° glass sheen + Apple-style crisp inner glint + soft bleed glow on clear glass.
+  // Regular glass interpolates smoothly from its calibrated 0% to 100% rim endpoints with no midpoint dip or step.
+  const shineRatio = shine / 0.6;
+  const lightClearFade = !dark && isClear ? 1 - 0.55 * s ** 1.8 : 1;
+  const keyGrad = round3(
+    (dark ? (isClear ? 0.09 : lerp(0.039, 0.045, s)) : isClear ? 0.14 * lightClearFade : lerp(0.07, 0.029, s)) * shine,
+  );
   const echoGrad = round3(
-    (dark ? (isClear ? 0.04 : 0.012 + 0.006 * darkRegularLowBias) : isClear ? 0.05 : 0.025) * shine,
+    (dark ? (isClear ? 0.04 : lerp(0.016, 0.018, s)) : isClear ? 0.05 * lightClearFade : lerp(0.025, 0.011, s)) * shine,
   );
   const topRim = round3(
     Math.min(
       0.64,
-      (dark ? (isClear ? 0.22 : 0.07) : isClear ? 0.34 : 0.22) * shine +
-        (dark ? (isClear ? 0.04 : 0.01 + 0.045 * darkRegularLowBias) : isClear ? 0.09 : 0.05),
+      isClear
+        ? ((dark ? 0.22 : 0.34) * shine + (dark ? 0.04 : 0.09)) * lightClearFade
+        : (dark ? lerp(0.078, 0.092, s) : lerp(0.182, 0.076, s)) * shineRatio,
     ),
   );
   const botRim = round3(
     Math.min(
       0.34,
-      (dark ? (isClear ? 0.11 : 0.03) : isClear ? 0.15 : 0.09) * shine +
-        (dark ? (isClear ? 0.02 : 0.005 + 0.02 * darkRegularLowBias) : isClear ? 0.03 : 0.02),
+      isClear
+        ? ((dark ? 0.11 : 0.15) * shine + (dark ? 0.02 : 0.03)) * lightClearFade
+        : (dark ? lerp(0.035, 0.041, s) : lerp(0.074, 0.031, s)) * shineRatio,
     ),
   );
-  const darkRegularRing = round3(0.03 + 0.03 * darkRegularLowBias);
-  const darkRegularBleed = round3(0.012 + 0.014 * darkRegularLowBias);
+  const darkRegularRing = round3(lerp(0.048, 0.06, s));
+  const darkRegularBleed = round3(lerp(0.02, 0.03, s));
+  const lightRegularRing = round3(lerp(0.13, 0.055, s));
+  const lightClearRing = round3(0.22 * lightClearFade);
+  const lightClearBleed = round3(0.05 * lightClearFade);
   const bleedGlow = dark
     ? isClear
       ? ", inset 0 0 9px oklch(1 0 0 / 0.1)"
       : `, inset 0 0 6px oklch(1 0 0 / ${darkRegularBleed})`
     : isClear
-      ? ", inset 0 0 7px oklch(1 0 0 / 0.05)"
+      ? `, inset 0 0 7px oklch(1 0 0 / ${lightClearBleed})`
       : "";
   const backgroundImage = `linear-gradient(135deg, oklch(1 0 0 / ${keyGrad}) 0%, oklch(1 0 0 / 0) 38%, oklch(1 0 0 / 0) 68%, oklch(1 0 0 / ${echoGrad}) 100%)`;
   const rimShadow = dark
     ? `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim})${bleedGlow}, inset 0 0 0 0.75px oklch(1 0 0 / ${isClear ? 0.11 : darkRegularRing})`
-    : `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim})${bleedGlow}, inset 0 0 0 0.75px oklch(1 0 0 / ${isClear ? 0.22 : 0.13})`;
+    : `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim})${bleedGlow}, inset 0 0 0 0.75px oklch(1 0 0 / ${isClear ? lightClearRing : lightRegularRing})`;
   const outerShadow = dark
     ? "0 8px 24px oklch(0 0 0 / 0.24)"
     : "0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.03)";

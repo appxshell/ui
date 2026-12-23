@@ -23,6 +23,7 @@ import {
   type Layer,
   type Material,
   MATERIAL_REGISTRY,
+  materialIntensityFactor,
   type MaterialPath,
   type MaterialPreset,
   type MaterialProp,
@@ -174,7 +175,8 @@ fn shade(uv: vec2f) -> vec4f {
   let size = max(nsh.size, vec2f(1.0, 1.0));
   let half_size = size * 0.5;
   let corner_r = min(max(uniforms.corner_r, 0.0), min(half_size.x, half_size.y));
-  let sigma = max(uniforms.blur, 0.5);
+  let sigma_k = mix(0.48, 0.72, smoothstep(3.5, 10.0, uniforms.blur));
+  let sigma = max(uniforms.blur * sigma_k, 0.5);
   let reach = sigma * 2.25;
   let steps = select(select(32, 20, sigma <= 12.0), 12, sigma <= 6.0);
   let step_pt = reach / f32(steps);
@@ -373,7 +375,7 @@ fn shade(uv: vec2f) -> vec4f {
   var base_center_uv = uv;
   if (uniforms.refract > 2.0 && bev > 0.5) {
     let h_dome = bevel_height(sdf, max(bev, 1.0));
-    let mag_k = 0.028 * clamp(uniforms.refract / 10.0, 0.0, 1.0) * (1.0 - smoothstep(2.0, 12.0, radius));
+    let mag_k = (0.028 + uniforms.contour_cfg.w) * clamp(uniforms.refract / 10.0, 0.0, 1.0) * (1.0 - smoothstep(2.0, 12.0, radius));
     base_center_uv = vec2f(0.5, 0.5) + (uv - vec2f(0.5, 0.5)) / (1.0 + mag_k * h_dome);
   }
 
@@ -399,7 +401,8 @@ fn shade(uv: vec2f) -> vec4f {
   if (two_pass) {
     // Pass 1 already convolved horizontally with exact 1D Gaussian; complete the separable 2D Gaussian vertically
     // at the refracted UV for silky, zero-grain, zero-ripple hardware-grade diffusion.
-    bg = sample_vblur(base_uv, max(radius, 0.5), size, half_size, corner_r);
+    let sigma_k = mix(0.48, 0.72, smoothstep(3.5, 10.0, radius));
+    bg = sample_vblur(base_uv, max(radius * sigma_k, 0.5), size, half_size, corner_r);
   } else {
     let edge_band = select(0.0, 1.0 - smoothstep(0.0, max(bev * 0.75, 1.0), dist_in), bev > 0.5);
     let low_blur_k = 1.0 - smoothstep(8.0, 18.0, radius);
@@ -445,8 +448,46 @@ fn shade(uv: vec2f) -> vec4f {
     let chroma_gain = uniforms.transfer.z;
     let has_explicit_tint = uniforms.transfer.w > 0.5;
 
+    // Dual-scale ambient color bleed for mid-blur regular Liquid Glass: Pass 1 already convolved horizontally,
+    // so 4 wide diagonal taps capture surrounding backdrop chroma (e.g. a nearby accent stripe) across the whole
+    // frosted face without smudging text sharpness, fading cleanly to 0 at 100% where primary blur spans ±30pt.
+    var ambient_chroma = vec3f(0.0);
+    if (two_pass && uniforms.glint_params.y < 0.5) {
+      let amb_fade = 1.0 - smoothstep(10.0, 17.5, radius);
+      if (amb_fade > 0.001) {
+        let amb_pt = min(18.0, min(half_size.x, half_size.y) * 0.72);
+        let base_px = base_uv * size;
+        var a_rgb = bg.rgb;
+        var a_w = 1.0;
+        let p1 = base_px + vec2f(amb_pt, amb_pt);
+        if (sd_round_box(p1 - half_size, half_size, corner_r) <= 0.5) {
+          a_rgb += sample_mirrored(p1 * inv).rgb;
+          a_w += 1.0;
+        }
+        let p2 = base_px + vec2f(-amb_pt, amb_pt);
+        if (sd_round_box(p2 - half_size, half_size, corner_r) <= 0.5) {
+          a_rgb += sample_mirrored(p2 * inv).rgb;
+          a_w += 1.0;
+        }
+        let p3 = base_px + vec2f(amb_pt, -amb_pt);
+        if (sd_round_box(p3 - half_size, half_size, corner_r) <= 0.5) {
+          a_rgb += sample_mirrored(p3 * inv).rgb;
+          a_w += 1.0;
+        }
+        let p4 = base_px + vec2f(-amb_pt, -amb_pt);
+        if (sd_round_box(p4 - half_size, half_size, corner_r) <= 0.5) {
+          a_rgb += sample_mirrored(p4 * inv).rgb;
+          a_w += 1.0;
+        }
+        a_rgb /= a_w;
+        let a_luma = dot(a_rgb, luma_w);
+        let amb_gain = select(0.1, 0.2, uniforms.dark_mode > 0.5) * amb_fade;
+        ambient_chroma = (a_rgb - vec3f(a_luma)) * amb_gain;
+      }
+    }
+
     let lifted_y = clamp(bg_luma + luma_lift * bg_luma * (1.0 - bg_luma), 0.0, 1.0);
-    transmitted = vec3f(lifted_y * trans_t) + (bg.rgb - vec3f(bg_luma)) * chroma_gain;
+    transmitted = vec3f(lifted_y * trans_t) + (bg.rgb - vec3f(bg_luma)) * chroma_gain + ambient_chroma;
     rgb = clamp(uniforms.emission.rgb + transmitted, vec3f(0.0), vec3f(1.0));
 
     if (has_explicit_tint && uniforms.tint.a > 0.001) {
@@ -466,7 +507,7 @@ fn shade(uv: vec2f) -> vec4f {
     }
     let backdrop = mix(uniforms.tint.rgb, color, clamp(bg.a, 0.0, 1.0));
     let base_tint_a = clamp(uniforms.tint.a * uniforms.tint_scale, 0.0, 0.94);
-    let dark_tint = mix(uniforms.tint.rgb, vec3f(0.22, 0.23, 0.26), 0.45);
+    let dark_tint = mix(uniforms.tint.rgb, vec3f(0.23, 0.23, 0.23), 0.45);
     let eff_tint = select(uniforms.tint.rgb, dark_tint, uniforms.dark_mode > 0.5);
     transmitted = backdrop * (1.0 - base_tint_a);
     rgb = mix(backdrop, eff_tint, base_tint_a);
@@ -496,7 +537,10 @@ fn shade(uv: vec2f) -> vec4f {
     let contour_band = 1.0 - smoothstep(0.0, 1.3, dist_in);
     let mode_contour = select(0.62, 1.0, uniforms.dark_mode > 0.5);
     edge_absorb = clamp(contour_band * contour_strength * contour_dir * mode_contour, 0.0, 0.88);
-    let contour_target = select(vec3f(0.24, 0.28, 0.34), vec3f(0.0, 0.0, 0.0), uniforms.dark_mode > 0.5);
+    // Derive edge absorption from the actual sampled backdrop (darkened & softly desaturated) so light glass never
+    // imposes a hardcoded cool-blue rim over warm/red/amber backgrounds.
+    let light_contour_target = bg.rgb * 0.26 + vec3f(bg_luma * 0.06);
+    let contour_target = select(light_contour_target, vec3f(0.0, 0.0, 0.0), uniforms.dark_mode > 0.5);
     rgb = mix(rgb, contour_target, edge_absorb);
   }
 
@@ -542,11 +586,16 @@ fn shade(uv: vec2f) -> vec4f {
         bleed_amp * clamp(1.0 - dist_in / (glint_w * bleed_reach), 0.0, 1.0);
       let eff_align = select(axis_align, mix(0.12, 1.0, axis_align), is_clear_glint);
       let glint_gain = select(0.42, 0.44, is_clear_glint);
-      // Continuous rim floor: subtle silver edge on dark regular glass; whisper luminous halo on clear glass.
+      // Continuous rim floor: subtle silver edge on dark regular glass; crisp bright edge on clear glass
+      // (dark adds a soft 5.5pt halo; light keeps a tight 1.3pt bright white rim without washing out inner blur).
       let regular_floor = select(0.0, 0.24 * clamp(1.0 - dist_in / 1.2, 0.0, 1.0), uniforms.dark_mode > 0.5 && !is_clear_glint);
       let clear_floor = select(
         0.0,
-        0.11 * clamp(1.0 - dist_in / 1.3, 0.0, 1.0) + 0.03 * clamp(1.0 - dist_in / 5.5, 0.0, 1.0),
+        select(
+          0.22 * clamp(1.0 - dist_in / 1.3, 0.0, 1.0),
+          0.11 * clamp(1.0 - dist_in / 1.3, 0.0, 1.0) + 0.03 * clamp(1.0 - dist_in / 5.5, 0.0, 1.0),
+          uniforms.dark_mode > 0.5,
+        ),
         is_clear_glint,
       );
       let rim_floor = max(regular_floor, clear_floor);
@@ -1025,11 +1074,11 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     ? 1.0 + 0.045 * Math.max(0, 1 - spec.tintScale / 0.38) * Math.max(0, 1 - spec.blur / 14)
     : spec.darkGain;
   const effectiveGain = lightGain * spec.dim;
-  const cssMaterial = resolveCssMaterialStyle(platform.os, spec, dark);
-  // Soft borderless float shadow for light Liquid Glass (matches native `glassEffect` without dark theme outline strokes).
+  const cssMaterial = resolveCssMaterialStyle(platform.os, spec, dark, effectiveIntensity);
+  // Soft borderless float shadow for light Liquid Glass (matches native `glassEffect` with crisp subtle edge depth).
   const glassFloatShadow =
     elevation && !dark && spec.nativeGlass !== "none"
-      ? "0 5px 16px oklch(0 0 0 / 0.055), 0 1px 2px oklch(0 0 0 / 0.025)"
+      ? "0 6px 18px oklch(0 0 0 / 0.085), 0 1.5px 4px oklch(0 0 0 / 0.055)"
       : dropShadow;
   const pressGlowLayer = dark
     ? "radial-gradient(circle at 50% 50%, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0.05) 58%, oklch(1 0 0 / 0))"
@@ -1096,7 +1145,17 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
 
   if (path === "shader") {
     const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
-    const useTwoPass = spec.blur >= 3.5;
+    // Strengthen WGSL `glass-clear` mid-slider optical diffusion & convex lens presence via `clearMidBump` so 50% text
+    // uses continuous 2-pass Gaussian blur (`3.05pt`, `sigma = 1.46pt`) with subtle center lens lift,
+    // without touching CSS blur (`2.35pt -> 0.18px`), locked 0%/100% endpoints, or `regular` presets.
+    const clearShaderS = materialIntensityFactor(effectiveIntensity);
+    const clearMidBump = spec.nativeGlass === "clear" ? 4 * clearShaderS * (1 - clearShaderS) : 0;
+    const shaderBlur =
+      spec.nativeGlass === "clear" && spec.blur > 0 && normalized.optics?.blur === undefined
+        ? Math.round((spec.blur + 0.7 * clearMidBump) * 1000) / 1000
+        : spec.blur;
+    const centerMagBoost = Math.round(0.011 * clearMidBump * 1000) / 1000;
+    const useTwoPass = shaderBlur >= (spec.nativeGlass === "clear" ? 3.0 : 3.5);
     const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
     const hasExplicitTint = tintOverride !== undefined && tintOverride !== null;
     const shaderTint = tintOverride === null ? setColorAlpha(rawTint, 0) : (tintOverride ?? tunedTint);
@@ -1106,7 +1165,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
       (elevation
         ? dark
           ? "0 8px 24px oklch(0 0 0 / 0.34)"
-          : "0 5px 16px oklch(0 0 0 / 0.055), 0 1px 2px oklch(0 0 0 / 0.025)"
+          : "0 6px 18px oklch(0 0 0 / 0.085), 0 1.5px 4px oklch(0 0 0 / 0.055)"
         : undefined);
     const [emR, emG, emB] = transfer.emissionRgb;
     return {
@@ -1122,7 +1181,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         ? {
             shaderPreBlur: {
               source: SURFACE_HBLUR_WGSL,
-              uniforms: { blur: spec.blur, corner_r: cornerRadius },
+              uniforms: { blur: shaderBlur, corner_r: cornerRadius },
               renderScale: softLowRes ? 0.5 : 1,
             },
           }
@@ -1138,8 +1197,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           transfer.glintVibrancy,
           transfer.contourStrength,
         ],
-        contour_cfg: [transfer.contourDirectionality, transfer.bevelShadowStrength, useTwoPass ? 1 : 0, 0],
-        blur: spec.blur,
+        contour_cfg: [transfer.contourDirectionality, transfer.bevelShadowStrength, useTwoPass ? 1 : 0, centerMagBoost],
+        blur: shaderBlur,
         saturate: sat,
         tint_scale: shaderTintScale,
         bevel: spec.bevel,
@@ -1165,19 +1224,32 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const canAdditiveOverlay = platform.os !== "windows" && platform.idiom !== "terminal" && !isContrastHigh();
   const cssTransfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
   const isClearCss = spec.nativeGlass === "clear";
-  // Align CSS base fill with Apple's fitted emission/transmittance model:
-  // - Clear (light & dark): crisp constant ~15-16% neutral veil; slider 0..1 drives blur + edge glow rather than turning opaque.
-  // - Dark regular: calibrated cool-slate charcoal glass (`oklch(0.33..0.48 0.012 250 / 0.44..0.56)`).
-  // - Light regular: clean pearl white (`oklch(0.99 0.004 245 / 0.53..0.62)`).
-  const clearLiftBias = Math.max(0, 1 - spec.blur / 6) * Math.max(0, 1 - spec.tintScale / 0.45);
-  const lightWhiteLiftAlpha =
-    !dark && canAdditiveOverlay && spec.dim >= 0.95 ? Math.round(0.04 * clearLiftBias * 1000) / 1000 : 0;
-  const lowRegularBias = Math.max(0, 1 - spec.blur / 5.8);
-  const darkRegularAlpha =
-    Math.round(Math.min(0.56, Math.max(0.44, (1 - cssTransfer.transmittance) * 0.72)) * 1000) / 1000;
-  const darkRegularL =
-    Math.round((0.33 + Math.max(0, cssTransfer.emissionRgb[0] - 0.19) * 1.3 + 0.24 * lowRegularBias) * 1000) / 1000;
-  const lightRegularAlpha = Math.round(Math.min(0.62, Math.max(0.53, cssTransfer.emissionRgb[0] * 0.85)) * 1000) / 1000;
+  // Align CSS base fill with Apple's strictly neutral (zero-chroma) emission/transmittance model so CSS glass never
+  // forces a cool-blue cast over warm backgrounds and lets the blurred backdrop provide all ambient hue naturally:
+  // - Clear (light & dark): crisp constant ~15-16% neutral veil; slider 0..1 drives blur + edge glow.
+  // - Dark regular: pure neutral charcoal (`oklch(0.33..0.515 0 0 / 0.44..0.62)`) + subtle additive reflection at 50%.
+  // - Light regular: pure neutral pearl white (`oklch(0.966..0.99 0 0 / 0.50..0.83)`).
+  const baseS = materialIntensityFactor(effectiveIntensity);
+  const clearEase = baseS ** 1.8;
+  const regularS =
+    preset === "mist" ? Math.max(0, baseS - 0.12) : preset === "frosted" ? Math.min(1, baseS + 0.28) : baseS;
+  const regularMidBump = 4 * regularS * (1 - regularS);
+  // On macOS, `backdropFilter` applies blur only (not brightness), so light `glass-clear` (`0.03 -> 0.09` along `s^1.8`)
+  // and dark `regular` midpoint (`0.026 * regularMidBump`) use a real `plus-lighter` additive reflection film for pure
+  // luminous glass clarity instead of muddy opaque alpha.
+  const surfaceWhiteLiftAlpha =
+    canAdditiveOverlay && spec.dim >= 0.95
+      ? !dark && isClearCss
+        ? Math.round((0.03 + 0.06 * clearEase) * 1000) / 1000
+        : dark && !isClearCss && cssTransfer.enabled
+          ? Math.round(0.026 * regularMidBump * 1000) / 1000
+          : 0
+      : 0;
+  const darkRegularAlpha = Math.round(((preset === "frosted" ? 0.52 : 0.44) + 0.145 * regularMidBump) * 1000) / 1000;
+  const darkRegularL = Math.round((0.482 + (0.33 - 0.482) * regularS + 0.108 * regularMidBump) * 1000) / 1000;
+  const lightRegularL = Math.round((0.99 - 0.02 * regularMidBump) * 1000) / 1000;
+  const lightRegularAlpha = Math.round((0.53 + (0.5 - 0.53) * regularS + 0.28 * regularMidBump) * 1000) / 1000;
+  const lightClearAlpha = Math.round(0.16 * (1 - clearEase) * 1000) / 1000;
   const cssBaseTint =
     tintOverride === null
       ? undefined
@@ -1185,13 +1257,15 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         (isClearCss
           ? dark
             ? "oklch(1 0 0 / 0.15)"
-            : "oklch(1 0 0 / 0.16)"
+            : lightClearAlpha > 0
+              ? `oklch(1 0 0 / ${lightClearAlpha})`
+              : undefined
           : cssTransfer.enabled
             ? dark
-              ? `oklch(${darkRegularL} 0.012 250 / ${darkRegularAlpha})`
-              : `oklch(0.99 0.004 245 / ${lightRegularAlpha})`
+              ? `oklch(${darkRegularL} 0 0 / ${darkRegularAlpha})`
+              : `oklch(${lightRegularL} 0 0 / ${lightRegularAlpha})`
             : dark
-              ? `oklch(0.3 0.006 255 / ${Math.round(Math.min(0.72, 0.24 + spec.tintScale * 0.48) * 1000) / 1000})`
+              ? `oklch(0.3 0 0 / ${Math.round(Math.min(0.72, 0.24 + spec.tintScale * 0.48) * 1000) / 1000})`
               : tunedTint));
 
   const cornerStyle: ViewStyle = {
@@ -1199,7 +1273,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     borderCurve: cornerCurve(),
   };
   const separateMaskedBackdrop = Boolean(cssMaterial.maskImage);
-  const useAdditiveSheen = canAdditiveOverlay && (spec.rimShine >= 0.4 || lightWhiteLiftAlpha > 0);
+  const useAdditiveSheen = canAdditiveOverlay && (spec.rimShine >= 0.4 || surfaceWhiteLiftAlpha > 0);
   // Render specular sheen + inner white rim ABOVE `cssBackdropClipStyle` so the masked backdrop child never occludes
   // the glass highlight edge (preventing dark-mode CSS edges from looking like black shadow outlines).
   const cssSheenOverlayStyle: ViewStyle | undefined =
@@ -1212,7 +1286,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           left: 0,
           pointerEvents: "none",
           ...cornerStyle,
-          ...(lightWhiteLiftAlpha > 0 ? { backgroundColor: `oklch(1 0 0 / ${lightWhiteLiftAlpha})` } : {}),
+          ...(surfaceWhiteLiftAlpha > 0 ? { backgroundColor: `oklch(1 0 0 / ${surfaceWhiteLiftAlpha})` } : {}),
           backgroundImage: cssMaterial.backgroundImage,
           ...(separateMaskedBackdrop ? { boxShadow: cssMaterial.rimShadow } : {}),
           ...(useAdditiveSheen ? { mixBlendMode: "plus-lighter" } : {}),
