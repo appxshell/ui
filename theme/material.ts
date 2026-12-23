@@ -113,8 +113,38 @@ export const MATERIAL_INTENSITY_FACTOR: Record<MaterialIntensity, number> = {
 /** Effective rendering backend chosen for a material on the active host. */
 export type MaterialPath = "native" | "shader" | "css" | "solid";
 
-/** Explicit or automatic rendering backend selector for `<Surface backend={...}>` and Material Lab comparisons. */
+/** Explicit or automatic rendering backend selector for `material={{ backend }}` and `Preferences.material.backend`. */
 export type MaterialBackend = "auto" | MaterialPath;
+
+/**
+ * Physical face-transfer and specular glint parameters for Liquid Glass presets (`glass-clear`, `glass`, `mist`,
+ * `frosted`), fitted to Apple's iOS/macOS 26/27 color-transfer pipeline (separate luminance S-curve lift + independent
+ * chroma gain + chromatic super-SDR glint + orthogonal dark contour).
+ */
+export type GlassTransferModel = {
+  /** Whether the Liquid Glass luminance/chroma transfer model applies (`false` for specialty `acrylic`/`smoked`/`mica`). */
+  readonly enabled: boolean;
+  /** Premultiplied neutral emission RGB added before transmitted backdrop (`[r, g, b]` in 0..1). */
+  readonly emissionRgb: readonly [number, number, number];
+  /** Transmittance multiplier applied to S-curve-lifted backdrop luminance (`0..1`). */
+  readonly transmittance: number;
+  /** S-curve luminance lift `Y + L * Y * (1 - Y)` keeping midtones luminous on dark glass. */
+  readonly lumaLift: number;
+  /** Independent chroma multiplier applied to `(backdrop - Y)` so color stays vivid through frost. */
+  readonly chromaGain: number;
+  /** Super-SDR bright target luminance for specular glint (`1.6` regular, `2.34` clear). */
+  readonly glintLuminance: number;
+  /** Self-face amplification in specular glint (`0` regular, `3.58` clear for luminous rim halo). */
+  readonly glintFaceGain: number;
+  /** Face chroma amplification in specular glint (`2.85` regular, `0.78` clear). */
+  readonly glintVibrancy: number;
+  /** Peak absorption of the orthogonal dark border (`0..1.5`). */
+  readonly contourStrength: number;
+  /** Concentration of dark border perpendicular to the light axis (`0` uniform, `1` strictly orthogonal to glint). */
+  readonly contourDirectionality: number;
+  /** Peak inner bevel shadow absorbing transmitted light only (never shades emission). */
+  readonly bevelShadowStrength: number;
+};
 
 /**
  * Edge specular lighting geometry calibrated against Apple iOS 26 / macOS 26 (Glisse): diagonal 45° or horizontal
@@ -166,6 +196,10 @@ export type CssMaterialStyle = {
   readonly backdropFilter: string;
   readonly backgroundImage: string;
   readonly boxShadow: string;
+  /** Pure inner glass rim highlights (`inset ...`) rendered above masked backdrop clips so borders stay luminous. */
+  readonly rimShadow: string;
+  /** Soft outer elevation shadow without dark outline strokes. */
+  readonly outerShadow: string;
   /**
    * Solid-alpha OKLCH mask applied on iOS / macOS so NSH's `backdropFilter` draws an exact-radius pure Gaussian blur
    * without Apple's tinted system vibrancy layer.
@@ -249,19 +283,19 @@ export const DEFAULT_LAYER_MATERIAL: Record<Layer, MaterialPreset> = {
  */
 export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
   "glass-clear": {
-    blur: 4,
-    lightSat: 1.24,
-    darkSat: 1.26,
-    darkGain: 1.08,
-    tintScale: 0.24,
-    bevel: 15,
-    refract: 7.5,
-    dispersion: 0.012,
+    blur: 2.35,
+    lightSat: 1.06,
+    darkSat: 1.06,
+    darkGain: 1.0,
+    tintScale: 0.126,
+    bevel: 18,
+    refract: 8.2,
+    dispersion: 0.008,
     rimMode: "diagonal",
-    rimShine: 0.46,
-    innerShade: 0.14,
-    noise: 0.006,
-    luminosity: 0.04,
+    rimShine: 0.6,
+    innerShade: 0,
+    noise: 0.0015,
+    luminosity: 0,
     dim: 1,
     preferShader: false,
     nativeGlass: "clear",
@@ -271,19 +305,19 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     windowsBlur: true,
   },
   glass: {
-    blur: 11.5,
-    lightSat: 1.34,
-    darkSat: 1.32,
-    darkGain: 1.08,
+    blur: 5.8,
+    lightSat: 1.12,
+    darkSat: 0.94,
+    darkGain: 1.06,
     tintScale: 0.56,
-    bevel: 14,
-    refract: 4.8,
-    dispersion: 0.008,
+    bevel: 16,
+    refract: 5.4,
+    dispersion: 0.005,
     rimMode: "diagonal",
-    rimShine: 0.42,
-    innerShade: 0.12,
-    noise: 0.01,
-    luminosity: 0.1,
+    rimShine: 0.6,
+    innerShade: 0.036,
+    noise: 0.003,
+    luminosity: 0.06,
     dim: 1,
     preferShader: false,
     nativeGlass: "regular",
@@ -293,19 +327,19 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     windowsBlur: true,
   },
   mist: {
-    blur: 18,
-    lightSat: 1.32,
-    darkSat: 1.3,
-    darkGain: 1.07,
-    tintScale: 0.56,
+    blur: 12.5,
+    lightSat: 1.14,
+    darkSat: 1.06,
+    darkGain: 1.06,
+    tintScale: 0.52,
     bevel: 0,
     refract: 0,
     dispersion: 0,
     rimMode: "along",
-    rimShine: 0.36,
+    rimShine: 0.42,
     innerShade: 0,
-    noise: 0.01,
-    luminosity: 0.14,
+    noise: 0.003,
+    luminosity: 0.1,
     dim: 1,
     preferShader: false,
     nativeGlass: "regular",
@@ -315,19 +349,19 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     windowsBlur: true,
   },
   frosted: {
-    blur: 22,
-    lightSat: 1.36,
-    darkSat: 1.34,
-    darkGain: 1.08,
+    blur: 18,
+    lightSat: 1.06,
+    darkSat: 1.0,
+    darkGain: 1.06,
     tintScale: 0.68,
     bevel: 10,
-    refract: 2,
+    refract: 2.2,
     dispersion: 0,
     rimMode: "diagonal",
-    rimShine: 0.38,
-    innerShade: 0.12,
-    noise: 0.014,
-    luminosity: 0.18,
+    rimShine: 0.54,
+    innerShade: 0.036,
+    noise: 0.004,
+    luminosity: 0.14,
     dim: 1,
     preferShader: false,
     nativeGlass: "regular",
@@ -413,30 +447,160 @@ export function materialIntensityFactor(intensity: SurfaceIntensity | undefined)
   return MATERIAL_INTENSITY_FACTOR[intensity];
 }
 
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/**
+ * Apple-measured dual-exponential blur curve for Liquid Glass along the system slider `t ∈ [0, 1]`:
+ *
+ * - `clear`: `1.35 * exp(1.11 * min(t, 0.5) + 3.89 * max(t - 0.5, 0))` → `1.35 / 2.35 / 16.45 pt`
+ * - `regular`: `2.4 * exp(1.765 * min(t, 0.5) + 2.342 * max(t - 0.5, 0))` → `2.4 / 5.8 / 18.71 pt`
+ */
+export function liquidGlassBlur(kind: "clear" | "regular", t: number): number {
+  const s = Math.min(1, Math.max(0, t));
+  if (kind === "clear") {
+    return round3(1.35 * Math.exp(1.11 * Math.min(s, 0.5) + 3.89 * Math.max(s - 0.5, 0)));
+  }
+  return round3(2.4 * Math.exp(1.765 * Math.min(s, 0.5) + 2.342 * Math.max(s - 0.5, 0)));
+}
+
+/**
+ * Computes the Apple iOS/macOS 26/27 luminance/chroma face-transfer model and specular glint target for Liquid Glass
+ * presets (`glass-clear`, `glass`, `mist`, `frosted`). Specialty presets (`acrylic`, `smoked`, `mica`) return `enabled:
+ * false` and continue using the Fluent luminosity / HUD dimming pipeline.
+ */
+export function resolveGlassTransfer(
+  preset: MaterialPreset,
+  dark: boolean,
+  intensity?: SurfaceIntensity,
+  clarity?: MaterialClarity,
+): GlassTransferModel {
+  const isLiquid = preset === "glass-clear" || preset === "glass" || preset === "mist" || preset === "frosted";
+  if (!isLiquid) {
+    return {
+      enabled: false,
+      emissionRgb: [0, 0, 0],
+      transmittance: 1,
+      lumaLift: 0,
+      chromaGain: 1,
+      glintLuminance: 1.6,
+      glintFaceGain: 0,
+      glintVibrancy: 1.6,
+      contourStrength: dark ? 0.28 : 0.14,
+      contourDirectionality: 0.75,
+      bevelShadowStrength: 0,
+    };
+  }
+
+  const isClear = preset === "glass-clear" || clarity === "clear";
+  if (isClear) {
+    // Apple `Glass.clear` is identical in light and dark: pure 0.126 neutral emission (lifts black to 32/255),
+    // 95.4% transmittance, 1.057 chroma passthrough, and self-amplifying glint (`3.58 * face + 2.34 * white`).
+    // The 0..1 slider drives blur only — never turns clear glass into an opaque milky veil.
+    return {
+      enabled: true,
+      emissionRgb: [0.125, 0.126, 0.128],
+      transmittance: 0.954,
+      lumaLift: 0,
+      chromaGain: 1.057,
+      glintLuminance: 2.34,
+      glintFaceGain: 3.58,
+      glintVibrancy: 0.78,
+      contourStrength: dark ? 0.37 : 0.32,
+      contourDirectionality: 1,
+      bevelShadowStrength: 0,
+    };
+  }
+
+  const baseT = materialIntensityFactor(intensity);
+  const s = preset === "mist" ? Math.max(0, baseT - 0.12) : preset === "frosted" ? Math.min(1, baseT + 0.28) : baseT;
+
+  if (dark) {
+    // macOS 26 real-device calibrated dark regular glass (matched to 0% / 50% / 100% native captures):
+    // - Cool slate-blue emission (neutral R/G with whisper cool B) peaking at 50% (~0.228) and settling to ~0.13 at 100%
+    // - Balanced transmittance (0.46 -> 0.36 -> 0.49), midtone lift (0.20 -> 0.26), and restrained chroma (0.48 -> 0.34 -> 0.47)
+    const transmittance = round3(s <= 0.5 ? lerp(0.46, 0.36, s * 2) : lerp(0.36, 0.49, (s - 0.5) * 2));
+    const lumaLift = round3(lerp(0.2, 0.26, s));
+    const chromaGain = round3(s <= 0.5 ? lerp(0.48, 0.34, s * 2) : lerp(0.34, 0.47, (s - 0.5) * 2));
+    const em = s <= 0.5 ? lerp(0.2, 0.228, s * 2) : lerp(0.228, 0.13, (s - 0.5) * 2);
+    const contourStrength = round3(0.42 * (1 + 0.35 * s));
+    return {
+      enabled: true,
+      emissionRgb: [round3(em * 0.985), round3(em * 0.99), round3(em * 1.02)],
+      transmittance,
+      lumaLift,
+      chromaGain,
+      glintLuminance: 1.5,
+      glintFaceGain: 0,
+      glintVibrancy: 1.15,
+      contourStrength,
+      contourDirectionality: 0.88,
+      bevelShadowStrength: preset === "mist" ? 0 : 0.025,
+    };
+  }
+
+  // Apple light regular glass: crisp milky-white emission (0.54 -> 0.74), transmittance (0.45 -> 0.26),
+  // restrained luminance lift (0.18 -> 0.24), and balanced chroma (0.78 -> 0.58) matching macOS 26 regular 0%..100%.
+  const emAlpha = lerp(0.54, 0.74, s);
+  return {
+    enabled: true,
+    emissionRgb: [round3(0.992 * emAlpha), round3(0.995 * emAlpha), round3(1.0 * emAlpha)],
+    transmittance: round3(lerp(0.45, 0.26, s)),
+    lumaLift: round3(lerp(0.18, 0.24, s)),
+    chromaGain: round3(lerp(0.78, 0.58, s)),
+    glintLuminance: 1.6,
+    glintFaceGain: 0,
+    glintVibrancy: 2.85,
+    contourStrength: 0.43,
+    contourDirectionality: 0.77,
+    bevelShadowStrength: preset === "mist" ? 0 : 0.036,
+  };
+}
+
 /**
  * Scales a `MaterialSpec` uniformly across WGSL, CSS, and iOS `UIBlurEffect` along the normalized `0..1` intensity
- * scale (`0` = airiest clarity, `0.5` = preset midpoint, `1` = densest frost). Calibrated against macOS 26 Liquid Glass
- * (`clear` and `regular`) across its lowest, mid, and highest system settings.
+ * scale (`0` = Clear end, `0.5` = Regular midpoint, `1` = Tinted end), calibrated against Apple's iOS/macOS 26/27
+ * Liquid Glass dual-exponential curves:
+ *
+ * - `clear` (`nativeGlass === "clear"`): drives blur exponentially (`1.35 → 2.35 → 16.45 pt`) while keeping `tintScale`
+ *   and specular glint constant so clear glass never degrades into an opaque gray slab.
+ * - `regular` (`glass` / `mist` / `frosted`): drives dual-exponential blur (`2.4 → 5.8 → 18.71 pt` scaled to preset)
+ *   together with progressive opacity (`tintScale`) while keeping specular glint crisp.
  */
 export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceIntensity | undefined): MaterialSpec {
   if (intensity === undefined || intensity === "regular") return spec;
   const t = materialIntensityFactor(intensity);
   const low = Math.min(1, t / 0.5);
   const high = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
-  // Calibrated against macOS 26 Liquid Glass across 0% (crisp), 50% (balanced midpoint), and 100% (heavy frost).
-  const minBlur = spec.nativeGlass === "clear" ? 1.26 : Math.max(4.2, spec.blur * 0.36);
-  const maxBlur = Math.max(20, spec.blur * 1.9);
-  const blur = t < 0.5 ? minBlur + (spec.blur - minBlur) * low * low : spec.blur + (maxBlur - spec.blur) * high * high;
-  const highTintBoost = spec.tintScale < 0.35 ? 0.22 : 0.14;
-  const lowTintFloor = spec.tintScale < 0.35 ? 0.45 : 0.68;
-  const tintScale =
-    t < 0.5
-      ? spec.tintScale * (lowTintFloor + (1 - lowTintFloor) * low)
-      : spec.tintScale + (Math.min(0.92, spec.tintScale + highTintBoost) - spec.tintScale) * high;
-  const refractFactor = t <= 0.5 ? 1.5 - 0.5 * low : Math.max(0.3, 1 - 0.7 * high);
-  const dispersionFactor = t <= 0.5 ? 1.3 - 0.3 * low : Math.max(0, 1 - 1.5 * high);
-  const rimScale = t <= 0.5 ? 0.94 + 0.06 * low : Math.max(0.72, 1 - 0.25 * high);
-  const innerShadeScale = t <= 0.5 ? 0.5 + 0.5 * low : 1 + 0.3 * high;
+
+  let blur: number;
+  let tintScale: number;
+  if (spec.nativeGlass === "clear") {
+    const scale = spec.blur / 2.35;
+    blur = liquidGlassBlur("clear", t) * scale;
+    // Clear glass keeps constant neutral transmission across 0..1; only blur rises with the slider.
+    tintScale = spec.tintScale;
+  } else if (spec.nativeGlass === "regular") {
+    const scale = spec.blur / 5.8;
+    blur = liquidGlassBlur("regular", t) * scale;
+    const minVeil = Math.max(0.32, spec.tintScale * 0.72);
+    const maxVeil = Math.min(0.84, spec.tintScale + 0.17);
+    tintScale = lerp(minVeil, maxVeil, t);
+  } else {
+    const minBlur = Math.max(4.5, spec.blur * 0.38);
+    const maxBlur = Math.max(22, spec.blur * 1.65);
+    blur = t < 0.5 ? minBlur + (spec.blur - minBlur) * low * low : spec.blur + (maxBlur - spec.blur) * high * high;
+    const minVeil = spec.tintScale * 0.65;
+    const maxVeil = Math.min(0.92, spec.tintScale + 0.14);
+    tintScale = lerp(minVeil, maxVeil, t);
+  }
+
+  // Refraction stays responsive across the entire slider (`clear` keeps at least 0.58x at 100% for luminous edge pooling).
+  const refractMin = spec.nativeGlass === "clear" ? 0.58 : 0.42;
+  const refractFactor = t <= 0.5 ? 1.2 - 0.2 * low : lerp(1, refractMin, high);
+  const dispersionFactor = t <= 0.5 ? 1.2 - 0.2 * low : Math.max(0, 1 - 1.4 * high);
+  // Apple keeps specular glint constant across 0..1 rather than dimming at 100%.
+  const rimScale = 1;
+  const innerShadeScale = t <= 0.5 ? 0.75 + 0.25 * low : 1 + 0.25 * high;
   const iosMaterial: IosBackdropMaterial =
     intensity === "ultraThin"
       ? "ultraThin"
@@ -454,14 +618,14 @@ export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceI
   const iosBlurRadius = Math.round(Math.min(IOS_BLUR_FULL_RADIUS, Math.max(4, spec.iosBlurRadius * (0.3 + t))));
   return {
     ...spec,
-    blur: round3(Math.min(60, Math.max(0.4, blur))),
+    blur: round3(Math.min(60, Math.max(0.25, blur))),
     tintScale: round3(Math.min(0.94, Math.max(0.08, tintScale))),
     refract: round3(Math.min(16, spec.refract * refractFactor)),
     dispersion: round3(spec.dispersion * dispersionFactor),
-    rimShine: round3(Math.min(0.8, spec.rimShine * rimScale)),
+    rimShine: round3(Math.min(0.9, spec.rimShine * rimScale)),
     innerShade: round3(Math.min(0.4, spec.innerShade * innerShadeScale)),
-    noise: round3(Math.min(0.06, spec.noise * (0.6 + 0.9 * t))),
-    luminosity: round3(Math.min(0.85, spec.luminosity * (t < 0.5 ? 0.5 + 0.5 * low : 1 + 0.7 * high))),
+    noise: round3(Math.min(0.06, spec.noise * (spec.nativeGlass !== "none" ? 1 : 0.7 + 0.6 * t))),
+    luminosity: round3(Math.min(0.85, spec.luminosity * (t < 0.5 ? 0.6 + 0.4 * low : 1 + 0.6 * high))),
     iosMaterial,
     iosBlurRadius,
   };
@@ -710,14 +874,20 @@ export function resolvePlatformBackdrop(
 }
 
 /**
- * Maps a WGSL Vogel-disk blur radius to its visually equivalent CSS Gaussian `backdropFilter: blur(...)` radius.
- * CoreAnimation/CSS Gaussian blur rises much faster than Vogel-disk blur at small radii, so a smooth power curve keeps
- * airy `clear` 0% at `0.004px` while converging continuously 1:1 at `>= 16px`.
+ * Maps a WGSL blur radius to its visually equivalent CSS Gaussian `backdropFilter: blur(...)` radius:
+ *
+ * - `0` → `0px`
+ * - `0..1.35pt` (`clear` 0% `1.35pt`) maps smoothly to `0.01px`
+ * - `1.35..2.4pt` (`regular` 0% `2.4pt`) ramps smoothly from `0.01px` to `0.2px`
+ * - `2.4..16pt` (`regular` 50% `5.8pt` → `~3.14px`) converges to `0.88x` at `>= 16pt`
  */
 export function resolveCssBlurRadius(blur: number): number {
   if (blur <= 0) return 0;
-  if (blur >= 16) return round3(blur);
-  return round3(blur * (blur / 16) ** 2.263);
+  if (blur <= 1.35) return round3(0.01 * (blur / 1.35));
+  if (blur <= 2.4) return round3(0.01 + 0.19 * ((blur - 1.35) / 1.05) ** 2);
+  if (blur >= 16) return round3(blur * 0.88);
+  const u = (blur - 2.4) / 13.6;
+  return round3(0.2 + 13.88 * u ** 1.12);
 }
 
 /**
@@ -751,35 +921,77 @@ export function resolveCssBackdropFilter(
 export function resolveCssMaterialStyle(os: string, spec: MaterialSpec, dark: boolean): CssMaterialStyle {
   const sat = dark ? spec.darkSat : spec.lightSat;
   const lightLift = !dark ? 1.04 - 0.03 * Math.min(1, spec.blur / 20) : spec.darkGain;
-  const lightContrast = !dark ? 1.02 : 1;
+  const contrast = !dark ? 1.02 : 1;
   const gain = lightLift * spec.dim;
-  const backdropFilter = resolveCssBackdropFilter(os, spec, sat, gain, lightContrast);
+  const backdropFilter = resolveCssBackdropFilter(os, spec, sat, gain, contrast);
   const maskImage = os === "macos" || os === "ios" ? "linear-gradient(oklch(0 0 0), oklch(0 0 0))" : undefined;
   const shine = Math.min(1.2, Math.max(0.1, spec.rimShine));
-  const darkScale = 0.78;
 
   if (spec.rimMode === "along") {
-    const topGrad = round3((dark ? 0.14 : 0.2) * shine);
-    const botGrad = round3((dark ? 0.06 : 0.08) * shine);
-    const topRim = round3(Math.min(0.56, (dark ? 0.36 : 0.58) * shine + (dark ? 0.12 : 0.14)));
-    const botRim = round3(Math.min(0.34, (dark ? 0.16 : 0.26) * shine));
+    const topGrad = round3((dark ? 0.08 : 0.18) * shine);
+    const botGrad = round3((dark ? 0.03 : 0.07) * shine);
+    const topRim = round3(Math.min(0.46, (dark ? 0.2 : 0.52) * shine + (dark ? 0.06 : 0.12)));
+    const botRim = round3(Math.min(0.24, (dark ? 0.09 : 0.22) * shine));
     const backgroundImage = `linear-gradient(180deg, oklch(1 0 0 / ${topGrad}) 0%, oklch(1 0 0 / 0) 28%, oklch(1 0 0 / 0) 82%, oklch(1 0 0 / ${botGrad}) 100%)`;
-    const boxShadow = dark
-      ? `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim}), inset 0 0 0 0.5px oklch(1 0 0 / 0.16), 0 0 0 0.5px oklch(0 0 0 / 0.3)`
-      : `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -1px 0 oklch(1 0 0 / ${botRim}), inset 0 4px 10px oklch(0 0 0 / 0.01), 0 4px 14px oklch(0 0 0 / 0.04)`;
-    return { backdropFilter, backgroundImage, boxShadow, ...(maskImage ? { maskImage } : {}) };
+    const rimShadow = dark
+      ? `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim}), inset 0 0 0 0.75px oklch(1 0 0 / 0.11)`
+      : `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -1px 0 oklch(1 0 0 / ${botRim}), inset 0 4px 10px oklch(0 0 0 / 0.01)`;
+    const outerShadow = dark ? "0 4px 16px oklch(0 0 0 / 0.2)" : "0 4px 14px oklch(0 0 0 / 0.04)";
+    return {
+      backdropFilter,
+      backgroundImage,
+      rimShadow,
+      outerShadow,
+      boxShadow: `${rimShadow}, ${outerShadow}`,
+      ...(maskImage ? { maskImage } : {}),
+    };
   }
 
-  // Clean diagonal 45° glass sheen + crisp white inner rim + soft floating shadow (cool glass depth without harsh outline)
-  const keyGrad = round3((dark ? 0.18 : 0.24) * shine);
-  const echoGrad = round3((dark ? 0.08 : 0.1) * shine);
-  const topRim = round3(Math.min(0.72, (dark ? 0.5 * darkScale : 0.64) * shine + (dark ? 0.14 : 0.22)));
-  const botRim = round3(Math.min(0.42, (dark ? 0.28 * darkScale : 0.32) * shine + (dark ? 0.08 : 0.1)));
+  // Clean diagonal 45° glass sheen + Apple-style crisp inner glint + soft bleed glow on clear glass
+  const isClear = spec.nativeGlass === "clear";
+  const darkRegularLowBias = dark && !isClear ? Math.max(0, 1 - spec.blur / 5.8) : 0;
+  const keyGrad = round3((dark ? (isClear ? 0.09 : 0.03 + 0.015 * darkRegularLowBias) : isClear ? 0.14 : 0.07) * shine);
+  const echoGrad = round3(
+    (dark ? (isClear ? 0.04 : 0.012 + 0.006 * darkRegularLowBias) : isClear ? 0.05 : 0.025) * shine,
+  );
+  const topRim = round3(
+    Math.min(
+      0.64,
+      (dark ? (isClear ? 0.22 : 0.07) : isClear ? 0.34 : 0.22) * shine +
+        (dark ? (isClear ? 0.04 : 0.01 + 0.045 * darkRegularLowBias) : isClear ? 0.09 : 0.05),
+    ),
+  );
+  const botRim = round3(
+    Math.min(
+      0.34,
+      (dark ? (isClear ? 0.11 : 0.03) : isClear ? 0.15 : 0.09) * shine +
+        (dark ? (isClear ? 0.02 : 0.005 + 0.02 * darkRegularLowBias) : isClear ? 0.03 : 0.02),
+    ),
+  );
+  const darkRegularRing = round3(0.03 + 0.03 * darkRegularLowBias);
+  const darkRegularBleed = round3(0.012 + 0.014 * darkRegularLowBias);
+  const bleedGlow = dark
+    ? isClear
+      ? ", inset 0 0 9px oklch(1 0 0 / 0.1)"
+      : `, inset 0 0 6px oklch(1 0 0 / ${darkRegularBleed})`
+    : isClear
+      ? ", inset 0 0 7px oklch(1 0 0 / 0.05)"
+      : "";
   const backgroundImage = `linear-gradient(135deg, oklch(1 0 0 / ${keyGrad}) 0%, oklch(1 0 0 / 0) 38%, oklch(1 0 0 / 0) 68%, oklch(1 0 0 / ${echoGrad}) 100%)`;
-  const boxShadow = dark
-    ? `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim}), inset 0 0 0 0.75px oklch(1 0 0 / 0.22), 0 0 0 0.5px oklch(0 0 0 / 0.32), 0 8px 24px oklch(0 0 0 / 0.38)`
-    : `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim}), inset 0 0 0 0.75px oklch(1 0 0 / 0.52), 0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.03)`;
-  return { backdropFilter, backgroundImage, boxShadow, ...(maskImage ? { maskImage } : {}) };
+  const rimShadow = dark
+    ? `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim})${bleedGlow}, inset 0 0 0 0.75px oklch(1 0 0 / ${isClear ? 0.11 : darkRegularRing})`
+    : `inset 0 1px 0 oklch(1 0 0 / ${topRim}), inset 0 -0.5px 0 oklch(1 0 0 / ${botRim})${bleedGlow}, inset 0 0 0 0.75px oklch(1 0 0 / ${isClear ? 0.22 : 0.13})`;
+  const outerShadow = dark
+    ? "0 8px 24px oklch(0 0 0 / 0.24)"
+    : "0 6px 18px oklch(0 0 0 / 0.065), 0 1px 3px oklch(0 0 0 / 0.03)";
+  return {
+    backdropFilter,
+    backgroundImage,
+    rimShadow,
+    outerShadow,
+    boxShadow: `${rimShadow}, ${outerShadow}`,
+    ...(maskImage ? { maskImage } : {}),
+  };
 }
 
 const PROGRESSIVE_DIR: Record<ProgressiveBlurEdge, string> = {
