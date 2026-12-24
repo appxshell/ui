@@ -20,8 +20,9 @@ import {
   type AppearanceValue,
   applyMaterialOptics,
   type BaseMaterial,
+  DERIVED_MATERIAL_RECIPES,
   type EdgeFadeOptions,
-  FIXED_MATERIAL_RECIPES,
+  glassVeil,
   isBaseMaterial,
   type Layer,
   type Material,
@@ -62,14 +63,16 @@ import {
   preferredBaseMaterial,
   preferredMaterialBackend,
   preferredMaterialIntensity,
+  type WindowMaterial,
+  windowMaterialBackdrop,
 } from "./theme";
 
 export {
   type EdgeFadeOptions,
   BASE_MATERIALS,
   type BaseMaterial,
-  FIXED_MATERIALS,
-  type FixedMaterial,
+  DERIVED_MATERIALS,
+  type DerivedMaterial,
   MATERIAL_INTENSITIES,
   MATERIAL_INTENSITY_FACTOR,
   MATERIAL_PRESETS,
@@ -104,9 +107,9 @@ export type ResolveSurfaceOptions = {
   /** Which stacking layer this surface belongs to. */
   layer: Layer;
   /**
-   * Unified optical material configuration (`boolean`, preset shorthand `"glass"` / `"glass-clear"` / `"mist"` /
-   * `"frosted"` / `"acrylic"` / `"smoked"` / `"mica"` / `"none"`, or a structured `MaterialOptions` object). Defaults
-   * to the theme layer's material and inherits global `Preferences.material`.
+   * Unified optical material configuration (`boolean`, a name from `MATERIALS` such as `"glass"` or `"frosted"`, or a
+   * structured `MaterialOptions` object). Defaults to the theme layer's material and inherits global
+   * `Preferences.material`.
    */
   material?: MaterialProp;
   /**
@@ -114,7 +117,9 @@ export type ResolveSurfaceOptions = {
    * caller did not explicitly specify `material.tint` or `tint: null`.
    */
   defaultTint?: string;
-  /** The base material drawn for `glass` (default: the user's `Preferences.material.base`). */
+  /** The host takes a style but no platform props, so a system material could not reach it: draw tinted glass instead. */
+  styleOnly?: boolean;
+  /** The base material drawn for `glass` and under every derived one (default: the user's `Preferences.material.base`). */
   preferredBase?: BaseMaterial;
   /** Whether the surface sits inside the main window (`"view"`, default) or a separate popup window (`"popup"`). */
   host?: SurfaceHost;
@@ -141,8 +146,8 @@ export type ResolveSurfaceOptions = {
 /**
  * Unified cross-platform WGSL material Uber-Shader (decision 0010):
  *
- * One compiled GPU pipeline drives all 7 named view-level materials (`clear`, `glass`, `mist`, `frosted`, `acrylic`,
- * `smoked`, `mica`) purely via uniforms, eliminating pipeline-rebuild flashes when switching themes or materials:
+ * One compiled GPU pipeline drives every named view-level material (`MATERIAL_PRESETS`) purely via uniforms,
+ * eliminating pipeline-rebuild flashes when switching themes or materials:
  *
  * - True-corner rounded-box SDF (`corner_r`) + finite-difference edge normals (`∇sdf`) and 3D bevel height field
  * - Quarter-circle bezel lens: inward sampling by `refract * (1 - sqrt((2 - x) * x))` within `bevel` of the edge, 1:1
@@ -452,7 +457,7 @@ fn shade(uv: vec2f) -> vec4f {
       transmission *= (1.0 - tint_a);
     }
   } else {
-    // Specialty materials (acrylic, smoked, mica): Fluent luminosity flattening + HUD dimming + theme veil.
+    // Materials without a glass face: Fluent luminosity flattening + HUD dimming + theme veil.
     let raw_gained = clamp(bg.rgb * max(uniforms.gain, 0.1), vec3f(0.0), vec3f(1.0));
     let luma = dot(raw_gained, luma_w);
     var color = clamp(mix(vec3f(luma), raw_gained, uniforms.saturate), vec3f(0.0), vec3f(1.0));
@@ -662,9 +667,12 @@ export function windowBackdrop(): WindowBackdrop {
   return currentWindowBackdrop();
 }
 
-/** Convenience prop bag for NSH `<Window {...windowProps()}>` driven by the active theme. */
-export function windowProps(): { backdrop: WindowBackdrop } {
-  return { backdrop: windowBackdrop() };
+/**
+ * Prop bag for NSH `<Window {...windowProps()}>`: the active theme's backdrop, or the system's own material behind the
+ * whole window when `material` names one (on Windows 11 the real Mica and Acrylic).
+ */
+export function windowProps(material?: WindowMaterial): { backdrop: WindowBackdrop } {
+  return { backdrop: material ? windowMaterialBackdrop(material) : windowBackdrop() };
 }
 
 export type PopupChromeProps = {
@@ -868,6 +876,8 @@ export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nest
     layer: "modal",
     host: "view",
     slot: "sheet",
+    // NSH's Sheet passes no platform props to its panel
+    styleOnly: true,
     allowShader: false,
     nested,
   });
@@ -989,16 +999,24 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   }
 
   const preset: MaterialPreset = normalized.preset;
-  // The user's intensity moves the base materials only; a fixed material pins its own values.
-  const recipe = isBaseMaterial(preset) ? undefined : FIXED_MATERIAL_RECIPES[preset];
-  const effectiveIntensity = recipe ? "regular" : (normalized.intensity ?? preferredMaterialIntensity());
+  const recipe = isBaseMaterial(preset) ? undefined : DERIVED_MATERIAL_RECIPES[preset];
+  const effectiveIntensity = normalized.intensity ?? preferredMaterialIntensity();
   const effectiveBackend = normalized.backend ?? preferredMaterialBackend();
   const spec = applyMaterialOptics(
-    resolveMaterialIntensity(preset, materialSpec(preset), effectiveIntensity),
+    resolveMaterialIntensity(preset, materialSpec(preset), effectiveIntensity, preferredBase),
     normalized.optics,
   );
   const sat = dark ? spec.darkSat : spec.lightSat;
   const sheen = materialSheen(dark, preset);
+  const tintOverride = normalized.tint !== undefined ? normalized.tint : defaultTint;
+  // A derived face draws the system material it copies. That material takes no tint and has no clear form, so a tint or
+  // the clear base asks for glass instead.
+  const derivedFace = recipe?.face?.[mode];
+  const onClear = derivedFace !== undefined && preferredBase === "glass-clear";
+  const systemMaterial = tintOverride || onClear || options.styleOnly ? undefined : derivedFace?.system;
+  const drawsSystemMaterial =
+    (platform.os === "macos" && systemMaterial?.macos !== undefined) ||
+    (platform.os === "ios" && systemMaterial?.ios !== undefined);
   const path = resolveMaterialPath(
     preset,
     {
@@ -1008,14 +1026,13 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
       shaders: shadersAvailable(),
       contrastHigh: isContrastHigh(),
     },
-    { backend: effectiveBackend, allowShader, hostKind: host, spec },
+    { backend: effectiveBackend, allowShader, hostKind: host, spec, systemMaterial: drawsSystemMaterial },
   );
 
   if (path === "solid") {
     return { translucent: false, setsInsideTranslucent: false, material: "none", path: "solid", style: baseStyle };
   }
 
-  const tintOverride = normalized.tint !== undefined ? normalized.tint : defaultTint;
   const rawTint = readColor("glass-tint");
   // `spec.tintScale` directly expresses target light-mode veil opacity (`0..0.94`); dark mode uses 0.74x for deeper translucency.
   const targetVeilAlpha = dark ? Math.min(0.84, spec.tintScale * 0.74) : spec.tintScale;
@@ -1023,21 +1040,26 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const effectiveTint: string | undefined =
     tintOverride === null ? undefined : (tintOverride ?? (preset === "glass-clear" ? undefined : tunedTint));
   // Native Liquid Glass (`glass-clear` / `glass`) already includes Apple's own material frost & system slider response;
-  // avoid double-tinting them by default, reserving light incremental `glassTintColor` for fixed materials with a
-  // `nativeTint` or explicit semantic tint overrides.
-  const nativeGlassDelta = recipe?.nativeTint ?? 0;
+  // avoid double-tinting them by default. A derived face without a system material is that glass under a tint.
+  const veil = glassVeil(effectiveIntensity, preferredBase);
   const nativeGlassTint: string | undefined =
     tintOverride === null
       ? undefined
-      : (tintOverride ??
-        (nativeGlassDelta > 0 ? setColorAlpha(rawTint, dark ? nativeGlassDelta * 0.74 : nativeGlassDelta) : undefined));
+      : (tintOverride ?? (derivedFace ? scaleColorAlpha(derivedFace.nativeTint, veil) : undefined));
   // Subtle white balance lift on airy clear glass only; frosted regular glass stays neutral so it keeps tactile gray body.
   const lightGain = !dark
     ? 1.0 + 0.045 * Math.max(0, 1 - spec.tintScale / 0.38) * Math.max(0, 1 - spec.blur / 14)
     : spec.darkGain;
   const effectiveGain = lightGain * spec.dim;
-  const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity);
-  const cssMaterial = resolveCssMaterialStyle(platform.os, spec, dark, effectiveIntensity, transfer.dense);
+  const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity, preferredBase);
+  const cssMaterial = resolveCssMaterialStyle(
+    platform.os,
+    spec,
+    dark,
+    effectiveIntensity,
+    transfer.dense,
+    preferredBase,
+  );
   // Soft borderless float shadow for light Liquid Glass (matches native `glassEffect` with crisp subtle edge depth).
   const glassFloatShadow =
     elevation && !dark && spec.nativeGlass !== "none"
@@ -1051,10 +1073,12 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
 
   if (path === "native") {
     const usesLiquidGlass =
-      spec.nativeGlass !== "none" && supportsNativeGlass({ os: platform.os, version: platform.version });
+      !drawsSystemMaterial &&
+      spec.nativeGlass !== "none" &&
+      supportsNativeGlass({ os: platform.os, version: platform.version });
     if (usesLiquidGlass) {
       const effect =
-        spec.nativeGlass === "clear"
+        spec.nativeGlass === "clear" || onClear
           ? interactive
             ? "clear interactive"
             : "clear"
@@ -1087,12 +1111,16 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           boxShadow: combineShadow(sheen ? `${pressRimLift}, ${sheen}` : pressRimLift, dropShadow),
         }
       : undefined;
-    const iosTintHint = effectiveTint ? scaleColorAlpha(effectiveTint, 0.14) : scaleColorAlpha(rawTint, 0.06);
+    // Windows blurs behind a popup as its flyouts' Acrylic does and leaves the color to the popup's own background.
+    const windowsFill =
+      tintOverride || !derivedFace ? (effectiveTint ?? tunedTint) : scaleColorAlpha(derivedFace.cssFill, veil);
+    const iosTintHint =
+      effectiveTint && !drawsSystemMaterial ? scaleColorAlpha(effectiveTint, 0.14) : scaleColorAlpha(rawTint, 0.06);
     return {
       translucent: true,
       material: preset,
       path: "native",
-      hostProps: resolvePlatformBackdrop(platform.os, spec, host, slot),
+      hostProps: resolvePlatformBackdrop(platform.os, spec, host, slot, systemMaterial),
       style: {
         ...baseStyle,
         ...(interactive ? springMotion("snappy", "transform") : {}),
@@ -1100,7 +1128,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         ...(platform.os === "ios"
           ? { backdropFilter: `blur(${spec.iosBlurRadius}px)`, backgroundColor: iosTintHint }
           : {}),
-        ...(platform.os === "windows" ? { backgroundColor: effectiveTint ?? tunedTint } : {}),
+        ...(platform.os === "windows" ? { backgroundColor: windowsFill } : {}),
       },
       activeStyle: nativeActiveStyle,
     };
@@ -1108,7 +1136,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
 
   if (path === "shader") {
     const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
-    const kernel = resolveBlurKernel(preset, spec.blur, effectiveIntensity);
+    const kernel = resolveBlurKernel(preset, spec.blur, effectiveIntensity, preferredBase);
     const gaussian = kernel.sharpWeight > 0 || spec.blur >= 3.5;
     const hasExplicitTint = tintOverride !== undefined && tintOverride !== null;
     const shaderTint = tintOverride === null ? setColorAlpha(rawTint, 0) : (tintOverride ?? tunedTint);
@@ -1176,7 +1204,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   // forces a cool-blue cast over warm backgrounds and lets the blurred backdrop provide all ambient hue naturally:
   // - Clear: mostly an additive film (the CSS form of the shader's emission), so backdrop colors stay luminous instead of
   //   graying under white alpha; hosts without `plus-lighter` fall back to a 15% white veil in dark appearance.
-  // - Fixed glass (`mist` / `frosted`): the fill and the additive lift pinned in their recipe.
+  // - Derived materials: the fill and the additive lift of their recipe, thinned and thickened with `glass`.
   // - `glass` (`dense`): denser fill fitted to the native face at 0%, 50% and 100%, no additive lift.
   const baseS = materialIntensityFactor(effectiveIntensity);
   const clearEase = baseS ** 1.8;
@@ -1185,26 +1213,24 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const airy = Math.max(0, 1 - 2 * baseS);
   // `0` up to 50% intensity, `1` at 100%: carries the values fitted to the native 100% captures.
   const toDense = Math.max(0, 2 * baseS - 1);
-  const fixedFace = recipe?.face?.[mode];
   // On macOS, `backdropFilter` applies blur only (not brightness), so `glass-clear` (dark `0.11`; light `0.11` at 0%,
-  // `~0.08` at 50%, `0.09` at 100%) and the fixed glass materials (`cssLift`) use a real `plus-lighter` additive reflection film for pure luminous glass clarity instead of muddy
-  // opaque gray alpha.
+  // `~0.08` at 50%, `0.09` at 100%) uses a real
+  // `plus-lighter` additive reflection film for pure luminous glass clarity instead of muddy opaque gray alpha.
   const surfaceWhiteLiftAlpha =
-    canAdditiveOverlay && spec.dim >= 0.95
-      ? isClearCss
-        ? dark
-          ? tintOverride === undefined
-            ? 0.11
-            : 0
-          : Math.round((0.03 + 0.06 * clearEase + 0.035 * clearMidBump + 0.08 * airy) * 1000) / 1000
-        : (fixedFace?.cssLift ?? 0)
+    canAdditiveOverlay && spec.dim >= 0.95 && isClearCss
+      ? dark
+        ? tintOverride === undefined
+          ? 0.11
+          : 0
+        : Math.round((0.03 + 0.06 * clearEase + 0.035 * clearMidBump + 0.08 * airy) * 1000) / 1000
       : 0;
   // `glass` matches the native face instead: one alpha has to mute luminance and keep chroma, so it sits between.
   const glassFill = dark
     ? [captured(baseS, 0.485, 0.525, 0.36), captured(baseS, 0.57, 0.48, 0.61)]
     : [captured(baseS, 0.99, 0.985, 0.985), captured(baseS, 0.6, 0.64, 0.715)];
-  const [fillL, fillAlpha] = fixedFace?.cssFill ?? glassFill;
-  const regularFill = `oklch(${fillL} 0 0 / ${fillAlpha})`;
+  const regularFill = derivedFace
+    ? scaleColorAlpha(derivedFace.cssFill, veil)
+    : `oklch(${glassFill[0]} 0 0 / ${glassFill[1]})`;
   // Toward 0% the additive film also takes over the light veil, which would gray the clear face.
   const lightClearVeil =
     0.16 * (1 - clearEase) - 0.054 * clearMidBump - (surfaceWhiteLiftAlpha > 0 ? 0.16 * airy : 0) + 0.1 * toDense;

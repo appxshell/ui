@@ -35,8 +35,8 @@ export {
   type Material,
   BASE_MATERIALS,
   type BaseMaterial,
-  FIXED_MATERIALS,
-  type FixedMaterial,
+  DERIVED_MATERIALS,
+  type DerivedMaterial,
   MATERIAL_INTENSITIES,
   MATERIAL_INTENSITY_FACTOR,
   MATERIAL_PRESETS,
@@ -66,6 +66,7 @@ export {
   springSpec,
   type MaterialIntensityValue,
   windowBackdrop,
+  type WindowMaterial,
   windowProps,
 } from "./core";
 export * from "./date-time-field";

@@ -110,7 +110,7 @@ Window chrome on the chrome layer, docked to an edge or floating, in the theme's
 _Avoid_: surface, toolbar (one use of a bar)
 
 **Material**:
-How a layer's or control's translucent backdrop is drawn: a base or a fixed material, routed across Native, WGSL, CSS,
+How a layer's or control's translucent backdrop is drawn: a base or a derived material, routed across Native, WGSL, CSS,
 or solid fallback. The theme picks it for the chrome, modal and float layers; `Button` and `IconButton` take it as a
 `material` prop. Distinct from desktop OS window-level `Window.backdrop`.
 
@@ -119,15 +119,16 @@ or solid fallback. The theme picks it for the chrome, modal and float layers; `B
 drawn as the base material the user prefers.
 _Avoid_: clarity, glass mode
 
-**Fixed material**:
-A named material with one pinned set of values, built on a base material: `mist`, `frosted`, `acrylic`, `smoked`,
-`mica`. The user's base and intensity leave it alone (decision 0012).
-_Avoid_: preset (for the tier), specialty material
+**Derived material**:
+A named material built on `glass` at 50% intensity, thinner and thicker with the user's intensity. From bright to dark:
+`pearl`, `acrylic`, `frosted`, `mica`, `mist`, `linen`, `silver`, `titanium`, `smoked`, `obsidian` (decision 0013).
+On `glass-clear`, when the user prefers it, it keeps its color and lets more through.
+_Avoid_: fixed material, preset (for the tier), specialty material
 
 **Glass**:
-The materials drawn on the system's own glass where it exists: both base materials, plus the fixed `mist` and `frosted`.
-ui's WGSL Uber-Shader and CSS fallback draw the same family elsewhere. Shell UI uses it on bars, modals, overlays, and opt-in material
-controls (decision 0010).
+The look of the two base materials and of everything derived from them. The system's own glass or
+material draws it first; where the system has none, ui's WGSL shader does, and then CSS blur. Shell UI uses it on bars, modals, overlays, and opt-in
+material controls (decision 0010).
 _Avoid_: system glass (that is Apple's), frosted layer
 
 **Preferences**:

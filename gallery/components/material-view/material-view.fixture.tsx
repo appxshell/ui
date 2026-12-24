@@ -2,7 +2,7 @@
 
 import { type JSX, mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, Button, type MaterialProp, type PreferencesPatch } from "xshell-ui";
+import { applyPreferences, Button, type MaterialProp, type PreferencesPatch, windowProps } from "xshell-ui";
 
 import { MaterialView, resolveProgressiveBlur, resolveSurface } from "../../../components/core";
 
@@ -53,6 +53,7 @@ function Fixture() {
         <Button testID="button" material={{ kind: "glass", backend: "css" }} label="Glass button" />
         <Button testID="theme-button" material label="Theme button" />
         <Button testID="plain-button" label="Plain button" />
+        <Text>{`Windows ${windowProps("mica").backdrop} ${windowProps("acrylic").backdrop}`}</Text>
         <Text>{`Edge bands ${resolveProgressiveBlur({}).layers.length}`}</Text>
         <Sample testID="shader" material={{ kind: "glass-clear", backend: "shader", blur: 2, refract: 10 }}>
           <Text>Shader</Text>

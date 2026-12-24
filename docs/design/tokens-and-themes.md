@@ -252,33 +252,77 @@ NSH cssVars cannot hold shadows and materials, so they go in the theme file's `u
 - `material`: on `chrome`, `modal` and `float`, one of the named materials below, or `none` for solid. Import rejects a material on `base` or `content`. A theme
   can tune a named material in `ui.controls.materials`; the backend that draws it is ui's choice per host (decision 0010).
 
-#### Base and fixed materials
+#### Base and derived materials
 
-Every material belongs to one of two tiers (decision 0012):
+Every material belongs to one of two tiers (decisions 0012 and 0013):
 
-| Tier  | Materials                                      | Values                                                                              | Follows the user's base and intensity |
-| ----- | ---------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------- |
-| Base  | `glass`, `glass-clear`                         | Fitted on native captures of the system's glass at 0%, 50% and 100%, and in between | Yes                                   |
-| Fixed | `mist`, `frosted`, `acrylic`, `smoked`, `mica` | One pinned recipe per name, built on a base material                                | No                                    |
+| Tier    | Materials                                                                                          | Values                                                                                  | Follows the user's intensity | Follows the user's base |
+| ------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------- | ----------------------- |
+| Base    | `glass`, `glass-clear`                                                                             | Fitted on native captures of the system's glass at 0%, 50% and 100%, and in between     | Yes                          | `glass` only            |
+| Derived | `pearl`, `acrylic`, `frosted`, `mica`, `mist`, `linen`, `silver`, `titanium`, `smoked`, `obsidian` | One recipe per name on top of `glass` at 50%, moved from there by the curve of the base | Yes                          | Yes                     |
 
 - **Base** is the optical foundation: what the glass itself does. The set is closed.
-- **Fixed** is a named use of it: the name alone says how it looks, so a component whose text must stay readable can
-  count on it. A new one is one entry in `FIXED_MATERIAL_RECIPES`: the base material it starts from, the values it pins
-  (blur, veil, lens, grain), its light and dark glass face when it has one, and the tint added to native glass.
-- **Which to pick:** a base material where the user's taste may decide, such as a button over a picture; a fixed one
-  where the design decides, such as bars and dialogs with text to read.
-- **One exception:** on iOS 26 and macOS 26, `mist` and `frosted` are the system's own glass with a tint added, so the
-  system's glass setting still moves them. ui cannot read or pin it.
+- **Derived** is a named tone and texture made from it. A new one is a name in `DERIVED_MATERIALS`, at its place in the
+  scale, and one entry in `DERIVED_MATERIAL_RECIPES`: its values at 50% (blur, veil, lens, grain), its light and dark
+  face, each with the system material it copies or its tint for native glass.
+- **Intensity:** at 50% a derived material equals its recipe. Toward 0% its face thins to about 78% of that opacity and
+  shapes behind it turn sharp; toward 100% it thickens by about 10% and blurs more. Text on it must stay readable over
+  the whole range.
+- **Base:** when the user prefers `glass-clear`, every derived material is built on it instead: it keeps its color and its
+  place in the scale, at about 40%, 65% and 95% of its recipe's opacity at 0%, 50% and 100%, with less blur and a sharp
+  core below 100%. Native then draws `glassEffect: "clear"` under the thinned tint, because a system material has no clear form.
+- **On native** the intensity moves only what is drawn as system glass, by its tint; the system's own setting decides how
+  thick that glass is. A system material stays as the system draws it on macOS, and fades in up to 50% on iOS. WGSL and
+  CSS follow the intensity in full.
+
+#### The derived scale
+
+The derived materials run from bright to dark in the order below, in light and in dark appearance alike (decision 0013).
+Tone is the sRGB gray of the face over a plain page at 50% intensity, from 0 to 1. The order holds at every intensity and on both
+base materials; on `glass-clear` each tone lies closer to the page:
+
+| Material   | Tone, light | Tone, dark | Look                                       | Native, light                 | Native, dark                |
+| ---------- | ----------- | ---------- | ------------------------------------------ | ----------------------------- | --------------------------- |
+| `pearl`    | 0.99        | 0.26       | Bright white, soft sheen                   | macOS `headerView`            | Tinted glass                |
+| `acrylic`  | 0.97        | 0.26       | Windows Acrylic: vivid color, grain        | Tinted glass                  | Tinted glass                |
+| `frosted`  | 0.96        | 0.25       | Dense frost; modals                        | macOS `titlebar`, iOS `thick` | Tinted glass                |
+| `mica`     | 0.95        | 0.23       | Windows Mica: nearly opaque, wide wash     | Tinted glass                  | Tinted glass                |
+| `mist`     | 0.90        | 0.22       | Thin fog that lets color through; bars     | macOS `popover`, iOS `thin`   | Tinted glass                |
+| `linen`    | 0.89        | 0.21       | Plain cloth, nearly opaque                 | macOS `sidebar`               | macOS `titlebar`            |
+| `silver`   | 0.83        | 0.17       | Brushed metal, grain, light top and bottom | Tinted glass                  | macOS `sidebar`             |
+| `titanium` | 0.77        | 0.15       | Gray metal, fine grain                     | Tinted glass                  | macOS `popover`, iOS `thin` |
+| `smoked`   | 0.70        | 0.11       | Neutral gray, shapes stay present          | Tinted glass                  | iOS `chrome`                |
+| `obsidian` | 0.61        | 0.07       | Polished black glass, shallow lens         | Tinted glass                  | Tinted glass                |
+
+- **The order holds over the page, not over every backdrop:** each material lets a different share of the backdrop
+  through, so over a black or a vivid picture two neighbors can swap.
+- **Steps are small at the bright end:** in light appearance the page itself is at 0.93, so the first five differ mostly in
+  how much they let through, and the tone falls faster from `linen` on. Dark appearance follows the same rhythm.
+- **Text:** over the page `foreground` passes 4.5:1 on all ten, in both appearances and at every intensity.
+  `muted-foreground` passes too, with two exceptions: `smoked` and `obsidian` in light appearance (down to 2.7:1), and
+  `pearl` and `acrylic` in dark appearance above 50% (down to 4.2:1). Put only `foreground` text there. On `glass-clear`
+  text depends more on what lies behind, as it does on the base material itself.
+- **All ten are neutral grays.** They differ in tone, clarity, grain and rim, never in hue; color comes from the backdrop
+  or from a `tint`.
+- **Windows materials in dark appearance** are lighter than Windows draws them, to keep their place in the scale.
 
 #### Rules
 
 - **Who decides:** the theme picks each layer's material. The user's preferences apply to the whole app: which base
-  material `glass` is drawn as, the intensity of the base materials, or no transparency at all. `Bar` and `Card` take no `material` prop, so an app cannot step around the theme.
+  material `glass` is drawn as and derived materials are built on, the intensity of every material, or no transparency at all. `Bar` and `Card` take no `material` prop, so an app cannot step around the theme.
   `Button` and `IconButton` do take one, because there it is the control's own option and not its layer.
-- **Backend:** each material takes the first that works. Glass materials: NSH's `glassEffect` (iOS 26, macOS 26 and
-  Android 13 and later), then ui's WGSL shader, then the platform's own backdrop, then a `backdropFilter` blur, then
-  solid. `acrylic` and `mica` start at the shader, and `smoked` starts at the platform's own backdrop. Glass takes
-  `glass-tint`: the native one as `glassTintColor`, the shader as the layer it lays over the blurred backdrop.
+- **Backend:** each material takes the first that works: native (the system's material, or NSH's `glassEffect` on iOS 26,
+  macOS 26 and Android 13 and later), then ui's WGSL shader, then a `backdropFilter` blur, then solid. The system comes
+  first for every material. A theme that wants ui's own glass there sets `preferShader: true` on a material.
+- **System materials first:** on native a derived material draws the system material named in its face (`system`), and
+  WGSL and CSS copy that material's measured color. Where the platform has none for that tone, as for the dark end in light
+  appearance, or where the caller passes a `tint`, it is `glassEffect` under a tint. `glass` and `glass-clear`
+  take no tint. The system keeps a tint with a hue from getting brighter than about 0.97, and an inactive macOS window
+  drops the color of the tint.
+- **Windows draws its own Mica and Acrylic where NSH offers them:** behind a whole window with `windowProps("mica")` or
+  `windowProps("acrylic")`, and behind a popup with `acrylic`, which is the blur of a system flyout under the material's
+  own fill. Inside a window it has neither, so there WGSL and CSS draw both from WinUI's published values. Other systems
+  draw them as tinted `glassEffect`, and with WGSL where there is none.
 - A shader reads only its own window, so popup windows never use it. The shader pictures the backdrop each frame it
   changes, and on Windows, Linux and Android each glass view takes its own picture, so glass stays on bars, overlays and
   single buttons, never on controls in a list.

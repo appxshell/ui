@@ -39,8 +39,8 @@ export {
   type Material,
   BASE_MATERIALS,
   type BaseMaterial,
-  FIXED_MATERIALS,
-  type FixedMaterial,
+  DERIVED_MATERIALS,
+  type DerivedMaterial,
   MATERIAL_INTENSITIES,
   MATERIAL_INTENSITY_FACTOR,
   MATERIAL_PRESETS,
@@ -89,6 +89,7 @@ export {
   windowBackdrop,
   windowProps,
 } from "./material";
+export type { WindowMaterial } from "./theme";
 export { MaterialBackdrop, type MaterialResolveContext, MaterialView, type MaterialViewProps } from "./material-view";
 export {
   badgeMetrics,

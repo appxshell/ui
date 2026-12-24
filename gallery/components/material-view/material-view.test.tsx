@@ -38,15 +38,14 @@ test("3. high contrast draws every backend solid", async () => {
   for (const id of ["native", "css", "shader"]) expect(app.viewStyle(`id:${id}`)?.backgroundColor).toEqual(solid);
 });
 
-test("4. preferences move the base materials and leave the fixed ones alone", async () => {
+test("4. intensity moves every material, and so does the preferred base", async () => {
   const regular = await fixture();
   const clear = await fixture({ material: { base: "glass-clear" } });
   const thick = await fixture({ material: { intensity: "thick" } });
   const drawn = (app: typeof regular, id: string) => JSON.stringify(app.viewStyle(`id:${id}`));
-  for (const app of [clear, thick]) {
-    expect(drawn(app, "css-frosted")).toBe(drawn(regular, "css-frosted"));
-    expect(drawn(app, "css-glass")).not.toBe(drawn(regular, "css-glass"));
-  }
+  for (const app of [clear, thick]) expect(drawn(app, "css-glass")).not.toBe(drawn(regular, "css-glass"));
+  expect(drawn(clear, "css-frosted")).not.toBe(drawn(regular, "css-frosted"));
+  expect(drawn(thick, "css-frosted")).not.toBe(drawn(regular, "css-frosted"));
 });
 
 test("5. turning transparency off draws every material solid and drops the edge blur", async () => {
@@ -57,4 +56,10 @@ test("5. turning transparency off draws every material solid and drops the edge 
   expect(app.viewStyle("id:button")?.backgroundColor).toEqual(app.viewStyle("id:plain-button")?.backgroundColor);
   expect(app.shows("text:Edge bands 0")).toBe(true);
   expect((await fixture()).shows("text:Edge bands 0")).toBe(false);
+});
+
+test("6. a window takes the system's own mica and acrylic, and none under high contrast or without transparency", async () => {
+  expect((await fixture()).shows("text:Windows window popover")).toBe(true);
+  expect((await fixture({ contrast: "high" })).shows("text:Windows none none")).toBe(true);
+  expect((await fixture({ material: { enabled: false } })).shows("text:Windows none none")).toBe(true);
 });

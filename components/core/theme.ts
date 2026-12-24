@@ -45,12 +45,12 @@ export type DensityPreference = "auto" | "compact" | "comfortable" | "touch";
 export type MaterialPreferences = {
   /** Global transparency toggle (`false` = Reduce Transparency, degrading all translucent materials to solid). */
   readonly enabled: boolean;
-  /** The base material drawn wherever `glass` is asked for: `"glass"` (frosted) or `"glass-clear"` (crystal). */
-  readonly base: BaseMaterial;
   /**
-   * Thickness of the base materials: a tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` (default
-   * `"regular"`). Fixed materials ignore it.
+   * What `glass` is drawn as, and what every derived material is built on: `"glass"` (frosted) or `"glass-clear"`
+   * (crystal).
    */
+  readonly base: BaseMaterial;
+  /** Thickness of every material: a tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` (default `"regular"`). */
   readonly intensity: MaterialIntensityValue;
   /** Global rendering backend preference (`"auto" | "native" | "shader" | "css" | "solid"`). */
   readonly backend: MaterialBackend;
@@ -306,9 +306,25 @@ function resolveCached(
   return entry;
 }
 
+/** Materials the system can draw behind a whole window. */
+export type WindowMaterial = "mica" | "acrylic";
+
+/** NSH's window backdrop for each: Windows 11 draws `window` as Mica and `popover` as Acrylic. */
+const WINDOW_MATERIAL_BACKDROPS: Record<WindowMaterial, WindowBackdrop> = { mica: "window", acrylic: "popover" };
+
+/** Whether this host draws a system material behind a window: a desktop, with transparency on and normal contrast. */
+function drawsWindowBackdrop(contrastHigh: boolean): boolean {
+  if (contrastHigh || !materialEnabledSignal() || platform.idiom === "terminal") return false;
+  return platform.os === "windows" || platform.os === "macos";
+}
+
+/** The backdrop that draws `material` behind a window, or `"none"` where the host draws none. */
+export function windowMaterialBackdrop(material: WindowMaterial): WindowBackdrop {
+  return drawsWindowBackdrop(contrastHighSignal()) ? WINDOW_MATERIAL_BACKDROPS[material] : "none";
+}
+
 function effectiveWindowBackdrop(resolved: ResolvedTheme, contrastHigh: boolean): WindowBackdrop {
-  if (contrastHigh || !materialEnabledSignal() || platform.idiom === "terminal") return "none";
-  if (platform.os !== "windows" && platform.os !== "macos") return "none";
+  if (!drawsWindowBackdrop(contrastHigh)) return "none";
   const requested = resolved.window.backdrop ?? "none";
   if (requested === "none") return "none";
   if (resolved.platform === "windows" && platform.os !== "windows") return "none";

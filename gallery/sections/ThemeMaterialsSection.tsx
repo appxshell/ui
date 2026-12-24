@@ -73,7 +73,7 @@ export function ThemeMaterialsSection(props: {
 
         <MaterialStage
           narrow={props.narrow}
-          label="REAL COMPONENTS — THE THEME PICKS EACH MATERIAL; BASE MATERIAL AND INTENSITY ABOVE MOVE GLASS ONLY"
+          label="REAL COMPONENTS — THE THEME PICKS EACH MATERIAL; INTENSITY IN THE TOP BAR MOVES THEM ALL"
         >
           <View class="w-full gap-3">
             <View class="relative">

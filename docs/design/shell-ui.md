@@ -105,17 +105,20 @@ and cool indigo-ink while passing every contrast bar (4.5:1 body, 3:1 large/fill
 
 Shell UI's glass runs through four deterministic paths chosen once per host by `resolveMaterialPath()` (decision 0010):
 
-1. **`native`** (iOS 26+, macOS 26+, Android 13+): NSH `glassEffect: "regular"` (or `"clear"`) tinted with `glass-tint`,
-   plus a subtle `glass-rim` edge where appropriate. Interactive press response (`"regular interactive"` / `"clear interactive"`)
-   activates on iOS 26+, **macOS 27+**, and Android 13+. Explicit `macos.backdrop` is never emitted on the `native` path so
-   AppKit does not override `glassEffect`.
-2. **`shader`** (in-window views on macOS 14–15, iOS < 26, Windows, Linux with GPU, Web with GPU): ui's WGSL optical glass
-   shader over `sample_backdrop(uv)`:
+1. **`native`** (first wherever the system has it: iOS 26+, macOS 26+, Android 13+): NSH `glassEffect: "regular"` (or `"clear"`), untinted for `glass` /
+   `glass-clear`, plus a subtle `glass-rim` edge where appropriate. A derived material draws the system material it copies
+   (`macos.backdrop` or `ios.backdropMaterial`) and, where the platform has none or the user prefers `glass-clear`, `glassEffect` under its `nativeTint`.
+   Interactive press response (`"regular interactive"` / `"clear interactive"`) activates on iOS 26+, **macOS 27+**, and
+   Android 13+. One view never gets both `macos.backdrop` and `glassEffect`, because AppKit would drop the glass.
+   On Windows a popup is the system's flyout blur under the material's fill.
+2. **`shader`** (in a window on a host with GPU shaders whose system has no glass, such as Windows and the web, or a theme
+   with `preferShader: true`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
    - Dual-layer blur on `glass` / `glass-clear`: a sharp core keeps shapes readable while a wide layer diffuses color.
      On `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it
      gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains, so
      shapes dissolve into soft color. Thin strokes behind `glass` fuse into thicker, softer marks that pick up the
-     surrounding color. Fixed materials use a single Gaussian.
+     surrounding color. Derived materials on `glass` use a single Gaussian from 50%
+     up, with a sharp core below it; on `glass-clear` the core stays until 100%.
    - `glass` mutes backdrop luminance and keeps its color, so shapes behind it read as tints of the same hue (blue never
      drifts to cyan); `glass-clear` stays bright and transmissive on both the shader and CSS paths.
    - Quarter-circle edge lens: the perimeter samples inward along the rounded-box normal, up to `refract` points at the
@@ -140,9 +143,8 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
 4. **`solid`** (in-app high contrast, transparency turned off, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
    `layer-<layer>-border`.
 
-**Two tiers of material** (decision 0012, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
-base materials and follow the user's intensity; `mist`, `frosted`, `acrylic`, `smoked` and `mica` are fixed. Shell UI
-gives bars `mist` and modals `frosted`, so their look never depends on a slider, and overlays `glass`.
+**Two tiers of material** (decisions 0012 and 0013, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
+base materials. The derived ones are ten tones built on `glass` at 50%, from bright `pearl` to dark `obsidian`. All of them thin and thicken with the user's intensity, and the derived ones turn clearer when the user prefers `glass-clear`. Shell UI gives bars `mist`, modals `frosted` and overlays `glass`.
 
 **Nesting rule (material is drawn once):** any `Bar` or material button rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 

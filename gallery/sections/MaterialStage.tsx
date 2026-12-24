@@ -1,4 +1,4 @@
-// MaterialStage: the busy backdrop of Sections 09 and 10. Text, rulers and vivid shapes make a material's blur, tint and
+// MaterialStage: the busy backdrop of Sections 09 and 11. Text, rulers and vivid shapes make a material's blur, tint and
 // refraction visible.
 
 import { type JSX, View } from "nsh";
