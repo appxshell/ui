@@ -249,14 +249,31 @@ Each layer has two tokens, both optional:
 NSH cssVars cannot hold shadows and materials, so they go in the theme file's `ui.layers.<layer>`:
 
 - `shadow`: the shadow value. Only modal and float cast one; chrome may carry an inset highlight, as under WinUI.
-- `material`: on `chrome`, `modal` and `float`, one of the seven named materials (`glass-clear`, `glass`, `mist`,
-  `frosted`, `acrylic`, `smoked`, `mica`) or `none` for solid. Import rejects a material on `base` or `content`. A theme
+- `material`: on `chrome`, `modal` and `float`, one of the named materials below, or `none` for solid. Import rejects a material on `base` or `content`. A theme
   can tune a named material in `ui.controls.materials`; the backend that draws it is ui's choice per host (decision 0010).
+
+#### Base and fixed materials
+
+Every material belongs to one of two tiers (decision 0012):
+
+| Tier  | Materials                                      | Values                                                                              | Follows the user's base and intensity |
+| ----- | ---------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------- |
+| Base  | `glass`, `glass-clear`                         | Fitted on native captures of the system's glass at 0%, 50% and 100%, and in between | Yes                                   |
+| Fixed | `mist`, `frosted`, `acrylic`, `smoked`, `mica` | One pinned recipe per name, built on a base material                                | No                                    |
+
+- **Base** is the optical foundation: what the glass itself does. The set is closed.
+- **Fixed** is a named use of it: the name alone says how it looks, so a component whose text must stay readable can
+  count on it. A new one is one entry in `FIXED_MATERIAL_RECIPES`: the base material it starts from, the values it pins
+  (blur, veil, lens, grain), its light and dark glass face when it has one, and the tint added to native glass.
+- **Which to pick:** a base material where the user's taste may decide, such as a button over a picture; a fixed one
+  where the design decides, such as bars and dialogs with text to read.
+- **One exception:** on iOS 26 and macOS 26, `mist` and `frosted` are the system's own glass with a tint added, so the
+  system's glass setting still moves them. ui cannot read or pin it.
 
 #### Rules
 
-- **Who decides:** the theme picks each layer's material. The user's preferences adjust it for the whole app: clarity,
-  intensity, or no transparency at all. `Bar` and `Card` take no `material` prop, so an app cannot step around the theme.
+- **Who decides:** the theme picks each layer's material. The user's preferences apply to the whole app: which base
+  material `glass` is drawn as, the intensity of the base materials, or no transparency at all. `Bar` and `Card` take no `material` prop, so an app cannot step around the theme.
   `Button` and `IconButton` do take one, because there it is the control's own option and not its layer.
 - **Backend:** each material takes the first that works. Glass materials: NSH's `glassEffect` (iOS 26, macOS 26 and
   Android 13 and later), then ui's WGSL shader, then the platform's own backdrop, then a `backdropFilter` blur, then
@@ -274,9 +291,11 @@ NSH cssVars cannot hold shadows and materials, so they go in the theme file's `u
 - Legibility is computed on import: text first passes against the `layer-*-bg` solid color; then the drawn translucent
   background (at each platform's opacity above) is laid over `background` and over `foreground` and checked once each.
   If it fails, the layer's opacity is raised to just pass and written into the resolved result. Text on a system
-  material uses the platform's own label colors. Text on glass is checked the same way with `glass-tint` laid over
-  `background` and over `foreground`; step 5 thickens the tint just enough when it falls short. Nothing else thickens
-  the material or adds an underlay at runtime.
+  material uses the platform's own label colors. `glass-tint` itself is checked the same way: laid over `background` and
+  over `foreground`, step 5 thickens it just enough when it falls short. A material then lays the tint on at its own
+  strength, usually thinner, so this check is a floor for the token and not a promise for text over any backdrop. Text
+  on a material is checked where a component adopts it. Nothing else thickens the material or adds an underlay at
+  runtime.
 - High contrast, transparency turned off and the terminal all draw every material solid. NSH reports neither Increase
   Contrast nor Reduce Transparency, so both are in-app preferences (`contrast`, `material.enabled`).
 - In dark appearance, elevation comes mainly from background color: each layer up is 0.03 lighter in OKLCH, and shadows

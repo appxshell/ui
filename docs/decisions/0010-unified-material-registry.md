@@ -2,6 +2,8 @@
 
 2026-12-23. Accepted. Supersedes [0008](0008-shell-ui-glass.md). Amended by
 [0011](0011-card-and-bar-replace-surface.md): `<Surface>` is gone, and only `<Button>` and `<IconButton>` take `material`.
+Amended by [0012](0012-base-and-fixed-materials.md): `clarity` is gone, and only `glass` and `glass-clear` follow
+`intensity`.
 
 ## Context
 

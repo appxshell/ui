@@ -103,7 +103,7 @@ and cool indigo-ink while passing every contrast bar (4.5:1 body, 3:1 large/fill
 
 ## 4. Optical Glass specification
 
-Shell UI's glass runs through four deterministic paths chosen once per host by `glassPath()` (decision 0008):
+Shell UI's glass runs through four deterministic paths chosen once per host by `resolveMaterialPath()` (decision 0010):
 
 1. **`native`** (iOS 26+, macOS 26+, Android 13+): NSH `glassEffect: "regular"` (or `"clear"`) tinted with `glass-tint`,
    plus a subtle `glass-rim` edge where appropriate. Interactive press response (`"regular interactive"` / `"clear interactive"`)
@@ -115,14 +115,14 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
      On `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it
      gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains, so
      shapes dissolve into soft color. Thin strokes behind `glass` fuse into thicker, softer marks that pick up the
-     surrounding color. Other presets use a single Gaussian.
+     surrounding color. Fixed materials use a single Gaussian.
    - `glass` mutes backdrop luminance and keeps its color, so shapes behind it read as tints of the same hue (blue never
      drifts to cyan); `glass-clear` stays bright and transmissive on both the shader and CSS paths.
    - Quarter-circle edge lens: the perimeter samples inward along the rounded-box normal, up to `refract` points at the
      silhouette and easing to zero at `bevel` points, almost flat at 100%. The center stays at 1:1; `glass` bends its
      two long edges slightly further so they catch color from inside the face.
    - Appearance-aware saturation lift (`1.65×` light, `≤ 1.42×` dark) so paper and ink never turn muddy gray or neon.
-   - Straight-alpha composition of `glass-tint` (already contrast-checked by step 5 of theme resolution).
+   - Straight-alpha composition of `glass-tint`, thinned by the material's own veil strength (`tintScale`).
    - 1-point directional specular rim (`glass-rim`), strongest along the top edge and softer along the remaining sides,
      giving crisp optical thickness without heavy borders. Light `glass` draws it as a clean white hairline along the
      top and bottom edges, with no dark contour.
@@ -137,12 +137,12 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
      `titlebar`) use `blending: "behindWindow", state: "active"`, while in-window panels use `withinWindow`.
    - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts when the preset enables `windowsBlur`; in-window
      panels rely on window-level Mica or the WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`).
-   - All 7 named material presets (`glass-clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`), the 4
-     intensity tiers (`ultraThin`, `thin`, `regular`, `thick`), unified `MaterialProp` (`Button`,
-     `IconButton`), and global `Preferences.material` defaults live in `theme/material.ts` & `components/core/theme.ts`
-     and may be tuned per theme via `ui.controls.materials` (decision 0010).
 4. **`solid`** (in-app high contrast, transparency turned off, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
    `layer-<layer>-border`.
+
+**Two tiers of material** (decision 0012, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
+base materials and follow the user's intensity; `mist`, `frosted`, `acrylic`, `smoked` and `mica` are fixed. Shell UI
+gives bars `mist` and modals `frosted`, so their look never depends on a slider, and overlays `glass`.
 
 **Nesting rule (material is drawn once):** any `Bar` or material button rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 

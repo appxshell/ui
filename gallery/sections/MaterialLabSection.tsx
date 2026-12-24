@@ -24,7 +24,7 @@ import {
   Slider,
   Text,
 } from "xshell-ui";
-import { supportsCssBlur, supportsNativeGlass } from "xshell-ui/theme";
+import { isBaseMaterial, supportsCssBlur, supportsNativeGlass } from "xshell-ui/theme";
 
 import {
   cx,
@@ -37,18 +37,19 @@ import {
 } from "../../components/core";
 import { MaterialStage } from "./MaterialStage";
 
-const NAMED_MATERIALS: readonly {
-  key: MaterialPreset;
-  group: "glass" | "specialty";
-  summary: string;
-}[] = [
-  { key: "glass-clear", group: "glass", summary: "Crystal bezel · RGB disp" },
-  { key: "glass", group: "glass", summary: "Optical glass · 45° rim" },
-  { key: "mist", group: "glass", summary: "Bar mist · top/bottom light" },
-  { key: "frosted", group: "glass", summary: "Dense modal frost" },
-  { key: "acrylic", group: "specialty", summary: "Fluent grain + lum" },
-  { key: "smoked", group: "specialty", summary: "Dimmed contrast OSD" },
-  { key: "mica", group: "specialty", summary: "Wide wallpaper wash" },
+type LabMaterial = { readonly key: MaterialPreset; readonly summary: string };
+
+const BASE_ROWS: readonly LabMaterial[] = [
+  { key: "glass-clear", summary: "Crystal bezel · RGB disp" },
+  { key: "glass", summary: "Optical glass · 45° rim" },
+];
+
+const FIXED_ROWS: readonly LabMaterial[] = [
+  { key: "mist", summary: "Bar mist · top/bottom light" },
+  { key: "frosted", summary: "Dense modal frost" },
+  { key: "acrylic", summary: "Fluent grain + lum" },
+  { key: "smoked", summary: "Dimmed contrast OSD" },
+  { key: "mica", summary: "Wide wallpaper wash" },
 ];
 
 const CALIBRATION_PAIRS: readonly { key: "glass-clear" | "glass"; title: string; preset: MaterialPreset }[] = [
@@ -259,10 +260,9 @@ function MaterialTargetCard(props: { children: JSX.Element }) {
 function MaterialSample(props: {
   preset: MaterialPreset;
   backend: MaterialPath;
-  intensity: MaterialIntensityValue;
+  /** Read by the base materials only. */
+  intensity?: MaterialIntensityValue;
   interactive: boolean;
-  /** Extra badge before the backend's. */
-  badge?: JSX.Element;
   summary?: string;
 }) {
   const insideTranslucent = InsideTranslucent();
@@ -270,7 +270,11 @@ function MaterialSample(props: {
   const render = computed(() =>
     resolveSurface({
       layer: "float",
-      material: { kind: props.preset, backend: props.backend, intensity: props.intensity },
+      material: isBaseMaterial(props.preset)
+        ? { kind: props.preset, backend: props.backend, intensity: props.intensity }
+        : { kind: props.preset, backend: props.backend },
+      // The lab compares `glass` with `glass-clear`, so the user's choice between them must not swap one for the other
+      preferredBase: "glass",
       cornerRadius: surfaceCornerRadius("modal"),
       interactive: props.interactive,
       nested: insideTranslucent(),
@@ -296,10 +300,7 @@ function MaterialSample(props: {
           <Text role="label" mono class="min-w-0 flex-1">
             {props.preset}
           </Text>
-          <View class="shrink-0 flex-row items-center gap-1">
-            {props.badge}
-            <BackendBadge requested={props.backend} path={render().path} />
-          </View>
+          <BackendBadge requested={props.backend} path={render().path} />
         </View>
         <If when={props.summary}>
           <Text role="caption" tone="muted">
@@ -314,7 +315,43 @@ function MaterialSample(props: {
   );
 }
 
-/** Section 10: 4-row side-by-side matrix comparing Native, WGSL, CSS, and Solid across all 7 named material presets. */
+/** The given materials side by side, one row per backend. */
+function BackendRows(props: {
+  materials: readonly LabMaterial[];
+  intensity?: MaterialIntensityValue;
+  narrow: boolean;
+}) {
+  return (
+    <Each of={BACKEND_ROWS} key={(row) => row.key}>
+      {(row) => (
+        <View class="gap-1.5">
+          <Text role="caption" tone="muted">
+            {row().label}
+          </Text>
+          <View class={props.narrow ? "gap-2.5" : "flex-row flex-wrap items-stretch gap-3"}>
+            <Each of={props.materials} key={(m) => m.key}>
+              {(m) => (
+                <View class={props.narrow ? "w-full" : "min-w-56 flex-1"}>
+                  <MaterialTargetCard>
+                    <MaterialSample
+                      preset={m().key}
+                      backend={row().key}
+                      intensity={props.intensity}
+                      interactive={row().key !== "solid"}
+                      summary={m().summary}
+                    />
+                  </MaterialTargetCard>
+                </View>
+              )}
+            </Each>
+          </View>
+        </View>
+      )}
+    </Each>
+  );
+}
+
+/** Section 10: the base materials under an intensity slider, then the fixed ones, each on Native, WGSL, CSS and Solid. */
 export function MaterialLabSection(props: { narrow: boolean; appearance: "light" | "dark" }) {
   const rawPath = rawGlassPath();
   const tier = signal<MaterialIntensity | "custom">("regular");
@@ -332,8 +369,16 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
             10 · Material Lab (Native · WGSL · CSS · Solid)
           </Text>
           <Text role="caption" mono tabular tone="muted">
-            First 4: Liquid Glass (glass-clear · glass · mist · frosted) · Last 3: Specialty (acrylic · smoked · mica) ·
-            Mode: {props.appearance}
+            Base: glass-clear · glass · Fixed: mist · frosted · acrylic · smoked · mica · Mode: {props.appearance}
+          </Text>
+        </View>
+
+        <View class="gap-0.5">
+          <Text role="headline" headingLevel={3}>
+            Base materials
+          </Text>
+          <Text role="caption" tone="muted">
+            Fitted on native captures from 0% to 100%. The slider below moves them.
           </Text>
         </View>
 
@@ -414,38 +459,18 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
           </View>
         </View>
 
-        <Each of={BACKEND_ROWS} key={(row) => row.key}>
-          {(row) => (
-            <View class="gap-1.5">
-              <Text role="caption" tone="muted">
-                {row().label}
-              </Text>
-              <View class={props.narrow ? "gap-2.5" : "flex-row flex-wrap items-stretch gap-3"}>
-                <Each of={NAMED_MATERIALS} key={(m) => m.key}>
-                  {(m) => (
-                    <View class={props.narrow ? "w-full" : "min-w-56 flex-1"}>
-                      <MaterialTargetCard>
-                        <MaterialSample
-                          preset={m().key}
-                          backend={row().key}
-                          intensity={activeIntensity()}
-                          interactive={row().key !== "solid"}
-                          summary={m().summary}
-                          badge={
-                            <Badge
-                              tone={m().group === "glass" ? "accent" : "neutral"}
-                              label={m().group === "glass" ? "glass" : "spec"}
-                            />
-                          }
-                        />
-                      </MaterialTargetCard>
-                    </View>
-                  )}
-                </Each>
-              </View>
-            </View>
-          )}
-        </Each>
+        <BackendRows materials={BASE_ROWS} intensity={activeIntensity()} narrow={props.narrow} />
+
+        <View class="gap-0.5">
+          <Text role="headline" headingLevel={3}>
+            Fixed materials
+          </Text>
+          <Text role="caption" tone="muted">
+            One pinned set of values per name. The intensity slider leaves them alone.
+          </Text>
+        </View>
+
+        <BackendRows materials={FIXED_ROWS} narrow={props.narrow} />
 
         <View class="gap-3">
           <MaterialStage

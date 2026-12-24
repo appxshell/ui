@@ -23,7 +23,8 @@ test("1. desktop gallery renders all 24 atoms and switches across all axes", asy
   await app.press("id:nav-theme-shellui");
   await app.press("id:nav-product-dsh");
   await app.waitFor("text:DSH Shell");
-  await app.press("id:nav-clarity-clear");
+  await app.press("id:nav-base-glass-clear");
+  await app.press("id:nav-intensity-thick");
   await app.press("id:nav-motion-reduced");
   await app.press("id:nav-locale-zh-CN");
   await app.press("id:nav-transparency");

@@ -9,9 +9,10 @@ import {
   applyPreferences,
   Badge,
   Bar,
+  type BaseMaterial,
   hasNativeControlHost,
   Icon,
-  type MaterialClarity,
+  type MaterialIntensity,
   type MotionPreference,
   registerNativeControls,
   SegmentedControl,
@@ -102,7 +103,8 @@ function App() {
   const nativeControls = signal(true);
   const motionPref = signal<Exclude<MotionPreference, "system">>("full");
   const transparency = signal(true);
-  const glassClarity = signal<MaterialClarity>("regular");
+  const baseMaterial = signal<BaseMaterial>("glass");
+  const intensity = signal<MaterialIntensity>("regular");
   const localePref = signal<LocaleKey>("system");
   const supportsNativeControls = () =>
     hasNativeControlHost() &&
@@ -141,7 +143,8 @@ function App() {
         density: density() === "mobile" ? "touch" : "comfortable",
         material: {
           enabled: transparency(),
-          clarity: glassClarity(),
+          base: baseMaterial(),
+          intensity: intensity(),
         },
       },
       { nativeControls: nativeControls() },
@@ -423,20 +426,44 @@ function App() {
 
                 <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
                   <Text role="caption" tone="muted">
-                    GLASS
+                    BASE MATERIAL
                   </Text>
                   <SegmentedControl
-                    testID="nav-clarity"
+                    testID="nav-base"
                     native={false}
                     fill={isNarrow()}
                     items={[
-                      { value: "regular", label: "Regular" },
-                      { value: "clear", label: "Clear" },
+                      { value: "glass", label: "Glass" },
+                      { value: "glass-clear", label: "Clear" },
                     ]}
-                    value={glassClarity()}
+                    value={baseMaterial()}
                     onChange={({ value: v }) => {
                       batch(() => {
-                        glassClarity.set(v);
+                        baseMaterial.set(v);
+                        apply();
+                      });
+                    }}
+                  />
+                </View>
+
+                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
+                  <Text role="caption" tone="muted">
+                    INTENSITY
+                  </Text>
+                  <SegmentedControl
+                    testID="nav-intensity"
+                    native={false}
+                    fill={isNarrow()}
+                    items={[
+                      { value: "ultraThin", label: "Ultra" },
+                      { value: "thin", label: "Thin" },
+                      { value: "regular", label: "Regular" },
+                      { value: "thick", label: "Thick" },
+                    ]}
+                    value={intensity()}
+                    onChange={({ value: v }) => {
+                      batch(() => {
+                        intensity.set(v);
                         apply();
                       });
                     }}

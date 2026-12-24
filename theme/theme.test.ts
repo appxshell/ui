@@ -5,10 +5,12 @@ import { contrast, over, parseColor, toOklch } from "./color";
 import type { ThemeFile } from "./format";
 import {
   applyMaterialOptics,
+  BASE_MATERIALS,
   DEFAULT_LAYER_MATERIAL,
+  FIXED_MATERIAL_RECIPES,
+  FIXED_MATERIALS,
   IOS_BLUR_FULL_RADIUS,
   liquidGlassBlur,
-  MATERIAL_CLARITIES,
   MATERIAL_INTENSITIES,
   MATERIAL_PRESETS,
   MATERIAL_REGISTRY,
@@ -482,7 +484,8 @@ describe("unified material registry and routing (decision 0010)", () => {
       float: "glass",
     });
     expect([...MATERIAL_PRESETS]).toEqual(["glass-clear", "glass", "mist", "frosted", "acrylic", "smoked", "mica"]);
-    expect([...MATERIAL_CLARITIES]).toEqual(["regular", "clear"]);
+    expect([...BASE_MATERIALS]).toEqual(["glass-clear", "glass"]);
+    expect([...FIXED_MATERIALS]).toEqual(["mist", "frosted", "acrylic", "smoked", "mica"]);
     expect([...MATERIAL_INTENSITIES]).toEqual(["ultraThin", "thin", "regular", "thick"]);
     expect(Object.keys(MATERIAL_REGISTRY).toSorted()).toEqual([...MATERIAL_PRESETS].toSorted());
     expect(MATERIAL_REGISTRY["glass-clear"].iosMaterial).toBe("ultraThin");
@@ -499,35 +502,26 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(MATERIAL_REGISTRY.mist.iosMaterial).toBe("chrome");
 
     // Unified MaterialProp normalization & per-instance optics override
-    expect(normalizeMaterialProp(false, "glass", "regular")).toEqual({ preset: "none" });
-    expect(normalizeMaterialProp(true, "none", "regular")).toEqual({ preset: "glass", clarity: undefined });
-    expect(normalizeMaterialProp(true, "none", "clear")).toEqual({ preset: "glass-clear", clarity: "clear" });
-    expect(normalizeMaterialProp("glass-clear", "glass", "regular")).toEqual({
+    expect(normalizeMaterialProp(false, "glass")).toEqual({ preset: "none" });
+    expect(normalizeMaterialProp(true, "acrylic")).toEqual({ preset: "acrylic" });
+    // A theme without a float material keeps `true` and kind-less options solid; naming a material still draws it
+    expect(normalizeMaterialProp(true, "none")).toEqual({ preset: "none" });
+    expect(normalizeMaterialProp({ blur: 2 }, "none")).toEqual({ preset: "none" });
+    expect(normalizeMaterialProp("glass", "none")).toEqual({ preset: "glass" });
+    // The preferred base material replaces `glass` only
+    expect(normalizeMaterialProp(undefined, "glass", "glass-clear")).toEqual({ preset: "glass-clear" });
+    expect(normalizeMaterialProp("glass", "none", "glass-clear")).toEqual({ preset: "glass-clear" });
+    expect(normalizeMaterialProp("glass-clear", "glass", "glass")).toEqual({ preset: "glass-clear" });
+    for (const name of FIXED_MATERIALS)
+      expect(normalizeMaterialProp(name, "none", "glass-clear")).toEqual({ preset: name });
+    expect(normalizeMaterialProp({ kind: "glass-clear", intensity: "thin", blur: 2, refract: 10 }, "none")).toEqual({
       preset: "glass-clear",
-      clarity: "clear",
-    });
-    expect(normalizeMaterialProp("glass", "none", "clear")).toEqual({ preset: "glass-clear", clarity: "clear" });
-    expect(normalizeMaterialProp({ kind: "glass", clarity: "regular" }, "none", "clear")).toEqual({
-      preset: "glass",
-      clarity: "regular",
-      intensity: undefined,
-      tint: undefined,
-      backend: undefined,
-      optics: undefined,
-    });
-    expect(normalizeMaterialProp({ kind: "glass-clear", blur: 2, refract: 10 }, "none", "regular")).toEqual({
-      preset: "glass-clear",
-      clarity: "clear",
-      intensity: undefined,
+      intensity: "thin",
       tint: undefined,
       backend: undefined,
       optics: { blur: 2, refract: 10 },
     });
 
-    const clearFrosted = applyMaterialOptics(MATERIAL_REGISTRY.frosted, undefined, "clear");
-    expect(clearFrosted.nativeGlass).toBe("clear");
-    expect(clearFrosted.blur).toBeLessThan(MATERIAL_REGISTRY.frosted.blur);
-    expect(clearFrosted.tintScale).toBeLessThan(MATERIAL_REGISTRY.frosted.tintScale);
     const customOptics = applyMaterialOptics(MATERIAL_REGISTRY["glass-clear"], {
       blur: 2,
       refract: 10,
@@ -539,12 +533,12 @@ describe("unified material registry and routing (decision 0010)", () => {
     // - clear drives blur exponentially (1.35 -> 2.35 -> 15.20) while keeping tintScale & rimShine constant
     // - regular drives blur (2.4 -> 4.50 -> 18.71) + progressive face transfer opacity
     const base = MATERIAL_REGISTRY["glass-clear"];
-    const minK = resolveMaterialIntensity(base, 0);
-    const ultra = resolveMaterialIntensity(base, "ultraThin");
-    const thin = resolveMaterialIntensity(base, "thin");
-    const reg = resolveMaterialIntensity(base, "regular");
-    const thick = resolveMaterialIntensity(base, "thick");
-    const maxK = resolveMaterialIntensity(base, 1);
+    const minK = resolveMaterialIntensity("glass-clear", base, 0);
+    const ultra = resolveMaterialIntensity("glass-clear", base, "ultraThin");
+    const thin = resolveMaterialIntensity("glass-clear", base, "thin");
+    const reg = resolveMaterialIntensity("glass-clear", base, "regular");
+    const thick = resolveMaterialIntensity("glass-clear", base, "thick");
+    const maxK = resolveMaterialIntensity("glass-clear", base, 1);
     expect(minK.blur).toBeLessThan(ultra.blur);
     expect(ultra.blur).toBeLessThan(thin.blur);
     expect(thin.blur).toBeLessThan(reg.blur);
@@ -669,6 +663,28 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(resolved.controls.materials?.frosted).toEqual({ blur: 28, tintScale: 0.9 });
     expect(resolved.controls.materials?.acrylic).toEqual({ noise: 0.03 });
   });
+  test("fixed materials keep one set of values at every intensity, and base materials move (decision 0012)", () => {
+    const intensities = [0, "ultraThin", 0.35, "regular", "thick", 1] as const;
+    const drawn = (preset: MaterialPreset, dark: boolean, intensity: (typeof intensities)[number]) => {
+      const spec = resolveMaterialIntensity(preset, MATERIAL_REGISTRY[preset], intensity);
+      return [spec, resolveGlassTransfer(preset, dark, intensity), resolveBlurKernel(preset, spec.blur, intensity)];
+    };
+    for (const dark of [false, true]) {
+      for (const preset of FIXED_MATERIALS)
+        for (const intensity of intensities)
+          expect(drawn(preset, dark, intensity)).toEqual(drawn(preset, dark, "regular"));
+      for (const preset of BASE_MATERIALS) expect(drawn(preset, dark, 0)).not.toEqual(drawn(preset, dark, 1));
+    }
+  });
+  test("a fixed material derives from a base material and pins its values on top", () => {
+    for (const name of FIXED_MATERIALS) {
+      const { base, spec, face } = FIXED_MATERIAL_RECIPES[name];
+      expect(MATERIAL_REGISTRY[name]).toEqual({ ...MATERIAL_REGISTRY[base], ...spec });
+      // Only materials on the system's own glass have a glass face
+      expect(Boolean(face)).toBe(MATERIAL_REGISTRY[name].nativeGlass !== "none");
+      expect(resolveGlassTransfer(name, false).enabled).toBe(Boolean(face));
+    }
+  });
   test("platform backdrop, pure CSS blur + Apple maskImage, and 5-band progressive blur behave deterministically", () => {
     // Pure CSS backdropFilter uses exact preset blur on every OS; iOS/macOS pair it with a solid-alpha OKLCH maskImage
     expect(resolveCssBackdropFilter("ios", MATERIAL_REGISTRY["glass-clear"], 1.06)).toBe(
@@ -728,7 +744,7 @@ describe("unified material registry and routing (decision 0010)", () => {
       `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.smoked.blur)}px) brightness(0.86) saturate(135%)`,
     );
     // Dense `glass` stacks a small blur over a translucent wide one; hosts without the mask layer keep the single blur.
-    const midGlass = resolveMaterialIntensity(MATERIAL_REGISTRY.glass, 0.5);
+    const midGlass = resolveMaterialIntensity("glass", MATERIAL_REGISTRY.glass, 0.5);
     const denseCss = resolveCssMaterialStyle("macos", midGlass, false, 0.5, 1);
     expect(denseCss.backdropFilter).toStartWith("blur(15.4px) saturate(");
     expect(denseCss.maskImage).toBe("linear-gradient(oklch(0 0 0 / 0.73), oklch(0 0 0 / 0.73))");

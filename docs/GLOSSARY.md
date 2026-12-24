@@ -110,14 +110,23 @@ Window chrome on the chrome layer, docked to an edge or floating, in the theme's
 _Avoid_: surface, toolbar (one use of a bar)
 
 **Material**:
-How a layer's or control's translucent backdrop is drawn: one of 7 named optical presets (`glass`, `glass-clear`, `mist`,
-`frosted`, `acrylic`, `smoked`, `mica`), routed across Native, WGSL, CSS, or solid fallback. The theme picks it for the chrome, modal
-and float layers; `Button` and `IconButton` take it as a `material` prop.
-Distinct from desktop OS window-level `Window.backdrop`.
+How a layer's or control's translucent backdrop is drawn: a base or a fixed material, routed across Native, WGSL, CSS,
+or solid fallback. The theme picks it for the chrome, modal and float layers; `Button` and `IconButton` take it as a
+`material` prop. Distinct from desktop OS window-level `Window.backdrop`.
+
+**Base material**:
+`glass` or `glass-clear`: the calibrated optical foundation, moved by the user's intensity (decision 0012). `glass` is
+drawn as the base material the user prefers.
+_Avoid_: clarity, glass mode
+
+**Fixed material**:
+A named material with one pinned set of values, built on a base material: `mist`, `frosted`, `acrylic`, `smoked`,
+`mica`. The user's base and intensity leave it alone (decision 0012).
+_Avoid_: preset (for the tier), specialty material
 
 **Glass**:
-ui's Liquid Glass material family (`glass`, `glass-clear`, `mist`, `frosted`), calibrated identically across NSH's native
-`glassEffect`, ui's WGSL Uber-Shader, and CSS fallback. Shell UI uses it on bars, modals, overlays, and opt-in material
+The materials drawn on the system's own glass where it exists: both base materials, plus the fixed `mist` and `frosted`.
+ui's WGSL Uber-Shader and CSS fallback draw the same family elsewhere. Shell UI uses it on bars, modals, overlays, and opt-in material
 controls (decision 0010).
 _Avoid_: system glass (that is Apple's), frosted layer
 
