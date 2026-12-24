@@ -256,7 +256,7 @@ fn sample_dual(center_uv: vec2f, diffuse_uv: vec2f, inv: vec2f, size: vec2f, hal
   // stand out most from the diffuse layer. The calmer half wins, so gaps between strokes close while the outer outline
   // pulls inward instead of spreading. The kernel is narrower vertically, so lines of text and rules keep their height.
   let luma_w = vec3f(0.2126, 0.7152, 0.0722);
-  let ground = dot(diffuse.rgb, luma_w);
+  let ground = dot(diffuse.rgb, luma_w) / max(diffuse.a, 0.0001);
   // Full from 50% intensity up. Toward 0% the core carries the whole face and native softens it evenly, so the pull fades.
   let cohesion = min((1.0 - uniforms.kernel.y) / 0.72, 1.0);
   var left = vec4f(0.0);
@@ -293,11 +293,11 @@ fn sample_dual(center_uv: vec2f, diffuse_uv: vec2f, inv: vec2f, size: vec2f, hal
 fn sample_vogel(center_uv: vec2f, radius: f32, inv: vec2f, rot: f32, size: vec2f, half_size: vec2f, corner_r: f32) -> vec4f {
   let center = sample_mirrored(center_uv);
   if (radius < 0.2) {
-    return center;
+    return vec4f(center.rgb * center.a, center.a);
   }
   let taps = select(24, 16, radius <= 2.2);
   let f_taps = f32(taps);
-  var accum_rgb = center.rgb * center.rgb;
+  var accum_rgb = center.rgb * center.rgb * center.a;
   var accum_a = center.a;
   var total_w = 1.0;
   let golden = 2.39996323;
@@ -314,13 +314,13 @@ fn sample_vogel(center_uv: vec2f, radius: f32, inv: vec2f, rot: f32, size: vec2f
     let w = exp(-2.2 * t * t) * step(tap_sdf, 0.5);
     if (w > 0.0001) {
       let s = sample_mirrored(tap_uv);
-      accum_rgb += (s.rgb * s.rgb) * w;
+      accum_rgb += (s.rgb * s.rgb) * (s.a * w);
       accum_a += s.a * w;
       total_w += w;
     }
   }
-  let inv_w = 1.0 / max(total_w, 0.0001);
-  return vec4f(sqrt(max(accum_rgb * inv_w, vec3f(0.0))), accum_a * inv_w);
+  let coverage = accum_a / max(total_w, 0.0001);
+  return vec4f(sqrt(max(accum_rgb / max(accum_a, 0.0001), vec3f(0.0))) * coverage, coverage);
 }
 
 fn shade(uv: vec2f) -> vec4f {
@@ -399,6 +399,13 @@ fn shade(uv: vec2f) -> vec4f {
     bg = vec4f(mix(bg.rgb, spectral, 0.45 * disp_fade), bg.a);
   }
 
+  // The backdrop picture is transparent where a scroll view clips it: on the web a surface below the fold, or one that
+  // scrolls in before its next frame. Color the part it covers and leave the rest see-through, never black. Blur at the
+  // very edge of the picture still finds half its taps, so anything in sight counts as covered.
+  let coverage = clamp(bg.a * 2.0, 0.0, 1.0);
+  bg = vec4f(bg.rgb / max(bg.a, 0.0001), coverage);
+  var transmission = 1.0;
+
   let luma_w = vec3f(0.2126, 0.7152, 0.0722);
   let use_glass_model = uniforms.emission.w > 0.5;
   var rgb = vec3f(0.0);
@@ -416,7 +423,8 @@ fn shade(uv: vec2f) -> vec4f {
     let has_explicit_tint = uniforms.transfer.w > 0.5;
 
     let lifted_y = clamp(bg_luma + luma_lift * bg_luma * (1.0 - bg_luma), 0.0, 1.0);
-    transmitted = vec3f(lifted_y * trans_t) + (bg.rgb - vec3f(bg_luma)) * chroma_gain;
+    transmitted = (vec3f(lifted_y * trans_t) + (bg.rgb - vec3f(bg_luma)) * chroma_gain) * coverage;
+    transmission = trans_t;
     var face = uniforms.emission.rgb + transmitted;
     // Per-channel clipping drops only the overflowing channel, turning blue cyan. Dense glass keeps the hue: a slight
     // overflow desaturates toward luma, a strong one also darkens (scales down), as native does over vivid shapes.
@@ -434,6 +442,7 @@ fn shade(uv: vec2f) -> vec4f {
       let tint_a = clamp(uniforms.tint.a, 0.0, 0.85);
       rgb = mix(rgb, uniforms.tint.rgb, tint_a);
       transmitted *= (1.0 - tint_a);
+      transmission *= (1.0 - tint_a);
     }
   } else {
     // Specialty materials (acrylic, smoked, mica): Fluent luminosity flattening + HUD dimming + theme veil.
@@ -445,11 +454,12 @@ fn shade(uv: vec2f) -> vec4f {
       let blended_luma = mix(luma, target_luma, clamp(uniforms.luminosity, 0.0, 1.0));
       color = clamp(color + vec3f(blended_luma - luma), vec3f(0.0), vec3f(1.0));
     }
-    let backdrop = mix(uniforms.tint.rgb, color, clamp(bg.a, 0.0, 1.0));
+    let backdrop = color * coverage;
     let base_tint_a = clamp(uniforms.tint.a * uniforms.tint_scale, 0.0, 0.94);
     let dark_tint = mix(uniforms.tint.rgb, vec3f(0.23, 0.23, 0.23), 0.45);
     let eff_tint = select(uniforms.tint.rgb, dark_tint, uniforms.dark_mode > 0.5);
-    transmitted = backdrop * (1.0 - base_tint_a);
+    transmission = 1.0 - base_tint_a;
+    transmitted = backdrop * transmission;
     rgb = mix(backdrop, eff_tint, base_tint_a);
   }
 
@@ -563,7 +573,9 @@ fn shade(uv: vec2f) -> vec4f {
     rgb = mix(rgb, vec3f(1.0, 1.0, 1.0), clamp(g * mix(0.14, 0.08, uniforms.dark_mode), 0.0, 0.26));
   }
 
-  return vec4f(rgb, 1.0);
+  // rgb already holds only the covered light, so it is premultiplied; NSH takes straight alpha.
+  let alpha = clamp(max(1.0 - (1.0 - coverage) * transmission, max(rgb.r, max(rgb.g, rgb.b))), 0.0001, 1.0);
+  return vec4f(rgb / alpha, alpha);
 }
 `;
 

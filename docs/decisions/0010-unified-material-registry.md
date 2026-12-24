@@ -66,6 +66,9 @@ with a hardcoded 16pt corner radius. That split left two problems:
      own view, unlike macOS, which also leaves out everything drawn above the reader. Content beside the shader is
      refracted into its own glass there, and a separate pre-blur shader is never seen by the second pass, which leaves
      vertical streaks.
+   - The shader honors the alpha of `sample_backdrop`. On the web the picture is clipped by scroll views, so a surface out
+     of sight, or one scrolling in before its next frame, reads transparent; the missing part stays see-through under the
+     tint instead of flashing black. Blur at the edge of the picture keeps at least half its taps and stays opaque.
    - The shader path casts no elevation shadow on iOS. NSH pictures the whole window on the main thread for each frame in
      which anything moves, and Core Graphics blurs every `boxShadow` on screen again in each picture. On the simulator,
      scrolling a list of shadowed glass cards took 973 ms per step against 346 ms without shadows.
