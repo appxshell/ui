@@ -32,6 +32,7 @@ Search terms: check, multi-select, indeterminate, select all, choice card.
 | `disabled`                                                            | `boolean`                               | `false`     | Inherits `disabled` and `invalid` from `FieldContext`.                  |
 | `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy` | —                                       | —           | Accessibility props.                                                    |
 | `class`, `style`, `testID`                                            | —                                       | —           | Styling and test hooks.                                                 |
+| `ref`                                                                 | `BaseCheckboxProps["ref"]`              | —           | Focuses the underlying checkbox (callback ref or signal).               |
 
 ### `CheckboxGroupProps<T extends string = string>`
 

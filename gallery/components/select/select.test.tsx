@@ -71,3 +71,12 @@ test("5. default placeholder follows locale while explicit placeholder wins", as
   expect(app.shows("text:Pick fallback")).toBe(true);
   expect(app.shows("text:Select…")).toBe(false);
 });
+
+test("6. ref focuses the select trigger", async () => {
+  const app = await open("./select.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:selected tokyo");
+  await app.waitFor("text:ref set");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:Frankfurt · eu-central-1");
+});

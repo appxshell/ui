@@ -2,7 +2,7 @@
 // FieldContext inheritance, default/soft looks, and selection haptic feedback on capture.
 
 import { cleanup, computed, signal, type StyleProp, type ViewRef, type ViewStyle } from "nsh";
-import { ShortcutInput as BaseShortcutInput } from "nsh/base";
+import { ShortcutInput as BaseShortcutInput, type ShortcutInputProps as BaseShortcutInputProps } from "nsh/base";
 
 import {
   controlStateStyles,
@@ -13,6 +13,7 @@ import {
   fieldRestRingStyle,
   haptic,
   look,
+  setRef,
   surfaceMotion,
   uiString,
 } from "../core";
@@ -33,6 +34,8 @@ export type ShortcutInputProps = {
   invalid?: boolean;
   /** Prevents focus and recording; inherits from `FieldContext`. */
   disabled?: boolean;
+  /** The focusable shortcut field: its callback or signal. */
+  ref?: BaseShortcutInputProps["ref"];
   /** Accessible name describing the command the shortcut triggers. */
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
@@ -59,7 +62,10 @@ export function ShortcutInput(props: ShortcutInputProps) {
 
   return (
     <BaseShortcutInput
-      ref={(el) => inputRef.set(el)}
+      ref={(node) => {
+        inputRef.set(node);
+        setRef(props.ref, node);
+      }}
       value={props.value}
       defaultValue={props.defaultValue}
       placeholder={props.placeholder ?? uiString("pressShortcut")}

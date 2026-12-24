@@ -81,6 +81,8 @@ const IGNORED = new Set([".git", ".githooks", ".github", "node_modules", ".nsh",
 // Material theme references (`"material"`, `MATERIAL`, `material3`/`material-3`, or `themes/material`) are blocked.
 const NAME_WORDS =
   /(?<![\w-])(ink|shell-?ui|apple|winui|material-?3|terminal|ios|android|macos|windows|linux|web)(?![\w-])|["']material["']|platform\.(os|idiom)|currentTheme/i;
+/** A component's list of its own prop names (`BUTTON_KEYS`), where `"material"` is a prop and not the theme. */
+const PROP_KEYS = /const [A-Z_]+_KEYS = \[[^\]]*\] as const;/g;
 const MATERIAL_THEME_CONST = /(?<![\w-])MATERIAL(?![\w-])/;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -216,7 +218,7 @@ function componentFiles(root: string): string[] {
 export function checkUnaware(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   for (const file of componentFiles(root)) {
-    const src = stripComments(read(file));
+    const src = stripComments(read(file)).replace(PROP_KEYS, (list) => list.replaceAll(/[^\n]/g, ""));
     src.split("\n").forEach((line, i) => {
       if (/^\s*import\b/.test(line) && !/themes?\//.test(line)) return;
       const m = NAME_WORDS.exec(line) ?? MATERIAL_THEME_CONST.exec(line) ?? /from\s+["'][^"']*theme[s]?\//.exec(line);

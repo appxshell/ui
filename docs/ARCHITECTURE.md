@@ -108,7 +108,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 - **Layout**: rejects unlisted top-level folders or unknown root files.
 - **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/` and `gallery/`, and forbids
   importing `nsh-system-controls` inside `theme/` or `components/`.
-- **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`.
+- **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`. A component's own prop list (`const <NAME>_KEYS = [...] as const`) is exempt, since `"material"` there is a prop.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.
 - **Behavior**: forbids custom key, focus, or raw press handlers outside `nsh/base`. The one exception is `field`: `nsh/base`
   has no field label, so `Field` handles the press on its label and moves focus to its control.

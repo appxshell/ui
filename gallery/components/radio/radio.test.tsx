@@ -47,3 +47,11 @@ test("6. RadioGroup and Radio labels register no press action", async () => {
   await app.wait(50);
   expect(app.shows("text:group free standalone no")).toBe(true);
 });
+
+test("7. ref focuses the standalone radio", async () => {
+  const app = await open("./radio.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:ref set");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("space");
+  await app.waitFor("text:group free standalone yes");
+});

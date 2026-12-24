@@ -14,7 +14,7 @@ import {
   type ViewRef,
   type ViewStyle,
 } from "nsh";
-import { Checkbox as BaseCheckbox } from "nsh/base";
+import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } from "nsh/base";
 
 import {
   animateSpring,
@@ -48,6 +48,8 @@ export type CheckboxProps = {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /** The focusable checkbox: its callback or signal. */
+  ref?: BaseCheckboxProps["ref"];
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -98,6 +100,7 @@ export function Checkbox(props: CheckboxProps) {
 
   return (
     <BaseCheckbox
+      ref={props.ref}
       checked={props.checked}
       indeterminate={props.indeterminate}
       onChange={(event) => {

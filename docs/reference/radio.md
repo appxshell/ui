@@ -41,6 +41,7 @@ Search terms: radio group, single choice, option cards.
 | `onChange`                       | `(event: { checked: boolean }) => void` | —         | Standalone press callback; ignored inside a `RadioGroup` (the group handles it). |
 | `variant`                        | `"default" \| "card"`                   | inherited | Overrides group variant.                                                         |
 | `class`, `style`, `testID`       | —                                       | —         | Styling and test hooks.                                                          |
+| `ref`                            | `BaseRadioProps["ref"]`                 | —         | Focuses the standalone radio (callback ref or signal).                           |
 
 ## Examples
 

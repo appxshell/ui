@@ -19,14 +19,15 @@ Search terms: toggle switch, boolean setting, on off.
 
 ### `SwitchProps`
 
-| Name                                                                                              | Type                                    | Default            | Description                                                        |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ | ------------------------------------------------------------------ |
-| `checked`                                                                                         | `boolean`                               | required           | Controlled on/off state.                                           |
-| `onChange`                                                                                        | `(event: { checked: boolean }) => void` | —                  | Runs when toggled.                                                 |
-| `label`                                                                                           | `string`                                | —                  | Visible label beside the switch.                                   |
-| `native`                                                                                          | `boolean`                               | theme/host default | Overrides native mobile switch delegation.                         |
-| `disabled`                                                                                        | `boolean`                               | `false`            | Inherits `disabled` and `invalid` (NSH 0.11+) from `FieldContext`. |
-| `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                       | —                  | Accessibility and styling props.                                   |
+| Name                                                                                              | Type                                    | Default            | Description                                                                                  |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------- |
+| `checked`                                                                                         | `boolean`                               | required           | Controlled on/off state.                                                                     |
+| `onChange`                                                                                        | `(event: { checked: boolean }) => void` | —                  | Runs when toggled.                                                                           |
+| `label`                                                                                           | `string`                                | —                  | Visible label beside the switch.                                                             |
+| `native`                                                                                          | `boolean`                               | theme/host default | Overrides native mobile switch delegation.                                                   |
+| `disabled`                                                                                        | `boolean`                               | `false`            | Inherits `disabled` and `invalid` (NSH 0.11+) from `FieldContext`.                           |
+| `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                       | —                  | Accessibility and styling props.                                                             |
+| `ref`                                                                                             | `BaseSwitchProps["ref"]`                | —                  | Focuses the switch (callback ref or signal); forwarded to a delegated native switch adapter. |
 
 ## Examples
 

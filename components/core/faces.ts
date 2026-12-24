@@ -6,6 +6,7 @@ import {
   colorScheme,
   type JSX,
   type KeyboardAppearance,
+  type Signal,
   signal,
   type StyleProp,
   token,
@@ -13,6 +14,9 @@ import {
   type ViewRef,
   type ViewStyle,
 } from "nsh";
+
+import type { FaceRecipe, InteractiveFace } from "../../theme";
+import { currentControls } from "./theme";
 
 /** In-app drag-and-drop props picked directly from NSH `ViewProps`. */
 export type DragDropProps = Pick<
@@ -23,8 +27,13 @@ export type DragDropProps = Pick<
 /** External OS file / link drop props picked directly from NSH `ViewProps`. */
 export type FileDropProps = Pick<ViewProps, "onFileDragEnter" | "onFileDragLeave" | "onFileDrop">;
 
-import type { FaceRecipe, InteractiveFace } from "../../theme";
-import { currentControls } from "./theme";
+/** Hands `node` to a component's `ref` prop, when the component also keeps the node itself. */
+export function setRef<T>(ref: T | ((node: T) => void) | undefined, node: T): void {
+  // A `ref` prop holds a signal, or the function NSH makes of a variable, field or callback.
+  if (typeof ref !== "function") return;
+  if ("set" in ref) (ref as unknown as Signal<T>).set(node);
+  else (ref as (node: T) => void)(node);
+}
 
 /** Reads a resolved CSS token value from NSH. */
 export const readColor = (name: string) => String(token(name as Parameters<typeof token>[0]));
@@ -110,6 +119,7 @@ export type NativeControlsAdapter = {
   Switch?: (props: {
     checked?: boolean;
     disabled?: boolean;
+    ref?: ViewRef | ((ref: ViewRef) => void);
     accessibilityLabel?: string | null;
     accessibilityHint?: string;
     accessibilityDescribedBy?: ViewRef | null;

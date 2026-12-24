@@ -13,7 +13,7 @@ import {
   type ViewRef,
   type ViewStyle,
 } from "nsh";
-import { Radio as BaseRadio, RadioGroup as BaseRadioGroup } from "nsh/base";
+import { Radio as BaseRadio, RadioGroup as BaseRadioGroup, type RadioProps as BaseRadioProps } from "nsh/base";
 
 import {
   animateSpring,
@@ -138,6 +138,8 @@ export type RadioProps = {
   variant?: RadioVariant;
   disabled?: boolean;
   invalid?: boolean;
+  /** The focusable radio: its callback or signal. */
+  ref?: BaseRadioProps["ref"];
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -173,6 +175,7 @@ export function Radio(props: RadioProps) {
 
   return (
     <BaseRadio
+      ref={props.ref}
       checked={checked()}
       disabled={disabled()}
       invalid={invalid()}

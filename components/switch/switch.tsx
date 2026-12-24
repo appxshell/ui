@@ -2,7 +2,7 @@
 // FieldContext disabled/describedBy inheritance, and OS-native mobile switch delegation.
 
 import { cleanup, computed, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
-import { Switch as BaseSwitch } from "nsh/base";
+import { Switch as BaseSwitch, type SwitchProps as BaseSwitchProps } from "nsh/base";
 
 import {
   cx,
@@ -31,6 +31,8 @@ export type SwitchProps = {
   label?: string;
   /** Override whether to render the OS-native mobile switch on supporting hosts. */
   native?: boolean;
+  /** The focusable switch: its callback or signal. */
+  ref?: BaseSwitchProps["ref"];
   disabled?: boolean;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -70,6 +72,7 @@ export function Switch(props: SwitchProps) {
       when={nativeSwitch()}
       else={
         <BaseSwitch
+          ref={props.ref}
           checked={props.checked}
           onChange={(event) => toggle(event.checked)}
           disabled={disabled()}
@@ -122,6 +125,7 @@ export function Switch(props: SwitchProps) {
         return (
           <View class={cx(part("container"), props.class)} style={props.style}>
             <SysSwitch
+              ref={props.ref}
               checked={props.checked}
               disabled={disabled()}
               accessibilityLabel={props.accessibilityLabel ?? props.label ?? field?.label()}

@@ -106,3 +106,25 @@ test("11. material prop adds translucent material orthogonally without breaking 
   await app.press("id:glass-secondary");
   await app.waitFor("text:count 10000");
 });
+
+test("12. Button and IconButton refs focus their controls", async () => {
+  const app = await fixture();
+  await app.waitFor("text:refs set set icon 0 base 0 blocked 0");
+  await app.press("id:outline");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:count 1");
+  await app.press("id:with-icon");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:refs set set icon 1 base 0 blocked 0");
+});
+
+test("13. Button base props pass through while disabled and busy still block presses", async () => {
+  const app = await fixture();
+  await app.waitFor("text:refs set set icon 0 base 0 blocked 0");
+  await app.press("id:secondary");
+  await app.waitFor("text:refs set set icon 0 base 1 blocked 0");
+  await expect(app.press("id:disabled")).rejects.toThrow();
+  await expect(app.press("id:busy")).rejects.toThrow();
+  await app.wait(50);
+  expect(app.shows("text:refs set set icon 0 base 1 blocked 0")).toBe(true);
+});

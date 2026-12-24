@@ -34,6 +34,7 @@ Search terms: range, scrubber, slider, volume, numeric track.
 | `formatValue`                                                                | `(value: number) => string`      | locale integer    | Custom formatter per endpoint (defaults to `Math.round(v).toLocaleString(locale())`).        |
 | `renderThumb`                                                                | `BaseSliderProps["renderThumb"]` | —                 | Custom thumb renderer.                                                                       |
 | `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                | field label       | Accessibility (name defaults to `Field` label) and styling props.                            |
+| `ref`                                                                        | `BaseSliderProps["ref"]`         | —                 | Gives the slider's `SliderRef` methods, including focus on the control or a thumb.           |
 
 ## Examples
 

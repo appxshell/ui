@@ -57,3 +57,11 @@ test("8. a disabled Field dims the switch to half opacity", async () => {
   const app = await fixture();
   expect(app.viewStyle("id:field-disabled")?.effectiveOpacity).toBe(0.5);
 });
+
+test("9. ref focuses the switch", async () => {
+  const app = await fixture();
+  await app.waitFor("text:ref set");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("space");
+  await app.waitFor("text:state on");
+});

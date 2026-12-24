@@ -1,6 +1,6 @@
-import { mount, signal, Text, untracked, View } from "nsh";
+import { mount, signal, Text, untracked, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Field, Radio, RadioGroup } from "xshell-ui";
+import { applyTheme, Button, Field, Radio, RadioGroup } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -8,6 +8,7 @@ function Fixture() {
   const mode = signal<"direct" | "relay" | "tor">("direct");
   const standalone = signal(false);
   const groupMode = signal("free");
+  const refNode = signal<ViewRef | null>(null);
   return (
     <View class="bg-background flex-1 gap-4 p-4">
       <RadioGroup
@@ -59,10 +60,13 @@ function Fixture() {
           label="Standalone option"
           checked={standalone()}
           onChange={({ checked: v }) => standalone.set(v)}
+          ref={refNode}
         />
       </Field>
+      <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
       <Text testID="value">{`mode ${mode()}`}</Text>
       <Text testID="extra">{`group ${groupMode()} standalone ${standalone() ? "yes" : "no"}`}</Text>
+      <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>
     </View>
   );
 }

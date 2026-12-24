@@ -1,4 +1,4 @@
-import { mount, signal, Storage, Text, View } from "nsh";
+import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
 import { applyPreferences, applyTheme, Button, Field, ShortcutInput, TextField } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
@@ -13,6 +13,7 @@ function Fixture() {
   const binding = signal("ctrl+shift+k");
   const other = signal("ctrl+k");
   const fieldOn = signal(false);
+  const refNode = signal<ViewRef | null>(null);
   void Storage.getItem("theme").then((name) => {
     applyTheme(THEMES[name as keyof typeof THEMES] ?? shellUi);
     ready.set(true);
@@ -25,6 +26,7 @@ function Fixture() {
           accessibilityLabel="Quick connect"
           value={binding()}
           onChange={({ value: v }) => binding.set(v)}
+          ref={refNode}
         />
         <ShortcutInput testID="empty" variant="soft" accessibilityLabel="Toggle split" placeholder="Record key…" />
         <ShortcutInput testID="default-empty" accessibilityLabel="Default empty" />
@@ -54,8 +56,10 @@ function Fixture() {
           />
         </View>
         <TextField testID="reference" accessibilityLabel="Reference field" />
+        <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
         <Text testID="value">{`binding ${binding() || "empty"}`}</Text>
         <Text testID="extra">{`other ${other()} toggle ${fieldOn() ? "on" : "off"}`}</Text>
+        <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>
       </View>
     </If>
   );

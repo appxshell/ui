@@ -1,6 +1,6 @@
-import { mount, signal, Storage, Text, View } from "nsh";
+import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Checkbox, CheckboxGroup, Field } from "xshell-ui";
+import { applyTheme, Button, Checkbox, CheckboxGroup, Field } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -9,6 +9,7 @@ function Fixture() {
   const fieldChecked = signal(false);
   const groupValue = signal<string[]>([]);
   const disabledCount = signal(0);
+  const refNode = signal<ViewRef | null>(null);
   void Storage.getItem("theme").then(() => {
     applyTheme(shellUi);
     ready.set(true);
@@ -21,6 +22,7 @@ function Fixture() {
           label="Remember node"
           checked={checked()}
           onChange={({ checked: v }) => checked.set(v)}
+          ref={refNode}
         />
         <Checkbox testID="mixed" label="Select all" indeterminate />
         <Field testID="invalid-field" label="Terms" error="Must accept">
@@ -50,8 +52,10 @@ function Fixture() {
         <Field testID="disabled-field" label="Disabled checkbox field" disabled>
           <Checkbox testID="field-disabled" checked={false} onChange={() => disabledCount.set(disabledCount() + 1)} />
         </Field>
+        <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
         <Text testID="state">{checked() ? "checked yes" : "checked no"}</Text>
         <Text testID="field-state">{`field ${fieldChecked() ? "yes" : "no"} group ${groupValue().length} disabled ${disabledCount()}`}</Text>
+        <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>
       </View>
     </If>
   );

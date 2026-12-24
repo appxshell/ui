@@ -18,16 +18,19 @@ Search terms: anchor, hyperlink, url, navigation link.
 
 ### `LinkProps`
 
-| Name                                             | Type                   | Default     | Description                                    |
-| ------------------------------------------------ | ---------------------- | ----------- | ---------------------------------------------- |
-| `label`                                          | `string`               | required    | Visible link text and default accessible name. |
-| `href`                                           | `string`               | —           | Destination URL.                               |
-| `onPress`                                        | `() => void`           | —           | Custom press handler.                          |
-| `variant`                                        | `"default" \| "muted"` | `"default"` | Accent ink or quiet secondary/footer ink.      |
-| `external`                                       | `boolean`              | `false`     | Appends an external-link arrow icon.           |
-| `icon`                                           | `JSX.Element`          | —           | Custom trailing icon (overrides `external`).   |
-| `disabled`                                       | `boolean`              | `false`     | Disables activation and dims to 50%.           |
-| `accessibilityLabel`, `class`, `style`, `testID` | —                      | —           | Accessibility and styling props.               |
+| Name                                             | Type                   | Default     | Description                                                      |
+| ------------------------------------------------ | ---------------------- | ----------- | ---------------------------------------------------------------- |
+| `label`                                          | `string`               | required    | Visible link text and default accessible name.                   |
+| `href`                                           | `string`               | —           | Destination URL.                                                 |
+| `onPress`                                        | `() => void`           | —           | Custom press handler.                                            |
+| `variant`                                        | `"default" \| "muted"` | `"default"` | Accent ink or quiet secondary/footer ink.                        |
+| `external`                                       | `boolean`              | `false`     | Appends an external-link arrow icon.                             |
+| `icon`                                           | `JSX.Element`          | —           | Custom trailing icon (overrides `external`).                     |
+| `disabled`                                       | `boolean`              | `false`     | Disables activation and dims to 50%.                             |
+| `accessibilityLabel`, `class`, `style`, `testID` | —                      | —           | Accessibility and styling props.                                 |
+| `ref`                                            | `BaseLinkProps["ref"]` | —           | Focuses the underlying `nsh/base` link (callback ref or signal). |
+
+Other `nsh/base` `Link` props pass through before `Link`'s own props; `disabled`, look, and press behavior still win.
 
 ## Examples
 

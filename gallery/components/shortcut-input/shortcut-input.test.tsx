@@ -85,3 +85,14 @@ test("8. default placeholder follows locale while explicit placeholder wins", as
   expect(app.shows("text:Record key…")).toBe(true);
   expect(app.shows("text:Press shortcut…")).toBe(false);
 });
+
+test("9. ref focuses the shortcut input", async () => {
+  const app = await open("./shortcut-input.fixture.tsx", { platform: "linux" });
+  await app.waitFor("text:binding ctrl+shift+k");
+  await app.waitFor("text:ref set");
+  const rest = JSON.stringify(app.viewStyle("id:main"));
+  await app.press("id:focus-ref");
+  await app.waitUntil(() => JSON.stringify(app.viewStyle("id:main")) !== rest);
+  await app.keyboard.press("ctrl+j");
+  await app.waitFor("text:binding ctrl+j");
+});

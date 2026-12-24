@@ -30,6 +30,7 @@ import {
   look,
   popupChromeProps,
   selectPopupMetrics,
+  setRef,
   springMotion,
   surfaceMotion,
   uiString,
@@ -71,6 +72,8 @@ export type SelectProps<T extends string = string> = {
   cleanable?: boolean;
   invalid?: boolean;
   disabled?: boolean;
+  /** The focusable select trigger: its callback or signal. */
+  ref?: BaseSelectProps["ref"];
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
   class?: string;
@@ -194,7 +197,10 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       empty={<Text class={part("empty")}>{props.emptyText ?? uiString("noMatches")}</Text>}
       trigger={
         <View
-          ref={(el) => triggerRef.set(el)}
+          ref={(node) => {
+            triggerRef.set(node);
+            setRef(props.ref, node);
+          }}
           disabled={disabled()}
           accessibilityLabel={accessibleLabel()}
           accessibilityDescribedBy={describedBy()}

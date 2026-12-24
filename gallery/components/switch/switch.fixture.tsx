@@ -1,6 +1,6 @@
-import { mount, signal, Storage, Text, View } from "nsh";
+import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Field, Switch } from "xshell-ui";
+import { applyTheme, Button, Field, Switch } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 import winui from "xshell-ui/themes/winui";
 
@@ -10,6 +10,7 @@ function Fixture() {
   const fieldOn = signal(false);
   const multiCount = signal(0);
   const disabledCount = signal(0);
+  const refNode = signal<ViewRef | null>(null);
   void Storage.getItem("theme").then((name) => {
     applyTheme(name === "winui" ? winui : shellUi);
     ready.set(true);
@@ -17,7 +18,13 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View class="bg-background flex-1 gap-3 p-4">
-        <Switch testID="main" label="Auto relay" checked={on()} onChange={({ checked: v }) => on.set(v)} />
+        <Switch
+          testID="main"
+          label="Auto relay"
+          checked={on()}
+          onChange={({ checked: v }) => on.set(v)}
+          ref={refNode}
+        />
         <Field testID="invalid-field" label="Compliance" error="Consent required">
           <Switch testID="invalid" label="Required consent" checked={false} />
         </Field>
@@ -38,8 +45,10 @@ function Fixture() {
           <Switch testID="multi-a" checked={false} onChange={() => multiCount.set(multiCount() + 1)} />
           <Switch testID="multi-b" checked={false} onChange={() => multiCount.set(multiCount() + 1)} />
         </Field>
+        <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
         <Text testID="state">{on() ? "state on" : "state off"}</Text>
         <Text testID="field-state">{`field ${fieldOn() ? "on" : "off"} multi ${multiCount()} disabled ${disabledCount()}`}</Text>
+        <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>
       </View>
     </If>
   );

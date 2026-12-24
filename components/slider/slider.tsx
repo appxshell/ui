@@ -51,6 +51,8 @@ export type SliderProps<V extends SliderValue = number> = {
   renderThumb?: BaseSliderProps["renderThumb"];
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /** The focusable slider: its callback or signal. */
+  ref?: BaseSliderProps["ref"];
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -120,6 +122,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   return (
     <View disabled={disabled()} class={cx(part("container"), props.class)} style={props.style}>
       <BaseSlider
+        ref={props.ref}
         value={props.value}
         defaultValue={props.defaultValue}
         min={props.min ?? 0}

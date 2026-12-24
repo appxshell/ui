@@ -137,6 +137,7 @@ Notes:
 - **Field labels are not controls:** the label row is not a keyboard focus stop or accessibility button. It names an unlabeled wrapped control; pressing it focuses the only registered interactive target, or toggles a sole Switch/Checkbox, unless the field is disabled. A Switch/Checkbox with its own visible label or `accessibilityLabel` keeps its own name. The required mark is decorative and hidden from assistive technology; disabled fields dim controls and field copy without dimming the container.
 - **DateTimeField is segmented entry only:** year, month, day, hour and minute are each a segment; Left and Right move
   between segments and Up and Down change the value. A popup month calendar belongs to the calendar kit component.
+- **Pass-through props and refs:** Button, IconButton, Toggle, ListRow and Link type their props as `Omit<BaseProps, keys they own, look-owned, or forbid> & OwnProps` and spread the remaining wrapped `nsh/base` props before their own, so their behavior always wins. Switch, Checkbox, Radio, Slider, Select and ShortcutInput accept only `ref` of the wrapped focusable element; TextField exposes `inputRef`. `ref` takes what NSH's own `ref` takes: a variable, a signal or a callback.
 - **Tabs only switch content within a page:** desktop tabs and the phone's bottom tab bar differ a great deal; the
   bottom tab bar is really navigation and is left to the NSH navigation stack.
 - **Why Badge and Skeleton are atoms:** both are among the core components in NSH's design guides, and almost every

@@ -1,8 +1,8 @@
 // Button & IconButton: nsh/base Button with automatic Promise pending tracking, in-place busy spinner,
 // per-style elevation sheen, expanded state, optional orthogonal optical `material`, and square/round icon buttons.
 
-import { computed, type JSX, Shader, signal, type StyleProp, Text, token, View, type ViewStyle } from "nsh";
-import { Button as BaseButton } from "nsh/base";
+import { computed, type JSX, Shader, signal, split, type StyleProp, Text, token, View, type ViewStyle } from "nsh";
+import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/base";
 
 import type { MaterialProp } from "../../theme";
 import {
@@ -26,7 +26,7 @@ import {
 import { Spinner } from "../spinner";
 import { buttonLook, type ButtonPart, type ButtonVariant } from "./look";
 
-export type ButtonProps = {
+type ButtonOwnProps = {
   /** What the button does, in a few words. Also its name for screen readers. */
   label: string;
   /** Runs once per press. If it returns a Promise, the button enters busy/pending state until settled. */
@@ -55,6 +55,35 @@ export type ButtonProps = {
   accessibilityHint?: string;
   testID?: string;
 };
+
+const BUTTON_KEYS = [
+  "label",
+  "onPress",
+  "variant",
+  "material",
+  "icon",
+  "expanded",
+  "disabled",
+  "busy",
+  "class",
+  "style",
+  "accessibilityLabel",
+  "accessibilityHint",
+  "testID",
+  "selected",
+  "selectedStyle",
+  "children",
+  "hitSlop",
+  "classList",
+  "hoverStyle",
+  "activeStyle",
+  "focusStyle",
+  "focusWithinStyle",
+  "focusVisibleStyle",
+  "disabledStyle",
+] as const;
+
+export type ButtonProps = Omit<BaseButtonProps, (typeof BUTTON_KEYS)[number]> & ButtonOwnProps;
 
 const FOREGROUND_TOKEN: Record<ButtonVariant, string> = {
   primary: "primary-foreground",
@@ -150,9 +179,11 @@ function ButtonBody(p: {
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
   const state = computed(() => controlStateStyles(`button-${p.variant()}` as ControlInteractionKind));
+  const [, rest] = split(p.props as BaseButtonProps & ButtonOwnProps, BUTTON_KEYS);
 
   return (
     <BaseButton
+      {...rest}
       {...pending.pressProps()}
       disabled={p.props.disabled || pending.active()}
       busy={pending.active()}
@@ -225,7 +256,7 @@ export function Button(props: ButtonProps) {
   );
 }
 
-export type IconButtonProps = {
+type IconButtonOwnProps = {
   /** Icon element to display centered inside the button. */
   icon: JSX.Element;
   /** Required accessible name since icon-only buttons have no visible text label. */
@@ -243,6 +274,33 @@ export type IconButtonProps = {
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
+
+const ICON_BUTTON_KEYS = [
+  "icon",
+  "accessibilityLabel",
+  "onPress",
+  "variant",
+  "material",
+  "expanded",
+  "disabled",
+  "busy",
+  "class",
+  "style",
+  "testID",
+  "selected",
+  "selectedStyle",
+  "children",
+  "hitSlop",
+  "classList",
+  "hoverStyle",
+  "activeStyle",
+  "focusStyle",
+  "focusWithinStyle",
+  "focusVisibleStyle",
+  "disabledStyle",
+] as const;
+
+export type IconButtonProps = Omit<BaseButtonProps, (typeof ICON_BUTTON_KEYS)[number]> & IconButtonOwnProps;
 
 export function IconButton(props: IconButtonProps) {
   const variant = () => props.variant ?? "ghost";
@@ -274,9 +332,11 @@ export function IconButton(props: IconButtonProps) {
   const side = () => iconButtonSize();
   const state = computed(() => controlStateStyles(`button-${variant()}` as ControlInteractionKind));
   const fgToken = () => (translucent() ? "foreground" : FOREGROUND_TOKEN[variant()]);
+  const [, rest] = split(props as BaseButtonProps & IconButtonOwnProps, ICON_BUTTON_KEYS);
 
   return (
     <BaseButton
+      {...rest}
       {...pending.pressProps()}
       disabled={props.disabled || pending.active()}
       busy={pending.active()}

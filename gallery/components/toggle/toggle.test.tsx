@@ -23,3 +23,22 @@ test("3. disabled toggle refuses presses", async () => {
   const app = await fixture();
   expect(app.enabled("id:disabled")).toBe(false);
 });
+
+test("4. ref focuses the toggle", async () => {
+  const app = await fixture();
+  await app.waitFor("text:ref set base 0 blocked 0");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:pressed yes");
+});
+
+test("5. base press hook passes through and disabled keeps blocking", async () => {
+  const app = await fixture();
+  await app.waitFor("text:ref set base 0 blocked 0");
+  await app.press("id:main");
+  await app.waitFor("text:pressed yes");
+  await app.waitFor("text:ref set base 1 blocked 0");
+  await expect(app.press("id:disabled")).rejects.toThrow();
+  await app.wait(50);
+  expect(app.shows("text:ref set base 1 blocked 0")).toBe(true);
+});

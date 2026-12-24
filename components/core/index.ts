@@ -28,6 +28,7 @@ export {
   type NativeControlsAdapter,
   nativeControlsModule,
   primaryAccentColor,
+  setRef,
   registerNativeControls,
 } from "./faces";
 export { look, type Look } from "./look";

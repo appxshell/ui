@@ -11,7 +11,10 @@ let dirs: string[] = [];
 /** A copy of the repository to break one rule in. */
 function copy(): string {
   const dir = mkdtempSync(join(tmpdir(), "gate-"));
-  cpSync(repo, dir, { recursive: true, filter: (src) => !/[\\/](\.git|node_modules|\.nsh)$/.test(src) });
+  cpSync(repo, dir, {
+    recursive: true,
+    filter: (src) => !/[\\/](\.git|node_modules|\.nsh)$/.test(src),
+  });
   dirs.push(dir);
   return dir;
 }
@@ -53,6 +56,14 @@ describe("gate", () => {
     const rootMatTheme = copy();
     component(rootMatTheme, "badge", 'export function Badge() { return theme === "material" ? 1 : 0; }\n');
     expect(checks(rootMatTheme)).toContain("unaware");
+
+    const rootMatProp = copy();
+    component(
+      rootMatProp,
+      "badge",
+      'const BADGE_KEYS = [\n  "label",\n  "material",\n] as const;\nexport function Badge() { return BADGE_KEYS.length; }\n',
+    );
+    expect(checks(rootMatProp)).not.toContain("unaware");
   });
 
   test("a component that checks the platform is blocked", () => {
@@ -141,7 +152,10 @@ describe("gate", () => {
         name: "xshell-ui",
         version: "0.0.0",
         nsh: ">=0.10.1",
-        exports: { "xshell-ui": "components/index.ts", "xshell-ui/internal": "components/core/index.ts" },
+        exports: {
+          "xshell-ui": "components/index.ts",
+          "xshell-ui/internal": "components/core/index.ts",
+        },
       }),
     );
     expect(checks(root)).toContain("exports");

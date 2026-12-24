@@ -1,4 +1,4 @@
-import { mount, signal, Text, untracked, View } from "nsh";
+import { mount, signal, Text, untracked, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
 import { applyPreferences, applyTheme, Button, Field, Select } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
@@ -13,6 +13,7 @@ function Fixture() {
   untracked(() => applyTheme(shellUi));
   const region = signal<string | null>("tokyo");
   const placed = signal("none");
+  const refNode = signal<ViewRef | null>(null);
   return (
     <View class="bg-background flex-1 gap-3 p-4">
       <Select
@@ -23,6 +24,7 @@ function Fixture() {
         value={region()}
         onChange={({ value: v }) => region.set(v)}
         onPosition={(e) => placed.set(e.placement)}
+        ref={refNode}
       />
       <Select testID="soft" variant="soft" items={REGIONS} placeholder="Pick fallback" />
       <Select testID="unset" items={REGIONS} accessibilityLabel="Unset region" />
@@ -35,8 +37,10 @@ function Fixture() {
       <Field testID="disabled-field" label="Field disabled select" disabled>
         <Select testID="field-disabled" items={REGIONS} value="tokyo" />
       </Field>
+      <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
       <Text testID="value">{`selected ${region() ?? "none"}`}</Text>
       <Text testID="placed">{`placed ${placed()}`}</Text>
+      <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>
     </View>
   );
 }

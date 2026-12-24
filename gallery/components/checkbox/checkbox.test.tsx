@@ -55,3 +55,11 @@ test("7. field labels ignore disabled controls and groups", async () => {
   await app.wait(50);
   expect(app.shows("text:field no group 0 disabled 0")).toBe(true);
 });
+
+test("8. ref focuses the checkbox", async () => {
+  const app = await fixture();
+  await app.waitFor("text:ref set");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("space");
+  await app.waitFor("text:checked yes");
+});
