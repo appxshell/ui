@@ -93,15 +93,6 @@ const FOREGROUND_TOKEN: Record<ButtonVariant, string> = {
   destructive: "destructive-foreground",
 };
 
-const FULL_BLEED_SHADER: ViewStyle = {
-  position: "absolute",
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  pointerEvents: "none",
-};
-
 function buttonCornerRadius(iconOnly: boolean): number {
   const override = buttonMetrics().borderRadius;
   const raw = override ?? Number.parseFloat(String(token("button-radius")));
@@ -115,47 +106,51 @@ function controlTone(variant: ButtonVariant): "neutral" | "primary" | "destructi
   return "neutral";
 }
 
-function MaterialLayers(p: { render: () => SurfaceRender | null; radius: () => number; onShaderError: () => void }) {
+/**
+ * The button's content on its material. The WGSL backend holds the content inside the `<Shader>`: iOS leaves only the
+ * reader's own view out of `sample_backdrop`, so a label beside it would be refracted into the glass.
+ */
+function MaterialFace(p: {
+  render: () => SurfaceRender | null;
+  radius: () => number;
+  class: string;
+  onShaderError: () => void;
+  children?: JSX.Element;
+}) {
   return (
-    <>
-      <If when={p.render()?.path === "shader" ? p.render() : null}>
-        {(mat) => (
-          <>
-            <If when={mat().shaderPreBlur}>
-              {(pre) => (
-                <Shader
-                  source={pre().source}
-                  uniforms={pre().uniforms}
-                  renderScale={pre().renderScale}
-                  paused
-                  onError={p.onShaderError}
-                  style={{ ...FULL_BLEED_SHADER, borderRadius: p.radius(), borderCurve: cornerCurve() }}
-                />
-              )}
-            </If>
-            <Shader
-              source={SURFACE_MATERIAL_WGSL}
-              uniforms={mat().shaderUniforms}
-              renderScale={mat().shaderRenderScale}
-              paused
-              onError={p.onShaderError}
-              style={{ ...FULL_BLEED_SHADER, borderRadius: p.radius(), borderCurve: cornerCurve() }}
-            />
-          </>
-        )}
-      </If>
-      <If when={p.render()?.cssBackdropClipStyle}>
-        {(clip) => (
-          <View style={clip()}>
-            <View style={p.render()?.cssBackdropStyle} />
-            <If when={p.render()?.cssBackdropCoreStyle}>
-              <View style={p.render()?.cssBackdropCoreStyle} />
-            </If>
-          </View>
-        )}
-      </If>
-      <If when={p.render()?.cssSheenOverlayStyle}>{(sheen) => <View style={sheen()} />}</If>
-    </>
+    <If
+      when={p.render()?.path === "shader" ? p.render() : null}
+      else={
+        <>
+          <If when={p.render()?.cssBackdropClipStyle}>
+            {(clip) => (
+              <View style={clip()}>
+                <View style={p.render()?.cssBackdropStyle} />
+                <If when={p.render()?.cssBackdropCoreStyle}>
+                  <View style={p.render()?.cssBackdropCoreStyle} />
+                </If>
+              </View>
+            )}
+          </If>
+          <If when={p.render()?.cssSheenOverlayStyle}>{(sheen) => <View style={sheen()} />}</If>
+          {p.children}
+        </>
+      }
+    >
+      {(mat) => (
+        <Shader
+          source={SURFACE_MATERIAL_WGSL}
+          uniforms={mat().shaderUniforms}
+          renderScale={mat().shaderRenderScale}
+          paused
+          onError={p.onShaderError}
+          class={p.class}
+          style={{ pointerEvents: "none", borderRadius: p.radius(), borderCurve: cornerCurve() }}
+        >
+          {p.children}
+        </Shader>
+      )}
+    </If>
   );
 }
 
@@ -179,6 +174,7 @@ function ButtonBody(p: {
     disabled: Boolean(p.props.disabled),
     busy: pending.active(),
     translucent: translucent(),
+    shader: p.mat()?.path === "shader",
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
   const state = computed(() => controlStateStyles(`button-${p.variant()}` as ControlInteractionKind));
@@ -213,28 +209,29 @@ function ButtonBody(p: {
         p.props.style ?? null,
       ]}
     >
-      <MaterialLayers render={p.mat} radius={radius} onShaderError={p.onShaderError} />
-      <If when={icon()}>
-        {(el) => (
-          <View class={part("icon")} style={pending.active() ? { opacity: 0 } : undefined}>
-            {el()}
+      <MaterialFace render={p.mat} radius={radius} class={part("face")} onShaderError={p.onShaderError}>
+        <If when={icon()}>
+          {(el) => (
+            <View class={part("icon")} style={pending.active() ? { opacity: 0 } : undefined}>
+              {el()}
+            </View>
+          )}
+        </If>
+        <Text
+          class={part("label")}
+          style={{
+            fontWeight: fontWeightFor("label"),
+            opacity: pending.active() ? 0 : 1,
+          }}
+        >
+          {p.props.label}
+        </Text>
+        <If when={pending.active()}>
+          <View class={part("spinnerOverlay")}>
+            <Spinner size={iconSize("sm")} accessibilityLabel={p.props.label} />
           </View>
-        )}
-      </If>
-      <Text
-        class={part("label")}
-        style={{
-          fontWeight: fontWeightFor("label"),
-          opacity: pending.active() ? 0 : 1,
-        }}
-      >
-        {p.props.label}
-      </Text>
-      <If when={pending.active()}>
-        <View class={part("spinnerOverlay")}>
-          <Spinner size={iconSize("sm")} accessibilityLabel={p.props.label} />
-        </View>
-      </If>
+        </If>
+      </MaterialFace>
     </BaseButton>
   );
 }
@@ -330,6 +327,7 @@ export function IconButton(props: IconButtonProps) {
     disabled: Boolean(props.disabled),
     busy: pending.active(),
     translucent: translucent(),
+    shader: mat()?.path === "shader",
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
   const side = () => iconButtonSize();
@@ -366,12 +364,13 @@ export function IconButton(props: IconButtonProps) {
         props.style ?? null,
       ]}
     >
-      <MaterialLayers render={mat} radius={radius} onShaderError={() => shaderRefused.set(true)} />
-      <ForegroundTokenContext.Provider value={fgToken}>
-        <If when={pending.active()} else={<View class={part("icon")}>{props.icon}</View>}>
-          <Spinner size={iconSize("sm")} />
-        </If>
-      </ForegroundTokenContext.Provider>
+      <MaterialFace render={mat} radius={radius} class={part("face")} onShaderError={() => shaderRefused.set(true)}>
+        <ForegroundTokenContext.Provider value={fgToken}>
+          <If when={pending.active()} else={<View class={part("icon")}>{props.icon}</View>}>
+            <Spinner size={iconSize("sm")} />
+          </If>
+        </ForegroundTokenContext.Provider>
+      </MaterialFace>
     </BaseButton>
   );
 }

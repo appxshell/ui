@@ -5,7 +5,6 @@ import { computed, type JSX, Shader, signal, type StyleProp, View, type ViewRef,
 
 import type { Layer, MaterialProp, ProgressiveBlurEdge } from "../../theme";
 import {
-  cornerCurve,
   createPressGlow,
   cx,
   type DragDropProps,
@@ -18,15 +17,6 @@ import {
   surfaceCornerRadius,
 } from "../core";
 import { surfaceLook, type SurfaceRadius, type SurfaceVariant } from "./look";
-
-const FULL_BLEED_SHADER: ViewStyle = {
-  position: "absolute",
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  pointerEvents: "none",
-};
 
 type SurfaceCommonProps = DragDropProps &
   FileDropProps & {
@@ -180,53 +170,26 @@ export function Surface(props: SurfaceProps) {
         </If>
       }
     >
-      <View
+      {/* Children go inside the shader: iOS leaves only the reader's own view out of `sample_backdrop`. */}
+      <Shader
         {...pressGlow.pressProps()}
         {...dndProps()}
+        source={SURFACE_MATERIAL_WGSL}
+        uniforms={
+          render().shaderUniforms
+            ? { ...render().shaderUniforms, glow: pressGlow.amount, glow_x: pressGlow.x, glow_y: pressGlow.y }
+            : undefined
+        }
+        renderScale={render().shaderRenderScale}
+        paused
+        onError={() => shaderRefused.set(true)}
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
         class={cx(containerClass(), props.class)}
         style={[{ position: "relative" }, render().style, pressGlow.swellStyle() ?? null, props.style ?? null]}
       >
-        <If when={render().shaderPreBlur}>
-          {(pre) => (
-            <Shader
-              source={pre().source}
-              uniforms={pre().uniforms}
-              renderScale={pre().renderScale}
-              paused
-              onError={() => shaderRefused.set(true)}
-              style={{
-                ...FULL_BLEED_SHADER,
-                borderRadius: surfaceCornerRadius(resolvedRadius()),
-                borderCurve: cornerCurve(),
-              }}
-            />
-          )}
-        </If>
-        <Shader
-          source={SURFACE_MATERIAL_WGSL}
-          uniforms={
-            render().shaderUniforms
-              ? {
-                  ...render().shaderUniforms,
-                  glow: pressGlow.amount,
-                  glow_x: pressGlow.x,
-                  glow_y: pressGlow.y,
-                }
-              : undefined
-          }
-          renderScale={render().shaderRenderScale}
-          paused
-          onError={() => shaderRefused.set(true)}
-          style={{
-            ...FULL_BLEED_SHADER,
-            borderRadius: surfaceCornerRadius(resolvedRadius()),
-            borderCurve: cornerCurve(),
-          }}
-        />
         <InsideTranslucent.Provider value={ALWAYS_TRANSLUCENT}>{props.children}</InsideTranslucent.Provider>
-      </View>
+      </Shader>
     </If>
   );
 }

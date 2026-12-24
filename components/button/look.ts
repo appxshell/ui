@@ -3,7 +3,7 @@
 import type { ResolvedControls } from "../../theme";
 import { activeLabelClass, cornerClass, cx, focusClasses, STATE_BUSY, STATE_DISABLED } from "../core";
 
-export type ButtonPart = "container" | "label" | "icon" | "spinnerOverlay";
+export type ButtonPart = "container" | "face" | "label" | "icon" | "spinnerOverlay";
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 export type ButtonLookOptions = {
   variant: ButtonVariant;
@@ -14,6 +14,8 @@ export type ButtonLookOptions = {
   busy?: boolean;
   /** True when optical material (`material` prop) is actively rendering the button's background. */
   translucent?: boolean;
+  /** True when the WGSL shader draws the background: its view holds the content, so the padding moves to `face`. */
+  shader?: boolean;
 };
 
 function horizontalPadding(o: ButtonLookOptions): string {
@@ -21,6 +23,14 @@ function horizontalPadding(o: ButtonLookOptions): string {
   if (o.variant === "ghost") return "px-(--space-control-x)";
   if (o.hasIcon) return "pl-(--space-button-icon-x) pr-(--space-button-x)";
   return "px-(--space-button-x)";
+}
+
+function contentLayout(o: ButtonLookOptions): string {
+  return cx(
+    "flex-row items-center justify-center gap-(--space-control-gap)",
+    horizontalPadding(o),
+    !o.iconOnly && "py-1",
+  );
 }
 
 function outlineSurface(c: ResolvedControls, expanded?: boolean): string {
@@ -72,9 +82,9 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
   switch (part) {
     case "container":
       return cx(
-        "group relative flex-row items-center justify-center gap-(--space-control-gap)",
-        horizontalPadding(o),
-        o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md) py-1",
+        "group relative",
+        o.shader ? "flex-row" : contentLayout(o),
+        o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md)",
         "rounded-(--button-radius)",
         cornerClass(c),
         fill(o, c),
@@ -82,6 +92,8 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
         !o.busy && "motion-safe:active:scale-(--press-scale)",
         o.busy && !o.disabled ? STATE_BUSY : STATE_DISABLED,
       );
+    case "face":
+      return cx("grow self-stretch", contentLayout(o));
     case "label":
       return cx(
         "text-(length:--text-label) leading-(--text-label--line-height) select-none",
