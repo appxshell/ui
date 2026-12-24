@@ -1,8 +1,9 @@
 // Two-tier material system (decision 0012), drawn on native, WGSL shader, CSS or solid backends (decision 0010):
 //
 // - Base materials (`glass`, `glass-clear`) are the two calibrated Liquid Glass bodies. The user's intensity moves them.
-// - Fixed materials (`mist`, `frosted`, `acrylic`, `smoked`, `mica`) each derive from a base material and pin one set of
-//   values, so a name always looks the same. Adding one is one entry in `FIXED_MATERIAL_RECIPES`.
+// - Derived materials (`pearl` to `obsidian`, a scale from bright to dark, decision 0013) are built on `glass` at 50%
+//   intensity, and get thinner and thicker along with it. Adding one is a name in `DERIVED_MATERIALS`, at its place in the
+//   scale, and one entry in `DERIVED_MATERIAL_RECIPES`.
 //
 // All of them are pure view-level materials: they float over in-app content and need no OS desktop wallpaper hooks.
 
@@ -14,15 +15,29 @@ export type Layer = (typeof LAYERS)[number];
 export const BASE_MATERIALS = ["glass-clear", "glass"] as const;
 export type BaseMaterial = (typeof BASE_MATERIALS)[number];
 
-/** Named materials with one pinned set of values each; intensity and the choice of base material never change them. */
-export const FIXED_MATERIALS = ["mist", "frosted", "acrylic", "smoked", "mica"] as const;
-export type FixedMaterial = (typeof FIXED_MATERIALS)[number];
+/**
+ * Named materials built on the base material the user prefers, from bright to dark. They follow its choice and the
+ * intensity, and keep their own color.
+ */
+export const DERIVED_MATERIALS = [
+  "pearl",
+  "acrylic",
+  "frosted",
+  "mica",
+  "mist",
+  "linen",
+  "silver",
+  "titanium",
+  "smoked",
+  "obsidian",
+] as const;
+export type DerivedMaterial = (typeof DERIVED_MATERIALS)[number];
 
-/** Every named translucent material: the base materials, then the fixed ones. */
-export const MATERIAL_PRESETS = [...BASE_MATERIALS, ...FIXED_MATERIALS] as const;
-export type MaterialPreset = BaseMaterial | FixedMaterial;
+/** Every named translucent material: the base materials, then the derived ones. */
+export const MATERIAL_PRESETS = [...BASE_MATERIALS, ...DERIVED_MATERIALS] as const;
+export type MaterialPreset = BaseMaterial | DerivedMaterial;
 
-/** Whether `preset` is a base material, and so follows the user's intensity. */
+/** Whether `preset` is one of the two base materials. */
 export function isBaseMaterial(preset: Material): preset is BaseMaterial {
   return preset === "glass" || preset === "glass-clear";
 }
@@ -61,44 +76,30 @@ export type MaterialOpticsOverride = {
   rimShine?: number;
 };
 
-type MaterialCommonOptions = MaterialOpticsOverride & {
+/** Structured material configuration for `<Button>` and `<IconButton>`. */
+export type MaterialOptions = MaterialOpticsOverride & {
+  /** A named material, or `"none"` (default: the theme's material for the layer). */
+  kind?: Material;
+  /** Thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` value (inherits global preference). */
+  intensity?: MaterialIntensityValue;
   /** Explicit OKLCH tint override (`null` restores untinted system glass). */
   tint?: string | null;
   /** Rendering backend override (`"auto" | "native" | "shader" | "css" | "solid"`; inherits global preference). */
   backend?: MaterialBackend;
 };
 
-/** Options of a base material, the only kind that takes an `intensity`. */
-export type BaseMaterialOptions = MaterialCommonOptions & {
-  /** `"glass"` or `"glass-clear"` (default: the theme's material for the layer). */
-  kind?: BaseMaterial;
-  /** Thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` value (inherits global preference). */
-  intensity?: MaterialIntensityValue;
-};
-
-/** Options of a fixed material, whose name already sets its thickness. */
-export type FixedMaterialOptions = MaterialCommonOptions & {
-  kind: FixedMaterial | "none";
-  intensity?: never;
-};
-
-/** Structured material configuration for `<Button>` and `<IconButton>`. */
-export type MaterialOptions = BaseMaterialOptions | FixedMaterialOptions;
-
 /**
  * Unified `material` prop accepted by `<Button>` and `<IconButton>`:
  *
  * - `boolean`: `true` takes the theme's float material (solid when that is `"none"`); `false` forces solid
- * - `Material`: a base material (`"glass"`, `"glass-clear"`), a fixed one (`"mist"`, `"frosted"`, `"acrylic"`,
- *   `"smoked"`, `"mica"`) or `"none"`
- * - `MaterialOptions`: a kind with tint, backend, fine-grained optics and, on a base material, intensity
+ * - `Material`: a base material (`"glass"`, `"glass-clear"`), a derived one (`"pearl"` to `"obsidian"`) or `"none"`
+ * - `MaterialOptions`: a kind with intensity, tint, backend and fine-grained optics
  */
 export type MaterialProp = boolean | Material | MaterialOptions;
 
 /** Normalized material request produced by `normalizeMaterialProp()`. */
 export type NormalizedMaterial = {
   readonly preset: Material;
-  /** Set on base materials only. */
   readonly intensity?: MaterialIntensityValue;
   readonly tint?: string | null;
   readonly backend?: MaterialBackend;
@@ -277,7 +278,7 @@ export type MaterialSpec = {
   readonly luminosity: number;
   /** Backdrop brightness multiplier in WGSL & CSS (`< 1` dims bright content beneath HUD surfaces; 1 = neutral). */
   readonly dim: number;
-  /** Prefer WGSL over native `glassEffect` on non-native hosts when system glass does not match the preset's optics. */
+  /** Draw with WGSL even where the system has a material for the preset (default `false`: the system comes first). */
   readonly preferShader: boolean;
   /** NSH `glassEffect` base variant (`"clear" | "regular" | "none"`). */
   readonly nativeGlass: "clear" | "regular" | "none";
@@ -351,28 +352,27 @@ const BASE_MATERIAL_SPECS: Record<BaseMaterial, MaterialSpec> = {
   },
 };
 
-/** How a fixed glass material draws its face in one appearance. */
-export type FixedGlassFace = {
+/** How a derived material draws its face in one appearance, at 50% intensity. */
+export type DerivedGlassFace = {
   /** Shader luminance and chroma transfer. */
   readonly transfer: GlassTransferModel;
-  /** CSS backdrop: neutral fill as OKLCH lightness and alpha. */
-  readonly cssFill: readonly [lightness: number, alpha: number];
-  /** CSS backdrop: alpha of the additive white film, where the host blends `plus-lighter`. */
-  readonly cssLift: number;
+  /** CSS backdrop: fill over the blur, an `oklch()` color with alpha. */
+  readonly cssFill: string;
+  /** The system material this face copies, where the platform has one. Native draws that material as it is. */
+  readonly system?: { readonly macos?: MacOsBackdropMaterial; readonly ios?: IosBackdropMaterial };
+  /** Native where `system` names none: tint over the system's `glassEffect`, an `oklch()` color with alpha. */
+  readonly nativeTint: string;
 };
 
-/** Everything that defines one fixed material. */
-export type FixedMaterialRecipe = {
-  /** The base material it derives from; `spec` lists what it pins on top. */
-  readonly base: BaseMaterial;
+/** Everything that sets one derived material apart from `glass`, at 50% intensity. */
+export type DerivedMaterialRecipe = {
+  /** The values that replace those of `glass`. */
   readonly spec: Partial<MaterialSpec>;
   /** Glass face per appearance. Without one it draws through the Fluent luminosity and HUD dimming pipeline. */
-  readonly face?: { readonly light: FixedGlassFace; readonly dark: FixedGlassFace };
-  /** `glass-tint` alpha over the system's own glass, in light appearance (dark takes `0.74` of it). */
-  readonly nativeTint?: number;
+  readonly face?: { readonly light: DerivedGlassFace; readonly dark: DerivedGlassFace };
 };
 
-const FIXED_LIGHT_TRANSFER = {
+const DERIVED_LIGHT_TRANSFER = {
   enabled: true,
   dense: 0,
   fold: 1,
@@ -384,7 +384,7 @@ const FIXED_LIGHT_TRANSFER = {
   contourDirectionality: 0.48,
 } as const;
 
-const FIXED_DARK_TRANSFER = {
+const DERIVED_DARK_TRANSFER = {
   enabled: true,
   dense: 0,
   fold: 1,
@@ -396,70 +396,132 @@ const FIXED_DARK_TRANSFER = {
 } as const;
 
 /**
- * The fixed materials. Each one pins its values in a single entry, so it looks the same at every user intensity. The
- * light faces keep `emission + transmittance` near `1`, so white backdrops stay crisp white; the dark ones keep
- * emission low and transmittance high, so shadows stay deep.
+ * The derived materials, a scale from bright to dark in the order of `DERIVED_MATERIALS`, in both appearances (decision
+ * 0013). Each entry holds what sets the material apart from `glass` at 50% intensity and can be tuned alone;
+ * `glassVeil()` thins and thickens all of them. The tone of an entry is its face over a plain page: `emissionRgb` plus
+ * what `transmittance` lets through, with `cssFill` landing on the same color.
+ *
+ * A face with a `system` material copies it: `emissionRgb` is that material over black, `transmittance` what it gains
+ * over white, `chromaGain` its span over blue, measured on macOS 27 and in the iOS 26 simulator. Where macOS and iOS
+ * both have one, the numbers are those of macOS. The other faces fill the gaps in the scale, and native draws them as
+ * `glassEffect` under `nativeTint`. Those tints were set on captures with the system's glass at 50%, in an active macOS
+ * window or in the iOS 26 simulator. The system pulls dark gray tints down, so they are lighter than the face they
+ * draw.
+ *
+ * Every face is a neutral gray: color comes from the backdrop, or from the `tint` a caller passes.
  */
-export const FIXED_MATERIAL_RECIPES: Record<FixedMaterial, FixedMaterialRecipe> = {
-  mist: {
-    base: "glass",
+export const DERIVED_MATERIAL_RECIPES: Record<DerivedMaterial, DerivedMaterialRecipe> = {
+  // Pearl: the brightest one. Light is macOS `headerView`; dark has no system counterpart. A soft sheen runs across its rim.
+  pearl: {
     spec: {
-      blur: 12.5,
-      lightSat: 1.14,
-      darkSat: 1.06,
-      darkGain: 1.06,
-      tintScale: 0.52,
+      blur: 30,
+      lightSat: 1,
+      darkSat: 1.1,
+      tintScale: 0.68,
+      bevel: 0,
+      refract: 0,
+      dispersion: 0,
+      rimMode: "diagonal",
+      rimShine: 0.72,
+      innerShade: 0,
+      noise: 0.004,
+      luminosity: 0.14,
+      iosMaterial: "thick",
+      iosBlurRadius: 30,
+      macosMaterial: "headerView",
+    },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.824, 0.824, 0.824],
+          transmittance: 0.176,
+          lumaLift: 0,
+          chromaGain: 0.17,
+          contourStrength: 0,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(1 0 0 / 0.824)",
+        system: { macos: "headerView" },
+        nativeTint: "oklch(0.88 0 0 / 0.4)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.255, 0.255, 0.255],
+          transmittance: 0.24,
+          lumaLift: 0,
+          chromaGain: 0.5,
+          contourStrength: 0.28,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.476 0 0 / 0.7)",
+        nativeTint: "oklch(0.53 0 0 / 0.42)",
+      },
+    },
+  },
+  // Windows Acrylic: flat luminosity, vivid color and grain. Blur, saturation, noise and luminosity are WinUI's own
+  // (microsoft-ui-xaml `AcrylicBrush.h` and `AcrylicBrush_themeresources.xaml`): blur 30, saturation 1.25, noise 0.02,
+  // then tint color / tint opacity / luminosity opacity:
+  // - Default (menus, flyouts): light #FCFCFC / 0 / 0.85, dark #2C2C2C / 0.15 / 0.96
+  // - Base (large surfaces): light #F3F3F3 / 0 / 0.9, dark #202020 / 0.5 / 0.96
+  // Light follows Default. Dark is lighter than #2C2C2C, to keep its place in the scale.
+  acrylic: {
+    spec: {
+      blur: 30,
+      lightSat: 1.25,
+      darkSat: 1.25,
+      tintScale: 0.64,
       bevel: 0,
       refract: 0,
       dispersion: 0,
       rimMode: "along",
-      rimShine: 0.42,
+      rimShine: 0.3,
       innerShade: 0,
-      noise: 0.003,
-      luminosity: 0.1,
-      iosMaterial: "chrome",
-      iosBlurRadius: 24,
-      macosMaterial: "headerView",
+      noise: 0.02,
+      luminosity: 0.85,
+      iosMaterial: "regular",
+      iosBlurRadius: 30,
+      macosMaterial: "menu",
     },
-    nativeTint: 0.18,
     face: {
       light: {
         transfer: {
-          ...FIXED_LIGHT_TRANSFER,
-          emissionRgb: [0.55, 0.55, 0.55],
-          transmittance: 0.468,
-          lumaLift: 0.229,
-          chromaGain: 0.598,
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.828, 0.828, 0.828],
+          transmittance: 0.16,
+          lumaLift: -0.4,
+          chromaGain: 0.55,
+          contourStrength: 0,
           bevelShadowStrength: 0,
         },
-        cssFill: [0.999, 0.504],
-        cssLift: 0.026,
+        cssFill: "oklch(0.989 0 0 / 0.78)",
+        nativeTint: "oklch(0.855 0 0 / 0.26)",
       },
       dark: {
         transfer: {
-          ...FIXED_DARK_TRANSFER,
-          emissionRgb: [0.146, 0.146, 0.146],
-          transmittance: 0.534,
-          lumaLift: 0.275,
-          chromaGain: 0.613,
-          contourStrength: 0.476,
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.251, 0.251, 0.251],
+          transmittance: 0.2,
+          lumaLift: 0,
+          chromaGain: 0.72,
+          contourStrength: 0.28,
           bevelShadowStrength: 0,
         },
-        cssFill: [0.305, 0.365],
-        cssLift: 0.04,
+        cssFill: "oklch(0.467 0 0 / 0.7)",
+        nativeTint: "oklch(0.515 0 0 / 0.45)",
       },
     },
   },
+  // Frosted: dense frost for modals. Light is macOS `titlebar` and iOS `thick`; dark has no system counterpart.
   frosted: {
-    base: "glass",
     spec: {
-      blur: 18,
-      lightSat: 1.06,
-      darkSat: 1.0,
-      darkGain: 1.06,
+      blur: 30,
+      lightSat: 1.04,
+      darkSat: 1,
       tintScale: 0.68,
-      bevel: 10,
-      refract: 4.6,
+      bevel: 0,
+      refract: 0,
       dispersion: 0,
       rimMode: "diagonal",
       rimShine: 0.54,
@@ -468,85 +530,43 @@ export const FIXED_MATERIAL_RECIPES: Record<FixedMaterial, FixedMaterialRecipe> 
       luminosity: 0.14,
       iosMaterial: "thick",
       iosBlurRadius: 26,
-      macosMaterial: "sheet",
+      macosMaterial: "titlebar",
     },
-    nativeTint: 0.36,
     face: {
       light: {
         transfer: {
-          ...FIXED_LIGHT_TRANSFER,
-          emissionRgb: [0.523, 0.523, 0.523],
-          transmittance: 0.501,
-          lumaLift: 0.155,
-          chromaGain: 0.456,
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.8, 0.8, 0.8],
+          transmittance: 0.169,
+          lumaLift: 0,
+          chromaGain: 0.175,
+          contourStrength: 0,
           bevelShadowStrength: 0.062,
         },
-        cssFill: [0.997, 0.496],
-        cssLift: 0.019,
+        cssFill: "oklch(0.972 0 0 / 0.831)",
+        system: { macos: "titlebar", ios: "thick" },
+        nativeTint: "oklch(0.815 0 0 / 0.2)",
       },
       dark: {
         transfer: {
-          ...FIXED_DARK_TRANSFER,
-          emissionRgb: [0.104, 0.104, 0.104],
-          transmittance: 0.58,
-          lumaLift: 0.255,
-          chromaGain: 0.572,
-          contourStrength: 0.535,
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.235, 0.235, 0.235],
+          transmittance: 0.28,
+          lumaLift: 0,
+          chromaGain: 0.62,
+          contourStrength: 0.48,
           bevelShadowStrength: 0.025,
         },
-        cssFill: [0.277, 0.465],
-        cssLift: 0.029,
+        cssFill: "oklch(0.485 0 0 / 0.62)",
+        nativeTint: "oklch(0.55 0 0 / 0.25)",
       },
     },
   },
-  acrylic: {
-    base: "glass",
-    spec: {
-      blur: 24,
-      lightSat: 1.42,
-      darkSat: 1.3,
-      darkGain: 1.06,
-      tintScale: 0.64,
-      bevel: 0,
-      refract: 0,
-      dispersion: 0,
-      rimMode: "along",
-      rimShine: 0.3,
-      innerShade: 0,
-      noise: 0.022,
-      luminosity: 0.34,
-      preferShader: true,
-      nativeGlass: "none",
-      iosMaterial: "regular",
-      iosBlurRadius: 30,
-      macosMaterial: "menu",
-    },
-  },
-  smoked: {
-    base: "glass",
-    spec: {
-      blur: 20,
-      lightSat: 1.24,
-      darkSat: 1.24,
-      darkGain: 1.05,
-      tintScale: 0.42,
-      bevel: 0,
-      refract: 0,
-      dispersion: 0,
-      rimMode: "diagonal",
-      rimShine: 0.36,
-      innerShade: 0.1,
-      noise: 0.01,
-      luminosity: 0.2,
-      dim: 0.86,
-      nativeGlass: "none",
-      iosMaterial: "thick",
-      iosBlurRadius: 28,
-      macosMaterial: "hudWindow",
-    },
-  },
+  // Windows Mica: nearly opaque, with only a wide wash of the backdrop. WinUI (`MicaController.h`) takes a wallpaper the
+  // system has already blurred, so it has no blur radius or noise of its own; blur and noise here are ui's. Its tint color /
+  // tint opacity / luminosity opacity: light #F3F3F3 / 0.5 / 1, dark #202020 / 0.8 / 1. Light follows that tint; dark is
+  // lighter, to keep its place in the scale.
   mica: {
-    base: "glass",
     spec: {
       blur: 36,
       lightSat: 1.22,
@@ -561,29 +581,356 @@ export const FIXED_MATERIAL_RECIPES: Record<FixedMaterial, FixedMaterialRecipe> 
       innerShade: 0,
       noise: 0.012,
       luminosity: 0.55,
-      preferShader: true,
-      nativeGlass: "none",
       iosMaterial: "thick",
       iosBlurRadius: 30,
       macosMaterial: "underWindowBackground",
       windowsBlur: false,
     },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.858, 0.858, 0.858],
+          transmittance: 0.1,
+          lumaLift: -0.4,
+          chromaGain: 0.3,
+          contourStrength: 0,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.963 0 0 / 0.86)",
+        nativeTint: "oklch(0.8 0 0 / 0.5)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.23, 0.23, 0.23],
+          transmittance: 0.1,
+          lumaLift: 0,
+          chromaGain: 0.35,
+          contourStrength: 0.28,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.388 0 0 / 0.85)",
+        nativeTint: "oklch(0.468 0 0 / 0.65)",
+      },
+    },
+  },
+  // Mist: thin fog for bars that lets color through. Light is macOS `popover` and iOS `thin`; dark has no counterpart.
+  mist: {
+    spec: {
+      blur: 30,
+      lightSat: 1.44,
+      darkSat: 1.06,
+      tintScale: 0.52,
+      bevel: 0,
+      refract: 0,
+      dispersion: 0,
+      rimMode: "along",
+      rimShine: 0.42,
+      innerShade: 0,
+      noise: 0.003,
+      luminosity: 0.1,
+      iosMaterial: "thin",
+      iosBlurRadius: 30,
+      macosMaterial: "popover",
+    },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.612, 0.612, 0.612],
+          transmittance: 0.314,
+          lumaLift: 0,
+          chromaGain: 0.45,
+          contourStrength: 0,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.917 0 0 / 0.686)",
+        system: { macos: "popover", ios: "thin" },
+        nativeTint: "oklch(0.62 0 0 / 0.14)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.201, 0.201, 0.201],
+          transmittance: 0.42,
+          lumaLift: 0,
+          chromaGain: 0.8,
+          contourStrength: 0.42,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.537 0 0 / 0.44)",
+        nativeTint: "oklch(0.5 0 0 / 0.15)",
+      },
+    },
+  },
+  // Linen: a plain off-white cloth, nearly opaque. macOS `sidebar` in light and `titlebar` in dark appearance.
+  linen: {
+    spec: {
+      blur: 30,
+      lightSat: 1.45,
+      darkSat: 1.03,
+      tintScale: 0.55,
+      bevel: 0,
+      refract: 0,
+      dispersion: 0,
+      rimMode: "along",
+      rimShine: 0.4,
+      innerShade: 0,
+      noise: 0.006,
+      luminosity: 0.2,
+      iosMaterial: "thick",
+      iosBlurRadius: 30,
+      macosMaterial: "sidebar",
+    },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.812, 0.812, 0.812],
+          transmittance: 0.082,
+          lumaLift: 0,
+          chromaGain: 0.12,
+          contourStrength: 0,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.911 0 0 / 0.918)",
+        system: { macos: "sidebar" },
+        nativeTint: "oklch(0.79 0 0 / 0.4)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.202, 0.202, 0.202],
+          transmittance: 0.21,
+          lumaLift: 0,
+          chromaGain: 0.216,
+          contourStrength: 0.28,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.376 0 0 / 0.79)",
+        system: { macos: "titlebar" },
+        nativeTint: "oklch(0.443 0 0 / 0.45)",
+      },
+    },
+  },
+  // Silver: a brushed metal with grain and a light line at top and bottom. Dark is macOS `sidebar`.
+  silver: {
+    spec: {
+      blur: 30,
+      lightSat: 0.9,
+      darkSat: 1.47,
+      tintScale: 0.8,
+      bevel: 0,
+      refract: 0,
+      dispersion: 0,
+      rimMode: "along",
+      rimShine: 0.6,
+      innerShade: 0,
+      noise: 0.018,
+      luminosity: 0.5,
+      iosMaterial: "thick",
+      iosBlurRadius: 30,
+      macosMaterial: "sidebar",
+    },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.715, 0.715, 0.715],
+          transmittance: 0.12,
+          lumaLift: -0.4,
+          chromaGain: 0.2,
+          contourStrength: 0,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.852 0 0 / 0.83)",
+        nativeTint: "oklch(0.585 0 0 / 0.45)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.157, 0.157, 0.157],
+          transmittance: 0.2,
+          lumaLift: 0,
+          chromaGain: 0.295,
+          contourStrength: 0.28,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.317 0 0 / 0.8)",
+        system: { macos: "sidebar" },
+        nativeTint: "oklch(0.4 0 0 / 0.7)",
+      },
+    },
+  },
+  // Titanium: a mid-gray metal with a finer grain. Dark is macOS `popover` and iOS `thin`.
+  titanium: {
+    spec: {
+      blur: 30,
+      lightSat: 1,
+      darkSat: 1.46,
+      tintScale: 0.7,
+      bevel: 0,
+      refract: 0,
+      dispersion: 0,
+      rimMode: "along",
+      rimShine: 0.5,
+      innerShade: 0,
+      noise: 0.012,
+      luminosity: 0.4,
+      iosMaterial: "thick",
+      iosBlurRadius: 28,
+      macosMaterial: "popover",
+    },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.611, 0.611, 0.611],
+          transmittance: 0.18,
+          lumaLift: -0.4,
+          chromaGain: 0.3,
+          contourStrength: 0,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.776 0 0 / 0.76)",
+        nativeTint: "oklch(0.49 0 0 / 0.45)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.129, 0.129, 0.129],
+          transmittance: 0.392,
+          lumaLift: 0,
+          chromaGain: 0.573,
+          contourStrength: 0.28,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.333 0 0 / 0.608)",
+        system: { macos: "popover", ios: "thin" },
+        nativeTint: "oklch(0.36 0 0 / 0.7)",
+      },
+    },
+  },
+  // Smoked: neutral gray for on-screen displays that dims the page and keeps its shapes. Dark is iOS `chrome`.
+  smoked: {
+    spec: {
+      blur: 16,
+      lightSat: 1.2,
+      darkSat: 1.2,
+      darkGain: 1.05,
+      tintScale: 0.45,
+      bevel: 0,
+      refract: 0,
+      dispersion: 0,
+      rimMode: "diagonal",
+      rimShine: 0.36,
+      innerShade: 0,
+      noise: 0.01,
+      luminosity: 0.2,
+      dim: 0.86,
+      iosMaterial: "thick",
+      iosBlurRadius: 28,
+      macosMaterial: "hudWindow",
+    },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.454, 0.454, 0.454],
+          transmittance: 0.27,
+          lumaLift: -0.3,
+          chromaGain: 0.7,
+          contourStrength: 0,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.649 0 0 / 0.62)",
+        nativeTint: "oklch(0.34 0 0 / 0.45)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.095, 0.095, 0.095],
+          transmittance: 0.3,
+          lumaLift: 0,
+          chromaGain: 0.8,
+          contourStrength: 0.28,
+          bevelShadowStrength: 0,
+        },
+        cssFill: "oklch(0.278 0 0 / 0.56)",
+        system: { ios: "chrome" },
+        nativeTint: "oklch(0.297 0 0 / 0.45)",
+      },
+    },
+  },
+  // Obsidian: the darkest one, polished volcanic glass with a clear lens at the edge.
+  obsidian: {
+    spec: {
+      blur: 14,
+      lightSat: 1.1,
+      darkSat: 1.1,
+      tintScale: 0.6,
+      bevel: 10,
+      refract: 6,
+      dispersion: 0,
+      rimMode: "diagonal",
+      rimShine: 0.56,
+      innerShade: 0,
+      noise: 0.004,
+      luminosity: 0.1,
+      iosMaterial: "thick",
+      iosBlurRadius: 28,
+      macosMaterial: "hudWindow",
+    },
+    face: {
+      light: {
+        transfer: {
+          ...DERIVED_LIGHT_TRANSFER,
+          emissionRgb: [0.374, 0.374, 0.374],
+          transmittance: 0.26,
+          lumaLift: -0.3,
+          chromaGain: 0.6,
+          contourStrength: 0,
+          bevelShadowStrength: 0.05,
+        },
+        cssFill: "oklch(0.551 0 0 / 0.66)",
+        nativeTint: "oklch(0.34 0 0 / 0.6)",
+      },
+      dark: {
+        transfer: {
+          ...DERIVED_DARK_TRANSFER,
+          emissionRgb: [0.065, 0.065, 0.065],
+          transmittance: 0.22,
+          lumaLift: 0,
+          chromaGain: 0.6,
+          contourStrength: 0.34,
+          bevelShadowStrength: 0.025,
+        },
+        cssFill: "oklch(0.204 0 0 / 0.68)",
+        nativeTint: "oklch(0.294 0 0 / 0.6)",
+      },
+    },
   },
 };
 
-const fixedSpec = (name: FixedMaterial): MaterialSpec => {
-  const { base, spec } = FIXED_MATERIAL_RECIPES[name];
-  return { ...BASE_MATERIAL_SPECS[base], ...spec };
-};
+const derivedSpec = (name: DerivedMaterial): MaterialSpec => ({
+  ...BASE_MATERIAL_SPECS.glass,
+  ...DERIVED_MATERIAL_RECIPES[name].spec,
+});
 
 /** Resolved parameters of every named material. Themes may override them via `ui.controls.materials`. */
 export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
   ...BASE_MATERIAL_SPECS,
-  mist: fixedSpec("mist"),
-  frosted: fixedSpec("frosted"),
-  acrylic: fixedSpec("acrylic"),
-  smoked: fixedSpec("smoked"),
-  mica: fixedSpec("mica"),
+  pearl: derivedSpec("pearl"),
+  acrylic: derivedSpec("acrylic"),
+  frosted: derivedSpec("frosted"),
+  mica: derivedSpec("mica"),
+  mist: derivedSpec("mist"),
+  linen: derivedSpec("linen"),
+  silver: derivedSpec("silver"),
+  titanium: derivedSpec("titanium"),
+  smoked: derivedSpec("smoked"),
+  obsidian: derivedSpec("obsidian"),
 };
 
 /** Resolves a `MaterialIntensityValue` tier or normalized numeric value (`0..1`) into a clamped `0..1` optical position. */
@@ -615,6 +962,39 @@ export function liquidGlassBlur(kind: "clear" | "regular", t: number): number {
   return round3(2.4 * Math.exp(2.14089 * Math.min(s, 0.5) + 1.96608 * Math.max(s - 0.5, 0)));
 }
 
+/** Transmittance of light `glass` along the intensity. */
+const glassTransmittance = (t: number) => captured(t, 0.385, 0.215, 0.14);
+
+/** Transmittance of light `glass-clear` along the intensity. */
+const clearTransmittance = (t: number) => captured(t, 0.924, 0.875, 0.75);
+
+/**
+ * Opacity a derived material keeps on `glass-clear` along the intensity: thinner than on `glass` throughout, dense
+ * enough to tell the ten tones apart. Chosen by eye, not captured.
+ */
+const clearVeil = (t: number) => captured(t, 0.4, 0.65, 0.95);
+
+/**
+ * Opacity of a derived material relative to its recipe, which stands on `glass` at 50%. On `glass` it is `0.783` at 0%,
+ * `1` at 50% and `1.096` at 100%; on `glass-clear` `0.4`, `0.65` and `0.95`. Every derived material scales by it in
+ * both appearances, which keeps its color and its place in the scale. The light captures set the pace alone: the dark
+ * ones get darker toward 100% instead of denser.
+ */
+export function glassVeil(intensity: MaterialIntensityValue | undefined, base: BaseMaterial = "glass"): number {
+  const t = materialIntensityFactor(intensity);
+  if (base === "glass-clear") return clearVeil(t);
+  return (1 - glassTransmittance(t)) / (1 - glassTransmittance(0.5));
+}
+
+/**
+ * Share of the backdrop a derived material shows unblurred. On `glass` none from 50% up and most of it at 0%; on
+ * `glass-clear` some of it all the way to 100%, as each base does.
+ */
+const derivedCoreWeight = (intensity: MaterialIntensityValue | undefined, base: BaseMaterial) => {
+  const t = materialIntensityFactor(intensity);
+  return round3(0.8 * (base === "glass-clear" ? 1 - t : Math.max(0, 1 - 2 * t)));
+};
+
 /** Blur kernel of the WGSL material: `sharpWeight` of a sharp Gaussian over a wide one; sigmas in points. */
 export type BlurKernel = { readonly sharpSigma: number; readonly sharpWeight: number; readonly wideSigma: number };
 
@@ -622,18 +1002,19 @@ export type BlurKernel = { readonly sharpSigma: number; readonly sharpWeight: nu
  * Resolves a WGSL blur radius into its kernel, fitted on native macOS captures at 0%, 50% and 100%. At 50% `glass` /
  * `glass-clear` are a sharp core plus a wide diffuse layer (about 15 pt on `glass`, so vivid shapes tint the whole face
  * around them). Toward `0` the core of `glass` takes over (86%) and the diffuse layer keeps its reach, while
- * `glass-clear` eases into a single Gaussian. At `1` both are one wide Gaussian (about 12.5 pt and 13.7 pt). Fixed
- * materials are a single Gaussian (`sharpWeight` 0).
+ * `glass-clear` eases into a single Gaussian. At `1` both are one wide Gaussian (about 12.5 pt and 13.7 pt). Derived
+ * materials are a single Gaussian from 50% up, and gain a sharp core toward `0`.
  */
 export function resolveBlurKernel(
   preset: MaterialPreset,
   blur: number,
   intensity?: MaterialIntensityValue,
+  base: BaseMaterial = "glass",
 ): BlurKernel {
   const u = Math.min(1, Math.max(0, (blur - 3.5) / 6.5));
   const single = blur * lerp(0.48, 0.72, u * u * (3 - 2 * u));
   if (!isBaseMaterial(preset)) {
-    return { sharpSigma: 0, sharpWeight: 0, wideSigma: round3(single) };
+    return { sharpSigma: 0.26, sharpWeight: derivedCoreWeight(intensity, base), wideSigma: round3(single) };
   }
   const t = materialIntensityFactor(intensity);
   const mid = 4 * t * (1 - t);
@@ -659,6 +1040,9 @@ export function resolveBlurKernel(
   return { sharpSigma: 0.4, sharpWeight: round3(0.4 * mid), wideSigma: round3(lerp(single, blur * 1.02, mid)) };
 }
 
+/** Weight of the diagonal glint: native corners lose it toward 100%. */
+const glassGlintDirection = (t: number) => captured(t, 1, 1, 0.2);
+
 /** Neutral transfer of the materials without a glass face, which use the Fluent luminosity and HUD dimming pipeline. */
 const noGlassTransfer = (dark: boolean): GlassTransferModel => ({
   enabled: false,
@@ -679,18 +1063,33 @@ const noGlassTransfer = (dark: boolean): GlassTransferModel => ({
 
 /**
  * Computes the Apple iOS/macOS 26/27 luminance/chroma face-transfer model and specular glint target. The base materials
- * run through their native captures along `intensity`; a fixed material returns the pinned face of its recipe, or
- * `enabled: false` when it has none, whatever the intensity.
+ * run through their native captures along `intensity`; a derived material takes the face of its recipe, or `enabled:
+ * false` when it has none, and scales its opacity with `glassVeil()`.
  */
 export function resolveGlassTransfer(
   preset: MaterialPreset,
   dark: boolean,
   intensity?: MaterialIntensityValue,
+  base: BaseMaterial = "glass",
 ): GlassTransferModel {
-  if (!isBaseMaterial(preset)) {
-    return FIXED_MATERIAL_RECIPES[preset].face?.[dark ? "dark" : "light"].transfer ?? noGlassTransfer(dark);
-  }
   const s = materialIntensityFactor(intensity);
+  if (!isBaseMaterial(preset)) {
+    const face = DERIVED_MATERIAL_RECIPES[preset].face?.[dark ? "dark" : "light"].transfer;
+    if (!face) return noGlassTransfer(dark);
+    const veil = glassVeil(intensity, base);
+    const opacity = Math.min(1, (1 - face.transmittance) * veil);
+    const share = opacity / (1 - face.transmittance);
+    const [r, g, b] = face.emissionRgb;
+    return {
+      ...face,
+      emissionRgb: [round3(r * share), round3(g * share), round3(b * share)],
+      transmittance: round3(1 - opacity),
+      // The midtone bend thins with the face, so every tone moves toward the backdrop by one share and none overtakes.
+      lumaLift: opacity < 1 ? round3((face.lumaLift * face.transmittance * share) / (1 - opacity)) : 0,
+      chromaGain: round3(Math.max(0, 1 - (1 - face.chromaGain) * veil)),
+      glintDirection: glassGlintDirection(s),
+    };
+  }
 
   if (preset === "glass-clear") {
     // Fitted on native captures: a thin even emission over a nearly untouched backdrop. Light glass mutes the backdrop
@@ -699,12 +1098,12 @@ export function resolveGlassTransfer(
     return {
       enabled: true,
       emissionRgb: [em, em, em],
-      transmittance: dark ? captured(s, 0.944, 0.954, 0.845) : captured(s, 0.924, 0.875, 0.75),
+      transmittance: dark ? captured(s, 0.944, 0.954, 0.845) : clearTransmittance(s),
       lumaLift: 0,
       chromaGain: dark ? captured(s, 1.057, 1.057, 1.015) : captured(s, 1.027, 0.949, 0.72),
       dense: 0,
       fold: captured(s, 0.93, 1, 1),
-      glintDirection: captured(s, 1, 1, 0.2),
+      glintDirection: glassGlintDirection(s),
       glintLuminance: dark ? captured(s, 2.34, 2.34, 3) : 1.75,
       glintFaceGain: dark ? 3.58 : 1.15,
       glintVibrancy: 0.78,
@@ -727,7 +1126,7 @@ export function resolveGlassTransfer(
       chromaGain: captured(s, 0.55, 0.85, 0.661),
       dense: 1,
       fold: 1,
-      glintDirection: captured(s, 1, 1, 0.2),
+      glintDirection: glassGlintDirection(s),
       glintLuminance: 1.5,
       glintFaceGain: 0,
       glintVibrancy: 1.15,
@@ -743,12 +1142,12 @@ export function resolveGlassTransfer(
   return {
     enabled: true,
     emissionRgb: [em, em, em],
-    transmittance: captured(s, 0.385, 0.215, 0.14),
+    transmittance: glassTransmittance(s),
     lumaLift: captured(s, 1.02, -0.4, 0),
     chromaGain: captured(s, 0.5, 0.55, 0.367),
     dense: 1,
     fold: 1,
-    glintDirection: captured(s, 1, 1, 0.2),
+    glintDirection: glassGlintDirection(s),
     glintLuminance: 1.6,
     glintFaceGain: 0,
     glintVibrancy: 2.85,
@@ -766,34 +1165,39 @@ const REFRACT_RANGE: Record<BaseMaterial, { readonly airy: number; readonly dens
 };
 
 /**
- * Moves a base material along the normalized `0..1` intensity scale (`0` = Clear end, `0.5` = Regular midpoint, `1` =
- * Tinted end) across WGSL, CSS, and iOS `UIBlurEffect`, on Apple's iOS/macOS 26/27 dual-exponential curves:
+ * Moves a material along the normalized `0..1` intensity scale (`0` = Clear end, `0.5` = Regular midpoint, `1` = Tinted
+ * end) across WGSL, CSS, and iOS `UIBlurEffect`, on Apple's iOS/macOS 26/27 dual-exponential curves:
  *
  * - `glass-clear` drives blur (`1.35 → 2.35 → 15.20 pt`) and keeps `tintScale` constant, so it never degrades into an
  *   opaque gray slab.
  * - `glass` drives blur (`2.4 → 7.00 → 18.71 pt`) together with progressive opacity (`tintScale`).
  *
- * A fixed material returns `spec` untouched: its name already sets its thickness.
+ * A derived material moves as `base` does, from its own values at 50% on `glass`. On `glass-clear` it blurs about a
+ * third as much there.
  */
 export function resolveMaterialIntensity(
   preset: MaterialPreset,
   spec: MaterialSpec,
   intensity: MaterialIntensityValue | undefined,
+  base: BaseMaterial = "glass",
 ): MaterialSpec {
-  if (!isBaseMaterial(preset) || intensity === undefined || intensity === "regular") return spec;
+  const onClear = base === "glass-clear" && !isBaseMaterial(preset);
+  if ((intensity === undefined || intensity === "regular") && !onClear) return spec;
   const t = materialIntensityFactor(intensity);
   const low = Math.min(1, t / 0.5);
   const high = Math.min(1, Math.max(0, (t - 0.5) / 0.5));
   const clear = preset === "glass-clear";
   const blur = clear
     ? liquidGlassBlur("clear", t) * (spec.blur / 2.35)
-    : liquidGlassBlur("regular", t) * (spec.blur / 7);
+    : liquidGlassBlur(onClear ? "clear" : "regular", t) * (spec.blur / 7);
   const tintScale = clear
     ? spec.tintScale
-    : lerp(Math.max(0.32, spec.tintScale * 0.72), Math.min(0.84, spec.tintScale + 0.17), t);
+    : isBaseMaterial(preset)
+      ? lerp(Math.max(0.32, spec.tintScale * 0.72), Math.min(0.84, spec.tintScale + 0.17), t)
+      : spec.tintScale * glassVeil(t, base);
 
   // Native glass hides its lens under the wide blur at 100%, so only a trace of the bend is left there.
-  const { airy, dense } = REFRACT_RANGE[preset];
+  const { airy, dense } = REFRACT_RANGE[clear ? "glass-clear" : "glass"];
   const refractFactor = t <= 0.5 ? lerp(airy, 1, low) : lerp(1, dense, high);
   const dispersionFactor = t <= 0.5 ? 1.2 - 0.2 * low : Math.max(0, 1 - 1.4 * high);
   const innerShadeScale = t <= 0.5 ? 0.75 + 0.25 * low : 1 + 0.25 * high;
@@ -811,7 +1215,9 @@ export function resolveMaterialIntensity(
               : t >= 0.78
                 ? "thick"
                 : spec.iosMaterial;
-  const iosBlurRadius = Math.round(Math.min(IOS_BLUR_FULL_RADIUS, Math.max(4, spec.iosBlurRadius * (0.3 + t))));
+  // A derived material reaches the full strength of its system material at 50%.
+  const iosStrength = isBaseMaterial(preset) ? 0.3 + t : ((0.3 + t) / 0.8) * (onClear ? 0.6 : 1);
+  const iosBlurRadius = Math.round(Math.min(IOS_BLUR_FULL_RADIUS, Math.max(4, spec.iosBlurRadius * iosStrength)));
   return {
     ...spec,
     blur: round3(Math.min(60, Math.max(0.25, blur))),
@@ -831,7 +1237,7 @@ export function resolveMaterialIntensity(
 /**
  * Normalizes a component's `material?: MaterialProp` against its layer's theme material. `true`, or options without a
  * `kind`, take the theme's material and stay solid when that is `"none"`. `preferredBase` is the user's choice of base
- * material: it replaces `glass`, while an explicit `glass-clear` and the fixed materials stay as they are.
+ * material: it replaces `glass`, while an explicit `glass-clear` and the derived materials stay as they are.
  */
 export function normalizeMaterialProp(
   prop: MaterialProp | undefined,
@@ -860,7 +1266,7 @@ export function normalizeMaterialProp(
 
   return {
     preset,
-    intensity: isBaseMaterial(preset) ? options.intensity : undefined,
+    intensity: options.intensity,
     tint: options.tint,
     backend: options.backend,
     optics: Object.keys(optics).length > 0 ? optics : undefined,
@@ -942,12 +1348,11 @@ export function hasPlatformBackdrop(os: string, spec: MaterialSpec, host: Surfac
  *   cross-platform `backdropFilter` without platform backdrop hijacking).
  * - `"auto"` routes by material optics:
  *
- *   1. `preferShader` presets (`acrylic`, `mica`) choose WGSL first for film-grain & luminosity fidelity over in-app
- *      wallpapers;
- *   2. Liquid Glass presets (`glass-clear`, `glass`, `mist`, `frosted`) choose native `glassEffect` on iOS 26+ / macOS 26+ /
- *      Android 13+, otherwise WGSL for bezel refraction & dispersion before falling back to platform backdrop / CSS;
- *   3. Specialty vibrancy presets (`smoked`) choose native OS vibrancy (`NSVisualEffectMaterial` / `UIBlurEffectStyle`)
- *      where available, otherwise WGSL -> CSS -> solid.
+ *   1. The system first for every preset: native glass, or the system material a derived face copies (`systemMaterial`). A
+ *      theme can set `preferShader: true` in `ui.controls.materials` to put WGSL before it;
+ *   2. Where the system has neither: WGSL in a window, then the platform's nearest backdrop, then CSS -> solid.
+ *
+ * On native, a derived face draws its `system` material where the platform has one, and `glassEffect` otherwise.
  */
 export function resolveMaterialPath(
   preset: MaterialPreset,
@@ -957,6 +1362,8 @@ export function resolveMaterialPath(
     allowShader?: boolean;
     hostKind?: SurfaceHost;
     spec?: MaterialSpec;
+    /** Whether the platform has the system material this face copies, which needs no Liquid Glass. */
+    systemMaterial?: boolean;
   } = {},
 ): MaterialPath {
   const { backend = "auto", allowShader = true, hostKind = "view", spec = MATERIAL_REGISTRY[preset] } = options;
@@ -973,7 +1380,7 @@ export function resolveMaterialPath(
   if (backend === "css") return canCss ? "css" : "solid";
 
   if (spec.preferShader && canShader) return "shader";
-  if (canNativeGlass) return "native";
+  if (canNativeGlass || (options.systemMaterial && canPlatformBackdrop)) return "native";
   if (spec.nativeGlass === "none" && canPlatformBackdrop) return "native";
   if (canShader) return "shader";
   if (canPlatformBackdrop) return "native";
@@ -994,7 +1401,8 @@ function macosMaterialFor(spec: MaterialSpec, slot?: SurfaceSlot): MacOsBackdrop
 }
 
 /**
- * Pure platform backdrop selector for the CSS/platform blur backend:
+ * Pure platform backdrop selector for the CSS/platform blur backend. A derived face's `system` material wins over the
+ * slot's and the preset's:
  *
  * - IOS: `ios.backdropMaterial` driven by the preset spec
  * - MacOS: semantic `NSVisualEffectMaterial`; `host === "popup"` and window-chrome slots (`sidebar`, `titlebar`) use
@@ -1006,12 +1414,13 @@ export function resolvePlatformBackdrop(
   spec: MaterialSpec,
   host: SurfaceHost,
   slot?: SurfaceSlot,
+  system?: DerivedGlassFace["system"],
 ): PlatformBackdropSpec {
   if (os === "ios") {
-    return { ios: { backdropMaterial: spec.iosMaterial } };
+    return { ios: { backdropMaterial: system?.ios ?? spec.iosMaterial } };
   }
   if (os === "macos") {
-    const material = macosMaterialFor(spec, slot);
+    const material = system?.macos ?? macosMaterialFor(spec, slot);
     const behindWindow = host === "popup" || slot === "sidebar" || slot === "titlebar";
     return {
       macos: {
@@ -1087,6 +1496,7 @@ export function resolveCssMaterialStyle(
   dark: boolean,
   intensity?: MaterialIntensityValue,
   dense = 0,
+  base: BaseMaterial = "glass",
 ): CssMaterialStyle {
   const isClear = spec.nativeGlass === "clear";
   const s =
@@ -1107,7 +1517,12 @@ export function resolveCssMaterialStyle(
   // AppKit blurs a downsampled backdrop, so even a tiny radius looks soft. Toward 0% the blur layers fade out instead,
   // and the untouched backdrop shows through as it does behind native glass.
   const reach = Math.min(1, s / 0.5);
-  const blurAlpha = dense > 0 ? 1 - kernel.sharpWeight * dense : isClear ? lerp(0.25, 1, reach) : 1;
+  const blurAlpha =
+    dense > 0
+      ? 1 - kernel.sharpWeight * dense
+      : isClear
+        ? lerp(0.25, 1, reach)
+        : 1 - derivedCoreWeight(intensity, base);
   const maskImage = masked ? solidMask(blurAlpha) : undefined;
   const coreFilter =
     masked && dense > 0 && kernel.sharpWeight > 0 ? `blur(${round3(CSS_CORE_BLUR * dense)}px)` : undefined;

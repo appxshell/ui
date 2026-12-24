@@ -1,5 +1,5 @@
 // The gallery: App X Shell design system workbench displaying all 24 atoms and 6 overlays
-// under a floating glass preferences bar (Theme · Appearance · Product · Density · Contrast · Motion · Glass · Locale).
+// under a floating glass preferences bar in three rows: brand, material, and how the app adapts to its user.
 
 import { batch, effect, mount, platform, Scroll, signal, untracked, View, windowSize } from "nsh";
 import { TitleBar } from "nsh/base";
@@ -12,10 +12,11 @@ import {
   type BaseMaterial,
   hasNativeControlHost,
   Icon,
-  type MaterialIntensity,
   type MotionPreference,
   registerNativeControls,
   SegmentedControl,
+  type SegmentedItem,
+  Slider,
   Switch,
   Text,
   ToastViewport,
@@ -33,6 +34,7 @@ import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
 import { ChoicesSection, InputsSection } from "./sections/FormsInputsSection";
 import { MaterialLabSection } from "./sections/MaterialLabSection";
 import { GalleryModals, OverlaysSection } from "./sections/OverlaysSection";
+import { SystemMaterialsSection } from "./sections/SystemMaterialsSection";
 import { ThemeMaterialsSection } from "./sections/ThemeMaterialsSection";
 
 if ((platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal") {
@@ -81,6 +83,37 @@ const MOBILE_SECTIONS = [
   { id: "display", title: "Display", symbol: "sparkles" },
 ] as const;
 
+/** One labeled choice in the preferences bar. A narrow window has no room for a label beside more than three items. */
+function Choice<T extends string>(props: {
+  label: string;
+  testID: string;
+  narrow: boolean;
+  items: readonly SegmentedItem<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  disabled?: boolean;
+}) {
+  const stacked = () => props.narrow && props.items.length > 3;
+  return (
+    <View class={stacked() ? "gap-1" : "flex-row items-center gap-2"}>
+      <Text role="caption" tone="muted" class={props.narrow && !stacked() ? "w-20" : undefined}>
+        {props.label}
+      </Text>
+      <SegmentedControl
+        testID={props.testID}
+        accessibilityLabel={props.label}
+        native={false}
+        fill={props.narrow}
+        class={props.narrow && !stacked() ? "min-w-0 flex-1" : undefined}
+        items={props.items}
+        value={props.value}
+        disabled={props.disabled}
+        onChange={({ value }) => props.onChange(value)}
+      />
+    </View>
+  );
+}
+
 function App() {
   if ((platform.os === "macos" || platform.os === "windows") && desktopAvailable) {
     const win = currentWindow();
@@ -104,7 +137,8 @@ function App() {
   const motionPref = signal<Exclude<MotionPreference, "system">>("full");
   const transparency = signal(true);
   const baseMaterial = signal<BaseMaterial>("glass");
-  const intensity = signal<MaterialIntensity>("regular");
+  /** Thickness of every material, in percent; 50 is the calibrated look. */
+  const intensity = signal(50);
   const localePref = signal<LocaleKey>("system");
   const supportsNativeControls = () =>
     hasNativeControlHost() &&
@@ -144,18 +178,23 @@ function App() {
         material: {
           enabled: transparency(),
           base: baseMaterial(),
-          intensity: intensity(),
+          intensity: intensity() / 100,
         },
       },
       { nativeControls: nativeControls() },
     );
   };
-  const applyAppearance = (next: AppearanceKey) => {
-    batch(() => {
-      appearance.set(next);
-      apply();
-    });
-  };
+  /** Writes one preference and applies them all. */
+  const choose =
+    <T,>(preference: { set: (value: T) => void }) =>
+    (value: T) => {
+      batch(() => {
+        preference.set(value);
+        apply();
+      });
+    };
+  /** Whether materials are drawn at all; the material controls do nothing without them. */
+  const translucent = () => transparency() && !highContrast();
   untracked(() => {
     apply();
   });
@@ -168,6 +207,29 @@ function App() {
       sheetOpen.set(true);
     },
   };
+
+  /** Always in reach, also with the phone's controls folded, so the materials stay in view while it moves. */
+  const IntensitySlider = () => (
+    <View class="min-w-64 flex-1 flex-row items-center gap-2">
+      <Text role="caption" tone="muted">
+        Intensity
+      </Text>
+      <View class="min-w-0 flex-1">
+        <Slider
+          testID="nav-intensity"
+          accessibilityLabel="Material intensity"
+          min={0}
+          max={100}
+          step={0.1}
+          value={intensity()}
+          disabled={!translucent()}
+          valueVisible
+          formatValue={(v) => `${Math.round(v)}%`}
+          onChange={({ value }) => choose(intensity)(value)}
+        />
+      </View>
+    </View>
+  );
 
   return (
     <View class="bg-layer-base-bg relative min-w-0 flex-1">
@@ -222,6 +284,10 @@ function App() {
           <If when={showSection("glass")}>
             <MaterialLabSection narrow={isNarrow()} appearance={appearance()} />
           </If>
+
+          <If when={showSection("glass")}>
+            <SystemMaterialsSection narrow={isNarrow()} appearance={appearance()} />
+          </If>
         </View>
       </Scroll>
 
@@ -262,7 +328,7 @@ function App() {
         </TitleBar>
       </If>
 
-      {/* FLOATING GLASS TOP BAR: 4-AXIS CONTROLS */}
+      {/* FLOATING PREFERENCES BAR */}
       <View
         class="absolute inset-x-0 px-3 pb-2"
         style={{
@@ -277,301 +343,150 @@ function App() {
         }}
       >
         <Bar placement="floating" class="p-(--space-control-x)">
-          <View class={isNarrow() ? "gap-2 px-1" : "gap-2 px-2"}>
-            <View
-              class={
-                isNarrow()
-                  ? "flex-row items-center justify-between gap-2"
-                  : "flex-row flex-wrap items-center justify-between gap-2"
-              }
-            >
-              <View class="min-w-0 flex-1 flex-row items-center gap-1.5 overflow-hidden">
-                <Text role="title" headingLevel={1} numberOfLines={1}>
-                  App X Shell
-                </Text>
-                <Badge testID="nav-theme-badge" tone="accent" label={THEMES[theme()].label} />
-                <If when={!isNarrow()}>
-                  <Badge tone="info" label={density() === "mobile" ? "Mobile · Touch" : "Desktop · Pointer"} />
-                </If>
-                <If when={!isNarrow() && product() !== "neutral"}>
-                  <Badge tone="neutral" label={PRODUCTS[product()].label + " Shell"} />
-                </If>
+          <View class={isNarrow() ? "gap-2.5 px-1" : "gap-2.5 px-2"}>
+            <If when={isNarrow()}>
+              <View class="flex-row items-center justify-between gap-2">
+                <View class="min-w-0 flex-1 flex-row items-center gap-1.5 overflow-hidden">
+                  <Text role="title" headingLevel={1} numberOfLines={1}>
+                    App X Shell
+                  </Text>
+                  <Badge testID="nav-theme-badge" tone="accent" label={THEMES[theme()].label} />
+                </View>
+                <Toggle
+                  testID="nav-mobile-controls"
+                  label="Controls"
+                  pressed={mobileControlsOpen()}
+                  onChange={({ pressed }) => mobileControlsOpen.set(pressed)}
+                  icon={<Icon name="settings" size={14} tone={mobileControlsOpen() ? "accent" : "muted"} />}
+                />
               </View>
-              <If
-                when={isNarrow()}
-                else={
-                  <View class="flex-row items-center gap-4">
-                    <SegmentedControl
-                      testID="nav-density"
-                      native={false}
-                      items={[
-                        { value: "desktop", label: "Desktop" },
-                        { value: "mobile", label: "Mobile" },
-                      ]}
-                      value={density()}
-                      onChange={({ value: v }) => {
-                        batch(() => {
-                          density.set(v);
-                          apply();
-                        });
-                      }}
-                    />
-                    <Switch
-                      testID="nav-transparency"
-                      native={false}
-                      label="Transparency"
-                      checked={transparency()}
-                      onChange={({ checked: v }) => {
-                        batch(() => {
-                          transparency.set(v);
-                          apply();
-                        });
-                      }}
-                    />
-                    <Switch
-                      testID="nav-contrast"
-                      native={false}
-                      label="High contrast"
-                      checked={highContrast()}
-                      onChange={({ checked: v }) => {
-                        batch(() => {
-                          highContrast.set(v);
-                          apply();
-                        });
-                      }}
-                    />
-                  </View>
-                }
-              >
-                <View class="shrink-0 flex-row items-center">
-                  <Toggle
-                    testID="nav-mobile-controls"
-                    label="Controls"
-                    pressed={mobileControlsOpen()}
-                    onChange={({ pressed: v }) => mobileControlsOpen.set(v)}
-                    icon={<Icon name="settings" size={14} tone={mobileControlsOpen() ? "accent" : "muted"} />}
-                  />
-                </View>
-              </If>
-            </View>
-
+              <View class="flex-row">
+                <IntensitySlider />
+              </View>
+            </If>
             <If when={!isNarrow() || mobileControlsOpen()}>
-              <View class={isNarrow() ? "gap-2.5 pt-1" : "flex-row flex-wrap items-center gap-4"}>
-                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
-                  <Text role="caption" tone="muted">
-                    THEME
+              {/* Brand: what the app looks like */}
+              <View class={isNarrow() ? "gap-2.5" : "flex-row flex-wrap items-center gap-x-5 gap-y-2"}>
+                <If when={!isNarrow()}>
+                  <Text role="title" headingLevel={1} numberOfLines={1} class="shrink-0 grow">
+                    App X Shell
                   </Text>
-                  <SegmentedControl
-                    testID="nav-theme"
+                </If>
+                <Choice
+                  label="Theme"
+                  testID="nav-theme"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "shellui", label: "Shell UI" },
+                    { value: "apple", label: "Apple" },
+                    { value: "winui", label: "WinUI" },
+                    { value: "material", label: "Material" },
+                  ]}
+                  value={theme()}
+                  onChange={choose(theme)}
+                />
+                <Choice
+                  label="Product"
+                  testID="nav-product"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "neutral", label: "Default" },
+                    { value: "dsh", label: "DSH" },
+                    { value: "link", label: "Link" },
+                    { value: "ops", label: "Ops" },
+                  ]}
+                  value={product()}
+                  onChange={choose(product)}
+                />
+                <Choice
+                  label="Appearance"
+                  testID="nav-appearance"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "light", label: "Light" },
+                    { value: "dark", label: "Dark" },
+                  ]}
+                  value={appearance()}
+                  onChange={choose(appearance)}
+                />
+              </View>
+              {/* Material: what every translucent part of the page is drawn with */}
+              <View class={isNarrow() ? "gap-2.5" : "flex-row flex-wrap items-center gap-x-5 gap-y-2"}>
+                <If when={!isNarrow()}>
+                  <IntensitySlider />
+                </If>
+                <Choice
+                  label="Glass"
+                  testID="nav-base"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "glass", label: "Regular" },
+                    { value: "glass-clear", label: "Clear" },
+                  ]}
+                  value={baseMaterial()}
+                  onChange={choose(baseMaterial)}
+                  disabled={!translucent()}
+                />
+                <Switch
+                  testID="nav-transparency"
+                  native={false}
+                  label="Transparency"
+                  checked={transparency()}
+                  onChange={({ checked }) => choose(transparency)(checked)}
+                />
+              </View>
+              {/* Adaptation: how the app fits its device and its user */}
+              <View class={isNarrow() ? "gap-2.5" : "flex-row flex-wrap items-center gap-x-5 gap-y-2"}>
+                <Choice
+                  label="Input"
+                  testID="nav-density"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "desktop", label: "Pointer" },
+                    { value: "mobile", label: "Touch" },
+                  ]}
+                  value={density()}
+                  onChange={choose(density)}
+                />
+                <Choice
+                  label="Motion"
+                  testID="nav-motion"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "full", label: "Full" },
+                    { value: "reduced", label: "Reduced" },
+                    { value: "none", label: "None" },
+                  ]}
+                  value={motionPref()}
+                  onChange={choose(motionPref)}
+                />
+                <Choice
+                  label="Locale"
+                  testID="nav-locale"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "system", label: "Auto" },
+                    { value: "zh-CN", label: "zh-CN" },
+                    { value: "en-US", label: "en-US" },
+                  ]}
+                  value={localePref()}
+                  onChange={choose(localePref)}
+                />
+                <Switch
+                  testID="nav-contrast"
+                  native={false}
+                  label="High contrast"
+                  checked={highContrast()}
+                  onChange={({ checked }) => choose(highContrast)(checked)}
+                />
+                <If when={supportsNativeControls()}>
+                  <Switch
+                    testID="nav-native"
                     native={false}
-                    fill={isNarrow()}
-                    items={[
-                      { value: "shellui", label: "Shell UI" },
-                      { value: "apple", label: "Apple" },
-                      { value: "winui", label: "WinUI" },
-                      { value: "material", label: "Material" },
-                    ]}
-                    value={theme()}
-                    onChange={({ value: v }) => {
-                      batch(() => {
-                        theme.set(v);
-                        apply();
-                      });
-                    }}
+                    label="Native OS controls"
+                    checked={nativeControls()}
+                    onChange={({ checked }) => choose(nativeControls)(checked)}
                   />
-                </View>
-
-                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
-                  <Text role="caption" tone="muted">
-                    APPEARANCE
-                  </Text>
-                  <SegmentedControl
-                    testID="nav-appearance"
-                    native={false}
-                    fill={isNarrow()}
-                    items={[
-                      { value: "light", label: "Light" },
-                      { value: "dark", label: "Dark" },
-                    ]}
-                    value={appearance()}
-                    onChange={({ value: v }) => {
-                      applyAppearance(v);
-                    }}
-                  />
-                </View>
-
-                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
-                  <Text role="caption" tone="muted">
-                    PRODUCT
-                  </Text>
-                  <SegmentedControl
-                    testID="nav-product"
-                    native={false}
-                    fill={isNarrow()}
-                    items={[
-                      { value: "neutral", label: "Default" },
-                      { value: "dsh", label: "DSH" },
-                      { value: "link", label: "Link" },
-                      { value: "ops", label: "Ops" },
-                    ]}
-                    value={product()}
-                    onChange={({ value: v }) => {
-                      batch(() => {
-                        product.set(v);
-                        apply();
-                      });
-                    }}
-                  />
-                </View>
-
-                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
-                  <Text role="caption" tone="muted">
-                    BASE MATERIAL
-                  </Text>
-                  <SegmentedControl
-                    testID="nav-base"
-                    native={false}
-                    fill={isNarrow()}
-                    items={[
-                      { value: "glass", label: "Glass" },
-                      { value: "glass-clear", label: "Clear" },
-                    ]}
-                    value={baseMaterial()}
-                    onChange={({ value: v }) => {
-                      batch(() => {
-                        baseMaterial.set(v);
-                        apply();
-                      });
-                    }}
-                  />
-                </View>
-
-                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
-                  <Text role="caption" tone="muted">
-                    INTENSITY
-                  </Text>
-                  <SegmentedControl
-                    testID="nav-intensity"
-                    native={false}
-                    fill={isNarrow()}
-                    items={[
-                      { value: "ultraThin", label: "Ultra" },
-                      { value: "thin", label: "Thin" },
-                      { value: "regular", label: "Regular" },
-                      { value: "thick", label: "Thick" },
-                    ]}
-                    value={intensity()}
-                    onChange={({ value: v }) => {
-                      batch(() => {
-                        intensity.set(v);
-                        apply();
-                      });
-                    }}
-                  />
-                </View>
-
-                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
-                  <Text role="caption" tone="muted">
-                    MOTION
-                  </Text>
-                  <SegmentedControl
-                    testID="nav-motion"
-                    native={false}
-                    fill={isNarrow()}
-                    items={[
-                      { value: "full", label: "Full" },
-                      { value: "reduced", label: "Reduced" },
-                      { value: "none", label: "None" },
-                    ]}
-                    value={motionPref()}
-                    onChange={({ value: v }) => {
-                      batch(() => {
-                        motionPref.set(v);
-                        apply();
-                      });
-                    }}
-                  />
-                </View>
-
-                <View class={isNarrow() ? "gap-1" : "flex-row items-center gap-2"}>
-                  <Text role="caption" tone="muted">
-                    LOCALE
-                  </Text>
-                  <SegmentedControl
-                    testID="nav-locale"
-                    native={false}
-                    fill={isNarrow()}
-                    items={[
-                      { value: "system", label: "Auto" },
-                      { value: "zh-CN", label: "zh-CN" },
-                      { value: "en-US", label: "en-US" },
-                    ]}
-                    value={localePref()}
-                    onChange={({ value: v }) => {
-                      batch(() => {
-                        localePref.set(v);
-                        apply();
-                      });
-                    }}
-                  />
-                </View>
-
-                <If when={isNarrow()}>
-                  <View class="flex-row flex-wrap items-center justify-between gap-3 pt-1">
-                    <SegmentedControl
-                      testID="nav-density"
-                      native={false}
-                      items={[
-                        { value: "desktop", label: "Pointer" },
-                        { value: "mobile", label: "Touch" },
-                      ]}
-                      value={density()}
-                      onChange={({ value: v }) => {
-                        batch(() => {
-                          density.set(v);
-                          apply();
-                        });
-                      }}
-                    />
-                    <Switch
-                      testID="nav-transparency"
-                      native={false}
-                      label="Glass"
-                      checked={transparency()}
-                      onChange={({ checked: v }) => {
-                        batch(() => {
-                          transparency.set(v);
-                          apply();
-                        });
-                      }}
-                    />
-                    <Switch
-                      testID="nav-contrast"
-                      native={false}
-                      label="Contrast"
-                      checked={highContrast()}
-                      onChange={({ checked: v }) => {
-                        batch(() => {
-                          highContrast.set(v);
-                          apply();
-                        });
-                      }}
-                    />
-                    <If when={supportsNativeControls()}>
-                      <Switch
-                        testID="nav-native"
-                        native={false}
-                        label="Native OS controls"
-                        checked={nativeControls()}
-                        onChange={({ checked: v }) => {
-                          batch(() => {
-                            nativeControls.set(v);
-                            apply();
-                          });
-                        }}
-                      />
-                    </If>
-                  </View>
                 </If>
               </View>
             </If>

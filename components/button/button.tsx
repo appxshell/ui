@@ -40,7 +40,7 @@ type ButtonOwnProps = {
   variant?: ButtonVariant;
   /**
    * Optional optical material rendered behind the button: `true` for the theme's float material, a base material
-   * (`"glass"`, `"glass-clear"`), a fixed one (`"mist"`, `"frosted"`, `"acrylic"`, `"smoked"`, `"mica"`), or a
+   * (`"glass"`, `"glass-clear"`), a derived one (`"pearl"` to `"obsidian"`, see `DERIVED_MATERIALS`), or a
    * `MaterialOptions` config. Orthogonal to `variant`: `primary` and `destructive` derive matching glass tints unless
    * overridden. Inside a translucent bar or overlay the button draws solid.
    */

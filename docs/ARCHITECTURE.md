@@ -84,8 +84,8 @@ theme names in component code
 _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
 **Layer & control material** (`theme/material.ts` + `components/core/material.ts` + `components/core/material-view.tsx`):
-maps the two base materials (`glass`, `glass-clear`, moved by intensity) and the fixed ones (one entry each in
-`FIXED_MATERIAL_RECIPES`), the theme's material per layer (`Bar`, overlays), the `MaterialProp` of `Button` and
+maps the two base materials (`glass`, `glass-clear`) and the ones derived from `glass` (one entry each in
+`DERIVED_MATERIAL_RECIPES`), all moved by intensity and the preferred base, the theme's material per layer (`Bar`, overlays), the `MaterialProp` of `Button` and
 `IconButton`, global `Preferences.material`, and host (`view` vs `popup`) to the best available
 backend. `resolveSurface()` decides; the internal `MaterialView` draws
 _Adapters_: native `glassEffect` / window `backdrop`, unified WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`), platform CSS

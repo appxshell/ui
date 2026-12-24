@@ -1,6 +1,7 @@
 # 0012 Base materials and fixed materials
 
-2026-12-24. Accepted. Amends [0010](0010-unified-material-registry.md).
+2026-12-24. Accepted. Amends [0010](0010-unified-material-registry.md). Amended by
+[0013](0013-derived-material-scale.md): the fixed materials became ten derived ones that follow the intensity.
 
 ## Context
 

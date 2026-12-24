@@ -2,6 +2,8 @@
 // and adapts its shell cleanly for phone viewports.
 
 import { expect, open, test } from "nsh/test";
+import { MATERIAL_PRESETS } from "xshell-ui";
+import { DERIVED_MATERIALS } from "xshell-ui/theme";
 
 test("1. desktop gallery renders all 24 atoms and switches across all axes", async () => {
   const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
@@ -10,21 +12,35 @@ test("1. desktop gallery renders all 24 atoms and switches across all axes", asy
   expect(desktopHeight).toBe(28);
 
   await app.press("id:nav-density-mobile");
-  await app.waitFor("text:Mobile · Touch");
+  await app.waitUntil(() => app.layout("id:demo-primary")?.height !== desktopHeight);
   const mobileHeight = app.layout("id:demo-primary")?.height ?? 0;
   expect(mobileHeight).toBe(44);
 
   await app.press("id:nav-density-desktop");
-  await app.waitFor("text:Desktop · Pointer");
+  await app.waitUntil(() => app.layout("id:demo-primary")?.height === desktopHeight);
 
   await app.press("id:nav-theme-winui");
   await app.press("id:nav-theme-material");
   await app.press("id:nav-theme-apple");
   await app.press("id:nav-theme-shellui");
   await app.press("id:nav-product-dsh");
-  await app.waitFor("text:DSH Shell");
+  const drawnOn = () => DERIVED_MATERIALS.map((name) => app.texts(`id:material-row-${name}`).join());
+  const onGlass = drawnOn();
   await app.press("id:nav-base-glass-clear");
-  await app.press("id:nav-intensity-thick");
+  await app.waitUntil(() => drawnOn()[0] !== onGlass[0]);
+  for (const [i, row] of drawnOn().entries()) expect(row).not.toBe(onGlass[i]);
+  // One slider in the preferences bar moves every material on the page
+  const parameters = () => MATERIAL_PRESETS.map((name) => app.texts(`id:material-row-${name}`).join());
+  const regular = parameters();
+  await app.press("id:nav-appearance-light");
+  // The bar comes last in focus order, so go backwards until the slider has the focus and takes the key
+  const endOfSlider = async (stops: number): Promise<void> => {
+    await app.keyboard.press("shift+tab");
+    await app.keyboard.press("end");
+    if (stops > 1 && parameters()[0] === regular[0]) await endOfSlider(stops - 1);
+  };
+  await endOfSlider(12);
+  for (const [i, row] of parameters().entries()) expect(row).not.toBe(regular[i]);
   await app.press("id:nav-motion-reduced");
   await app.press("id:nav-locale-zh-CN");
   await app.press("id:nav-transparency");
@@ -36,6 +52,8 @@ test("1. desktop gallery renders all 24 atoms and switches across all axes", asy
   expect(app.shows("text:3 unread")).toBe(true);
   expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
   expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);
+  for (const name of MATERIAL_PRESETS) expect(app.shows(`id:material-row-${name}`)).toBe(true);
+  expect(app.shows("text:11 · System Materials: Liquid Glass · Backdrops")).toBe(true);
 });
 
 test("2. mobile iOS gallery boots in touch sizing with no horizontal overflow", async () => {
@@ -51,6 +69,9 @@ test("2. mobile iOS gallery boots in touch sizing with no horizontal overflow", 
   const controls = app.layout("id:nav-mobile-controls")!;
   expect(badge.x + badge.width).toBeLessThanOrEqual(controls.x);
   expect(controls.x + controls.width).toBeLessThanOrEqual(scrollWidth);
+
+  // Intensity stays in reach while the drawer is closed.
+  expect(app.shows("id:nav-intensity")).toBe(true);
 
   // Theme & Appearance controls live inside the expandable Controls drawer on mobile.
   await app.press("id:nav-mobile-controls");

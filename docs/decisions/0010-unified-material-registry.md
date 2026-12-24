@@ -2,8 +2,8 @@
 
 2026-12-23. Accepted. Supersedes [0008](0008-shell-ui-glass.md). Amended by
 [0011](0011-card-and-bar-replace-surface.md): `<Surface>` is gone, and only `<Button>` and `<IconButton>` take `material`.
-Amended by [0012](0012-base-and-fixed-materials.md): `clarity` is gone, and only `glass` and `glass-clear` follow
-`intensity`.
+Amended by [0012](0012-base-and-fixed-materials.md): `clarity` is gone. Amended by [0013](0013-derived-material-scale.md):
+the other named materials are built on `glass` and follow `intensity` with it.
 
 ## Context
 
@@ -100,7 +100,7 @@ with a hardcoded 16pt corner radius. That split left two problems:
      downsampled backdrop, so a small radius still looks soft; toward 0% the blur layers of `glass` and `glass-clear`
      fade out through their masks instead, and the sharp backdrop shows through. `glass-clear` lifts the face with an
      additive `plus-lighter` film rather than white alpha, which grays the backdrop.
-   - `acrylic` and `mica` remain pure view-level materials (`preferShader: true`) ready to float over in-app wallpapers
+   - `acrylic` and `mica` remain pure view-level materials ready to float over in-app wallpapers
      without depending on OS desktop wallpaper hooks.
    - `<ProgressiveBlur>` (co-exported with `<Surface>`) packages NSH's 5 doubling-radius `backdropFilter` + OKLCH
      `maskImage` bands, delegating to iOS 26 `scrollEdgeElement` when bound to a scroll view and falling back to a theme

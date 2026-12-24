@@ -1,15 +1,17 @@
 import { describe, expect, test } from "bun:test";
 
 import { APPLE, BUILT_INS, INK, MATERIAL, SHELL_UI, WINUI } from "./builtins";
-import { contrast, over, parseColor, toOklch } from "./color";
+import { contrast, luminance, over, parseColor, toOklch } from "./color";
 import type { ThemeFile } from "./format";
 import {
   applyMaterialOptics,
   BASE_MATERIALS,
   DEFAULT_LAYER_MATERIAL,
-  FIXED_MATERIAL_RECIPES,
-  FIXED_MATERIALS,
+  DERIVED_MATERIAL_RECIPES,
+  DERIVED_MATERIALS,
+  glassVeil,
   IOS_BLUR_FULL_RADIUS,
+  isBaseMaterial,
   liquidGlassBlur,
   MATERIAL_INTENSITIES,
   MATERIAL_PRESETS,
@@ -418,34 +420,43 @@ describe("unified material registry and routing (decision 0010)", () => {
     opts: Parameters<typeof resolveMaterialPath>[2] = {},
   ) => resolveMaterialPath(preset, { os, version, idiom: "desktop", shaders: true, ...more }, opts);
 
-  test("Liquid Glass presets pick native glass on iOS 26 / macOS 26 / Android 13+; smoked uses native OS vibrancy on Apple", () => {
-    expect([route("glass", "ios", "26.0"), route("glass", "macos", "26.1"), route("glass", "android", "33")]).toEqual([
-      "native",
-      "native",
-      "native",
-    ]);
-    expect([
-      route("glass-clear", "macos", "26.1"),
-      route("frosted", "ios", "26.0"),
-      route("mist", "macos", "26.1"),
-      route("smoked", "macos", "26.1"),
-    ]).toEqual(["native", "native", "native", "native"]);
-    // On Android 13+, Liquid Glass presets (glass-clear, glass, mist, frosted) use native glassEffect;
-    // specialty non-liquid presets (smoked, acrylic, mica) route through WGSL shader.
-    expect(route("mist", "android", "33")).toBe("native");
-    expect(route("frosted", "android", "33")).toBe("native");
-    expect(route("smoked", "android", "33")).toBe("shader");
-  });
-  test("acrylic and view-level mica prefer WGSL shader for faithful grain/luminosity optics when shaders are available", () => {
-    expect(route("acrylic", "macos", "26.1")).toBe("shader");
-    expect(route("acrylic", "windows", "11.0")).toBe("shader");
-    expect(route("mica", "macos", "26.1")).toBe("shader");
+  test("every material takes the system's own glass first, and the WGSL shader where the system has none", () => {
+    for (const name of MATERIAL_PRESETS) {
+      for (const [os, version] of [
+        ["macos", "26.1"],
+        ["ios", "26.0"],
+        ["android", "33"],
+      ] as const)
+        expect(route(name, os, version)).toBe("native");
+      expect(route(name, "windows", "11.0")).toBe("shader");
+    }
+    // A system material needs no Liquid Glass, so an older system still draws it
+    expect(route("frosted", "macos", "15.0")).toBe("shader");
+    expect(route("frosted", "macos", "15.0", {}, { systemMaterial: true })).toBe("native");
+    for (const [os, version] of [
+      ["macos", "26.1"],
+      ["ios", "26.0"],
+      ["android", "33"],
+    ] as const)
+      expect(route("glass", os, version, {}, { allowShader: false, hostKind: "popup" })).toBe("native");
+    // A theme can put the shader first
+    const spec = { ...MATERIAL_REGISTRY.glass, preferShader: true };
+    expect(route("glass", "macos", "26.1", {}, { spec })).toBe("shader");
+    // Without a shader every derived material is native: its system material, or tinted glass where there is none
+    for (const name of DERIVED_MATERIALS) {
+      expect(MATERIAL_REGISTRY[name].nativeGlass).toBe("regular");
+      for (const [os, version] of [
+        ["macos", "26.1"],
+        ["ios", "26.0"],
+      ] as const)
+        expect(route(name, os, version, {}, { allowShader: false, hostKind: "popup" })).toBe("native");
+    }
     // Popup host disallows WGSL shader, routing to native Windows popup blur (`windows.backdrop`)
     expect(route("acrylic", "windows", "11.0", {}, { allowShader: false, hostKind: "popup" })).toBe("native");
     // View host without shaders degrades to pure CSS on Windows
     expect(route("acrylic", "windows", "11.0", {}, { allowShader: false, hostKind: "view" })).toBe("css");
   });
-  test("glass falls back to WGSL shader on older OSes, Windows, Linux and Web", () => {
+  test("glass uses the WGSL shader on older OSes, Windows, Linux and Web", () => {
     expect([route("glass", "windows", "10.0"), route("glass", "linux", "6.12"), route("glass", "web", "0.0")]).toEqual([
       "shader",
       "shader",
@@ -474,7 +485,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(route("glass", "linux", "6.12", { idiom: "terminal" }, { backend: "shader" })).toBe("solid");
     expect(route("glass", "macos", "26.1", { contrastHigh: true }, { backend: "native" })).toBe("solid");
   });
-  test("material registry defines all 7 presets, intensity tiers, and supports per-theme ui.controls.materials overrides", () => {
+  test("material registry defines every preset, intensity tiers, and supports per-theme ui.controls.materials overrides", () => {
     expect(IOS_BLUR_FULL_RADIUS).toBe(30);
     expect(DEFAULT_LAYER_MATERIAL).toEqual({
       base: "mica",
@@ -483,9 +494,20 @@ describe("unified material registry and routing (decision 0010)", () => {
       modal: "frosted",
       float: "glass",
     });
-    expect([...MATERIAL_PRESETS]).toEqual(["glass-clear", "glass", "mist", "frosted", "acrylic", "smoked", "mica"]);
+    expect([...MATERIAL_PRESETS]).toEqual([...BASE_MATERIALS, ...DERIVED_MATERIALS]);
     expect([...BASE_MATERIALS]).toEqual(["glass-clear", "glass"]);
-    expect([...FIXED_MATERIALS]).toEqual(["mist", "frosted", "acrylic", "smoked", "mica"]);
+    expect([...DERIVED_MATERIALS]).toEqual([
+      "pearl",
+      "acrylic",
+      "frosted",
+      "mica",
+      "mist",
+      "linen",
+      "silver",
+      "titanium",
+      "smoked",
+      "obsidian",
+    ]);
     expect([...MATERIAL_INTENSITIES]).toEqual(["ultraThin", "thin", "regular", "thick"]);
     expect(Object.keys(MATERIAL_REGISTRY).toSorted()).toEqual([...MATERIAL_PRESETS].toSorted());
     expect(MATERIAL_REGISTRY["glass-clear"].iosMaterial).toBe("ultraThin");
@@ -499,7 +521,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(MATERIAL_REGISTRY.acrylic.luminosity).toBeGreaterThan(0);
     expect(MATERIAL_REGISTRY.smoked.dim).toBeLessThan(1);
     expect(MATERIAL_REGISTRY.mica.blur).toBeGreaterThan(30);
-    expect(MATERIAL_REGISTRY.mist.iosMaterial).toBe("chrome");
+    expect(MATERIAL_REGISTRY.mist.iosMaterial).toBe("thin");
 
     // Unified MaterialProp normalization & per-instance optics override
     expect(normalizeMaterialProp(false, "glass")).toEqual({ preset: "none" });
@@ -508,11 +530,11 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(normalizeMaterialProp(true, "none")).toEqual({ preset: "none" });
     expect(normalizeMaterialProp({ blur: 2 }, "none")).toEqual({ preset: "none" });
     expect(normalizeMaterialProp("glass", "none")).toEqual({ preset: "glass" });
-    // The preferred base material replaces `glass` only
+    // The preferred base material takes the place of `glass`; a derived material keeps its name and changes underneath
     expect(normalizeMaterialProp(undefined, "glass", "glass-clear")).toEqual({ preset: "glass-clear" });
     expect(normalizeMaterialProp("glass", "none", "glass-clear")).toEqual({ preset: "glass-clear" });
     expect(normalizeMaterialProp("glass-clear", "glass", "glass")).toEqual({ preset: "glass-clear" });
-    for (const name of FIXED_MATERIALS)
+    for (const name of DERIVED_MATERIALS)
       expect(normalizeMaterialProp(name, "none", "glass-clear")).toEqual({ preset: name });
     expect(normalizeMaterialProp({ kind: "glass-clear", intensity: "thin", blur: 2, refract: 10 }, "none")).toEqual({
       preset: "glass-clear",
@@ -621,7 +643,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(regLight50.contourStrength).toBe(0);
     const regLight1 = resolveGlassTransfer("glass", false, 1);
     expect(regLight1.contourStrength).toBe(0);
-    expect(resolveGlassTransfer("frosted", false, 1).contourStrength).toBe(0.54);
+    expect(resolveGlassTransfer("frosted", false, 1).contourStrength).toBe(0);
     // At 100% the light veil is the whitest and lets the least backdrop luminance through
     expect(regLight1.emissionRgb[0]).toBeGreaterThan(regLight50.emissionRgb[0]);
     expect(regLight1.transmittance).toBeLessThan(regLight50.transmittance);
@@ -635,12 +657,9 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect([regLight50.dense, regDark50.dense]).toEqual([1, 1]);
     for (const preset of ["glass-clear", "mist", "frosted"] as const)
       expect(resolveGlassTransfer(preset, false, 0.5).dense).toBe(0);
-    const mistLight50 = resolveGlassTransfer("mist", false, 0.5);
-    expect(mistLight50.emissionRgb[0] + mistLight50.transmittance).toBeGreaterThanOrEqual(1);
     expect(regDark1.chromaGain).toBeLessThan(regDark50.chromaGain);
     expect(regDark1.contourStrength).toBeGreaterThan(regDark50.contourStrength);
     expect(regDark50.contourStrength).toBeGreaterThan(regDark0.contourStrength);
-    expect(resolveGlassTransfer("acrylic", true, 0.5).enabled).toBe(false);
 
     const custom: ThemeFile = {
       ui: {
@@ -663,27 +682,101 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(resolved.controls.materials?.frosted).toEqual({ blur: 28, tintScale: 0.9 });
     expect(resolved.controls.materials?.acrylic).toEqual({ noise: 0.03 });
   });
-  test("fixed materials keep one set of values at every intensity, and base materials move (decision 0012)", () => {
-    const intensities = [0, "ultraThin", 0.35, "regular", "thick", 1] as const;
-    const drawn = (preset: MaterialPreset, dark: boolean, intensity: (typeof intensities)[number]) => {
+  test("every material follows the intensity, and a derived one gets steadily denser and blurrier (decision 0013)", () => {
+    const steps = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1];
+    const drawn = (preset: MaterialPreset, dark: boolean, intensity: number) => {
       const spec = resolveMaterialIntensity(preset, MATERIAL_REGISTRY[preset], intensity);
-      return [spec, resolveGlassTransfer(preset, dark, intensity), resolveBlurKernel(preset, spec.blur, intensity)];
+      return { spec, transfer: resolveGlassTransfer(preset, dark, intensity) };
     };
-    for (const dark of [false, true]) {
-      for (const preset of FIXED_MATERIALS)
-        for (const intensity of intensities)
-          expect(drawn(preset, dark, intensity)).toEqual(drawn(preset, dark, "regular"));
-      for (const preset of BASE_MATERIALS) expect(drawn(preset, dark, 0)).not.toEqual(drawn(preset, dark, 1));
-    }
+    for (const dark of [false, true])
+      for (const preset of MATERIAL_PRESETS) {
+        const at = steps.map((step) => drawn(preset, dark, step));
+        for (const [i, now] of at.entries()) {
+          const next = at[i + 1];
+          if (!next) continue;
+          expect(next).not.toEqual(now);
+          if (isBaseMaterial(preset)) continue;
+          expect(next.transfer.transmittance).toBeLessThanOrEqual(now.transfer.transmittance);
+          expect(next.spec.blur).toBeGreaterThanOrEqual(now.spec.blur);
+        }
+      }
   });
-  test("a fixed material derives from a base material and pins its values on top", () => {
-    for (const name of FIXED_MATERIALS) {
-      const { base, spec, face } = FIXED_MATERIAL_RECIPES[name];
-      expect(MATERIAL_REGISTRY[name]).toEqual({ ...MATERIAL_REGISTRY[base], ...spec });
-      // Only materials on the system's own glass have a glass face
-      expect(Boolean(face)).toBe(MATERIAL_REGISTRY[name].nativeGlass !== "none");
-      expect(resolveGlassTransfer(name, false).enabled).toBe(Boolean(face));
+  test("a derived material is clearer on glass-clear than on glass at every intensity", () => {
+    for (const name of DERIVED_MATERIALS)
+      for (const intensity of [0, 0.25, 0.5, 0.75, 1]) {
+        const [clear, regular] = BASE_MATERIALS.map((base) => ({
+          opacity: 1 - resolveGlassTransfer(name, false, intensity, base).transmittance,
+          blur: resolveMaterialIntensity(name, MATERIAL_REGISTRY[name], intensity, base).blur,
+        }));
+        expect(clear!.opacity).toBeLessThan(regular!.opacity);
+        expect(clear!.blur).toBeLessThanOrEqual(regular!.blur);
+      }
+  });
+  test("every derived face is a neutral gray", () => {
+    for (const name of DERIVED_MATERIALS)
+      for (const mode of ["light", "dark"] as const) {
+        const { transfer, cssFill, nativeTint } = DERIVED_MATERIAL_RECIPES[name].face![mode];
+        expect(new Set(transfer.emissionRgb).size).toBe(1);
+        for (const value of [cssFill, nativeTint]) expect(toOklch(color(value)).c).toBeCloseTo(0, 4);
+      }
+  });
+  test("a derived material is its recipe on top of glass at 50% intensity", () => {
+    for (const name of DERIVED_MATERIALS) {
+      const { spec, face } = DERIVED_MATERIAL_RECIPES[name];
+      expect(MATERIAL_REGISTRY[name]).toEqual({ ...MATERIAL_REGISTRY.glass, ...spec });
+      expect(resolveMaterialIntensity(name, MATERIAL_REGISTRY[name], "regular").blur).toBeCloseTo(spec.blur!, 5);
+      for (const mode of ["light", "dark"] as const) {
+        const { transfer } = face![mode];
+        const drawn = resolveGlassTransfer(name, mode === "dark", "regular");
+        expect(drawn.transmittance).toBeCloseTo(transfer.transmittance, 5);
+        expect(drawn.chromaGain).toBeCloseTo(transfer.chromaGain, 5);
+        for (const [i, value] of transfer.emissionRgb.entries()) expect(drawn.emissionRgb[i]).toBeCloseTo(value, 5);
+      }
     }
+    expect(glassVeil(0.5)).toBe(1);
+  });
+  test("derived materials run from bright to dark over the page at every intensity, on both bases (decision 0013)", () => {
+    // Faces blend in sRGB, while `Rgba` holds linear light
+    const encode = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+    const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const linear = ([r, g, b]: readonly number[]) => ({ r: decode(r!), g: decode(g!), b: decode(b!), a: 1 });
+    const { cssVars } = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
+    const cases = BASE_MATERIALS.flatMap((base) => [0, 0.25, 0.5, 0.75, 1].map((intensity) => ({ base, intensity })));
+    for (const mode of ["light", "dark"] as const)
+      for (const { base, intensity } of cases) {
+        const y = mode === "light" ? 0.93 : 0.045;
+        const colors = evaluateColors(cssVars.theme, cssVars[mode]);
+        const faces = DERIVED_MATERIALS.map((name) => {
+          const transfer = resolveGlassTransfer(name, mode === "dark", intensity, base);
+          const { cssFill } = DERIVED_MATERIAL_RECIPES[name].face![mode];
+          const alpha = Math.min(1, color(cssFill).a * glassVeil(intensity, base));
+          const through = transfer.transmittance * (y + transfer.lumaLift * y * (1 - y));
+          const fill = color(cssFill);
+          return {
+            name,
+            shader: transfer.emissionRgb.map((e) => e + through),
+            css: [fill.r, fill.g, fill.b].map((v) => encode(v) * alpha + y * (1 - alpha)),
+          };
+        });
+        for (const [i, face] of faces.entries()) {
+          const next = faces[i + 1];
+          if (next) {
+            expect(luminance(linear(face.shader))).toBeGreaterThan(luminance(linear(next.shader)));
+            expect(luminance(linear(face.css))).toBeGreaterThan(luminance(linear(next.css)));
+          }
+          // The fill may sit slightly under the shader, because the CSS sheen drawn over it adds light
+          for (const [channel, value] of face.shader.entries())
+            expect(Math.abs(value - face.css[channel]!)).toBeLessThan(0.025);
+          const readable = (token: string) => contrast(colors.get(token)!, linear(face.shader));
+          expect(readable("foreground")).toBeGreaterThanOrEqual(4.5);
+          // Where secondary text falls short; docs/design/tokens-and-themes.md names these cases
+          const primaryTextOnly =
+            mode === "light"
+              ? face.name === "smoked" || face.name === "obsidian"
+              : intensity > 0.5 && (face.name === "pearl" || face.name === "acrylic");
+          if (!primaryTextOnly) expect(readable("muted-foreground")).toBeGreaterThanOrEqual(4.5);
+        }
+      }
   });
   test("platform backdrop, pure CSS blur + Apple maskImage, and 5-band progressive blur behave deterministically", () => {
     // Pure CSS backdropFilter uses exact preset blur on every OS; iOS/macOS pair it with a solid-alpha OKLCH maskImage
@@ -712,7 +805,12 @@ describe("unified material registry and routing (decision 0010)", () => {
       ios: { backdropMaterial: "ultraThin" },
     });
     expect(resolvePlatformBackdrop("ios", MATERIAL_REGISTRY.mist, "view", "header")).toEqual({
-      ios: { backdropMaterial: "chrome" },
+      ios: { backdropMaterial: "thin" },
+    });
+    // The system material a derived face copies wins over the one of the slot
+    const { system } = DERIVED_MATERIAL_RECIPES.frosted.face!.light;
+    expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.frosted, "view", "sheet", system)).toEqual({
+      macos: { backdrop: { material: "titlebar", blending: "withinWindow" } },
     });
 
     // ProgressiveBlur generates 5 doubling-radius bands fading toward the declared edge in OKLCH
