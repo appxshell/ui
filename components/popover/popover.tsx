@@ -82,7 +82,12 @@ export function Popover(props: PopoverProps) {
         <If when={Boolean(props.title) || Boolean(props.description)}>
           <View class={part("header")}>
             <If when={props.title}>
-              <Text class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
+              <Text
+                role="header"
+                accessibilityLevel={2}
+                class={part("title")}
+                style={{ fontWeight: fontWeightFor("title") }}
+              >
                 {props.title}
               </Text>
             </If>

@@ -28,6 +28,7 @@ export {
   type NativeControlsAdapter,
   nativeControlsModule,
   primaryAccentColor,
+  setRef,
   registerNativeControls,
 } from "./faces";
 export { look, type Look } from "./look";
@@ -140,6 +141,7 @@ export {
   startSweep,
   surfaceMotion,
 } from "./motion";
+export { uiString } from "./strings";
 export {
   type AccentPreference,
   activeLocale,
@@ -160,6 +162,7 @@ export {
   effectiveMotionMode,
   FieldContext,
   type FieldContextValue,
+  type FieldTarget,
   ForegroundTokenContext,
   hasNativeControlHost,
   isContrastHigh,

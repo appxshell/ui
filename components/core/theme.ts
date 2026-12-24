@@ -229,10 +229,15 @@ export function useNativeControl(kind: NativeControlKind): boolean {
 export const hasNativeControlHost = () =>
   (platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal";
 
+/** What pressing a Field's label does to its control: toggles it, or focuses its element. */
+export type FieldTarget = { press: () => void } | { element: () => { focus(): void } | null | undefined };
+
 export type FieldContextValue = {
   invalid: () => boolean;
   disabled: () => boolean;
   describedBy: () => ViewRef | null;
+  label: () => string | undefined;
+  register: (target: FieldTarget) => () => void;
 };
 
 /** Context propagated by `<Field>` so child form controls inherit `invalid`, `disabled` and `accessibilityDescribedBy`. */

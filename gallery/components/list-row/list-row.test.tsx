@@ -78,3 +78,21 @@ test("10. dragging a draggable ListRow onto a Surface drop zone delivers its val
   await app.waitFor("text:dropped scout");
   expect(app.shows("text:current inbox count 0")).toBe(true);
 });
+
+test("11. ref focuses the row", async () => {
+  const app = await fixture();
+  await app.waitFor("text:ref set base 0 blocked 0");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:current sent count 1");
+});
+
+test("12. base press hook passes through and disabled keeps blocking", async () => {
+  const app = await fixture();
+  await app.waitFor("text:ref set base 0 blocked 0");
+  await app.press("id:inbox");
+  await app.waitFor("text:ref set base 1 blocked 0");
+  await expect(app.press("id:disabled")).rejects.toThrow();
+  await app.wait(50);
+  expect(app.shows("text:ref set base 1 blocked 0")).toBe(true);
+});

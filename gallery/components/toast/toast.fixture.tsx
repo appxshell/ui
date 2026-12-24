@@ -26,6 +26,12 @@ function Fixture() {
         label="Notify error"
         onPress={() => toast.error("Handshake failed", "Peer key rejected")}
       />
+      <Button
+        testID="push-timed"
+        variant="outline"
+        label="Notify timed"
+        onPress={() => toast.show({ title: "Timed toast", duration: 1000 })}
+      />
       <Button testID="clear-all" variant="outline" label="Clear all" onPress={() => toast.dismissAll()} />
       <Text testID="undone">{undone() ? "undone" : "ready"}</Text>
       <ToastViewport testID="toasts" />

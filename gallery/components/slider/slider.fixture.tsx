@@ -1,11 +1,12 @@
-import { mount, signal, untracked, View } from "nsh";
+import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Slider } from "xshell-ui";
+import { applyTheme, Button, Field, Slider } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
   untracked(() => applyTheme(shellUi));
   const volume = signal(64);
+  const refNode = signal<{ focus: () => void } | null>(null);
   return (
     <View class="bg-background flex-1 gap-4 p-4">
       <Slider
@@ -15,8 +16,18 @@ function Fixture() {
         onChange={({ value: v }) => volume.set(v)}
         valueVisible
         formatValue={(v) => `${Math.round(v)}%`}
+        ref={(el) => refNode.set(el)}
       />
       <Slider testID="disabled" accessibilityLabel="Locked gain" value={40} disabled />
+      <Field testID="field" label="Field output gain">
+        <Slider testID="field-named" value={volume()} onChange={({ value: v }) => volume.set(v)} />
+      </Field>
+      <Field testID="disabled-field" label="Disabled gain field" disabled>
+        <Slider testID="field-disabled" value={40} />
+      </Field>
+      <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
+      <Text testID="value">{`gain ${Math.round(volume())}`}</Text>
+      <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>
     </View>
   );
 }

@@ -14,7 +14,7 @@ import {
   type ViewRef,
   type ViewStyle,
 } from "nsh";
-import { Checkbox as BaseCheckbox } from "nsh/base";
+import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } from "nsh/base";
 
 import {
   animateSpring,
@@ -48,6 +48,8 @@ export type CheckboxProps = {
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /** The focusable checkbox: its callback or signal. */
+  ref?: BaseCheckboxProps["ref"];
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -62,6 +64,18 @@ export function Checkbox(props: CheckboxProps) {
   const visible = () => Boolean(props.indeterminate || props.checked);
   const options = () => ({ variant: variant(), lit: visible(), invalid: invalid() });
   const part = (name: CheckboxPart) => look(checkboxLook, name, options());
+  if (field) {
+    cleanup(
+      field.register({
+        press: () => {
+          if (disabled()) return;
+          haptic("selection");
+          props.onChange?.({ checked: !props.checked });
+        },
+      }),
+    );
+  }
+  const accessibleLabel = () => props.accessibilityLabel ?? (props.label ? undefined : field?.label());
   const initialVisible = untracked(visible);
   const progress = createAnimatedValue(initialVisible ? 1 : 0);
   const drawProgress = createStrokeDraw(visible);
@@ -86,6 +100,7 @@ export function Checkbox(props: CheckboxProps) {
 
   return (
     <BaseCheckbox
+      ref={props.ref}
       checked={props.checked}
       indeterminate={props.indeterminate}
       onChange={(event) => {
@@ -94,7 +109,7 @@ export function Checkbox(props: CheckboxProps) {
       }}
       disabled={disabled()}
       invalid={invalid()}
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={accessibleLabel()}
       accessibilityHint={props.accessibilityHint}
       accessibilityDescribedBy={describedBy()}
       hitSlop={variant() === "card" ? undefined : hitSlopFor()}
@@ -208,6 +223,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const variant = () => props.variant ?? "default";
   const orientation = () => props.orientation ?? "vertical";
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const part = (name: CheckboxPart) =>
     look(checkboxLook, name, {
       variant: variant(),
@@ -244,40 +260,53 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
     commit(checked ? [...keptLocked, ...enabledValues()] : keptLocked);
   };
 
+  const childField = () =>
+    field
+      ? {
+          invalid: field.invalid,
+          disabled: field.disabled,
+          describedBy: field.describedBy,
+          label: () => undefined,
+          register: () => () => {},
+        }
+      : null;
+
   return (
     <View
       role="group"
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={accessibleLabel()}
       accessibilityDescribedBy={describedBy()}
       testID={props.testID}
       class={cx(part("group"), props.class)}
       style={props.style}
     >
-      <If when={props.selectAllLabel}>
-        <Checkbox
-          label={props.selectAllLabel}
-          checked={allChecked()}
-          indeterminate={someChecked()}
-          disabled={disabled()}
-          onChange={({ checked }) => toggleAll(checked)}
-          testID={props.testID === undefined ? undefined : props.testID + "-all"}
-        />
-      </If>
-      <View class={part("groupItems")}>
-        <Each of={props.items} key={(item) => item.value}>
-          {(item) => (
-            <Checkbox
-              label={item().label}
-              description={item().description}
-              checked={selected().includes(item().value)}
-              variant={variant()}
-              disabled={disabled() || item().disabled}
-              onChange={({ checked }) => toggleItem(item().value, checked)}
-              testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
-            />
-          )}
-        </Each>
-      </View>
+      <FieldContext.Provider value={childField()}>
+        <If when={props.selectAllLabel}>
+          <Checkbox
+            label={props.selectAllLabel}
+            checked={allChecked()}
+            indeterminate={someChecked()}
+            disabled={disabled()}
+            onChange={({ checked }) => toggleAll(checked)}
+            testID={props.testID === undefined ? undefined : props.testID + "-all"}
+          />
+        </If>
+        <View class={part("groupItems")}>
+          <Each of={props.items} key={(item) => item.value}>
+            {(item) => (
+              <Checkbox
+                label={item().label}
+                description={item().description}
+                checked={selected().includes(item().value)}
+                variant={variant()}
+                disabled={disabled() || item().disabled}
+                onChange={({ checked }) => toggleItem(item().value, checked)}
+                testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
+              />
+            )}
+          </Each>
+        </View>
+      </FieldContext.Provider>
     </View>
   );
 }

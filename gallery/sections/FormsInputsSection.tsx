@@ -197,6 +197,8 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
   const searchQuery = signal("");
   const region = signal<string | null>("tokyo");
   const schedule = signal("09:30");
+  const releaseDate = signal("2026-12-24");
+  const startsAt = signal("2026-12-24T14:30");
   const shortcut = signal("ctrl+shift+k");
 
   return (
@@ -297,6 +299,24 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                 />
                 <DateTimeField invalid defaultValue="12:00" accessibilityLabel="Invalid time" />
               </View>
+            </Field>
+            <Field label="DateTimeField · date (popup calendar)">
+              <DateTimeField
+                testID="demo-date"
+                mode="date"
+                accessibilityLabel="Release date"
+                value={releaseDate()}
+                onChange={({ value: v }) => releaseDate.set(v)}
+              />
+            </Field>
+            <Field label="DateTimeField · dateTime (date and time)">
+              <DateTimeField
+                testID="demo-datetime"
+                mode="dateTime"
+                accessibilityLabel="Starts at"
+                value={startsAt()}
+                onChange={({ value: v }) => startsAt.set(v)}
+              />
             </Field>
             <Field label="ShortcutInput (keyboard shortcut recorder)" description={`Bound: ${shortcut() || "none"}`}>
               <View class="flex-row flex-wrap items-center gap-3">

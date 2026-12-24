@@ -51,6 +51,8 @@ export type SliderProps<V extends SliderValue = number> = {
   renderThumb?: BaseSliderProps["renderThumb"];
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /** The focusable slider: its callback or signal. */
+  ref?: BaseSliderProps["ref"];
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -63,6 +65,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   const vertical = () => orientation() === "vertical";
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const part = (name: SliderPart) => look(sliderLook, name, { orientation: orientation() });
   const geom = computed(() => sliderMetrics());
   const thumbFx = computed(() => sliderThumbInteraction());
@@ -119,6 +122,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   return (
     <View disabled={disabled()} class={cx(part("container"), props.class)} style={props.style}>
       <BaseSlider
+        ref={props.ref}
         value={props.value}
         defaultValue={props.defaultValue}
         min={props.min ?? 0}
@@ -135,7 +139,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
         onChangeEnd={(event) => {
           props.onChangeEnd?.({ value: event.value as V });
         }}
-        accessibilityLabel={props.accessibilityLabel}
+        accessibilityLabel={accessibleLabel()}
         accessibilityDescribedBy={describedBy()}
         focusVisibleStyle={focusRingStyle()}
         testID={props.testID}

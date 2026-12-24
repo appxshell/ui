@@ -24,3 +24,34 @@ test("3. invalid horizontal RadioGroup renders its radios side by side", async (
   const pro = app.layout("id:invalid-group-pro");
   expect(free && pro && pro.x > free.x).toBe(true);
 });
+
+test("4. field label names the RadioGroup; a Radio keeps its own label", async () => {
+  const app = await open("./radio.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:mode direct");
+  expect(app.accessibility("id:field-group")?.name).toBe("Field transport mode");
+  expect(app.accessibility("id:standalone")?.name).toBe("Standalone option");
+});
+
+test("5. pressing a standalone Radio reports onChange", async () => {
+  const app = await open("./radio.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:mode direct");
+  await app.press("id:standalone");
+  await app.waitFor("text:group free standalone yes");
+});
+
+test("6. RadioGroup and Radio labels register no press action", async () => {
+  const app = await open("./radio.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:mode direct");
+  await app.press("id:field-field-label");
+  await app.press("id:standalone-field-label");
+  await app.wait(50);
+  expect(app.shows("text:group free standalone no")).toBe(true);
+});
+
+test("7. ref focuses the standalone radio", async () => {
+  const app = await open("./radio.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:ref set");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("space");
+  await app.waitFor("text:group free standalone yes");
+});

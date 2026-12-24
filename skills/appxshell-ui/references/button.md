@@ -36,6 +36,7 @@ Search terms: action, submit, cta, icon button, press, pending, busy.
 | `accessibilityLabel` | `string`                                                            | `label`       | Accessible name override.                                                                                                                                                                                                                                                            |
 | `accessibilityHint`  | `string`                                                            | —             | Action hint for screen readers.                                                                                                                                                                                                                                                      |
 | `testID`             | `string`                                                            | —             | Test selector id.                                                                                                                                                                                                                                                                    |
+| `ref`                | `BaseButtonProps["ref"]`                                            | —             | Focuses the underlying `nsh/base` button (callback ref or signal).                                                                                                                                                                                                                   |
 
 ### `IconButtonProps`
 
@@ -48,6 +49,9 @@ Search terms: action, submit, cta, icon button, press, pending, busy.
 | `material`                     | `boolean \| Material \| MaterialOptions`                            | —         | Optional translucent optical material (orthogonal to `variant`); same semantics as `Button`. |
 | `expanded`, `disabled`, `busy` | `boolean`                                                           | `false`   | Same semantics as `Button`.                                                                  |
 | `class`, `style`, `testID`     | —                                                                   | —         | Styling and test hooks.                                                                      |
+| `ref`                          | `BaseButtonProps["ref"]`                                            | —         | Focuses the underlying `nsh/base` button (callback ref or signal).                           |
+
+Both prop types pass through the remaining `nsh/base` `Button` props before their own props (look-owned props and forbidden `selected` omitted); `disabled`, `busy`, and the press guards still win.
 
 ## Examples
 

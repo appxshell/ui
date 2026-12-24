@@ -2,7 +2,18 @@
 // searchable filtering, group headers, empty state, rotating chevron, cleanable clear button,
 // and theme-calibrated popup/sheet chrome.
 
-import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
+import {
+  cleanup,
+  computed,
+  type JSX,
+  signal,
+  type StyleProp,
+  Text,
+  untracked,
+  View,
+  type ViewRef,
+  type ViewStyle,
+} from "nsh";
 import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/base";
 
 import {
@@ -19,8 +30,10 @@ import {
   look,
   popupChromeProps,
   selectPopupMetrics,
+  setRef,
   springMotion,
   surfaceMotion,
+  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { selectLook, type SelectPart, type SelectVariant } from "./look";
@@ -59,6 +72,8 @@ export type SelectProps<T extends string = string> = {
   cleanable?: boolean;
   invalid?: boolean;
   disabled?: boolean;
+  /** The focusable select trigger: its callback or signal. */
+  ref?: BaseSelectProps["ref"];
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
   class?: string;
@@ -77,6 +92,9 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
+  const triggerRef = signal<ViewRef | null>(null);
+  if (field) cleanup(field.register({ element: triggerRef }));
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
   const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
@@ -113,7 +131,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       offset={4}
       margin={8}
       searchable={props.searchable}
-      searchPlaceholder={props.searchPlaceholder ?? "Search…"}
+      searchPlaceholder={props.searchPlaceholder ?? uiString("search")}
       onOpenChange={(event) => open.set(event.open)}
       onPosition={props.onPosition}
       onChange={(event) => {
@@ -122,14 +140,14 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
         haptic("selection");
         props.onChange?.({ value: next });
       }}
-      placeholder={props.placeholder ?? "Select…"}
+      placeholder={props.placeholder ?? uiString("select")}
       disabled={disabled()}
       cleanable={props.cleanable}
       clearButtonClass={part("clearButton")}
       clearButtonStyle={popupDims().clearButton}
       clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-      clearButtonAccessibilityLabel="Clear selection"
-      accessibilityLabel={props.accessibilityLabel}
+      clearButtonAccessibilityLabel={uiString("clearSelection")}
+      accessibilityLabel={accessibleLabel()}
       accessibilityDescribedBy={describedBy()}
       testID={props.testID}
       popupClass={part("popup")}
@@ -176,11 +194,15 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
           {group.title}
         </Text>
       )}
-      empty={<Text class={part("empty")}>{props.emptyText ?? "No matches"}</Text>}
+      empty={<Text class={part("empty")}>{props.emptyText ?? uiString("noMatches")}</Text>}
       trigger={
         <View
+          ref={(node) => {
+            triggerRef.set(node);
+            setRef(props.ref, node);
+          }}
           disabled={disabled()}
-          accessibilityLabel={props.accessibilityLabel}
+          accessibilityLabel={accessibleLabel()}
           accessibilityDescribedBy={describedBy()}
           accessibilityState={{ invalid: invalid(), disabled: disabled() }}
           class={cx(part("trigger"), props.class)}
@@ -204,7 +226,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
               numberOfLines: 1,
             }}
           >
-            {selectedItem()?.label ?? props.placeholder ?? "Select…"}
+            {selectedItem()?.label ?? props.placeholder ?? uiString("select")}
           </Text>
           <View
             class={part("chevronWrap")}

@@ -1,8 +1,8 @@
 // Switch: nsh/base Switch wrapping an on/off setting with spring-gliding thumb,
 // FieldContext disabled/describedBy inheritance, and OS-native mobile switch delegation.
 
-import { computed, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
-import { Switch as BaseSwitch } from "nsh/base";
+import { cleanup, computed, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
+import { Switch as BaseSwitch, type SwitchProps as BaseSwitchProps } from "nsh/base";
 
 import {
   cx,
@@ -24,13 +24,15 @@ import { switchLook, type SwitchPart } from "./look";
 
 export type SwitchProps = {
   /** Whether the setting is on. */
-  checked?: boolean;
+  checked: boolean;
   /** Runs when the user toggles the switch. */
   onChange?: (event: { checked: boolean }) => void;
   /** Visible label beside the switch. */
   label?: string;
   /** Override whether to render the OS-native mobile switch on supporting hosts. */
   native?: boolean;
+  /** The focusable switch: its callback or signal. */
+  ref?: BaseSwitchProps["ref"];
   disabled?: boolean;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -48,22 +50,34 @@ export function Switch(props: SwitchProps) {
   const part = (name: SwitchPart) => look(switchLook, name, { invalid: invalid() });
   const nativeSwitch = () =>
     (props.native ?? useNativeControl("switch")) ? (nativeControlsModule()?.Switch ?? null) : null;
-  const geom = computed(() => switchMetrics(Boolean(props.checked)));
-  const thumbFx = computed(() => switchThumbInteraction(Boolean(props.checked), disabled()));
+  const toggle = (next: boolean) => {
+    if (!nativeSwitch()) haptic("selection");
+    props.onChange?.({ checked: next });
+  };
+  if (field) {
+    cleanup(
+      field.register({
+        press: () => {
+          if (!disabled()) toggle(!props.checked);
+        },
+      }),
+    );
+  }
+  const accessibleLabel = () => props.accessibilityLabel ?? (props.label ? undefined : field?.label());
+  const geom = computed(() => switchMetrics(props.checked));
+  const thumbFx = computed(() => switchThumbInteraction(props.checked, disabled()));
 
   return (
     <If
       when={nativeSwitch()}
       else={
         <BaseSwitch
+          ref={props.ref}
           checked={props.checked}
-          onChange={(event) => {
-            haptic("selection");
-            props.onChange?.({ checked: event.checked });
-          }}
+          onChange={(event) => toggle(event.checked)}
           disabled={disabled()}
           invalid={invalid()}
-          accessibilityLabel={props.accessibilityLabel}
+          accessibilityLabel={accessibleLabel()}
           accessibilityHint={props.accessibilityHint}
           accessibilityDescribedBy={describedBy()}
           hitSlop={hitSlopFor()}
@@ -76,7 +90,7 @@ export function Switch(props: SwitchProps) {
             justifyContent: "center",
             ...surfaceMotion(),
             ...geom().track,
-            ...switchTrackStyle(Boolean(props.checked)),
+            ...switchTrackStyle(props.checked),
             ...(invalid() ? { borderWidth: Math.max(1, geom().track.borderWidth) } : {}),
           }}
           thumbStyle={{
@@ -111,14 +125,15 @@ export function Switch(props: SwitchProps) {
         return (
           <View class={cx(part("container"), props.class)} style={props.style}>
             <SysSwitch
+              ref={props.ref}
               checked={props.checked}
               disabled={disabled()}
-              accessibilityLabel={props.accessibilityLabel ?? props.label}
+              accessibilityLabel={props.accessibilityLabel ?? props.label ?? field?.label()}
               accessibilityHint={props.accessibilityHint}
               accessibilityDescribedBy={describedBy()}
               testID={props.testID}
               style={{ accentColor: primaryAccentColor() }}
-              onChange={(event) => props.onChange?.({ checked: event.checked })}
+              onChange={(event) => toggle(event.checked)}
             />
             <If when={props.label}>
               <Text class={part("label")}>{props.label}</Text>

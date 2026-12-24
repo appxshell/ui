@@ -27,6 +27,7 @@ import {
   look,
   sheetChromeProps,
   titleBarInset,
+  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { sheetLook, type SheetPart } from "./look";
@@ -131,7 +132,7 @@ export function Sheet(props: SheetProps) {
       grabber={props.grabber ?? side() === "bottom"}
       grabberClass={part("grabber")}
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
-      accessibilityLabel={props.accessibilityLabel ?? props.title ?? "Sheet"}
+      accessibilityLabel={props.accessibilityLabel ?? props.title ?? uiString("sheet")}
       onOpenChange={(event) => setOpen(event.open, event.reason)}
       testID={props.testID}
       backdropClass={part("backdrop")}
@@ -146,7 +147,12 @@ export function Sheet(props: SheetProps) {
           <View class={part("header")}>
             <View class={part("headerText")}>
               <If when={props.title}>
-                <Text class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
+                <Text
+                  role="header"
+                  accessibilityLevel={2}
+                  class={part("title")}
+                  style={{ fontWeight: fontWeightFor("title") }}
+                >
                   {props.title}
                 </Text>
               </If>
@@ -158,7 +164,7 @@ export function Sheet(props: SheetProps) {
               <IconButton
                 variant="ghost"
                 class={part("close")}
-                accessibilityLabel="Close"
+                accessibilityLabel={uiString("close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
                 testID={props.testID === undefined ? undefined : props.testID + "-close"}
                 {...bindPress(() => setOpen(false, "cancel"))}

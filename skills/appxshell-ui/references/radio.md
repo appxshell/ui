@@ -6,7 +6,7 @@ Mutually exclusive single-choice controls (`RadioGroup`, `Radio`) wrapping `nsh/
 
 ## Usage
 
-Let users pick exactly one option from a short visible list, either as standard radio rings or bordered `card` options, with `FieldContext` invalid/disabled inheritance.
+Let users pick exactly one option from a short visible list, either as standard radio rings or bordered `card` options, with `FieldContext` invalid/disabled inheritance. `RadioGroup` takes the `Field` label as its accessible name when none is set; a standalone `Radio` is named by its own label and reports presses through `onChange`.
 
 Search terms: radio group, single choice, option cards.
 
@@ -28,19 +28,22 @@ Search terms: radio group, single choice, option cards.
 | `onChange`                                                                               | `(event: { value: T }) => void` | —            | Runs when selection changes.                                       |
 | `items`                                                                                  | `readonly RadioItemOption<T>[]` | —            | Shorthand item list (`{ value, label, description?, disabled? }`). |
 | `variant`                                                                                | `"default" \| "card"`           | `"default"`  | Standard ring or choice card look.                                 |
+| `accessibilityLabel`                                                                     | `string`                        | field label  | Accessible name; defaults to the enclosing `Field` label.          |
 | `orientation`                                                                            | `"vertical" \| "horizontal"`    | `"vertical"` | Layout direction.                                                  |
 | `disabled`, `invalid`                                                                    | `boolean`                       | `false`      | Inherits from `FieldContext`; reported in `accessibilityState`.    |
 | `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID`, `children` | —                               | —            | Accessibility, styling, and manual `<Radio>` children.             |
 
 ### `RadioProps`
 
-| Name                             | Type                  | Default   | Description                                             |
-| -------------------------------- | --------------------- | --------- | ------------------------------------------------------- |
-| `value`, `label`                 | `string`              | required  | Option value and visible label.                         |
-| `description`                    | `string`              | —         | Optional secondary copy (useful with `variant="card"`). |
-| `checked`, `disabled`, `invalid` | `boolean`             | inherited | Overrides when used standalone or per option.           |
-| `variant`                        | `"default" \| "card"` | inherited | Overrides group variant.                                |
-| `class`, `style`, `testID`       | —                     | —         | Styling and test hooks.                                 |
+| Name                             | Type                                    | Default   | Description                                                                      |
+| -------------------------------- | --------------------------------------- | --------- | -------------------------------------------------------------------------------- |
+| `value`, `label`                 | `string`                                | required  | Option value and visible label.                                                  |
+| `description`                    | `string`                                | —         | Optional secondary copy (useful with `variant="card"`).                          |
+| `checked`, `disabled`, `invalid` | `boolean`                               | inherited | Overrides when used standalone or per option.                                    |
+| `onChange`                       | `(event: { checked: boolean }) => void` | —         | Standalone press callback; ignored inside a `RadioGroup` (the group handles it). |
+| `variant`                        | `"default" \| "card"`                   | inherited | Overrides group variant.                                                         |
+| `class`, `style`, `testID`       | —                                       | —         | Styling and test hooks.                                                          |
+| `ref`                            | `BaseRadioProps["ref"]`                 | —         | Focuses the standalone radio (callback ref or signal).                           |
 
 ## Examples
 

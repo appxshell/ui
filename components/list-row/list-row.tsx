@@ -1,8 +1,8 @@
 // ListRow: nsh/base Button as a row of a list obeying theme selected-mark switches,
 // with zero-overhead opt-in drag-and-drop wrapper for list reordering and group drops.
 
-import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
-import { Button } from "nsh/base";
+import { computed, type JSX, split, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/base";
 
 import {
   controlStateStyles,
@@ -16,7 +16,7 @@ import {
 } from "../core";
 import { listRowLook, type ListRowPart } from "./look";
 
-export type ListRowProps = DragDropProps & {
+type ListRowOwnProps = DragDropProps & {
   title: string;
   subtitle?: string;
   /** An icon or avatar before the text. */
@@ -35,6 +35,39 @@ export type ListRowProps = DragDropProps & {
   testID?: string;
 };
 
+const LIST_ROW_KEYS = [
+  "title",
+  "subtitle",
+  "leading",
+  "trailing",
+  "accessory",
+  "selected",
+  "disabled",
+  "onPress",
+  "class",
+  "style",
+  "accessibilityLabel",
+  "testID",
+  "dragValue",
+  "dragPreview",
+  "canDrop",
+  "onDragEnter",
+  "onDragOver",
+  "onDragLeave",
+  "onDrop",
+  "selectedStyle",
+  "children",
+  "classList",
+  "hoverStyle",
+  "activeStyle",
+  "focusStyle",
+  "focusWithinStyle",
+  "focusVisibleStyle",
+  "disabledStyle",
+] as const;
+
+export type ListRowProps = Omit<BaseButtonProps, (typeof LIST_ROW_KEYS)[number]> & ListRowOwnProps;
+
 export function ListRow(props: ListRowProps) {
   const part = (name: ListRowPart) => look(listRowLook, name, {});
   const baseMinH = () => listRowMetrics(Boolean(props.subtitle)).minHeight;
@@ -46,9 +79,11 @@ export function ListRow(props: ListRowProps) {
     props.onDragOver !== undefined ||
     props.onDragLeave !== undefined ||
     props.onDrop !== undefined;
+  const [, rest] = split(props as BaseButtonProps & ListRowOwnProps, LIST_ROW_KEYS);
 
   const renderRow = () => (
-    <Button
+    <BaseButton
+      {...rest}
       onPress={props.onPress}
       selected={props.selected}
       disabled={props.disabled}
@@ -79,7 +114,7 @@ export function ListRow(props: ListRowProps) {
       </View>
       <If when={props.trailing}>{(el) => <View class={part("trailing")}>{el()}</View>}</If>
       <If when={props.accessory}>{(el) => <View class={part("accessory")}>{el()}</View>}</If>
-    </Button>
+    </BaseButton>
   );
 
   return (

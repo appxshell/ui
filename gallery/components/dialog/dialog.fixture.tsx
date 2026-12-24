@@ -2,7 +2,7 @@
 
 import { mount, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Dialog } from "xshell-ui";
+import { applyPreferences, applyTheme, Button, Dialog } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -37,6 +37,8 @@ function Fixture() {
           </>
         }
       >
+        <Button testID="dlg-locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
+        <Button testID="dlg-locale-tw" label="繁體" onPress={() => applyPreferences({ locale: "zh-TW" })} />
         <Text>Fingerprint: ed25519:7f3a…9c10</Text>
       </Dialog>
 

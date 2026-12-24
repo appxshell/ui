@@ -7,3 +7,27 @@ test("1. reported as a slider with formatted readout and disabled state", async 
   expect(app.shows("text:64%")).toBe(true);
   expect(app.enabled("id:disabled")).toBe(false);
 });
+
+type AxNode = { name: string; label?: string; role: string; children: AxNode[] };
+const named = (node: AxNode, name: string): number =>
+  (node.name === name ? 1 : 0) + node.children.reduce((sum, child) => sum + named(child, name), 0);
+
+test("2. field label names an unlabeled slider and registers no press action", async () => {
+  const app = await open("./slider.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:gain 64");
+  const tree = app.accessibility() as unknown as AxNode;
+  expect(named(tree, "Field output gain")).toBe(1);
+  expect(named(tree, "Disabled gain field")).toBe(1);
+  await app.press("id:field-label");
+  await app.press("id:disabled-field-label");
+  await app.wait(50);
+  expect(app.shows("text:gain 64")).toBe(true);
+});
+
+test("3. ref focuses the slider thumb", async () => {
+  const app = await open("./slider.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:ref set");
+  await app.press("id:focus-ref");
+  await app.keyboard.press("right");
+  await app.waitUntil(() => app.shows("text:gain 65"));
+});

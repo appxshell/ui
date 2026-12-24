@@ -29,6 +29,9 @@ Search terms: pressed button, toolbar toggle, filter chip, toggle group.
 | `onChange`                                                   | `(event: { pressed: boolean }) => void` | —           | Runs when toggled.                                                            |
 | `variant`                                                    | `"outline" \| "ghost"`                  | `"outline"` | Bordered button or bare toolbar look.                                         |
 | `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                                       | —           | State, accessibility, and styling props.                                      |
+| `ref`                                                        | `BaseToggleProps["ref"]`                | —           | Focuses the underlying `nsh/base` toggle (callback ref or signal).            |
+
+Other `nsh/base` `Toggle` props pass through before `Toggle`'s own props; `pressed`, `disabled`, styling, and toggle behavior still win.
 
 ### `ToggleGroupProps<T extends string = string>`
 

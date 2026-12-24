@@ -1,14 +1,14 @@
 // Link: nsh/base Link with `default` and `muted` variants,
 // animated hover underline, and optional external indicator icon.
 
-import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
-import { Link as BaseLink } from "nsh/base";
+import { computed, type JSX, split, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
 import { cornerCurve, cx, focusRingStyle, fontWeightFor, iconSize, look, springMotion, surfaceMotion } from "../core";
 import { Icon } from "../icon";
 import { linkLook, type LinkPart, type LinkVariant } from "./look";
 
-export type LinkProps = {
+type LinkOwnProps = {
   /** Visible link text and accessible name. */
   label: string;
   /** Destination URL (optional when handled via `onPress`). */
@@ -28,15 +28,41 @@ export type LinkProps = {
   testID?: string;
 };
 
+const LINK_KEYS = [
+  "label",
+  "href",
+  "onPress",
+  "variant",
+  "external",
+  "icon",
+  "disabled",
+  "class",
+  "style",
+  "accessibilityLabel",
+  "testID",
+  "children",
+  "classList",
+  "hoverStyle",
+  "activeStyle",
+  "focusStyle",
+  "focusWithinStyle",
+  "focusVisibleStyle",
+  "disabledStyle",
+] as const;
+
+export type LinkProps = Omit<BaseLinkProps, (typeof LINK_KEYS)[number]> & LinkOwnProps;
+
 export function Link(props: LinkProps) {
   const variant = () => props.variant ?? "default";
   const options = () => ({ variant: variant(), disabled: Boolean(props.disabled) });
   const part = (name: LinkPart) => look(linkLook, name, options());
   const icon = computed(() => props.icon);
   const iconTone = () => (props.disabled || variant() === "muted" ? "muted" : "accent");
+  const [, rest] = split(props as BaseLinkProps & LinkOwnProps, LINK_KEYS);
 
   return (
     <BaseLink
+      {...rest}
       href={props.href}
       onPress={props.onPress}
       disabled={props.disabled}

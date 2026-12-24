@@ -2,7 +2,7 @@
 // (`box`, `bevel`, `filled-underline`) with recording focus state and muted empty placeholder.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldEdgeClasses, focusClasses, STATE_DISABLED } from "../core";
+import { cornerClass, cx, fieldEdgeClasses, STATE_DISABLED } from "../core";
 
 export type ShortcutInputPart = "input";
 export type ShortcutInputVariant = "default" | "soft";
@@ -27,12 +27,10 @@ export function shortcutInputLook(part: ShortcutInputPart, o: ShortcutInputLookO
   switch (part) {
     case "input":
       return cx(
-        "min-h-(--control-md) w-full flex-row items-center justify-center px-(--space-control-x) py-1",
+        "min-h-(--control-md) w-full flex-row items-center justify-center overflow-hidden px-(--space-control-x) py-1 whitespace-nowrap",
         "text-foreground font-mono text-(length:--text-body) leading-(--text-body--line-height) font-medium select-none",
         "data-empty:text-muted-foreground data-empty:font-sans data-empty:font-normal",
-        "focus:border-primary-ink",
         edge(o, c),
-        focusClasses(c, "self", o.invalid),
         STATE_DISABLED,
       );
   }

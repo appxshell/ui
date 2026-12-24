@@ -1,26 +1,67 @@
-import { mount, signal, Text, untracked, View } from "nsh";
+import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Field, ShortcutInput } from "xshell-ui";
+import { applyPreferences, applyTheme, Button, Field, ShortcutInput, TextField } from "xshell-ui";
+import apple from "xshell-ui/themes/apple";
+import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
+import winui from "xshell-ui/themes/winui";
+
+const THEMES = { shellui: shellUi, apple, material, winui };
 
 function Fixture() {
-  untracked(() => applyTheme(shellUi));
+  const ready = signal(false);
   const binding = signal("ctrl+shift+k");
+  const other = signal("ctrl+k");
+  const fieldOn = signal(false);
+  const refNode = signal<ViewRef | null>(null);
+  void Storage.getItem("theme").then((name) => {
+    applyTheme(THEMES[name as keyof typeof THEMES] ?? shellUi);
+    ready.set(true);
+  });
   return (
-    <View class="bg-background flex-1 gap-3 p-4">
-      <ShortcutInput
-        testID="main"
-        accessibilityLabel="Quick connect"
-        value={binding()}
-        onChange={({ value: v }) => binding.set(v)}
-      />
-      <ShortcutInput testID="empty" variant="soft" accessibilityLabel="Toggle split" placeholder="Record key…" />
-      <Field label="Conflict" error="Already bound to Close Tab">
-        <ShortcutInput testID="invalid" accessibilityLabel="Conflicting command" defaultValue="ctrl+w" />
-      </Field>
-      <ShortcutInput testID="disabled" accessibilityLabel="Locked binding" defaultValue="ctrl+q" disabled />
-      <Text testID="value">{`binding ${binding() || "empty"}`}</Text>
-    </View>
+    <If when={ready()}>
+      <View class="bg-background flex-1 gap-3 p-4">
+        <ShortcutInput
+          testID="main"
+          accessibilityLabel="Quick connect"
+          value={binding()}
+          onChange={({ value: v }) => binding.set(v)}
+          ref={refNode}
+        />
+        <ShortcutInput testID="empty" variant="soft" accessibilityLabel="Toggle split" placeholder="Record key…" />
+        <ShortcutInput testID="default-empty" accessibilityLabel="Default empty" />
+        <Button testID="locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
+        <Field testID="conflict" label="Conflict" error="Already bound to Close Tab">
+          <ShortcutInput testID="invalid" accessibilityLabel="Conflicting command" defaultValue="ctrl+w" />
+        </Field>
+        <ShortcutInput testID="disabled" accessibilityLabel="Locked binding" defaultValue="ctrl+q" disabled />
+        <Field testID="field" label="Field shortcut">
+          <ShortcutInput testID="field-named" value={other()} onChange={({ value: v }) => other.set(v)} />
+        </Field>
+        <Field testID="disabled-field" label="Field disabled shortcut" disabled>
+          <ShortcutInput testID="field-disabled" defaultValue="ctrl+q" />
+        </Field>
+        <Field testID="toggle-field" label="Switch field shortcut">
+          <ShortcutInput
+            testID="field-toggle"
+            value={fieldOn() ? "" : "ctrl+k"}
+            onChange={({ value: v }) => fieldOn.set(v !== "")}
+          />
+        </Field>
+        <View testID="narrow" class="w-6">
+          <ShortcutInput
+            testID="narrow-input"
+            accessibilityLabel="Narrow binding"
+            defaultValue="ctrl+shift+alt+meta+k"
+          />
+        </View>
+        <TextField testID="reference" accessibilityLabel="Reference field" />
+        <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
+        <Text testID="value">{`binding ${binding() || "empty"}`}</Text>
+        <Text testID="extra">{`other ${other()} toggle ${fieldOn() ? "on" : "off"}`}</Text>
+        <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>
+      </View>
+    </If>
   );
 }
 

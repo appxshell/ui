@@ -74,3 +74,35 @@ test("9. leading and trailing content shows beside the input", async () => {
   expect(before && field && before.x < field.x).toBe(true);
   expect(after && field && after.x > field.x).toBe(true);
 });
+
+test("10. an unlabeled field takes the enclosing Field label as its accessible name", async () => {
+  const app = await fixture();
+  expect(app.accessibility("id:field-named")?.label).toBe("Display name");
+});
+
+test("11. a disabled Field dims the whole control to half opacity", async () => {
+  const app = await fixture();
+  expect(app.viewStyle("id:field-disabled-container")?.effectiveOpacity).toBe(0.5);
+});
+
+test("12. pressing a single-target field label focuses the input", async () => {
+  const app = await fixture();
+  await app.press("id:focus-field-label");
+  await app.keyboard.press("a");
+  await app.waitUntil(() => app.value("id:field-focus") === "a");
+});
+
+test("13. pressing a disabled field label does not focus or edit it", async () => {
+  const app = await fixture();
+  await app.press("id:disabled-field-label");
+  await app.keyboard.press("z");
+  await app.wait(50);
+  expect(app.value("id:field-disabled")).toBe("Locked");
+});
+
+test("14. required mark is not in the accessibility tree", async () => {
+  const app = await fixture();
+  const tree = JSON.stringify(app.accessibility());
+  expect(tree).not.toContain('"*"');
+  expect(app.accessibility("id:required")?.label).toBe("Required name");
+});

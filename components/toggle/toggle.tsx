@@ -1,8 +1,8 @@
 // Toggle & ToggleGroup: two-state toggle buttons supporting `outline` and `ghost` variants,
 // icon-only mode, and single/multiple ToggleGroup selection.
 
-import { computed, context, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
-import { Toggle as BaseToggle, ToggleGroup as BaseToggleGroup } from "nsh/base";
+import { computed, context, type JSX, split, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { Toggle as BaseToggle, ToggleGroup as BaseToggleGroup, type ToggleProps as BaseToggleProps } from "nsh/base";
 
 import {
   controlStateStyles,
@@ -26,7 +26,7 @@ type ToggleGroupCtx = {
 
 const GroupContext = context<ToggleGroupCtx | null>(null);
 
-export type ToggleProps = {
+type ToggleOwnProps = {
   /** Visible label. Omit for an icon-only toggle (provide `accessibilityLabel`). */
   label?: string;
   /** Value inside a `ToggleGroup`. */
@@ -44,6 +44,32 @@ export type ToggleProps = {
   testID?: string;
 };
 
+const TOGGLE_KEYS = [
+  "label",
+  "value",
+  "pressed",
+  "onChange",
+  "variant",
+  "icon",
+  "disabled",
+  "class",
+  "style",
+  "accessibilityLabel",
+  "testID",
+  "pressedStyle",
+  "children",
+  "hitSlop",
+  "classList",
+  "hoverStyle",
+  "activeStyle",
+  "focusStyle",
+  "focusWithinStyle",
+  "focusVisibleStyle",
+  "disabledStyle",
+] as const;
+
+export type ToggleProps = Omit<BaseToggleProps, (typeof TOGGLE_KEYS)[number]> & ToggleOwnProps;
+
 export function Toggle(props: ToggleProps) {
   const group = GroupContext();
   const variant = () => props.variant ?? group?.variant() ?? "outline";
@@ -60,9 +86,11 @@ export function Toggle(props: ToggleProps) {
   const part = (name: TogglePart) => look(toggleLook, name, options());
   const side = () => iconButtonSize();
   const state = computed(() => controlStateStyles("button-ghost"));
+  const [, rest] = split(props as BaseToggleProps & ToggleOwnProps, TOGGLE_KEYS);
 
   return (
     <BaseToggle
+      {...rest}
       pressed={pressed()}
       onChange={(event) => {
         haptic("selection");

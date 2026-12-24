@@ -18,6 +18,19 @@ test("1. opening displays drawer content and close button dismisses both uncontr
   await app.waitUntil(() => !app.shows("text:Connection inspector"));
 });
 
+test("4. sheet title is a level-2 heading", async () => {
+  const app = await open("./sheet.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:Quick preview");
+  await app.press("id:uncontrolled-sheet-close");
+  await app.waitUntil(() => !app.shows("text:Quick preview"));
+  await app.waitFor("id:open-sheet");
+  await app.press("id:open-sheet");
+  await app.waitFor("text:Connection inspector");
+  const title = app.accessibility("text:Connection inspector");
+  expect(title?.role).toBe("header");
+  expect(title?.level).toBe(2);
+});
+
 test("2. left and top sheets clear macOS hidden title-bar traffic lights while right sheet stays full-height", async () => {
   const app = await open("./sheet.fixture.tsx", {
     platform: "macos",

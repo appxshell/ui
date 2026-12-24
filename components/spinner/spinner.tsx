@@ -14,6 +14,7 @@ import {
   spinnerDuration,
   spinnerKind,
   toneColorFor,
+  uiString,
 } from "../core";
 import { spinnerLook, type SpinnerTone } from "./look";
 
@@ -24,7 +25,7 @@ export type SpinnerProps = {
   tone?: SpinnerTone;
   class?: string;
   style?: StyleProp<ViewStyle>;
-  /** What screen readers announce once while loading (default `"Loading"`). */
+  /** What screen readers announce once while loading (defaults to the localised word for Loading). */
   accessibilityLabel?: string;
   testID?: string;
 };
@@ -51,7 +52,7 @@ export function Spinner(props: SpinnerProps) {
         <View
           role="status"
           accessibilityLiveRegion="polite"
-          accessibilityLabel={props.accessibilityLabel ?? "Loading"}
+          accessibilityLabel={props.accessibilityLabel ?? uiString("loading")}
           accessibilityState={{ busy: true }}
           testID={props.testID}
           class={props.class}
@@ -104,7 +105,7 @@ export function Spinner(props: SpinnerProps) {
       <View
         role="status"
         accessibilityLiveRegion="polite"
-        accessibilityLabel={props.accessibilityLabel ?? "Loading"}
+        accessibilityLabel={props.accessibilityLabel ?? uiString("loading")}
         accessibilityState={{ busy: true }}
         testID={props.testID}
         class={cx(look(spinnerLook, "indicator", options()), props.class)}

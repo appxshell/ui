@@ -3,7 +3,7 @@
 
 import { fontScale, type JSX, signal, type StyleProp, Text, View, type ViewRef, type ViewStyle, windowSize } from "nsh";
 
-import { cx, FieldContext, fontWeightFor, look } from "../core";
+import { cx, FieldContext, type FieldTarget, fontWeightFor, look } from "../core";
 import { fieldLook, type FieldOrientation, type FieldPart } from "./look";
 
 export type FieldProps = {
@@ -39,10 +39,36 @@ export function Field(props: FieldProps) {
     return false;
   };
   const part = (name: FieldPart) =>
-    look(fieldLook, name, { horizontal: isHorizontal(), invalid: isInvalid(), disabled: isDisabled() });
+    look(fieldLook, name, {
+      horizontal: isHorizontal(),
+      invalid: isInvalid(),
+      disabled: isDisabled(),
+    });
+  const targets: FieldTarget[] = [];
+  const register = (target: FieldTarget) => {
+    targets.push(target);
+    return () => {
+      const index = targets.indexOf(target);
+      if (index >= 0) targets.splice(index, 1);
+    };
+  };
+  const activateLabel = () => {
+    const [target] = targets;
+    if (isDisabled() || !target || targets.length > 1) return;
+    if ("press" in target) target.press();
+    else target.element()?.focus();
+  };
 
   return (
-    <FieldContext.Provider value={{ invalid: isInvalid, disabled: isDisabled, describedBy: noteRef }}>
+    <FieldContext.Provider
+      value={{
+        invalid: isInvalid,
+        disabled: isDisabled,
+        describedBy: noteRef,
+        label: () => props.label,
+        register,
+      }}
+    >
       <View
         testID={props.testID}
         disabled={isDisabled()}
@@ -50,12 +76,26 @@ export function Field(props: FieldProps) {
         style={props.style}
       >
         <View class={part("header")}>
-          <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
-            {props.label}
-          </Text>
-          <If when={props.required}>
-            <Text class={part("required")}>*</Text>
-          </If>
+          <View
+            onPress={activateLabel}
+            class={part("labelRow")}
+            role="none"
+            focusable={false}
+            testID={props.testID === undefined ? undefined : props.testID + "-label"}
+          >
+            <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
+              {props.label}
+            </Text>
+            <If when={props.required}>
+              <Text
+                class={part("required")}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                *
+              </Text>
+            </If>
+          </View>
           <If when={isHorizontal() && !props.error && props.description}>
             <Text
               ref={noteRef}
