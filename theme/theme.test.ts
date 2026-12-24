@@ -16,6 +16,7 @@ import {
   type MaterialPreset,
   normalizeMaterialProp,
   PROGRESSIVE_BLUR_LAYERS,
+  resolveBlurKernel,
   resolveCssBackdropFilter,
   resolveCssBlurRadius,
   resolveCssMaterialStyle,
@@ -554,6 +555,16 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(maxK.rimShine).toBe(base.rimShine);
     expect(maxK.refract).toBeLessThan(reg.refract);
     expect(maxK.dispersion).toBe(0);
+    // Dual kernel peaks at the midpoint and is a single Gaussian at both ends and on every other preset
+    expect(resolveBlurKernel("glass-clear", 2.35)).toEqual({
+      sharpSigma: 0.4,
+      sharpWeight: 0.4,
+      wideSigma: 2.397,
+    });
+    // `glass` diffuses backdrop color far beyond its nominal blur, so a vivid shape tints the face around it
+    expect(resolveBlurKernel("glass", 7).wideSigma).toBeCloseTo(15.4, 2);
+    for (const end of [0, 1]) expect(resolveBlurKernel("glass", 7, end).sharpWeight).toBe(0);
+    expect(resolveBlurKernel("frosted", 18).sharpWeight).toBe(0);
     expect(liquidGlassBlur("clear", 0)).toBeCloseTo(1.35, 2);
     expect(liquidGlassBlur("clear", 0.5)).toBeCloseTo(2.35, 1);
     expect(liquidGlassBlur("clear", 1)).toBeCloseTo(15.2, 1);
@@ -595,10 +606,21 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(clearDark.emissionRgb[0]).toBe(clearDark.emissionRgb[1]);
     expect(clearDark.emissionRgb[1]).toBe(clearDark.emissionRgb[2]);
     expect(regDark1.emissionRgb[0]).toBeLessThan(regDark0.emissionRgb[0]);
-    expect(regDark50.transmittance).toBeGreaterThan(regDark0.transmittance);
+    // `glass` at 50% is denser than both ends in luminance yet richer in chroma (native capture fit)
+    expect(regDark50.transmittance).toBeLessThan(regDark0.transmittance);
+    expect(regDark50.chromaGain).toBeGreaterThan(regDark0.chromaGain);
     expect(regDark1.transmittance).toBeGreaterThan(regDark0.transmittance);
-    expect(regLight50.emissionRgb[0] + regLight50.transmittance).toBeGreaterThanOrEqual(1);
-    expect(regLight50.chromaGain).toBeGreaterThan(0.5);
+    expect(regLight50.emissionRgb[0] + regLight50.transmittance).toBeCloseTo(0.985, 2);
+    // Its light edge is a bright hairline, so the dark contour is off; the ends keep it
+    expect(regLight50.contourStrength).toBe(0);
+    expect(resolveGlassTransfer("glass", false, 1).contourStrength).toBe(0.54);
+    expect(regLight50.chromaGain).toBeGreaterThan(regLight50.transmittance);
+    // Hue-preserving overflow and the undisplaced diffuse layer belong to measured `glass` only
+    expect([regLight50.dense, regDark50.dense]).toEqual([1, 1]);
+    for (const preset of ["glass-clear", "mist", "frosted"] as const)
+      expect(resolveGlassTransfer(preset, false, 0.5).dense).toBe(0);
+    const mistLight50 = resolveGlassTransfer("mist", false, 0.5);
+    expect(mistLight50.emissionRgb[0] + mistLight50.transmittance).toBeGreaterThanOrEqual(1);
     expect(regDark1.chromaGain).toBeLessThan(regDark0.chromaGain);
     expect(regDark1.contourStrength).toBeGreaterThan(regDark50.contourStrength);
     expect(regDark50.contourStrength).toBeGreaterThan(regDark0.contourStrength);
@@ -672,6 +694,14 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(resolveCssBackdropFilter("macos", MATERIAL_REGISTRY.smoked, 1.35)).toBe(
       `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.smoked.blur)}px) brightness(0.86) saturate(135%)`,
     );
+    // Dense `glass` stacks a small blur over a translucent wide one; hosts without the mask layer keep the single blur.
+    const midGlass = resolveMaterialIntensity(MATERIAL_REGISTRY.glass, 0.5);
+    const denseCss = resolveCssMaterialStyle("macos", midGlass, false, 0.5, 1);
+    expect(denseCss.backdropFilter).toStartWith("blur(15.4px) saturate(");
+    expect(denseCss.maskImage).toBe("linear-gradient(oklch(0 0 0 / 0.73), oklch(0 0 0 / 0.73))");
+    expect(denseCss.coreFilter).toBe("blur(1.6px)");
+    expect(resolveCssMaterialStyle("macos", midGlass, false, 0.5).coreFilter).toBeUndefined();
+    expect(resolveCssMaterialStyle("windows", midGlass, false, 0.5, 1).backdropFilter).toStartWith("blur(4.322px)");
     const liquidCssDark = resolveCssMaterialStyle("macos", MATERIAL_REGISTRY.glass, true, 0.5);
     expect(liquidCssDark.backdropFilter).toContain("brightness(1.06)");
     expect(liquidCssDark.backgroundImage).toContain("135deg");

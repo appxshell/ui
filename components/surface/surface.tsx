@@ -166,6 +166,9 @@ export function Surface(props: SurfaceProps) {
               {(clip) => (
                 <View style={clip()}>
                   <View style={render().cssBackdropStyle} />
+                  <If when={render().cssBackdropCoreStyle}>
+                    <View style={render().cssBackdropCoreStyle} />
+                  </If>
                 </View>
               )}
             </If>

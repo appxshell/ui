@@ -69,6 +69,7 @@ export {
   type ProgressiveBlurEdge,
   type ProgressiveBlurLayer,
   resolveCssBackdropFilter,
+  resolveBlurKernel,
   resolveCssBlurRadius,
   resolveCssMaterialStyle,
   resolveEdgeFadeMask,

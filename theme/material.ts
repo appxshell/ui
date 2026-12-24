@@ -132,6 +132,8 @@ export type GlassTransferModel = {
   readonly lumaLift: number;
   /** Independent chroma multiplier applied to `(backdrop - Y)` so color stays vivid through frost. */
   readonly chromaGain: number;
+  /** Dense-face weight (`0..1`): the diffuse layer ignores the lens and over-range colors keep their hue. */
+  readonly dense: number;
   /** Super-SDR bright target luminance for specular glint (`1.6` regular, `2.34` clear). */
   readonly glintLuminance: number;
   /** Self-face amplification in specular glint (`0` regular, `3.58` clear for luminous rim halo). */
@@ -205,6 +207,11 @@ export type CssMaterialStyle = {
    * without Apple's tinted system vibrancy layer.
    */
   readonly maskImage?: string;
+  /**
+   * Second, small blur stacked over the masked wide one (dense `glass` on iOS / macOS), so no sharp shape shows
+   * through.
+   */
+  readonly coreFilter?: string;
 };
 
 /** Edge that carries the strongest blur in `<ProgressiveBlur>`. */
@@ -235,7 +242,7 @@ export type MaterialSpec = {
   readonly tintScale: number;
   /** Bevel band width in points driving the quarter-circle bezel refraction & 3D normal slope (0 = flat). */
   readonly bevel: number;
-  /** Quarter-circle bezel optical lens pull at the edge in points (`refract * (1 - sqrt((2 - x) * x))`). */
+  /** Quarter-circle bezel lens inward sampling distance at the edge in points (`refract * (1 - sqrt((2 - x) * x))`). */
   readonly refract: number;
   /** Chromatic RGB wavelength split ratio along the refraction vector (0..1; Liquid Glass ~0.18..0.28). */
   readonly dispersion: number;
@@ -288,9 +295,9 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     darkSat: 1.06,
     darkGain: 1.0,
     tintScale: 0.126,
-    bevel: 18,
-    refract: 8.2,
-    dispersion: 0.008,
+    bevel: 21,
+    refract: 38,
+    dispersion: 0.004,
     rimMode: "diagonal",
     rimShine: 0.6,
     innerShade: 0,
@@ -310,9 +317,9 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     darkSat: 0.94,
     darkGain: 1.06,
     tintScale: 0.56,
-    bevel: 16,
-    refract: 5.4,
-    dispersion: 0.005,
+    bevel: 17,
+    refract: 26,
+    dispersion: 0.002,
     rimMode: "diagonal",
     rimShine: 0.6,
     innerShade: 0.036,
@@ -355,7 +362,7 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     darkGain: 1.06,
     tintScale: 0.68,
     bevel: 10,
-    refract: 2.2,
+    refract: 4.6,
     dispersion: 0,
     rimMode: "diagonal",
     rimShine: 0.54,
@@ -463,6 +470,29 @@ export function liquidGlassBlur(kind: "clear" | "regular", t: number): number {
   return round3(2.4 * Math.exp(2.14089 * Math.min(s, 0.5) + 1.96608 * Math.max(s - 0.5, 0)));
 }
 
+/** Blur kernel of the WGSL material: `sharpWeight` of a sharp Gaussian over a wide one; sigmas in points. */
+export type BlurKernel = { readonly sharpSigma: number; readonly sharpWeight: number; readonly wideSigma: number };
+
+/**
+ * Resolves a WGSL blur radius into its kernel. Native `glass` / `glass-clear` at the slider midpoint is a sharp core
+ * plus a wide diffuse layer (fitted on macOS captures; about 15 pt on `glass`, so vivid shapes tint the whole face
+ * around them); it eases into a single Gaussian at `0` and `1`, which are not measured. Every other preset is a single
+ * Gaussian (`sharpWeight` 0).
+ */
+export function resolveBlurKernel(preset: MaterialPreset, blur: number, intensity?: SurfaceIntensity): BlurKernel {
+  const u = Math.min(1, Math.max(0, (blur - 3.5) / 6.5));
+  const single = blur * lerp(0.48, 0.72, u * u * (3 - 2 * u));
+  if (preset !== "glass" && preset !== "glass-clear") {
+    return { sharpSigma: 0, sharpWeight: 0, wideSigma: round3(single) };
+  }
+  const t = materialIntensityFactor(intensity);
+  const mid = 4 * t * (1 - t);
+  const clear = preset === "glass-clear";
+  const weight = clear ? 0.4 : 0.27;
+  const wide = blur * (clear ? 1.02 : 2.2);
+  return { sharpSigma: 0.4, sharpWeight: round3(weight * mid), wideSigma: round3(lerp(single, wide, mid)) };
+}
+
 /**
  * Computes the Apple iOS/macOS 26/27 luminance/chroma face-transfer model and specular glint target for Liquid Glass
  * presets (`glass-clear`, `glass`, `mist`, `frosted`). Specialty presets (`acrylic`, `smoked`, `mica`) return `enabled:
@@ -482,6 +512,7 @@ export function resolveGlassTransfer(
       transmittance: 1,
       lumaLift: 0,
       chromaGain: 1,
+      dense: 0,
       glintLuminance: 1.6,
       glintFaceGain: 0,
       glintVibrancy: 1.6,
@@ -504,6 +535,7 @@ export function resolveGlassTransfer(
       transmittance: round3(lerp(0.954, 0.68, clearS)),
       lumaLift: 0,
       chromaGain: round3(lerp(1.057, 0.68, clearS)),
+      dense: 0,
       glintLuminance: dark ? 2.34 : 1.75,
       glintFaceGain: dark ? 3.58 : 1.15,
       glintVibrancy: 0.78,
@@ -517,17 +549,19 @@ export function resolveGlassTransfer(
   const s = preset === "mist" ? Math.max(0, baseT - 0.12) : preset === "frosted" ? Math.min(1, baseT + 0.28) : baseT;
   // Smooth C-infinity midpoint bell (`0` at 0% & 100%, `1` at 50%) so midpoint calibration never disturbs locked endpoints.
   const midBump = 4 * s * (1 - s);
+  // Weight of the native-capture fit: only `glass` was measured, so `mist` / `frosted` keep their own curves.
+  const fit = preset === "glass" ? midBump : 0;
 
   if (dark) {
     // macOS 26 real-device calibrated dark regular glass (strictly neutral emission + backdrop-driven color bleed):
     // - Zero hardcoded blue/cool bias in emission (`[em, em, em]`): hue comes purely from transmitted backdrop chroma
     //   and WGSL dual-scale ambient color bleed so cool wallpapers bloom slate-blue and warm wallpapers bloom warm-gray.
-    // - At 50% (`midBump = 1`), keep emission low (~0.132) and transmittance high (~0.55) so dark shadows stay deep
-    //   and highlights/chroma shine cleanly instead of flattening into a muddy gray haze.
-    const transmittance = round3(lerp(0.46, 0.6, s ** 2.5) + 0.065 * midBump);
-    const lumaLift = round3(0.2 + 0.08 * midBump);
-    const chromaGain = round3(lerp(0.48, 0.47, s) + 0.145 * midBump);
-    const em = round3(lerp(0.2, 0.088, s ** 1.8) - 0.036 * midBump);
+    // - `mist` / `frosted` keep emission low and transmittance high near 50% so shadows stay deep.
+    // - `glass` at 50% is fitted on native captures: a denser face that mutes backdrop luminance but keeps its chroma.
+    const transmittance = round3(lerp(lerp(0.46, 0.6, s ** 2.5) + 0.065 * midBump, 0.36, fit));
+    const lumaLift = round3(lerp(0.2 + 0.08 * midBump, 0, fit));
+    const chromaGain = round3(lerp(lerp(0.48, 0.47, s) + 0.145 * midBump, 0.85, fit));
+    const em = round3(lerp(lerp(0.2, 0.088, s ** 1.8) - 0.036 * midBump, 0.238, fit));
     const contourStrength = round3(0.42 * (1 + 0.35 * s));
     return {
       enabled: true,
@@ -535,6 +569,7 @@ export function resolveGlassTransfer(
       transmittance,
       lumaLift,
       chromaGain,
+      dense: round3(fit),
       glintLuminance: 1.5,
       glintFaceGain: 0,
       glintVibrancy: 1.15,
@@ -545,19 +580,23 @@ export function resolveGlassTransfer(
   }
 
   // Apple light regular glass: strictly neutral pearl-white frosted veil paired with WGSL dual-scale ambient color
-  // bleed. Zero hardcoded hue in emission (`[emAlpha, emAlpha, emAlpha]`): keep `emAlpha + transmittance >= 1.0` at
-  // 50% so white backdrops stay crisp white rather than dimming into gray, while preserving ~55% backdrop chroma.
-  const emAlpha = round3(lerp(0.54, 0.49, s ** 2.5) + 0.015 * midBump);
+  // bleed. Zero hardcoded hue in emission (`[emAlpha, emAlpha, emAlpha]`). `mist` / `frosted` keep
+  // `emAlpha + transmittance >= 1.0` near 50% so white backdrops stay crisp white.
+  // `glass` at 50% is fitted on native captures: a dense pearl veil (about 235/255 over light gray) that mutes backdrop
+  // luminance and keeps more of its chroma, so shapes read as tints rather than showing through.
+  const emAlpha = round3(lerp(lerp(0.54, 0.49, s ** 2.5) + 0.015 * midBump, 0.77, fit));
   return {
     enabled: true,
     emissionRgb: [emAlpha, emAlpha, emAlpha],
-    transmittance: round3(lerp(0.45, 0.53, s ** 2.5) + 0.012 * midBump),
-    lumaLift: round3(lerp(0.18, 0.06, s) + 0.1 * midBump),
-    chromaGain: round3(lerp(0.78, 0.4, s) - 0.04 * midBump),
+    transmittance: round3(lerp(lerp(0.45, 0.53, s ** 2.5) + 0.012 * midBump, 0.215, fit)),
+    lumaLift: round3(lerp(lerp(0.18, 0.06, s) + 0.1 * midBump, -0.4, fit)),
+    chromaGain: round3(lerp(lerp(0.78, 0.4, s) - 0.04 * midBump, 0.55, fit)),
+    dense: round3(fit),
     glintLuminance: 1.6,
     glintFaceGain: 0,
     glintVibrancy: 2.85,
-    contourStrength: 0.54,
+    // The measured `glass` edge is a bright hairline with no dark contour.
+    contourStrength: round3(lerp(0.54, 0, fit)),
     contourDirectionality: 0.48,
     bevelShadowStrength: preset === "mist" ? 0 : 0.062,
   };
@@ -627,7 +666,7 @@ export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceI
     ...spec,
     blur: round3(Math.min(60, Math.max(0.25, blur))),
     tintScale: round3(Math.min(0.94, Math.max(0.08, tintScale))),
-    refract: round3(Math.min(16, spec.refract * refractFactor)),
+    refract: round3(Math.min(48, spec.refract * refractFactor)),
     dispersion: round3(spec.dispersion * dispersionFactor),
     rimShine: round3(Math.min(0.9, spec.rimShine * rimScale)),
     innerShade: round3(Math.min(0.4, spec.innerShade * innerShadeScale)),
@@ -733,7 +772,7 @@ export function applyMaterialOptics(
     darkSat: round3(Math.min(3, Math.max(0, darkSat))),
     tintScale: optics.tintScale !== undefined ? round3(Math.min(0.94, Math.max(0, optics.tintScale))) : next.tintScale,
     bevel: optics.bevel !== undefined ? round3(Math.min(40, Math.max(0, optics.bevel))) : next.bevel,
-    refract: optics.refract !== undefined ? round3(Math.min(20, Math.max(0, optics.refract))) : next.refract,
+    refract: optics.refract !== undefined ? round3(Math.min(48, Math.max(0, optics.refract))) : next.refract,
     dispersion: optics.dispersion !== undefined ? round3(Math.min(1, Math.max(0, optics.dispersion))) : next.dispersion,
     noise: optics.noise !== undefined ? round3(Math.min(0.08, Math.max(0, optics.noise))) : next.noise,
     luminosity:
@@ -908,8 +947,8 @@ export function resolveCssBackdropFilter(
   saturate: number,
   gain = spec.dim,
   contrast = 1,
+  cssBlur = resolveCssBlurRadius(spec.blur),
 ): string {
-  const cssBlur = resolveCssBlurRadius(spec.blur);
   const parts: string[] = [];
   if (cssBlur > 0) parts.push(`blur(${cssBlur}px)`);
   const g = round3(gain);
@@ -919,6 +958,9 @@ export function resolveCssBackdropFilter(
   parts.push(`saturate(${Math.round(saturate * 100)}%)`);
   return parts.join(" ");
 }
+
+/** Radius of the small blur over dense CSS `glass`: text behind it dissolves while larger shapes keep their outline. */
+const CSS_CORE_BLUR = 1.6;
 
 /**
  * Calibrated pure-CSS optical material style (Glisse-inspired 3-layer recipe: `backdropFilter`, directional sheen
@@ -930,6 +972,7 @@ export function resolveCssMaterialStyle(
   spec: MaterialSpec,
   dark: boolean,
   intensity?: SurfaceIntensity,
+  dense = 0,
 ): CssMaterialStyle {
   const isClear = spec.nativeGlass === "clear";
   const s =
@@ -939,9 +982,17 @@ export function resolveCssMaterialStyle(
   const sat = dark ? spec.darkSat : spec.lightSat;
   const lightLift = !dark ? (isClear ? 1.04 + 0.04 * s : 1.04 - 0.03 * Math.min(1, spec.blur / 20)) : spec.darkGain;
   const contrast = !dark && !isClear ? 1.02 : 1;
-  const gain = lightLift * spec.dim;
-  const backdropFilter = resolveCssBackdropFilter(os, spec, sat, gain, contrast);
-  const maskImage = os === "macos" || os === "ios" ? "linear-gradient(oklch(0 0 0), oklch(0 0 0))" : undefined;
+  const gain = lerp(lightLift * spec.dim, 1, dense);
+  // Dense `glass` mirrors the shader's dual Gaussian: a wide blur whose mask lets part of the backdrop through to a small one.
+  // Hosts without the mask layer keep the single blur.
+  const masked = os === "macos" || os === "ios";
+  const kernel = resolveBlurKernel("glass", spec.blur, intensity);
+  const singleBlur = resolveCssBlurRadius(spec.blur);
+  const cssBlur = masked ? round3(lerp(singleBlur, kernel.wideSigma, dense)) : singleBlur;
+  const backdropFilter = resolveCssBackdropFilter(os, spec, sat, gain, lerp(contrast, 1, dense), cssBlur);
+  const maskColor = dense > 0 ? `oklch(0 0 0 / ${round3(1 - kernel.sharpWeight * dense)})` : "oklch(0 0 0)";
+  const maskImage = masked ? `linear-gradient(${maskColor}, ${maskColor})` : undefined;
+  const coreFilter = masked && dense > 0 ? `blur(${round3(CSS_CORE_BLUR * dense)}px)` : undefined;
   const shine = Math.min(1.2, Math.max(0.1, spec.rimShine));
 
   if (spec.rimMode === "along") {
@@ -961,6 +1012,7 @@ export function resolveCssMaterialStyle(
       outerShadow,
       boxShadow: `${rimShadow}, ${outerShadow}`,
       ...(maskImage ? { maskImage } : {}),
+      ...(coreFilter ? { coreFilter } : {}),
     };
   }
 
@@ -1016,6 +1068,7 @@ export function resolveCssMaterialStyle(
     outerShadow,
     boxShadow: `${rimShadow}, ${outerShadow}`,
     ...(maskImage ? { maskImage } : {}),
+    ...(coreFilter ? { coreFilter } : {}),
   };
 }
 

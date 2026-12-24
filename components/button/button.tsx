@@ -119,6 +119,9 @@ function MaterialLayers(p: { render: () => SurfaceRender | null; radius: () => n
         {(clip) => (
           <View style={clip()}>
             <View style={p.render()?.cssBackdropStyle} />
+            <If when={p.render()?.cssBackdropCoreStyle}>
+              <View style={p.render()?.cssBackdropCoreStyle} />
+            </If>
           </View>
         )}
       </If>

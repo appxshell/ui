@@ -42,17 +42,30 @@ with a hardcoded 16pt corner radius. That split left two problems:
 4. **One physical-optics WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`)**: a single compiled GPU pipeline parameterizes all
    7 presets via uniforms, combining Apple's measured iOS/macOS 26/27 Liquid Glass color-transfer model with Fluent
    Acrylic / Smoked / Mica optics:
-   - Generic normalized dual-zone convex lens (`lens_w = min(bevel * 1.6, min(half_size))`, `field_r = min(max(corner_r, lens_w), min(half_size))`)
-     with mirrored backdrop sampling (`sample_mirrored`) eliminating stretched edge artifacts and corner-weighted
+   - Quarter-circle bezel lens: within `bevel` pt of the edge the face samples inward by
+     `refract * (1 - sqrt(1 - t²))`; inside it stays 1:1. `glass` at 50% bends its two long edges 23% further
+     and rounds the corner field more, so corner shapes curl into pools. It has no center magnification: the cohesive core
+     already thickens lines and strokes to native size. Fitted on macOS 26 captures at 50%
+     (`glass-clear` 21 / 38 pt, `glass` 17 / 26 pt) and scaled down proportionally under 64 pt. Uses mirrored backdrop sampling (`sample_mirrored`) eliminating stretched edge artifacts and corner-weighted
      7-tap spectral dispersion keeping straight-edge text razor sharp.
-   - Separable 2-pass sRGB Gaussian blur (`SURFACE_HBLUR_WGSL` horizontal 1D + `SURFACE_MATERIAL_WGSL` vertical 1D, up
+   - Dual Gaussian for `glass` / `glass-clear` (`resolveBlurKernel`): a sharp 0.4 pt core (27% / 40%) over a wide layer, in
+     one pass because the core needs the untouched backdrop. The mix peaks at 50% and eases to a single Gaussian at the
+     unmeasured 0% / 100% ends. `sample_backdrop` is transparent outside the box, so the wide layer is clamped to it.
+     On `glass` the wide layer is about 15 pt, so vivid neighbors tint the whole face; emission itself stays neutral.
+     That layer ignores the lens there (`dense`), so edges mix in the shapes right behind them.
+     Its core is a 27-tap contrast-weighted Gaussian on a mirrored grid, split into left and right halves; the half closer
+     to the diffuse ground wins, so strokes fuse inward and text never grows wider or taller. Dark glass spreads it a
+     little more.
+   - For single Gaussians, separable 2-pass sRGB Gaussian blur (`SURFACE_HBLUR_WGSL` horizontal 1D + `SURFACE_MATERIAL_WGSL` vertical 1D, up
      to 65×65 = 4,225 effective continuous samples with zero grain/moire or linear-light red/blue violet bleed for
      `blur >= 3.5pt`, and 16/24-tap Vogel disk below `3.5pt`) driven by dual-exponential slider curves
      (`liquidGlassBlur`: `clear` `1.35 → 2.35 → 15.20 pt`; `regular` `2.4 → 7.00 → 18.71 pt`
      with neutral crisp-cool emission and progressive face transfer).
    - Separate luminance/chroma face transfer (`resolveGlassTransfer`: `emission + T · (Y + L · Y(1-Y)) + G · (backdrop - Y)`):
-     dark regular uses `32/255` emission + strong midtone `L = 0.583..0.647` lift + near-lossless chroma; light regular
-     uses warm-white emission + vivid chroma; clear uses `0.126` emission + `T = 0.954` identically in light and dark.
+     `glass` at 50% is fitted on native captures as a dense face with low `T` and high `G` (light `0.215` / `0.55`, jointly on three themes; dark
+     `0.36` / `0.85`), so backdrop shapes read as tints. Over-range colors compress toward luma and scale down instead of clipping per
+     channel, which would turn blue cyan; `mist` / `frosted` stay more transmissive; clear uses `0.126` emission + `T = 0.954` identically in light and dark.
+   - Light `glass` at 50% replaces the dark contour with a crisp 1 pt white hairline along its top and bottom edges.
    - Orthogonal dark contour (`lightAxisTangency`), transmitted-only inner bevel shadow, and super-SDR chromatic glint
      (`rim · gLuma + face · gFaceGain + chroma · gVibrancy`) with 4×–4.8× inward bleed halo (`3.58× face` on `clear`).
 5. **Decoupled Native vs pure CSS backends + Progressive Blur**:
@@ -61,7 +74,10 @@ with a hardcoded 16pt corner radius. That split left two problems:
      Windows popup `blur`).
    - `css` never emits `macos.backdrop` / `ios.backdropMaterial` / `windows.backdrop`, maps blur continuously via
      `resolveCssBlurRadius()`, and isolates Apple's solid-alpha OKLCH `maskImage` inside a dedicated `overflow: "hidden"`
-     rounded child (`cssBackdropClipStyle`) so CoreAnimation never leaks square corners through `maskImage`.
+     rounded child (`cssBackdropClipStyle`) so CoreAnimation never leaks square corners through `maskImage`. `glass` near 50% uses a
+     translucent mask over a wide blur there, with a 1.6 px blur stacked on top (`cssBackdropCoreStyle`): the CSS form of the
+     dual Gaussian.
+     `glass-clear` lifts the face with an additive `plus-lighter` film rather than white alpha, which grays the backdrop.
    - `acrylic` and `mica` remain pure view-level materials (`preferShader: true`) ready to float over in-app wallpapers
      without depending on OS desktop wallpaper hooks.
    - `<ProgressiveBlur>` (co-exported with `<Surface>`) packages NSH's 5 doubling-radius `backdropFilter` + OKLCH
