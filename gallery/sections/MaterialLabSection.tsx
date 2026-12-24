@@ -2,39 +2,53 @@
 // For whoever tunes the renderer; apps never see these switches. One of the gallery files the gate lets import
 // components/core, because it draws with the internal MaterialView.
 
-import { type BackdropMaterial, batch, type JSX, type MacOsBackdropMaterial, platform, signal, token, View } from "nsh";
+import {
+  type BackdropMaterial,
+  batch,
+  computed,
+  type JSX,
+  type MacOsBackdropMaterial,
+  platform,
+  signal,
+  token,
+  View,
+} from "nsh";
 import {
   Badge,
   Card,
   MATERIAL_INTENSITY_FACTOR,
-  MATERIAL_REGISTRY,
-  type MaterialBackend,
   type MaterialIntensity,
   type MaterialIntensityValue,
   type MaterialPreset,
-  resolveMaterialIntensity,
   SegmentedControl,
   Slider,
   Text,
 } from "xshell-ui";
-import { resolveCssMaterialStyle, resolveGlassTransfer, supportsCssBlur, supportsNativeGlass } from "xshell-ui/theme";
+import { supportsCssBlur, supportsNativeGlass } from "xshell-ui/theme";
 
-import { cx, MaterialView, resolveSurface, surfaceCornerRadius } from "../../components/core";
+import {
+  cx,
+  InsideTranslucent,
+  type MaterialPath,
+  MaterialView,
+  resolveSurface,
+  surfaceCornerRadius,
+  type SurfaceRender,
+} from "../../components/core";
 import { MaterialStage } from "./MaterialStage";
 
 const NAMED_MATERIALS: readonly {
   key: MaterialPreset;
-  title: string;
   group: "glass" | "specialty";
   summary: string;
 }[] = [
-  { key: "glass-clear", title: "glass-clear", group: "glass", summary: "Crystal bezel · RGB disp" },
-  { key: "glass", title: "glass", group: "glass", summary: "Optical glass · 45° rim" },
-  { key: "mist", title: "mist", group: "glass", summary: "Bar mist · top/bottom light" },
-  { key: "frosted", title: "frosted", group: "glass", summary: "Dense modal frost" },
-  { key: "acrylic", title: "acrylic", group: "specialty", summary: "Fluent grain + lum" },
-  { key: "smoked", title: "smoked", group: "specialty", summary: "Dimmed contrast OSD" },
-  { key: "mica", title: "mica", group: "specialty", summary: "Wide wallpaper wash" },
+  { key: "glass-clear", group: "glass", summary: "Crystal bezel · RGB disp" },
+  { key: "glass", group: "glass", summary: "Optical glass · 45° rim" },
+  { key: "mist", group: "glass", summary: "Bar mist · top/bottom light" },
+  { key: "frosted", group: "glass", summary: "Dense modal frost" },
+  { key: "acrylic", group: "specialty", summary: "Fluent grain + lum" },
+  { key: "smoked", group: "specialty", summary: "Dimmed contrast OSD" },
+  { key: "mica", group: "specialty", summary: "Wide wallpaper wash" },
 ];
 
 const CALIBRATION_PAIRS: readonly { key: "glass-clear" | "glass"; title: string; preset: MaterialPreset }[] = [
@@ -42,15 +56,14 @@ const CALIBRATION_PAIRS: readonly { key: "glass-clear" | "glass"; title: string;
   { key: "glass", title: 'glassEffect: "regular"', preset: "glass" },
 ];
 
-const CALIBRATION_BACKENDS: readonly {
-  key: "native" | "shader" | "css";
-  badge: string;
-  tone: "info" | "accent" | "success";
-}[] = [
-  { key: "native", badge: "native", tone: "info" },
-  { key: "shader", badge: "wgsl", tone: "accent" },
-  { key: "css", badge: "css", tone: "success" },
-];
+const BACKEND_BADGE: Record<MaterialPath, { label: string; tone: "info" | "accent" | "success" | "neutral" }> = {
+  native: { label: "native", tone: "info" },
+  shader: { label: "wgsl", tone: "accent" },
+  css: { label: "css", tone: "success" },
+  solid: { label: "solid", tone: "neutral" },
+};
+
+const CALIBRATION_BACKENDS: readonly MaterialPath[] = ["native", "shader", "css"];
 
 const INTENSITY_TIERS: readonly { value: MaterialIntensity | "custom"; label: string }[] = [
   { value: "ultraThin", label: "UltraThin" },
@@ -59,36 +72,23 @@ const INTENSITY_TIERS: readonly { value: MaterialIntensity | "custom"; label: st
   { value: "thick", label: "Thick" },
 ];
 
-const BACKEND_ROWS: readonly {
-  key: Exclude<MaterialBackend, "auto">;
-  badge: string;
-  tone: "info" | "accent" | "success" | "neutral";
-  label: string;
-}[] = [
+const BACKEND_ROWS: readonly { key: MaterialPath; label: string }[] = [
   {
     key: "native",
-    badge: "native",
-    tone: "info",
     label:
       "ROW 1 · NATIVE (Liquid Glass glassEffect + glassTintColor for glass-clear/glass/mist/frosted on iOS/macOS 26+ & Android 13+; semantic macOS NSVisualEffectMaterial / iOS UIBlurEffect for acrylic/smoked/mica & earlier OS)",
   },
   {
     key: "shader",
-    badge: "wgsl",
-    tone: "accent",
     label: "ROW 2 · WGSL UBER-SHADER (Quarter-circle Bezel + RGB Dispersion + Key/Fill & Along Rim + Press Glow)",
   },
   {
     key: "css",
-    badge: "css",
-    tone: "success",
     label:
       "ROW 3 · PURE CSS BACKEND (Exact backdropFilter + OKLCH maskImage tint-strip on Apple + 135°/180° sheen + multi-layer shadow; never hijacked by NSVisualEffectView)",
   },
   {
     key: "solid",
-    badge: "solid",
-    tone: "neutral",
     label: "ROW 4 · SOLID (High Contrast / Terminal / Nested opaque fallback)",
   },
 ];
@@ -99,6 +99,7 @@ const LIQUID_GLASS_PRESETS = [
     title: "glassEffect · clear",
     effect: "clear" as const,
     tinted: false,
+    filter: "blur(8px) saturate(165%)",
     detail: "Pure system liquid glass",
   },
   {
@@ -106,6 +107,7 @@ const LIQUID_GLASS_PRESETS = [
     title: "glassEffect · regular",
     effect: "regular" as const,
     tinted: true,
+    filter: "blur(16px) saturate(155%)",
     detail: "System glass + glass-tint",
   },
   {
@@ -113,6 +115,7 @@ const LIQUID_GLASS_PRESETS = [
     title: "clear interactive",
     effect: "clear interactive" as const,
     tinted: false,
+    filter: "blur(8px) saturate(165%)",
     detail: "Press-reactive clear glass",
   },
   {
@@ -120,6 +123,7 @@ const LIQUID_GLASS_PRESETS = [
     title: "regular interactive",
     effect: "regular interactive" as const,
     tinted: true,
+    filter: "blur(16px) saturate(155%)",
     detail: "Press-reactive tinted glass",
   },
 ] as const;
@@ -143,44 +147,66 @@ const IOS_MATERIALS: readonly { key: BackdropMaterial; detail: string }[] = [
 
 const readToken = (name: string) => String(token(name as Parameters<typeof token>[0]));
 
-function formatRowDetail(
-  backend: Exclude<MaterialBackend, "auto">,
-  preset: MaterialPreset,
-  intensity: MaterialIntensityValue,
-  interactive = true,
-): string {
-  const s = resolveMaterialIntensity(MATERIAL_REGISTRY[preset], intensity);
-  if (backend === "native") {
-    const host = { os: platform.os, version: platform.version };
-    if (s.nativeGlass !== "none" && supportsNativeGlass(host)) {
-      const effect = interactive ? `${s.nativeGlass} interactive` : s.nativeGlass;
-      const tintDelta = preset === "mist" ? 0.18 : preset === "frosted" ? 0.36 : 0;
-      return tintDelta > 0 ? `glassEffect: "${effect}" + tint(${tintDelta})` : `glassEffect: "${effect}"`;
-    }
-    if (platform.os === "macos") return `macos.backdrop: "${s.macosMaterial}" (withinWindow)`;
-    if (platform.os === "ios") return `ios.backdropMaterial: "${s.iosMaterial}" + blur(${s.iosBlurRadius}px)`;
-    if (supportsCssBlur(host)) return `fallback: backdropFilter blur(${s.blur}px)`;
-    return "fallback: solid (no native backdrop)";
-  }
-  if (backend === "css") {
-    const angle = s.rimMode === "along" ? "180°" : "135°";
-    const gain = s.dim < 1 ? ` · dim ${s.dim}` : ` · darkGain ${s.darkGain}`;
-    const mask = platform.os === "macos" || platform.os === "ios" ? "maskImage + " : "";
-    const { dense } = resolveGlassTransfer(preset, false, intensity);
-    const { backdropFilter } = resolveCssMaterialStyle(platform.os, s, false, intensity, dense);
-    const blurPart = /blur\([^)]*\)/.exec(backdropFilter)?.[0] ?? "blur(0px)";
-    return `CSS · ${mask}${blurPart} · veil ${Math.round(s.tintScale * 100)}% · ${angle}${gain}`;
-  }
-  if (backend === "solid") {
-    return "solid · layer-float-bg + border";
-  }
-  const parts = [`b${s.blur}`, `v${Math.round(s.tintScale * 100)}%`, s.rimMode === "along" ? "along" : "diag"];
-  if (s.refract > 0) parts.push(`r${s.refract}`);
-  if (s.dispersion > 0) parts.push(`d${s.dispersion}`);
-  if (s.noise > 0) parts.push(`n${s.noise}`);
-  if (s.dim < 1) parts.push(`dim${s.dim}`);
-  return `WGSL · ${parts.join(" · ")}`;
+/** Names the backend that was asked for, and the one drawn instead when this host lacks it (`native → css`). */
+function BackendBadge(props: { requested: MaterialPath; path: MaterialPath }) {
+  const label = () =>
+    props.path === props.requested
+      ? BACKEND_BADGE[props.path].label
+      : `${BACKEND_BADGE[props.requested].label} → ${BACKEND_BADGE[props.path].label}`;
+  return <Badge tone={BACKEND_BADGE[props.path].tone} label={label()} />;
 }
+
+/** Opacity in percent of a resolved color, written `oklch(L C H / A)` or `#rrggbbaa`; opaque when it has no alpha. */
+function alphaPercent(color: unknown): number {
+  const text = String(color);
+  const hex = /^#[\da-f]{6}([\da-f]{2})$/i.exec(text)?.[1];
+  const alpha = hex ? Number.parseInt(hex, 16) / 255 : Number.parseFloat(/\/\s*([\d.]+)\s*\)$/.exec(text)?.[1] ?? "1");
+  return Math.round(alpha * 100);
+}
+
+/** The parameters a sample is drawn with, read from its resolved render so they cannot differ from the picture. */
+function describeRender({ path, style, hostProps, shaderUniforms, ...css }: SurfaceRender): string {
+  if (path === "solid") return "solid · layer-float-bg + border";
+  if (path === "shader") {
+    const uniform = (name: string) => Number(shaderUniforms?.[name] ?? 0);
+    const parts = [
+      `b${uniform("blur")}`,
+      `v${alphaPercent(shaderUniforms?.tint)}%`,
+      uniform("rim_mode") === 1 ? "along" : "diag",
+    ];
+    if (uniform("refract") > 0) parts.push(`r${uniform("refract")}`);
+    if (uniform("dispersion") > 0) parts.push(`d${uniform("dispersion")}`);
+    if (uniform("noise") > 0) parts.push(`n${uniform("noise")}`);
+    return `WGSL · ${parts.join(" · ")}`;
+  }
+  if (path === "css") {
+    const { cssBackdropStyle, cssBackdropCoreStyle } = css;
+    const parts = [String(cssBackdropStyle?.backdropFilter ?? style.backdropFilter)];
+    if (cssBackdropCoreStyle) parts.push(`core ${String(cssBackdropCoreStyle.backdropFilter)}`);
+    if (cssBackdropStyle?.maskImage) parts.push("maskImage");
+    if (style.backgroundColor) parts.push(`fill ${alphaPercent(style.backgroundColor)}%`);
+    return `CSS · ${parts.join(" · ")}`;
+  }
+  if (style.glassEffect) {
+    const tint = style.glassTintColor ? ` + tint(${alphaPercent(style.glassTintColor)}%)` : "";
+    return `glassEffect: "${style.glassEffect}"${tint}`;
+  }
+  if (hostProps?.macos?.backdrop) {
+    const { material, blending } = hostProps.macos.backdrop;
+    return `macos.backdrop: "${material}" (${blending})`;
+  }
+  return `ios.backdropMaterial: "${hostProps?.ios?.backdropMaterial}" + ${String(style.backdropFilter)}`;
+}
+
+/** What draws a bare `glassEffect` + `backdropFilter` view here, outside the library's material resolver. */
+function rawGlassPath(): MaterialPath {
+  if (platform.idiom === "terminal") return "solid";
+  if (supportsNativeGlass(platform)) return "native";
+  return supportsCssBlur(platform) ? "css" : "solid";
+}
+
+const rawFallbackDetail = (path: MaterialPath, filter: string) =>
+  path === "css" ? `No glassEffect here · backdropFilter: ${filter}` : "No glassEffect or backdropFilter here";
 
 /**
  * Per-card calibrated optical target for Section 10: places identical vivid color blocks, a horizontal ruler bar, and
@@ -229,27 +255,33 @@ function MaterialTargetCard(props: { children: JSX.Element }) {
   );
 }
 
-/** One material on one backend, on the float layer's paint and the dialog radius. */
+/** One material on one backend, on the float layer's paint and the dialog radius, labeled with what really draws it. */
 function MaterialSample(props: {
   preset: MaterialPreset;
-  backend: MaterialBackend;
+  backend: MaterialPath;
   intensity: MaterialIntensityValue;
   interactive: boolean;
-  children: JSX.Element;
+  /** Extra badge before the backend's. */
+  badge?: JSX.Element;
+  summary?: string;
 }) {
+  const insideTranslucent = InsideTranslucent();
+  const shaderRefused = signal(false);
+  const render = computed(() =>
+    resolveSurface({
+      layer: "float",
+      material: { kind: props.preset, backend: props.backend, intensity: props.intensity },
+      cornerRadius: surfaceCornerRadius("modal"),
+      interactive: props.interactive,
+      nested: insideTranslucent(),
+      allowShader: !shaderRefused(),
+    }),
+  );
   return (
     <MaterialView
       interactive={props.interactive}
-      resolve={(context) =>
-        resolveSurface({
-          layer: "float",
-          material: { kind: props.preset, backend: props.backend, intensity: props.intensity },
-          cornerRadius: surfaceCornerRadius("modal"),
-          interactive: props.interactive,
-          nested: context.nested,
-          allowShader: context.allowShader,
-        })
-      }
+      resolve={() => render()}
+      onShaderRefused={() => shaderRefused.set(true)}
       look={(translucent) =>
         cx(
           "rounded-(--dialog-radius) p-3",
@@ -259,13 +291,32 @@ function MaterialSample(props: {
         )
       }
     >
-      {props.children}
+      <View class="min-w-0 gap-1">
+        <View class="flex-row items-center justify-between gap-2">
+          <Text role="label" mono class="min-w-0 flex-1">
+            {props.preset}
+          </Text>
+          <View class="shrink-0 flex-row items-center gap-1">
+            {props.badge}
+            <BackendBadge requested={props.backend} path={render().path} />
+          </View>
+        </View>
+        <If when={props.summary}>
+          <Text role="caption" tone="muted">
+            {props.summary}
+          </Text>
+        </If>
+        <Text role="caption" mono tone="muted">
+          {describeRender(render())}
+        </Text>
+      </View>
     </MaterialView>
   );
 }
 
 /** Section 10: 4-row side-by-side matrix comparing Native, WGSL, CSS, and Solid across all 7 named material presets. */
 export function MaterialLabSection(props: { narrow: boolean; appearance: "light" | "dark" }) {
+  const rawPath = rawGlassPath();
   const tier = signal<MaterialIntensity | "custom">("regular");
   const factorPct = signal(Math.round(MATERIAL_INTENSITY_FACTOR.regular * 100));
   const activeIntensity = (): MaterialIntensityValue => {
@@ -344,27 +395,15 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
                     {pair().title} (static · interactive=false)
                   </Text>
                   <View class="gap-2.5">
-                    <Each of={CALIBRATION_BACKENDS} key={(b) => b.key}>
+                    <Each of={CALIBRATION_BACKENDS} key={(b) => b}>
                       {(b) => (
                         <MaterialTargetCard>
                           <MaterialSample
                             preset={pair().preset}
-                            backend={b().key}
+                            backend={b()}
                             intensity={activeIntensity()}
                             interactive={false}
-                          >
-                            <View class="min-w-0 gap-1">
-                              <View class="flex-row items-center justify-between gap-2">
-                                <Text role="label" mono class="min-w-0 flex-1">
-                                  {pair().key}
-                                </Text>
-                                <Badge tone={b().tone} label={b().badge} />
-                              </View>
-                              <Text role="caption" mono tone="muted">
-                                {formatRowDetail(b().key, pair().preset, activeIntensity(), false)}
-                              </Text>
-                            </View>
-                          </MaterialSample>
+                          />
                         </MaterialTargetCard>
                       )}
                     </Each>
@@ -391,28 +430,14 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
                           backend={row().key}
                           intensity={activeIntensity()}
                           interactive={row().key !== "solid"}
-                        >
-                          <View class="min-w-0 gap-1">
-                            <View class="flex-row items-center justify-between gap-2">
-                              <Text role="label" mono class="min-w-0 flex-1">
-                                {m().title}
-                              </Text>
-                              <View class="shrink-0 flex-row items-center gap-1">
-                                <Badge
-                                  tone={m().group === "glass" ? "accent" : "neutral"}
-                                  label={m().group === "glass" ? "glass" : "spec"}
-                                />
-                                <Badge tone={row().tone} label={row().badge} />
-                              </View>
-                            </View>
-                            <Text role="caption" tone="muted">
-                              {m().summary}
-                            </Text>
-                            <Text role="caption" mono tone="muted">
-                              {formatRowDetail(row().key, m().key, activeIntensity())}
-                            </Text>
-                          </View>
-                        </MaterialSample>
+                          summary={m().summary}
+                          badge={
+                            <Badge
+                              tone={m().group === "glass" ? "accent" : "neutral"}
+                              label={m().group === "glass" ? "glass" : "spec"}
+                            />
+                          }
+                        />
                       </MaterialTargetCard>
                     </View>
                   )}
@@ -436,16 +461,16 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
                       borderCurve: "continuous",
                       glassEffect: p().effect,
                       ...(p().tinted ? { glassTintColor: readToken("glass-tint") } : {}),
-                      backdropFilter: p().tinted ? "blur(16px) saturate(155%)" : "blur(8px) saturate(165%)",
+                      backdropFilter: p().filter,
                     }}
                   >
                     <View class="gap-1">
                       <View class="flex-row items-center justify-between gap-1">
                         <Text role="label">{p().title}</Text>
-                        <Badge tone="info" label="native" />
+                        <BackendBadge requested="native" path={rawPath} />
                       </View>
                       <Text role="caption" tone="muted">
-                        {p().detail}
+                        {rawPath === "native" ? p().detail : rawFallbackDetail(rawPath, p().filter)}
                       </Text>
                     </View>
                   </View>
