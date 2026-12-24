@@ -18,6 +18,13 @@ function Fixture() {
         <Field testID="err" label="Node key" description="Hidden when invalid" error="Key is required">
           <TextField accessibilityLabel="Node key" invalid defaultValue="" />
         </Field>
+        <Field testID="req" label="Endpoint" required>
+          <TextField accessibilityLabel="Endpoint" />
+        </Field>
+        <Field testID="multi" label="Pair">
+          <TextField accessibilityLabel="First" />
+          <TextField accessibilityLabel="Second" />
+        </Field>
       </View>
     </If>
   );

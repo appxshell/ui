@@ -1,7 +1,7 @@
 // ShortcutInput: nsh/base ShortcutInput styled as a theme-calibrated field recorder with
 // FieldContext inheritance, default/soft looks, and selection haptic feedback on capture.
 
-import { computed, type StyleProp, type ViewRef, type ViewStyle } from "nsh";
+import { cleanup, computed, signal, type StyleProp, type ViewRef, type ViewStyle } from "nsh";
 import { ShortcutInput as BaseShortcutInput } from "nsh/base";
 
 import {
@@ -9,8 +9,8 @@ import {
   cornerCurve,
   cx,
   FieldContext,
+  fieldFocusWithinStyle,
   fieldRestRingStyle,
-  focusRingStyle,
   haptic,
   look,
   surfaceMotion,
@@ -47,6 +47,9 @@ export function ShortcutInput(props: ShortcutInputProps) {
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
+  const inputRef = signal<ViewRef | null>(null);
+  if (field) cleanup(field.register({ element: inputRef }));
   const part = (name: ShortcutInputPart) => look(shortcutInputLook, name, { variant: variant(), invalid: invalid() });
   const fieldState = computed(() =>
     variant() === "soft"
@@ -56,18 +59,18 @@ export function ShortcutInput(props: ShortcutInputProps) {
 
   return (
     <BaseShortcutInput
+      ref={(el) => inputRef.set(el)}
       value={props.value}
       defaultValue={props.defaultValue}
       placeholder={props.placeholder ?? uiString("pressShortcut")}
       disabled={disabled()}
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={accessibleLabel()}
       accessibilityDescribedBy={describedBy()}
       accessibilityState={{ invalid: invalid(), disabled: disabled() }}
       testID={props.testID}
       class={cx(part("input"), props.class)}
       hoverStyle={fieldState().hoverStyle}
-      focusStyle={focusRingStyle(invalid())}
-      focusVisibleStyle={focusRingStyle(invalid())}
+      focusStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {
           borderCurve: cornerCurve(),

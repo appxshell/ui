@@ -1,11 +1,13 @@
 import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, RadioGroup } from "xshell-ui";
+import { applyTheme, Field, Radio, RadioGroup } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
   untracked(() => applyTheme(shellUi));
   const mode = signal<"direct" | "relay" | "tor">("direct");
+  const standalone = signal(false);
+  const groupMode = signal("free");
   return (
     <View class="bg-background flex-1 gap-4 p-4">
       <RadioGroup
@@ -39,7 +41,28 @@ function Fixture() {
           { value: "pro", label: "Pro" },
         ]}
       />
+      <Field testID="field-field" label="Field transport mode">
+        <RadioGroup
+          testID="field-group"
+          value={groupMode()}
+          onChange={({ value: v }) => groupMode.set(v)}
+          items={[
+            { value: "free", label: "Free field" },
+            { value: "pro", label: "Pro field" },
+          ]}
+        />
+      </Field>
+      <Field testID="standalone-field" label="Standalone choice">
+        <Radio
+          testID="standalone"
+          value="only"
+          label="Standalone option"
+          checked={standalone()}
+          onChange={({ checked: v }) => standalone.set(v)}
+        />
+      </Field>
       <Text testID="value">{`mode ${mode()}`}</Text>
+      <Text testID="extra">{`group ${groupMode()} standalone ${standalone() ? "yes" : "no"}`}</Text>
     </View>
   );
 }

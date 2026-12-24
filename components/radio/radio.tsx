@@ -77,6 +77,7 @@ export function RadioGroup<T extends string = string>(props: RadioGroupProps<T>)
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const groupClass = () =>
     look(radioLook, "group", {
       variant: variant(),
@@ -98,7 +99,7 @@ export function RadioGroup<T extends string = string>(props: RadioGroupProps<T>)
       <BaseRadioGroup
         axis={orientation()}
         invalid={invalid()}
-        accessibilityLabel={props.accessibilityLabel}
+        accessibilityLabel={accessibleLabel()}
         accessibilityDescribedBy={describedBy()}
         testID={props.testID}
         class={cx(groupClass(), props.class)}
@@ -131,6 +132,8 @@ export type RadioProps = {
   description?: string;
   /** Standalone checked flag when used outside a RadioGroup. */
   checked?: boolean;
+  /** Runs when a standalone radio is pressed outside a RadioGroup. */
+  onChange?: (event: { checked: boolean }) => void;
   /** Overrides group variant for this option. */
   variant?: RadioVariant;
   disabled?: boolean;
@@ -173,10 +176,11 @@ export function Radio(props: RadioProps) {
       checked={checked()}
       disabled={disabled()}
       invalid={invalid()}
-      onChange={() => {
+      onChange={(event) => {
         if (!disabled()) {
           haptic("selection");
-          group?.onSelect(props.value);
+          if (group) group.onSelect(props.value);
+          else props.onChange?.({ checked: event.checked });
         }
       }}
       hitSlop={variant() === "card" ? undefined : hitSlopFor()}

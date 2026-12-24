@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, TextField } from "xshell-ui";
+import { applyTheme, Field, TextField } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 
@@ -30,6 +30,18 @@ function Fixture() {
         <TextField testID="readonly" accessibilityLabel="Read only" readOnly defaultValue="Kept" />
         <TextField testID="invalid" accessibilityLabel="Invalid" invalid defaultValue="Wrong" />
         <TextField testID="slots" accessibilityLabel="Amount" leading={<Text>$</Text>} trailing={<Text>USD</Text>} />
+        <Field testID="named-field" label="Display name">
+          <TextField testID="field-named" />
+        </Field>
+        <Field testID="disabled-field" label="Locked name" disabled>
+          <TextField testID="field-disabled" defaultValue="Locked" />
+        </Field>
+        <Field testID="focus-field" label="Focus target">
+          <TextField testID="field-focus" />
+        </Field>
+        <Field testID="required-field" label="Required name" required>
+          <TextField testID="required" />
+        </Field>
         <Text testID="echo">{"name " + name()}</Text>
         <Text testID="submitted">{"submitted " + submitted()}</Text>
       </View>

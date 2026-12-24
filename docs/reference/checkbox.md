@@ -4,7 +4,7 @@ Multi-select boolean controls (`Checkbox`, `CheckboxGroup`) wrapping `nsh/base` 
 
 ## Usage
 
-Let users select zero, one, or multiple independent options, optionally linked to a parent select-all checkbox with automatic `indeterminate` ("mixed") state.
+Let users select zero, one, or multiple independent options, optionally linked to a parent select-all checkbox with automatic `indeterminate` ("mixed") state. Inside a `Field` without its own label or `accessibilityLabel`, a `Checkbox` takes the field label as its accessible name and the field label toggles it; a `CheckboxGroup` takes the field label as its group name instead.
 
 Search terms: check, multi-select, indeterminate, select all, choice card.
 
@@ -33,17 +33,17 @@ Search terms: check, multi-select, indeterminate, select all, choice card.
 
 ### `CheckboxGroupProps<T extends string = string>`
 
-| Name                                                                         | Type                              | Default      | Description                                                       |
-| ---------------------------------------------------------------------------- | --------------------------------- | ------------ | ----------------------------------------------------------------- |
-| `items`                                                                      | `readonly CheckboxGroupItem<T>[]` | required     | Options (`{ value, label, description?, disabled? }`).            |
-| `value`                                                                      | `readonly T[]`                    | —            | Controlled selected values.                                       |
-| `defaultValue`                                                               | `readonly T[]`                    | `[]`         | Initial values when uncontrolled.                                 |
-| `onChange`                                                                   | `(event: { value: T[] }) => void` | —            | Runs when any item or the select-all parent changes.              |
-| `selectAllLabel`                                                             | `string`                          | —            | Renders a parent select-all checkbox synced with enabled items.   |
-| `orientation`                                                                | `"vertical" \| "horizontal"`      | `"vertical"` | Layout direction.                                                 |
-| `variant`                                                                    | `"default" \| "card"`             | `"default"`  | Visual look for items.                                            |
-| `disabled`                                                                   | `boolean`                         | `false`      | Disables all items (`FieldContext` `invalid` flows to each item). |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                 | —            | Accessibility and styling props.                                  |
+| Name                                                                         | Type                              | Default      | Description                                                           |
+| ---------------------------------------------------------------------------- | --------------------------------- | ------------ | --------------------------------------------------------------------- |
+| `items`                                                                      | `readonly CheckboxGroupItem<T>[]` | required     | Options (`{ value, label, description?, disabled? }`).                |
+| `value`                                                                      | `readonly T[]`                    | —            | Controlled selected values.                                           |
+| `defaultValue`                                                               | `readonly T[]`                    | `[]`         | Initial values when uncontrolled.                                     |
+| `onChange`                                                                   | `(event: { value: T[] }) => void` | —            | Runs when any item or the select-all parent changes.                  |
+| `selectAllLabel`                                                             | `string`                          | —            | Renders a parent select-all checkbox synced with enabled items.       |
+| `orientation`                                                                | `"vertical" \| "horizontal"`      | `"vertical"` | Layout direction.                                                     |
+| `variant`                                                                    | `"default" \| "card"`             | `"default"`  | Visual look for items.                                                |
+| `disabled`                                                                   | `boolean`                         | `false`      | Disables all items (`FieldContext` `invalid` flows to each item).     |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                 | —            | Accessibility and styling props; label defaults to the `Field` label. |
 
 ## Examples
 

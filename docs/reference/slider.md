@@ -4,7 +4,7 @@ Single-value and two-thumb range slider wrapping `nsh/base` `Slider` (`xshell-ui
 
 ## Usage
 
-Select a continuous or stepped numeric value or `[min, max]` range along a horizontal or vertical track with optional tabular readout and haptic detents.
+Select a continuous or stepped numeric value or `[min, max]` range along a horizontal or vertical track with optional tabular readout and haptic detents. Inside a `Field`, the field label names an unlabeled slider.
 
 Search terms: range, scrubber, slider, volume, numeric track.
 
@@ -31,7 +31,7 @@ Search terms: range, scrubber, slider, volume, numeric track.
 | `valueVisible`                                                               | `boolean`                        | `false`           | Displays a live tabular numeric readout (updates in both controlled and uncontrolled modes). |
 | `formatValue`                                                                | `(value: number) => string`      | locale integer    | Custom formatter per endpoint (defaults to `Math.round(v).toLocaleString(locale())`).        |
 | `renderThumb`                                                                | `BaseSliderProps["renderThumb"]` | —                 | Custom thumb renderer.                                                                       |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                | —                 | Accessibility and styling props.                                                             |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                | field label       | Accessibility (name defaults to `Field` label) and styling props.                            |
 
 ## Examples
 

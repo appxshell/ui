@@ -1,6 +1,6 @@
 import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, DateTimeField } from "xshell-ui";
+import { applyTheme, DateTimeField, Field } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -15,6 +15,12 @@ function Fixture() {
         onChange={({ value: v }) => time.set(v)}
       />
       <DateTimeField testID="disabled" value="08:00" disabled />
+      <Field testID="field" label="Field scheduled window">
+        <DateTimeField testID="field-named" value="09:00" />
+      </Field>
+      <Field testID="disabled-field" label="Field disabled window" disabled>
+        <DateTimeField testID="field-disabled" value="09:00" />
+      </Field>
       <Text testID="value">{`time ${time()}`}</Text>
     </View>
   );

@@ -161,6 +161,7 @@ export {
   effectiveMotionMode,
   FieldContext,
   type FieldContextValue,
+  type FieldTarget,
   ForegroundTokenContext,
   hasNativeControlHost,
   isContrastHigh,

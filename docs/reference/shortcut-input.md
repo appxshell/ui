@@ -6,7 +6,7 @@ Keyboard shortcut recorder wrapping `nsh/base` `ShortcutInput` (`xshell-ui`).
 
 Let users record or clear a keyboard shortcut for a command or key-binding settings page. When focused, the next key
 pressed with its modifiers becomes the value in `nsh/keymap` format (for example `"ctrl+shift+t"`), formatted natively
-as menus show it. Pressing Escape stops recording; pressing Backspace clears the shortcut (`""`).
+as menus show it. Pressing Escape stops recording; pressing Backspace clears the shortcut (`""`). Inside a `Field` without its own `accessibilityLabel`, the field label names and focuses the recorder; focused styling matches `TextField`, and long key labels stay clipped inside the frame.
 
 Search terms: hotkey, keybinding, shortcut recorder, keystroke, preferences.
 
@@ -29,7 +29,7 @@ Search terms: hotkey, keybinding, shortcut recorder, keystroke, preferences.
 | `placeholder`                                                                | `string`                             | `"Press shortcut…"` | Shown when no shortcut is set.                                             |
 | `variant`                                                                    | `"default" \| "soft"`                | `"default"`         | Theme field edge or borderless muted fill.                                 |
 | `invalid`, `disabled`                                                        | `boolean`                            | `false`             | Validation and disabled states (inherit from `FieldContext`).              |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | —                   | Accessibility (command name) and styling props.                            |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | field label         | Accessibility (command name; defaults to `Field` label) and styling props. |
 
 ## Examples
 

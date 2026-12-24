@@ -4,7 +4,7 @@ Segmented time/date entry wrapping `nsh/base` `TimeField` with optional OS mobil
 
 ## Usage
 
-Capture a time (`"HH:mm"`) or date/date-time value obeying the active theme's `fieldEdge` and `FieldContext` validation/disabled state.
+Capture a time (`"HH:mm"`) or date/date-time value obeying the active theme's `fieldEdge` and `FieldContext` validation/disabled state. Inside a `Field`, the field label names an unlabeled segmented or native picker.
 
 Search terms: time field, time input, date picker, clock, schedule.
 
@@ -32,7 +32,7 @@ Search terms: time field, time input, date picker, clock, schedule.
 | `icon`                                                                       | `boolean`                            | `true`             | Shows a leading clock icon on the segmented field.                                      |
 | `native`                                                                     | `boolean`                            | theme/host default | Overrides native mobile picker delegation.                                              |
 | `invalid`, `disabled`                                                        | `boolean`                            | `false`            | Inherits from `FieldContext` when inside `<Field>`.                                     |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | —                  | Accessibility and styling props.                                                        |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | field label        | Accessibility (name defaults to `Field` label) and styling props.                       |
 
 ## Examples
 

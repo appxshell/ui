@@ -31,3 +31,29 @@ test("4. invalid switch renders with its switch role and destructive track borde
   expect(node?.name).toBe("Required consent");
   expect(app.enabled("id:invalid")).toBe(true);
 });
+
+test("5. field label names an unlabeled switch; its own label or accessibilityLabel wins", async () => {
+  const app = await fixture();
+  expect(app.accessibility("id:field-named")?.name).toBe("Field controlled switch");
+  expect(app.accessibility("id:own-label")?.name).toBe("Own text");
+  expect(app.accessibility("id:own-accessible")?.name).toBe("Explicit name");
+});
+
+test("6. pressing a single-target field label toggles the switch once like pressing it", async () => {
+  const app = await fixture();
+  await app.press("id:field-label");
+  await app.waitFor("text:field on multi 0 disabled 0");
+});
+
+test("7. field label ignores disabled fields and fields with more than one target", async () => {
+  const app = await fixture();
+  await app.press("id:disabled-field-label");
+  await app.press("id:multi-label");
+  await app.wait(50);
+  expect(app.shows("text:field off multi 0 disabled 0")).toBe(true);
+});
+
+test("8. a disabled Field dims the switch to half opacity", async () => {
+  const app = await fixture();
+  expect(app.viewStyle("id:field-disabled")?.effectiveOpacity).toBe(0.5);
+});

@@ -63,6 +63,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   const vertical = () => orientation() === "vertical";
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const part = (name: SliderPart) => look(sliderLook, name, { orientation: orientation() });
   const geom = computed(() => sliderMetrics());
   const thumbFx = computed(() => sliderThumbInteraction());
@@ -135,7 +136,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
         onChangeEnd={(event) => {
           props.onChangeEnd?.({ value: event.value as V });
         }}
-        accessibilityLabel={props.accessibilityLabel}
+        accessibilityLabel={accessibleLabel()}
         accessibilityDescribedBy={describedBy()}
         focusVisibleStyle={focusRingStyle()}
         testID={props.testID}

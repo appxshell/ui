@@ -69,6 +69,7 @@ flowchart TD
 
 ## 5. Forms, feedback and destructive confirmation
 
+- **Field labels and names:** `Field` labels name wrapped controls that have no own label (`Switch`/`Checkbox` keep their own visible label or `accessibilityLabel`). Pressing a label focuses the sole registered target or toggles a sole `Switch`/`Checkbox`; disabled fields suppress activation. The label itself is never a keyboard stop or announced button, the required mark is hidden from assistive tech, and disabled fields dim controls and copy rather than the container.
 - **Validation timing:** validate on blur or submit (never flash red errors on the first keystroke); clear an error as
   soon as the value becomes valid. Attach descriptions and errors via `Field` (`accessibilityDescribedBy`).
 - **Wait-time feedback thresholds:**

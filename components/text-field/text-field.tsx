@@ -2,6 +2,7 @@
 // optional clear button, auto-growing multiline support, and leading/trailing slots.
 
 import {
+  cleanup,
   computed,
   fontScale,
   type InputRef,
@@ -110,6 +111,8 @@ export function TextField(props: TextFieldProps) {
   const isControlled = () => props.value !== undefined;
   const textValue = () => (isControlled() ? (props.value ?? "") : innerValue());
   const inputRef = signal<InputRef | undefined>(undefined);
+  if (field) cleanup(field.register({ element: inputRef }));
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const shakeStyle = createRejectShake(() => props.reject);
 
   const options = () => ({
@@ -188,7 +191,7 @@ export function TextField(props: TextFieldProps) {
         autoCapitalize={props.autoCapitalize}
         autoCorrect={props.autoCorrect}
         autoComplete={props.autoComplete}
-        accessibilityLabel={props.accessibilityLabel}
+        accessibilityLabel={accessibleLabel()}
         accessibilityDescribedBy={describedBy()}
         accessibilityState={{ invalid: invalid(), disabled: disabled() }}
         testID={props.testID}

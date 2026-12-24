@@ -19,7 +19,49 @@ test("2. opens popup, reports placement, and filters items by keywords", async (
   await app.waitFor("text:selected frankfurt");
 });
 
-test("3. default placeholder follows locale while explicit placeholder wins", async () => {
+function named(node: { name?: string; children?: unknown[] } | null, name: string): number {
+  if (!node) return 0;
+  const here = node.name === name ? 1 : 0;
+  return (
+    here +
+    ((node.children ?? []) as { name?: string; children?: unknown[] }[]).reduce(
+      (sum, child) => sum + named(child, name),
+      0,
+    )
+  );
+}
+
+test("3. field label names an unlabeled Select once", async () => {
+  const app = await open("./select.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:selected tokyo");
+  expect(named(app.accessibility(), "Field relay region")).toBe(1);
+  expect(named(app.accessibility(), "Field disabled select")).toBe(1);
+});
+
+type A11yNode = { role?: string; name?: string; expanded?: boolean; children?: A11yNode[] };
+
+function expandedOf(node: A11yNode | null, name: string): boolean | undefined {
+  if (!node) return undefined;
+  if (node.role === "combobox" && node.name === name) return node.expanded;
+  for (const child of node.children ?? []) {
+    const found = expandedOf(child, name);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+test("4. pressing a single-target field label focuses the select trigger", async () => {
+  const app = await open("./select.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:selected tokyo");
+  const expanded = () => expandedOf(app.accessibility() as A11yNode | null, "Field relay region");
+  expect(expanded()).toBe(false);
+  await app.press("id:field-label");
+  expect(expanded()).toBe(false);
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => expanded() === true);
+});
+
+test("5. default placeholder follows locale while explicit placeholder wins", async () => {
   const app = await open("./select.fixture.tsx", { platform: "macos" });
   await app.waitFor("text:selected tokyo");
   expect(app.shows("text:Select…")).toBe(true);

@@ -4,7 +4,7 @@ Form field wrapper (`Field`) and grouped fieldset (`FieldSet`) providing label, 
 
 ## Usage
 
-Wrap form controls (`TextField`, `Select`, `DateTimeField`, `ShortcutInput`, `RadioGroup`, `Slider`, `Checkbox`, `Switch`) so labels, helper text, error messages, `invalid`, `disabled`, and `accessibilityDescribedBy` stay wired automatically.
+Wrap form controls (`TextField`, `Select`, `DateTimeField`, `ShortcutInput`, `RadioGroup`, `Slider`, `Checkbox`, `Switch`) so labels, helper text, error messages, `invalid`, `disabled`, and `accessibilityDescribedBy` stay wired automatically. The label names an unlabeled control; when the field wraps exactly one interactive target, pressing the label focuses that control (or toggles a `Switch`/`Checkbox`) unless the field is disabled. A `Switch` or `Checkbox` with its own visible label or `accessibilityLabel` keeps that name.
 
 Search terms: form item, label, helper text, validation error, fieldset, legend.
 
@@ -25,8 +25,8 @@ Search terms: form item, label, helper text, validation error, fieldset, legend.
 | `description`              | `string`                                                               | —                | Helper copy shown when `error` is unset.                                      |
 | `error`                    | `string`                                                               | —                | Validation error copy in `destructive` tone; also propagates `invalid: true`. |
 | `invalid`                  | `boolean`                                                              | `Boolean(error)` | Explicit invalid state propagated via `FieldContext`.                         |
-| `disabled`                 | `boolean`                                                              | `false`          | Propagates `disabled: true` via `FieldContext`.                               |
-| `required`                 | `boolean`                                                              | `false`          | Shows a required indicator beside the label.                                  |
+| `disabled`                 | `boolean`                                                              | `false`          | Propagates `disabled: true`; dims controls and field copy, not the container. |
+| `required`                 | `boolean`                                                              | `false`          | Shows a decorative required indicator hidden from assistive tech.             |
 | `orientation`              | `"vertical" \| "horizontal" \| "responsive"`                           | `"vertical"`     | Label-to-control layout direction.                                            |
 | `children`                 | `JSX.Element \| ((describedBy: () => ViewRef \| null) => JSX.Element)` | —                | Child control or render function receiving the description/error ref.         |
 | `class`, `style`, `testID` | —                                                                      | —                | Styling and test hooks.                                                       |

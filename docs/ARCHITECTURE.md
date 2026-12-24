@@ -54,7 +54,7 @@ theme/                      pure theme module: format, resolution, validation, g
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
 components/                 main entry (`xshell-ui`): 23 atoms, 6 overlays, core helpers
-  core/                     fixed helper list enforced by the gate (classes, faces, look, material, metrics, motion, theme, index)
+  core/                     fixed helper list enforced by the gate (classes, faces, look, material, metrics, motion, strings, theme, index)
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
     look.ts                 pure function `(part, options, controls: ResolvedControls) => string`
@@ -110,7 +110,8 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
   importing `nsh-system-controls` inside `theme/` or `components/`.
 - **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.
-- **Behavior**: forbids custom key, focus, or raw press handlers outside `nsh/base`.
+- **Behavior**: forbids custom key, focus, or raw press handlers outside `nsh/base`. The one exception is `field`: `nsh/base`
+  has no field label, so `Field` handles the press on its label and moves focus to its control.
 - **Conventions**: forbids destructured props (including multiline/arrow components), inline `class="..."` in wiring
   files, template literal class names, unguarded motion classes without `motion-safe:`, and hardcoded `tone="inverse"` on
   button icons.

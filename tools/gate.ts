@@ -54,8 +54,8 @@ const CORE_FILES = new Set([
   "theme.ts",
 ]);
 
-/** Components allowed to handle keys, focus or presses themselves. Empty: behavior is nsh/base's. */
-const BEHAVIOR_ALLOW = new Set<string>([]);
+/** Components allowed to handle keys, focus or presses themselves: behavior is nsh/base's, which has no field label. */
+const BEHAVIOR_ALLOW = new Set<string>(["field"]);
 
 /** Files at the root besides the folders `## Layout` lists. */
 const ROOT_FILES = new Set([
@@ -141,7 +141,11 @@ export function checkLayout(root: string): GateFinding[] {
       });
     }
     if (!isDir && !ROOT_FILES.has(name)) {
-      out.push({ check: "layout", file: name, message: "a file at the root that the gate does not know" });
+      out.push({
+        check: "layout",
+        file: name,
+        message: "a file at the root that the gate does not know",
+      });
     }
   }
   return out;
@@ -158,7 +162,11 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
         const target = moduleOf(root, resolve(dirname(file), spec));
         if (target === from) continue;
         if (target === "gallery" || target === "tools") {
-          out.push({ check: "dependencies", file: rel, message: `imports ${spec}: nothing imports ${target}/` });
+          out.push({
+            check: "dependencies",
+            file: rel,
+            message: `imports ${spec}: nothing imports ${target}/`,
+          });
         } else if (from === "kit" || from === "gallery") {
           out.push({
             check: "dependencies",
@@ -186,7 +194,11 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
             message: `imports ${spec}: inside the library, import by path`,
           });
         } else if (!exportNames.has(spec)) {
-          out.push({ check: "dependencies", file: rel, message: `imports ${spec}, which nsh.json does not export` });
+          out.push({
+            check: "dependencies",
+            file: rel,
+            message: `imports ${spec}, which nsh.json does not export`,
+          });
         }
       }
     }
@@ -242,7 +254,12 @@ export function checkTokens(root: string): GateFinding[] {
       .forEach((line, i) => {
         for (const [re, what] of LITERALS) {
           const m = re.exec(line);
-          if (m) out.push({ check: "tokens", file: `${relative(root, file)}:${i + 1}`, message: `${what} (${m[0]})` });
+          if (m)
+            out.push({
+              check: "tokens",
+              file: `${relative(root, file)}:${i + 1}`,
+              message: `${what} (${m[0]})`,
+            });
         }
       });
   }
@@ -293,10 +310,18 @@ export function checkConventions(root: string): GateFinding[] {
     src.split("\n").forEach((line, i) => {
       const at = `${rel}:${i + 1}`;
       if (/\b\w*[cC]lass="/.test(line) && componentFile) {
-        out.push({ check: "conventions", file: at, message: "a class in a wiring file: classes come from the look" });
+        out.push({
+          check: "conventions",
+          file: at,
+          message: "a class in a wiring file: classes come from the look",
+        });
       }
       if (/\b\w*[cC]lass=\{`/.test(line)) {
-        out.push({ check: "conventions", file: at, message: "a template class name: join classes with cx()" });
+        out.push({
+          check: "conventions",
+          file: at,
+          message: "a template class name: join classes with cx()",
+        });
       }
       if (/\bicon=\{[^}]*<Icon\b[^>]*\btone="inverse"/.test(line)) {
         out.push({
@@ -372,11 +397,19 @@ export function checkExports(root: string): GateFinding[] {
   }
   for (const [name, path] of Object.entries(want)) {
     if (exp[name] !== path)
-      out.push({ check: "exports", file: "nsh.json", message: `exports must map ${name} to ${path}` });
+      out.push({
+        check: "exports",
+        file: "nsh.json",
+        message: `exports must map ${name} to ${path}`,
+      });
   }
   for (const [name, path] of Object.entries(exp)) {
     if (!(name in want))
-      out.push({ check: "exports", file: "nsh.json", message: `${name} is exported but is no module entry` });
+      out.push({
+        check: "exports",
+        file: "nsh.json",
+        message: `${name} is exported but is no module entry`,
+      });
     if (!existsSync(join(root, path)))
       out.push({ check: "exports", file: "nsh.json", message: `${name}: ${path} does not exist` });
   }
@@ -406,12 +439,20 @@ export function checkAdmission(root: string): GateFinding[] {
       }
       for (const f of ["spec.md", `${c}.test.tsx`]) {
         if (!existsSync(join(root, "gallery", "components", c, f)))
-          out.push({ check: "admission", file: `${mod}/${c}`, message: `has no gallery/components/${c}/${f}` });
+          out.push({
+            check: "admission",
+            file: `${mod}/${c}`,
+            message: `has no gallery/components/${c}/${f}`,
+          });
       }
       if (mod === "components") {
         const refPath = join(root, "docs", "reference", `${c}.md`);
         if (!existsSync(refPath)) {
-          out.push({ check: "admission", file: `${mod}/${c}`, message: `has no docs/reference/${c}.md` });
+          out.push({
+            check: "admission",
+            file: `${mod}/${c}`,
+            message: `has no docs/reference/${c}.md`,
+          });
         } else {
           const refText = read(refPath);
           const wiring = existsSync(join(root, mod, c, `${c}.tsx`)) ? read(join(root, mod, c, `${c}.tsx`)) : "";
@@ -428,7 +469,11 @@ export function checkAdmission(root: string): GateFinding[] {
         }
       }
       if (!new RegExp(`^\\|\\s*${c}\\s*\\|`, "m").test(comparison)) {
-        out.push({ check: "admission", file: `${mod}/${c}`, message: "has no row in gallery/COMPARISON.md" });
+        out.push({
+          check: "admission",
+          file: `${mod}/${c}`,
+          message: "has no row in gallery/COMPARISON.md",
+        });
       }
     }
   }
@@ -450,9 +495,17 @@ export function checkCaps(root: string): GateFinding[] {
     }
   }
   if (atoms.length > CAPS.atoms)
-    out.push({ check: "caps", file: "components", message: `${atoms.length} atoms, cap ${CAPS.atoms}` });
+    out.push({
+      check: "caps",
+      file: "components",
+      message: `${atoms.length} atoms, cap ${CAPS.atoms}`,
+    });
   if (overlays.length > CAPS.overlays)
-    out.push({ check: "caps", file: "components", message: `${overlays.length} overlays, cap ${CAPS.overlays}` });
+    out.push({
+      check: "caps",
+      file: "components",
+      message: `${overlays.length} overlays, cap ${CAPS.overlays}`,
+    });
   const core = existsSync(join(root, "components/core")) ? readdirSync(join(root, "components/core")).toSorted() : [];
   for (const f of core) {
     if (!CORE_FILES.has(f))
@@ -480,7 +533,11 @@ export function checkThemes(root: string): GateFinding[] {
     }
     const result = validateTheme(raw, { builtins: BUILT_INS });
     for (const e of result.errors)
-      out.push({ check: "themes", file: `theme/presets/${f}`, message: `${e.check}: ${e.message}` });
+      out.push({
+        check: "themes",
+        file: `theme/presets/${f}`,
+        message: `${e.check}: ${e.message}`,
+      });
     for (const w of result.warnings.filter((item) => item.check !== "contrast")) {
       out.push({
         check: "themes",

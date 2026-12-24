@@ -2,7 +2,18 @@
 // searchable filtering, group headers, empty state, rotating chevron, cleanable clear button,
 // and theme-calibrated popup/sheet chrome.
 
-import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
+import {
+  cleanup,
+  computed,
+  type JSX,
+  signal,
+  type StyleProp,
+  Text,
+  untracked,
+  View,
+  type ViewRef,
+  type ViewStyle,
+} from "nsh";
 import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/base";
 
 import {
@@ -78,6 +89,9 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
+  const triggerRef = signal<ViewRef | null>(null);
+  if (field) cleanup(field.register({ element: triggerRef }));
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
   const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
@@ -130,7 +144,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       clearButtonStyle={popupDims().clearButton}
       clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
       clearButtonAccessibilityLabel={uiString("clearSelection")}
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={accessibleLabel()}
       accessibilityDescribedBy={describedBy()}
       testID={props.testID}
       popupClass={part("popup")}
@@ -180,8 +194,9 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       empty={<Text class={part("empty")}>{props.emptyText ?? uiString("noMatches")}</Text>}
       trigger={
         <View
+          ref={(el) => triggerRef.set(el)}
           disabled={disabled()}
-          accessibilityLabel={props.accessibilityLabel}
+          accessibilityLabel={accessibleLabel()}
           accessibilityDescribedBy={describedBy()}
           accessibilityState={{ invalid: invalid(), disabled: disabled() }}
           class={cx(part("trigger"), props.class)}

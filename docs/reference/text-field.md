@@ -6,7 +6,7 @@ Single-line and multiline text input wrapping `nsh/base` `Input` (`xshell-ui`).
 
 Collect text, passwords, or filter queries with theme-calibrated `fieldEdge` borders, `FieldContext` invalid/disabled inheritance, auto-growing multiline support, optional clear button (works controlled and uncontrolled with IME composition commit), and damped horizontal reject shake.
 
-Search terms: input, text input, textarea, search box, password, clearable.
+Inside a `Field`, the field label names an unlabeled input and pressing it focuses the input. Search terms: input, text input, textarea, search box, password, clearable.
 
 ## When not to use
 
@@ -39,7 +39,7 @@ Search terms: input, text input, textarea, search box, password, clearable.
 | `pasteBehavior`, `pasteMaxSize`, `onPaste`                                       | `InputProps`                         | `"insert"`      | Native paste control and rich paste event (`text`, `files`, `uris`, `tooLarge`).                                      |
 | `onCompositionChange`                                                            | `InputProps["onCompositionChange"]`  | —               | IME composition lifecycle (`{ composing, text }`).                                                                    |
 | `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | `InputProps`                         | native defaults | Platform input hints (`autoCorrect` defaults on in NSH 0.11+ including Windows; pass `false` for code/IDs/usernames). |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID`     | —                                    | —               | Accessibility and styling props (`<testID>-container` on outer well).                                                 |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID`     | —                                    | field label     | Accessibility (name defaults to `Field` label) and styling props (`<testID>-container` on outer well).                |
 
 ## Examples
 

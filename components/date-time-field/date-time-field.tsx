@@ -60,6 +60,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const nativePicker = () =>
     (props.native ?? useNativeControl("datetime")) ? (nativeControlsModule()?.DateTimePicker ?? null) : null;
   const hourCycle = (): BaseTimeFieldProps["hourCycle"] => {
@@ -103,7 +104,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
             hourCycle={hourCycle()}
             onChange={(event) => props.onChange?.({ value: event.value })}
             disabled={disabled()}
-            accessibilityLabel={props.accessibilityLabel}
+            accessibilityLabel={accessibleLabel()}
             accessibilityDescribedBy={describedBy()}
             accessibilityState={{ invalid: invalid(), disabled: disabled() }}
             testID={props.testID}
@@ -122,7 +123,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
             max={props.max ?? null}
             minuteInterval={props.minuteInterval}
             disabled={disabled()}
-            accessibilityLabel={props.accessibilityLabel}
+            accessibilityLabel={accessibleLabel()}
             accessibilityDescribedBy={describedBy()}
             accessibilityState={{ invalid: invalid(), disabled: disabled() }}
             testID={props.testID}

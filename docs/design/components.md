@@ -74,21 +74,21 @@ These are written as recipes in the gallery for apps to copy; they are not expor
 The behavior tier is nsh/base plus the NSH primitives; ui writes no behavior package. NSH already provides all 15
 behaviors ui needs; only field association is wired by ui itself.
 
-| Behavior                           | Provided in NSH by                                                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Press                              | nsh/base Button, Toggle and Link, and each control itself                                                        |
-| On/off                             | Toggle, Checkbox, Switch                                                                                         |
-| Focus                              | NSH keyboard focus; focus moving in and returning when Dialog, Sheet, Popover and Menu open and close            |
-| Roving focus                       | Inside ToggleGroup, RadioGroup, Tabs, Toolbar and Menu; grid roving focus inside Calendar and DataTable          |
-| Selection, collections, type-ahead | Inside Select, Menu, Combobox and Command                                                                        |
-| Virtualized list                   | NSH List                                                                                                         |
-| Disclosure                         | Collapsible, Accordion; a button that opens a menu uses Button's `expanded`                                      |
-| Popup                              | Built into Popover, Menu and Select; NSH Overlay underneath                                                      |
-| Text input                         | Input, NumberInput, TimeField                                                                                    |
-| Drag                               | NSH drag and drop; inside Slider and Resizable                                                                   |
-| Shortcuts                          | NSH keyboard                                                                                                     |
-| Announcement                       | NSH `announce` and `accessibilityLiveRegion`                                                                     |
-| Field association                  | No existing piece: ui's Field uses `accessibilityDescribedBy` to attach the description and error to the control |
+| Behavior                           | Provided in NSH by                                                                                                                                                                                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Press                              | nsh/base Button, Toggle and Link, and each control itself                                                                                                                                                                                                        |
+| On/off                             | Toggle, Checkbox, Switch                                                                                                                                                                                                                                         |
+| Focus                              | NSH keyboard focus; focus moving in and returning when Dialog, Sheet, Popover and Menu open and close                                                                                                                                                            |
+| Roving focus                       | Inside ToggleGroup, RadioGroup, Tabs, Toolbar and Menu; grid roving focus inside Calendar and DataTable                                                                                                                                                          |
+| Selection, collections, type-ahead | Inside Select, Menu, Combobox and Command                                                                                                                                                                                                                        |
+| Virtualized list                   | NSH List                                                                                                                                                                                                                                                         |
+| Disclosure                         | Collapsible, Accordion; a button that opens a menu uses Button's `expanded`                                                                                                                                                                                      |
+| Popup                              | Built into Popover, Menu and Select; NSH Overlay underneath                                                                                                                                                                                                      |
+| Text input                         | Input, NumberInput, TimeField                                                                                                                                                                                                                                    |
+| Drag                               | NSH drag and drop; inside Slider and Resizable                                                                                                                                                                                                                   |
+| Shortcuts                          | NSH keyboard                                                                                                                                                                                                                                                     |
+| Announcement                       | NSH `announce` and `accessibilityLiveRegion`                                                                                                                                                                                                                     |
+| Field association                  | No existing piece: ui's Field attaches the description and error with `accessibilityDescribedBy`, derives an unlabeled control's name from its label, and activates the sole registered control target from a label press (focus, or toggle for Switch/Checkbox) |
 
 Haptics are left to the future Haptics and sound section and use NSH's haptics API; ui makes no haptics component of its
 own.
@@ -98,31 +98,31 @@ own.
 There are 23 atoms (including ShortcutInput, Tabs, Badge, Skeleton and Link). The second column names the nsh/base component each atom
 wraps; part names are where look files attach styles.
 
-| Atom             | nsh/base component wrapped                                                                 | Parts                                                             | System variant                       |
-| ---------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------ |
-| Text             | Primitive Text                                                                             | text                                                              | None                                 |
-| Icon             | None; ui's own SVG icon component                                                          | glyph                                                             | None                                 |
-| Button           | Button                                                                                     | container, label, icon                                            | None                                 |
-| Toggle           | Toggle; ToggleGroup when grouped                                                           | container, label, icon                                            | None                                 |
-| Link             | Link                                                                                       | label, icon                                                       | None                                 |
-| TextField        | Input (including multiline)                                                                | container, input, placeholder, leading, trailing                  | None                                 |
-| Checkbox         | Checkbox                                                                                   | box, mark, label                                                  | None                                 |
-| Radio            | Radio, RadioGroup                                                                          | ring, dot, label                                                  | None                                 |
-| Switch           | Switch                                                                                     | track, thumb, label                                               | Yes                                  |
-| Slider           | Slider                                                                                     | track, fill, thumb, tick                                          | None                                 |
-| SegmentedControl | ToggleGroup, one pressed at a time                                                         | container, segment, indicator                                     | Yes                                  |
-| Select           | Select, which manages its own popup                                                        | trigger, value, chevron, popup, item                              | None                                 |
-| DateTimeField    | TimeField for time; the input part of DatePicker for date (to be verified)                 | container, segment, separator                                     | Yes, the system date and time picker |
-| ShortcutInput    | ShortcutInput (NSH 0.11+)                                                                  | input                                                             | None                                 |
-| Field            | None; ui attaches the description and error to the control with `accessibilityDescribedBy` | label, description, error                                         | None                                 |
-| ListRow          | Button; the current item uses its `selected`                                               | container, leading, content, title, subtitle, trailing, accessory | None                                 |
-| Separator        | Primitive View with the separator role                                                     | line                                                              | None                                 |
-| Progress         | Progress                                                                                   | track, fill                                                       | None                                 |
-| Spinner          | Primitive View                                                                             | indicator                                                         | None                                 |
-| Badge            | Primitive View and Text                                                                    | container, label                                                  | None                                 |
-| Skeleton         | Primitive View                                                                             | block                                                             | None                                 |
-| Surface          | Primitive View                                                                             | container                                                         | None                                 |
-| Tabs             | Tabs, Tab                                                                                  | list, tab, indicator                                              | None                                 |
+| Atom             | nsh/base component wrapped                                                                             | Parts                                                             | System variant                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------ |
+| Text             | Primitive Text                                                                                         | text                                                              | None                                 |
+| Icon             | None; ui's own SVG icon component                                                                      | glyph                                                             | None                                 |
+| Button           | Button                                                                                                 | container, label, icon                                            | None                                 |
+| Toggle           | Toggle; ToggleGroup when grouped                                                                       | container, label, icon                                            | None                                 |
+| Link             | Link                                                                                                   | label, icon                                                       | None                                 |
+| TextField        | Input (including multiline)                                                                            | container, input, placeholder, leading, trailing                  | None                                 |
+| Checkbox         | Checkbox                                                                                               | box, mark, label                                                  | None                                 |
+| Radio            | Radio, RadioGroup                                                                                      | ring, dot, label                                                  | None                                 |
+| Switch           | Switch                                                                                                 | track, thumb, label                                               | Yes                                  |
+| Slider           | Slider                                                                                                 | track, fill, thumb, tick                                          | None                                 |
+| SegmentedControl | ToggleGroup, one pressed at a time                                                                     | container, segment, indicator                                     | Yes                                  |
+| Select           | Select, which manages its own popup                                                                    | trigger, value, chevron, popup, item                              | None                                 |
+| DateTimeField    | TimeField for time; the input part of DatePicker for date (to be verified)                             | container, segment, separator                                     | Yes, the system date and time picker |
+| ShortcutInput    | ShortcutInput (NSH 0.11+)                                                                              | input                                                             | None                                 |
+| Field            | None; ui attaches the description and error with `accessibilityDescribedBy` and wires label activation | label, required, description, error                               | None                                 |
+| ListRow          | Button; the current item uses its `selected`                                                           | container, leading, content, title, subtitle, trailing, accessory | None                                 |
+| Separator        | Primitive View with the separator role                                                                 | line                                                              | None                                 |
+| Progress         | Progress                                                                                               | track, fill                                                       | None                                 |
+| Spinner          | Primitive View                                                                                         | indicator                                                         | None                                 |
+| Badge            | Primitive View and Text                                                                                | container, label                                                  | None                                 |
+| Skeleton         | Primitive View                                                                                         | block                                                             | None                                 |
+| Surface          | Primitive View                                                                                         | container                                                         | None                                 |
+| Tabs             | Tabs, Tab                                                                                              | list, tab, indicator                                              | None                                 |
 
 Notes:
 
@@ -134,6 +134,7 @@ Notes:
   Anything that stays on or off is a Toggle, which is a separate component in nsh/base and is announced as a toggle
   button. nsh/base Button also has `selected`, but it means "current item" (the selected folder in a sidebar), and ui
   uses it only in ListRow. The `expanded` of a button that opens a menu is set automatically by Menu and Popover.
+- **Field labels are not controls:** the label row is not a keyboard focus stop or accessibility button. It names an unlabeled wrapped control; pressing it focuses the only registered interactive target, or toggles a sole Switch/Checkbox, unless the field is disabled. A Switch/Checkbox with its own visible label or `accessibilityLabel` keeps its own name. The required mark is decorative and hidden from assistive technology; disabled fields dim controls and field copy without dimming the container.
 - **DateTimeField is segmented entry only:** year, month, day, hour and minute are each a segment; Left and Right move
   between segments and Up and Down change the value. A popup month calendar belongs to the calendar kit component.
 - **Tabs only switch content within a page:** desktop tabs and the phone's bottom tab bar differ a great deal; the

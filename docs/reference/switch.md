@@ -4,7 +4,7 @@ Binary on/off setting control wrapping `nsh/base` `Switch` with optional OS mobi
 
 ## Usage
 
-Toggle an immediate binary setting on or off. On matching mobile platform themes (`Apple` on iOS, `Material` on Android), delegates to the registered native adapter (`registerNativeControls()`) unless `native={false}`.
+Toggle an immediate binary setting on or off. On matching mobile platform themes (`Apple` on iOS, `Material` on Android), delegates to the registered native adapter (`registerNativeControls()`) unless `native={false}`. Inside a `Field` without its own visible label or `accessibilityLabel`, the field label names and toggles the switch when the field is enabled.
 
 Search terms: toggle switch, boolean setting, on off.
 
@@ -21,7 +21,7 @@ Search terms: toggle switch, boolean setting, on off.
 
 | Name                                                                                              | Type                                    | Default            | Description                                                        |
 | ------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ | ------------------------------------------------------------------ |
-| `checked`                                                                                         | `boolean`                               | `false`            | Whether the setting is on.                                         |
+| `checked`                                                                                         | `boolean`                               | required           | Controlled on/off state.                                           |
 | `onChange`                                                                                        | `(event: { checked: boolean }) => void` | —                  | Runs when toggled.                                                 |
 | `label`                                                                                           | `string`                                | —                  | Visible label beside the switch.                                   |
 | `native`                                                                                          | `boolean`                               | theme/host default | Overrides native mobile switch delegation.                         |
