@@ -19,12 +19,12 @@ Search terms: loader, activity indicator, throbber, spinning ring.
 
 ### `SpinnerProps`
 
-| Name                       | Type                               | Default                               | Description                                                         |
-| -------------------------- | ---------------------------------- | ------------------------------------- | ------------------------------------------------------------------- |
-| `size`                     | `number`                           | `icon-md` (`16` pointer / `20` touch) | Diameter in points.                                                 |
-| `tone`                     | `"neutral" \| "muted" \| "accent"` | inherited or `"accent"`               | Highlight color; omit inside `Button` to inherit button foreground. |
-| `accessibilityLabel`       | `string`                           | `"Loading"`                           | Announced once as a polite status region.                           |
-| `class`, `style`, `testID` | —                                  | —                                     | Styling and test hooks.                                             |
+| Name                       | Type                               | Default                               | Description                                                          |
+| -------------------------- | ---------------------------------- | ------------------------------------- | -------------------------------------------------------------------- |
+| `size`                     | `number`                           | `icon-md` (`16` pointer / `20` touch) | Diameter in points.                                                  |
+| `tone`                     | `"neutral" \| "muted" \| "accent"` | inherited or `"accent"`               | Highlight color; omit inside `Button` to inherit button foreground.  |
+| `accessibilityLabel`       | `string`                           | localised `"Loading"`                 | Announced once as a polite status region; follows the active locale. |
+| `class`, `style`, `testID` | —                                  | —                                     | Styling and test hooks.                                              |
 
 ## Examples
 

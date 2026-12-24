@@ -21,6 +21,7 @@ import {
   selectPopupMetrics,
   springMotion,
   surfaceMotion,
+  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { selectLook, type SelectPart, type SelectVariant } from "./look";
@@ -113,7 +114,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       offset={4}
       margin={8}
       searchable={props.searchable}
-      searchPlaceholder={props.searchPlaceholder ?? "Search…"}
+      searchPlaceholder={props.searchPlaceholder ?? uiString("search")}
       onOpenChange={(event) => open.set(event.open)}
       onPosition={props.onPosition}
       onChange={(event) => {
@@ -122,13 +123,13 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
         haptic("selection");
         props.onChange?.({ value: next });
       }}
-      placeholder={props.placeholder ?? "Select…"}
+      placeholder={props.placeholder ?? uiString("select")}
       disabled={disabled()}
       cleanable={props.cleanable}
       clearButtonClass={part("clearButton")}
       clearButtonStyle={popupDims().clearButton}
       clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-      clearButtonAccessibilityLabel="Clear selection"
+      clearButtonAccessibilityLabel={uiString("clearSelection")}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityDescribedBy={describedBy()}
       testID={props.testID}
@@ -176,7 +177,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
           {group.title}
         </Text>
       )}
-      empty={<Text class={part("empty")}>{props.emptyText ?? "No matches"}</Text>}
+      empty={<Text class={part("empty")}>{props.emptyText ?? uiString("noMatches")}</Text>}
       trigger={
         <View
           disabled={disabled()}
@@ -204,7 +205,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
               numberOfLines: 1,
             }}
           >
-            {selectedItem()?.label ?? props.placeholder ?? "Select…"}
+            {selectedItem()?.label ?? props.placeholder ?? uiString("select")}
           </Text>
           <View
             class={part("chevronWrap")}

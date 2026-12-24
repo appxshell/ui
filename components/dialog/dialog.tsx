@@ -29,6 +29,7 @@ import {
   look,
   modalChromeProps,
   titleBarInset,
+  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { dialogLook, type DialogPart } from "./look";
@@ -78,7 +79,6 @@ export function Dialog(props: DialogProps) {
       void animateSpring(enter, 1, chrome().enterFrom.spring);
     } else if (!next && lastOpen) {
       lastOpen = false;
-      enter.set(0);
     }
   });
   cleanup(() => void enter.stop());
@@ -132,7 +132,12 @@ export function Dialog(props: DialogProps) {
         <InsideTranslucent.Provider value={() => chrome().translucent}>
           <View class={part("header")}>
             <View class={part("headerText")}>
-              <Text class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
+              <Text
+                role="header"
+                accessibilityLevel={2}
+                class={part("title")}
+                style={{ fontWeight: fontWeightFor("title") }}
+              >
                 {props.title}
               </Text>
               <If when={props.description}>
@@ -143,7 +148,7 @@ export function Dialog(props: DialogProps) {
               <IconButton
                 variant="ghost"
                 class={part("close")}
-                accessibilityLabel="Close"
+                accessibilityLabel={uiString("close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
                 testID={props.testID === undefined ? undefined : props.testID + "-close"}
                 {...bindPress(() => props.onOpenChange?.({ open: false, reason: "cancel" }))}

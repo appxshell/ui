@@ -21,3 +21,21 @@ test("2. error toast renders destructive feedback and dismissAll clears it", asy
   expect(app.shows("text:Peer key rejected")).toBe(true);
   await app.press("id:clear-all");
 });
+
+test("3. hovered toast pauses, and dismissing the last toast releases the pause", async () => {
+  const app = await open("./toast.fixture.tsx", { platform: "macos", clock: {} });
+  await app.waitFor("id:push-timed");
+  await app.press("id:push-timed");
+  await app.waitFor("text:Timed toast");
+  await app.hover("text:Timed toast");
+  await app.clock!.runFor(1500);
+  expect(app.shows("text:Timed toast")).toBe(true);
+  await app.press("label:Dismiss");
+  await app.waitUntil(() => !app.shows("text:Timed toast"));
+
+  await app.press("id:push-timed");
+  await app.waitFor("text:Timed toast");
+  await app.hover("id:push-timed");
+  await app.clock!.runFor(2000);
+  await app.waitUntil(() => !app.shows("text:Timed toast"));
+});

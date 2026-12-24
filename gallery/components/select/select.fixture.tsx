@@ -1,6 +1,6 @@
 import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Select } from "xshell-ui";
+import { applyPreferences, applyTheme, Button, Select } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 const REGIONS = [
@@ -25,6 +25,8 @@ function Fixture() {
         onPosition={(e) => placed.set(e.placement)}
       />
       <Select testID="soft" variant="soft" items={REGIONS} placeholder="Pick fallback" />
+      <Select testID="unset" items={REGIONS} accessibilityLabel="Unset region" />
+      <Button testID="locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
       <Select testID="uncontrolled" items={REGIONS} defaultValue="singapore" />
       <Select testID="disabled" items={REGIONS} value="frankfurt" disabled />
       <Text testID="value">{`selected ${region() ?? "none"}`}</Text>

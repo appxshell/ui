@@ -140,6 +140,7 @@ export {
   startSweep,
   surfaceMotion,
 } from "./motion";
+export { uiString } from "./strings";
 export {
   type AccentPreference,
   activeLocale,

@@ -4,7 +4,7 @@ Transient notification cards (`Toast`, `ToastViewport`, imperative `toast` contr
 
 ## Usage
 
-Mount one `<ToastViewport />` near the window root and push non-blocking status notifications via `toast.show`, `toast.info`, `toast.success`, `toast.warning`, or `toast.error`. Status semantics are conveyed by the leading semantic icon on a clean neutral floating surface.
+Mount one `<ToastViewport />` near the window root and push non-blocking status notifications via `toast.show`, `toast.info`, `toast.success`, `toast.warning`, or `toast.error`. Status semantics are conveyed by the leading semantic icon on a clean neutral floating surface. Auto-dismiss pauses while the pointer is over the stack and resumes when the pointer leaves or the stack unmounts.
 
 Search terms: snackbar, notification, alert toast, banner.
 

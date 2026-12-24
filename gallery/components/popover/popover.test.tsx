@@ -20,3 +20,13 @@ test("2. Escape dismisses an open popover", async () => {
   await app.keyboard.press("escape");
   await app.waitUntil(() => !app.shows("text:Relay status"));
 });
+
+test("3. popover title is a level-2 heading", async () => {
+  const app = await open("./popover.fixture.tsx", { platform: "macos" });
+  await app.waitFor("id:pop-trigger");
+  await app.press("id:pop-trigger");
+  await app.waitFor("text:Relay status");
+  const title = app.accessibility("text:Relay status");
+  expect(title?.role).toBe("header");
+  expect(title?.level).toBe(2);
+});

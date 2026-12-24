@@ -16,3 +16,14 @@ test("2. invalid ShortcutInput inherits Field error styling", async () => {
   expect(invalid).toBeDefined();
   expect(invalid).not.toBe(normal);
 });
+
+test("3. default placeholder follows locale while explicit placeholder wins", async () => {
+  const app = await open("./shortcut-input.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:binding ctrl+shift+k");
+  expect(app.shows("text:Press shortcut…")).toBe(true);
+  expect(app.shows("text:Record key…")).toBe(true);
+  await app.press("id:locale-zh");
+  await app.waitFor("text:按下快捷键…");
+  expect(app.shows("text:Record key…")).toBe(true);
+  expect(app.shows("text:Press shortcut…")).toBe(false);
+});

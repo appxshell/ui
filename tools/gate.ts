@@ -50,6 +50,7 @@ const CORE_FILES = new Set([
   "material.ts",
   "metrics.ts",
   "motion.ts",
+  "strings.ts",
   "theme.ts",
 ]);
 

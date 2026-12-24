@@ -254,7 +254,7 @@ order:
 - **Form errors:** a field's error appears on blur or after submit, is attached to the field and is announced with it,
   not separately. When a submission fails, announce once how many places need fixing and move focus to the first one.
 - **No repeats:** the same event is announced at most once per second.
-- **Announcement text is localized:** it goes through the localized string table, like all interface text.
+- **Built-in text is localized:** interface labels, placeholders and announcements use the localised string table, which follows `activeLocale()` (English, Simplified Chinese, Traditional Chinese). Explicit props win.
 
 ### Platform mapping and acceptance
 

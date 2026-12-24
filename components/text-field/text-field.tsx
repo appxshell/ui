@@ -31,6 +31,7 @@ import {
   look,
   surfaceMotion,
   textFieldMetrics,
+  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { textFieldLook, type TextFieldPart, type TextFieldVariant } from "./look";
@@ -196,7 +197,7 @@ export function TextField(props: TextFieldProps) {
       />
       <If when={showClear()}>
         <BaseButton
-          accessibilityLabel="Clear"
+          accessibilityLabel={uiString("clear")}
           hitSlop={hitSlopFor()}
           {...bindPress(() => {
             if (!isControlled()) innerValue.set("");

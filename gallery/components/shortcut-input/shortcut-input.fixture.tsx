@@ -1,6 +1,6 @@
 import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Field, ShortcutInput } from "xshell-ui";
+import { applyPreferences, applyTheme, Button, Field, ShortcutInput } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -15,6 +15,8 @@ function Fixture() {
         onChange={({ value: v }) => binding.set(v)}
       />
       <ShortcutInput testID="empty" variant="soft" accessibilityLabel="Toggle split" placeholder="Record key…" />
+      <ShortcutInput testID="default-empty" accessibilityLabel="Default empty" />
+      <Button testID="locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
       <Field label="Conflict" error="Already bound to Close Tab">
         <ShortcutInput testID="invalid" accessibilityLabel="Conflicting command" defaultValue="ctrl+w" />
       </Field>

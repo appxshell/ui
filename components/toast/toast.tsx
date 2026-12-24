@@ -35,6 +35,7 @@ import {
   look,
   titleBarInset,
   toastChromeProps,
+  uiString,
 } from "../core";
 import { Icon, type IconName } from "../icon";
 import { toastLook, type ToastPart, type ToastTone } from "./look";
@@ -132,7 +133,7 @@ export function Toast(props: ToastProps) {
             <IconButton
               variant="ghost"
               class={part("close")}
-              accessibilityLabel="Dismiss"
+              accessibilityLabel={uiString("dismiss")}
               icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
               {...bindPress(props.onDismiss)}
             />
@@ -235,7 +236,7 @@ export type ToastViewportProps = {
   placement?: ToastStackProps["placement"];
   /** Maximum simultaneous visible toasts (default 3). */
   limit?: number;
-  /** Maximum card stack width in points (default 360). */
+  /** Maximum card stack width in points (default 340). */
   maxWidth?: number;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -246,23 +247,12 @@ export type ToastViewportProps = {
 export function ToastViewport(props: ToastViewportProps) {
   const placement = () => props.placement ?? "bottomRight";
   const limit = () => props.limit ?? 3;
-  let thisPaused = false;
 
   activeViewports++;
   cleanup(() => {
-    if (thisPaused) {
-      thisPaused = false;
-      pausedViewports = Math.max(0, pausedViewports - 1);
-    }
     activeViewports = Math.max(0, activeViewports - 1);
     syncSharedTimer();
   });
-
-  const setExpanded = (expanded: boolean) => {
-    if (expanded === thisPaused) return;
-    thisPaused = expanded;
-    pausedViewports = Math.max(0, pausedViewports + (expanded ? 1 : -1));
-  };
 
   const entries = (): ToastEntry[] => {
     revision();
@@ -303,6 +293,16 @@ export function ToastViewport(props: ToastViewportProps) {
     return list.length > 0 && list.every((e) => e.status === "ending");
   };
 
+  const onCancel = () => {
+    const list = entries();
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i]!.status !== "ending") {
+        dismiss(list[i]!.id);
+        return;
+      }
+    }
+  };
+
   return (
     <If when={entries().length > 0}>
       <Overlay
@@ -311,44 +311,68 @@ export function ToastViewport(props: ToastViewportProps) {
         style={[anchorStyle(), props.style ?? null]}
         testID={props.testID}
       >
-        <ToastStack
-          role="region"
-          accessibilityLabel="Notifications"
-          placement={placement()}
-          onExpandedChange={(e) => setExpanded(e.expanded)}
-          onCancel={() => {
-            const list = entries();
-            for (let i = list.length - 1; i >= 0; i--) {
-              if (list[i]!.status !== "ending") {
-                dismiss(list[i]!.id);
-                return;
-              }
-            }
-          }}
-          style={{ width: props.maxWidth ?? 340, maxWidth: "100%" }}
-        >
-          <Each of={entries()} key={(entry) => entry.id}>
-            {(entry) => {
-              const data = computed(() => store.get(entry().id));
-              return (
-                <If when={data()}>
-                  {(item) => (
-                    <Toast
-                      title={item().title}
-                      description={item().description}
-                      tone={item().tone}
-                      action={item().action}
-                      transitionStatus={entry().status}
-                      onDismiss={() => dismiss(entry().id)}
-                      testID={props.testID === undefined ? undefined : props.testID + "-" + entry().id}
-                    />
-                  )}
-                </If>
-              );
-            }}
-          </Each>
-        </ToastStack>
+        <ToastViewportStack
+          entries={entries}
+          placement={placement}
+          maxWidth={() => props.maxWidth}
+          testID={() => props.testID}
+          onCancel={onCancel}
+        />
       </Overlay>
     </If>
+  );
+}
+
+function ToastViewportStack(props: {
+  entries: () => ToastEntry[];
+  placement: () => NonNullable<ToastViewportProps["placement"]>;
+  maxWidth: () => number | undefined;
+  testID: () => string | undefined;
+  onCancel: () => void;
+}) {
+  let thisPaused = false;
+  cleanup(() => {
+    if (thisPaused) {
+      thisPaused = false;
+      pausedViewports = Math.max(0, pausedViewports - 1);
+    }
+  });
+
+  const setExpanded = (expanded: boolean) => {
+    if (expanded === thisPaused) return;
+    thisPaused = expanded;
+    pausedViewports = Math.max(0, pausedViewports + (expanded ? 1 : -1));
+  };
+
+  return (
+    <ToastStack
+      role="region"
+      accessibilityLabel={uiString("notifications")}
+      placement={props.placement()}
+      onExpandedChange={(e) => setExpanded(e.expanded)}
+      onCancel={props.onCancel}
+      style={{ width: props.maxWidth() ?? 340, maxWidth: "100%" }}
+    >
+      <Each of={props.entries()} key={(entry) => entry.id}>
+        {(entry) => {
+          const data = computed(() => store.get(entry().id));
+          return (
+            <If when={data()}>
+              {(item) => (
+                <Toast
+                  title={item().title}
+                  description={item().description}
+                  tone={item().tone}
+                  action={item().action}
+                  transitionStatus={entry().status}
+                  onDismiss={() => dismiss(entry().id)}
+                  testID={props.testID() === undefined ? undefined : props.testID() + "-" + entry().id}
+                />
+              )}
+            </If>
+          );
+        }}
+      </Each>
+    </ToastStack>
   );
 }

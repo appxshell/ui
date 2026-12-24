@@ -14,6 +14,7 @@ import {
   haptic,
   look,
   surfaceMotion,
+  uiString,
 } from "../core";
 import { shortcutInputLook, type ShortcutInputPart, type ShortcutInputVariant } from "./look";
 
@@ -24,7 +25,7 @@ export type ShortcutInputProps = {
   defaultValue?: string | null;
   /** Runs when the user records a new shortcut or clears it with Backspace (`""`). */
   onChange?: (event: { value: string }) => void;
-  /** Copy shown when no shortcut is set (default `"Press shortcut…"`). */
+  /** Copy shown when no shortcut is set (defaults to the localised "Press shortcut…"). */
   placeholder?: string;
   /** Visual look: `"default"` (theme field edge) or `"soft"` (muted fill, borderless). */
   variant?: ShortcutInputVariant;
@@ -57,7 +58,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
     <BaseShortcutInput
       value={props.value}
       defaultValue={props.defaultValue}
-      placeholder={props.placeholder ?? "Press shortcut…"}
+      placeholder={props.placeholder ?? uiString("pressShortcut")}
       disabled={disabled()}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityDescribedBy={describedBy()}
