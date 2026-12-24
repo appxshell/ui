@@ -22,7 +22,6 @@ import {
   type MaterialPreset,
   ProgressiveBlur,
   type ProgressiveBlurEdge,
-  resolveCssBlurRadius,
   resolveMaterialIntensity,
   SegmentedControl,
   Slider,
@@ -31,7 +30,7 @@ import {
   Text,
   windowBackdrop,
 } from "xshell-ui";
-import { supportsCssBlur, supportsNativeGlass } from "xshell-ui/theme";
+import { resolveCssMaterialStyle, resolveGlassTransfer, supportsCssBlur, supportsNativeGlass } from "xshell-ui/theme";
 
 const NAMED_MATERIALS: readonly {
   key: MaterialPreset;
@@ -177,8 +176,9 @@ function formatRowDetail(
     const angle = s.rimMode === "along" ? "180°" : "135°";
     const gain = s.dim < 1 ? ` · dim ${s.dim}` : ` · darkGain ${s.darkGain}`;
     const mask = platform.os === "macos" || platform.os === "ios" ? "maskImage + " : "";
-    const cssBlur = resolveCssBlurRadius(s.blur);
-    const blurPart = cssBlur > 0 ? `blur(${cssBlur}px)` : "blur(0px)";
+    const { dense } = resolveGlassTransfer(preset, false, intensity);
+    const { backdropFilter } = resolveCssMaterialStyle(platform.os, s, false, intensity, dense);
+    const blurPart = /blur\([^)]*\)/.exec(backdropFilter)?.[0] ?? "blur(0px)";
     return `CSS · ${mask}${blurPart} · veil ${Math.round(s.tintScale * 100)}% · ${angle}${gain}`;
   }
   if (backend === "solid") {
@@ -616,7 +616,7 @@ export function MaterialComparisonSection(props: { narrow: boolean; appearance: 
   const factorPct = signal(Math.round(MATERIAL_INTENSITY_FACTOR.regular * 100));
   const activeIntensity = (): SurfaceIntensity => {
     const t = tier();
-    return t === "custom" ? Math.round(factorPct()) / 100 : t;
+    return t === "custom" ? factorPct() / 100 : t;
   };
 
   return (
@@ -654,14 +654,14 @@ export function MaterialComparisonSection(props: { narrow: boolean; appearance: 
           </View>
           <View class={props.narrow ? "w-full gap-1" : "min-w-64 flex-1 gap-1"}>
             <Text role="caption" tone="muted">
-              NORMALIZED INTENSITY ({tier() === "custom" ? "custom" : tier()} · {factorPct()}%)
+              NORMALIZED INTENSITY ({tier() === "custom" ? "custom" : tier()} · {Math.round(factorPct())}%)
             </Text>
             <Slider
               testID="material-intensity-slider"
               accessibilityLabel="Material optical intensity"
               min={0}
               max={100}
-              step={5}
+              step={0.1}
               value={factorPct()}
               valueVisible
               formatValue={(v) => `${Math.round(v)}%`}

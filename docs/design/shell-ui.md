@@ -111,16 +111,16 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    AppKit does not override `glassEffect`.
 2. **`shader`** (in-window views on macOS 14–15, iOS < 26, Windows, Linux with GPU, Web with GPU): ui's WGSL optical glass
    shader over `sample_backdrop(uv)`:
-   - Dual-layer blur on `glass` / `glass-clear`: a sharp core keeps shapes readable while a wide layer diffuses color. On
-     `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it gray.
-     Thin strokes behind `glass` fuse into thicker, softer marks that pick up the surrounding color. Other presets use a
-     single Gaussian.
-   - `glass` mutes backdrop luminance and keeps its color, so shapes behind it read as tints of the same hue (blue
-     never drifts to cyan); `glass-clear` stays bright
-     and transmissive on both the shader and CSS paths.
+   - Dual-layer blur on `glass` / `glass-clear`: a sharp core keeps shapes readable while a wide layer diffuses color.
+     On `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it
+     gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains, so
+     shapes dissolve into soft color. Thin strokes behind `glass` fuse into thicker, softer marks that pick up the
+     surrounding color. Other presets use a single Gaussian.
+   - `glass` mutes backdrop luminance and keeps its color, so shapes behind it read as tints of the same hue (blue never
+     drifts to cyan); `glass-clear` stays bright and transmissive on both the shader and CSS paths.
    - Quarter-circle edge lens: the perimeter samples inward along the rounded-box normal, up to `refract` points at the
-     silhouette and easing to zero at `bevel` points. The center stays at 1:1;
-     `glass` bends its two long edges slightly further so they catch color from inside the face.
+     silhouette and easing to zero at `bevel` points, almost flat at 100%. The center stays at 1:1; `glass` bends its
+     two long edges slightly further so they catch color from inside the face.
    - Appearance-aware saturation lift (`1.65×` light, `≤ 1.42×` dark) so paper and ink never turn muddy gray or neon.
    - Straight-alpha composition of `glass-tint` (already contrast-checked by step 5 of theme resolution).
    - 1-point directional specular rim (`glass-rim`), strongest along the top edge and softer along the remaining sides,
@@ -128,7 +128,8 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
      top and bottom edges, with no dark contour.
 3. **`css`** (popups, or hosts without GPU shader that support backdrop blur):
    - `glass` on macOS and iOS stacks a small blur over a translucent wide one, so text dissolves and color spreads while
-     larger shapes keep their place. CSS cannot refract or fuse strokes.
+     larger shapes keep their place. Toward 0% intensity the blur layers fade out, so the backdrop stays sharp; at 100%
+     a single wide blur is left. CSS cannot refract or fuse strokes.
    - **iOS**: fixed `backdropFilter: "blur(30px)"` (30 pt = 100% `UIBlurEffect` intensity on NSH), with thickness driven
      exclusively by `ios.backdropMaterial` (`ultraThin`, `thin`, `regular`, `thick`, `chrome`).
    - **macOS**: semantic `NSVisualEffectMaterial` (`menu`, `popover`, `toolTip`, `sheet`, `headerView`, `sidebar`, `titlebar`,

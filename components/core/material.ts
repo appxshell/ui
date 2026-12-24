@@ -45,6 +45,7 @@ import {
   type SurfaceSlot,
   type WindowBackdrop,
 } from "../../theme";
+import { captured } from "../../theme/material";
 import { cornerCurve, modeKey, readColor, resolvePaint, scaleColorAlpha, setColorAlpha } from "./faces";
 import { springMotion } from "./motion";
 import {
@@ -151,8 +152,9 @@ export type ResolveSurfaceOptions = {
 /**
  * Pass 1 of separable 2-pass WGSL Gaussian blur (horizontal 1D sRGB convolution matching CoreAnimation UI blur without
  * linear-light red/blue violet bleed, zero random jitter, zero moire/grain). Mounted directly beneath
- * `SURFACE_MATERIAL_WGSL` when `blur >= 3.5pt`; combined with Pass 2's vertical 1D Gaussian pass it yields up to 65x65
- * = 4,225 effective continuous 2D Gaussian samples at only 65+65 sequential taps.
+ * `SURFACE_MATERIAL_WGSL` when `blur >= 3.5pt`, except on `glass` / `glass-clear`, which blur in one pass; combined
+ * with Pass 2's vertical 1D Gaussian pass it yields up to 65x65 = 4,225 effective continuous 2D Gaussian samples at
+ * only 65+65 sequential taps.
  */
 export const SURFACE_HBLUR_WGSL = `
 struct Uniforms {
@@ -225,6 +227,7 @@ struct Uniforms {
   contour_cfg: vec2f,
   kernel: vec4f,
   dense: f32,
+  fold: f32,
   blur: f32,
   saturate: f32,
   tint_scale: f32,
@@ -233,6 +236,7 @@ struct Uniforms {
   dispersion: f32,
   rim_mode: f32,
   rim_shine: f32,
+  glint_direction: f32,
   inner_shade: f32,
   noise: f32,
   luminosity: f32,
@@ -328,10 +332,13 @@ fn sample_dual(center_uv: vec2f, diffuse_uv: vec2f, inv: vec2f, size: vec2f, hal
   );
   let sigma = uniforms.kernel.z;
   let rot = ign_blue(center_uv * size) * 6.2831853;
-  let taps = select(96, 48, sigma <= 4.0);
+  // Taps grow with sigma as the sharp core fades toward 100%, where the wide layer shows bare and grain would be visible.
+  // Dense glass is as wide at 50%, but its core (27%) hides the grain, so it only starts growing from there.
+  let bare = mix(1.0, clamp(1.0 - uniforms.kernel.y / 0.27, 0.0, 1.0), uniforms.dense);
+  let taps = select(clamp(i32(sigma * 18.0 * bare), 96, 256), 48, sigma <= 4.0);
   var acc = sharp * 0.001;
   var total = 0.001;
-  for (var i: i32 = 0; i < 96; i = i + 1) {
+  for (var i: i32 = 0; i < 256; i = i + 1) {
     if (i >= taps) {
       break;
     }
@@ -353,19 +360,21 @@ fn sample_dual(center_uv: vec2f, diffuse_uv: vec2f, inv: vec2f, size: vec2f, hal
   // pulls inward instead of spreading. The kernel is narrower vertically, so lines of text and rules keep their height.
   let luma_w = vec3f(0.2126, 0.7152, 0.0722);
   let ground = dot(diffuse.rgb, luma_w);
+  // Full from 50% intensity up. Toward 0% the core carries the whole face and native softens it evenly, so the pull fades.
+  let cohesion = min((1.0 - uniforms.kernel.y) / 0.72, 1.0);
   var left = vec4f(0.0);
   var right = vec4f(0.0);
   var left_y = vec2f(0.0);
   var right_y = vec2f(0.0);
   // Mirrored grid: both halves see the same tap pattern, so comparing them adds no texture. Dark glass blurs a little more,
   // because bright strokes on a dark ground stay readable longer.
-  let spread = select(vec2f(1.0), vec2f(1.25, 1.4), uniforms.dark_mode > 0.5) * inv;
+  let spread = select(vec2f(1.0), vec2f(1.25, 1.4), uniforms.dark_mode > 0.5) * (uniforms.kernel.x / 0.4) * inv;
   for (var j: i32 = 0; j < 27; j = j + 1) {
     let at = vec2f(f32(j % 9 - 4) * 0.6, f32(j / 9 - 1) * 0.6);
     let tap = sample_mirrored(center_uv + at * spread).rgb;
     let y = dot(tap, luma_w);
     let w = exp(-0.5 * (at.x * at.x / 1.6 + at.y * at.y / 0.3));
-    let yw = w * ((y - ground) * (y - ground) + 0.05);
+    let yw = w * (cohesion * ((y - ground) * (y - ground)) + 0.05);
     let side = clamp(0.5 + at.x * 0.6, 0.0, 1.0);
     left += vec4f(tap - vec3f(y), 1.0) * w * (1.0 - side);
     right += vec4f(tap - vec3f(y), 1.0) * w * side;
@@ -376,10 +385,10 @@ fn sample_dual(center_uv: vec2f, diffuse_uv: vec2f, inv: vec2f, size: vec2f, hal
   let r = right_y.x / right_y.y;
   let l_pull = (l - ground) * (l - ground) + 0.0005;
   let r_pull = (r - ground) * (r - ground) + 0.0005;
-  let calm = l_pull / (l_pull + r_pull);
-  // Dark glass also lifts bright strokes off the ground; light glass already matches.
+  let calm = mix(0.5, l_pull / (l_pull + r_pull), cohesion);
+  // Dark glass also lifts bright strokes off the ground to offset the diffuse layer; light glass already matches.
   var core_l = mix(l, r, calm);
-  core_l += select(0.0, 0.85, uniforms.dark_mode > 0.5) * max(core_l - ground, 0.0);
+  core_l += select(0.0, 0.85 * cohesion, uniforms.dark_mode > 0.5) * max(core_l - ground, 0.0);
   let core = vec4f(vec3f(core_l) + mix(left.rgb / left.a, right.rgb / right.a, calm), sharp.a);
   return mix(diffuse, mix(sharp, core, uniforms.dense), uniforms.kernel.y);
 }
@@ -436,11 +445,11 @@ fn shade(uv: vec2f) -> vec4f {
   // Quarter-circle bezel lens (native Liquid Glass): every pixel within lens_h of the edge samples inward along the edge
   // normal by refract * (1 - sqrt(1 - t^2)), t = 1 at the edge and 0 at lens_h; the face inside stays 1:1.
   // Controls under 64pt scale the whole lens down. Depth follows the true silhouette
-  // and field_r rounds the direction, so the fold wraps around corners without a crease.
+  // and field_r rounds the direction, so the fold wraps around corners without a crease (fold below 1 tightens it).
   let min_side = min(size.x, size.y);
   let lens_scale = min(min_side / 64.0, 1.0);
   let lens_h = min(uniforms.bevel * lens_scale, min_side * 0.5);
-  let field_r = min(max(corner_r, lens_h * mix(1.3, 1.75, uniforms.dense)), min_side * 0.5);
+  let field_r = min(max(corner_r, lens_h * mix(1.3, 1.75, uniforms.dense)), min_side * 0.5) * uniforms.fold;
   let f_sdf = sd_lens(p, half_size, field_r);
   let fdx = sd_lens(p + vec2f(e, 0.0), half_size, field_r) - f_sdf;
   let fdy = sd_lens(p + vec2f(0.0, e), half_size, field_r) - f_sdf;
@@ -465,7 +474,7 @@ fn shade(uv: vec2f) -> vec4f {
   let base_uv = uv + bend;
 
   var bg = vec4f(0.0);
-  if (uniforms.kernel.y > 0.001) {
+  if (uniforms.kernel.w > 1.5) {
     bg = sample_dual(base_uv, mix(base_uv, uv, uniforms.dense), inv, size, half_size, corner_r);
   } else if (uniforms.kernel.w > 0.5) {
     // Pass 1 already convolved horizontally; complete the separable Gaussian vertically at the refracted UV.
@@ -641,7 +650,7 @@ fn shade(uv: vec2f) -> vec4f {
         is_clear_glint,
       );
       let rim_floor = max(regular_floor, clear_floor);
-      let glint = clamp(max(uniforms.rim_shine * glint_gain * eff_align * glint_profile, rim_floor), 0.0, 0.84);
+      let glint = clamp(max(uniforms.rim_shine * uniforms.glint_direction * glint_gain * eff_align * glint_profile, rim_floor), 0.0, 0.84);
       let cur_l = dot(rgb, luma_w);
       let glint_target = uniforms.rim.rgb * g_luma + rgb * g_face_gain + (rgb - vec3f(cur_l)) * g_vibrancy;
       rgb = clamp(mix(rgb, glint_target, glint), vec3f(0.0), vec3f(1.0));
@@ -696,7 +705,7 @@ export type SurfaceRender = {
   cssSheenOverlayStyle?: ViewStyle;
   /** Platform-specific native backdrop props (`ios`, `macos`, `windows`), kept opaque to component files. */
   hostProps?: SurfaceHostProps;
-  /** Optional Pass 1 horizontal 1D Gaussian pre-blur shader mounted beneath Pass 2 when `blur >= 3.5pt`. */
+  /** Pass 1 horizontal pre-blur mounted beneath Pass 2 when `blur >= 3.5pt` (never on `glass` / `glass-clear`). */
   shaderPreBlur?: {
     source: string;
     uniforms: Record<string, number>;
@@ -1191,8 +1200,10 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   if (path === "shader") {
     const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
     const kernel = resolveBlurKernel(preset, spec.blur, effectiveIntensity);
-    // The sharp core needs the untouched backdrop, so only a single Gaussian can use the separable pre-blur pass.
-    const useTwoPass = kernel.sharpWeight === 0 && spec.blur >= 3.5;
+    // `glass` / `glass-clear` always blur in one pass, because their sharp core needs the untouched backdrop. Keeping that
+    // up to 100% also avoids mounting the pre-blur mid-drag, when a frame without it would show vertical streaks.
+    const onePass = kernel.sharpWeight > 0 || (kernel.sharpSigma > 0 && spec.blur >= 3.5);
+    const useTwoPass = !onePass && spec.blur >= 3.5;
     const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
     const hasExplicitTint = tintOverride !== undefined && tintOverride !== null;
     const shaderTint = tintOverride === null ? setColorAlpha(rawTint, 0) : (tintOverride ?? tunedTint);
@@ -1235,8 +1246,9 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           transfer.contourStrength,
         ],
         contour_cfg: [transfer.contourDirectionality, transfer.bevelShadowStrength],
-        kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, useTwoPass ? 1 : 0],
+        kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, onePass ? 2 : useTwoPass ? 1 : 0],
         dense: transfer.dense,
+        fold: transfer.fold,
         blur: spec.blur,
         saturate: sat,
         tint_scale: shaderTintScale,
@@ -1245,6 +1257,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         dispersion: spec.dispersion,
         rim_mode: spec.rimMode === "along" ? 1 : 0,
         rim_shine: spec.rimShine,
+        glint_direction: transfer.glintDirection,
         inner_shade: spec.innerShade,
         noise: spec.noise,
         luminosity: spec.luminosity,
@@ -1268,16 +1281,22 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   //   graying under white alpha; hosts without `plus-lighter` fall back to a 15% white veil in dark appearance.
   // - Dark regular: deep neutral charcoal (`oklch(0.28..0.482 0 0 / 0.36..0.44)`) + crisp additive reflection at 50%.
   // - Light regular: pure white veil (`oklch(0.99..1 0 0 / 0.50..0.53)`) + light additive lift at 50%.
-  // - `glass` near 50% (`dense`): denser fill fitted to the native face, no additive lift.
+  // - `glass` (`dense`): denser fill fitted to the native face at 0%, 50% and 100%, no additive lift.
+  // The two regular ranges above are for `mist` / `frosted`.
   const baseS = materialIntensityFactor(effectiveIntensity);
   const clearEase = baseS ** 1.8;
   const clearMidBump = 4 * baseS * (1 - baseS);
+  // `1` at 0% intensity, `0` from 50% up: carries the values fitted to the native 0% captures.
+  const airy = Math.max(0, 1 - 2 * baseS);
+  // `0` up to 50% intensity, `1` at 100%: carries the values fitted to the native 100% captures.
+  const toDense = Math.max(0, 2 * baseS - 1);
   const regularS =
     preset === "mist" ? Math.max(0, baseS - 0.12) : preset === "frosted" ? Math.min(1, baseS + 0.28) : baseS;
   const regularMidBump = 4 * regularS * (1 - regularS);
-  // On macOS, `backdropFilter` applies blur only (not brightness), so `glass-clear` (dark `0.11`; light `0.03 -> 0.09` plus a midpoint lift)
-  // and `regular` midpoint (`0.042` dark / `0.028` light via `regularMidBump`) use a real `plus-lighter` additive
-  // reflection film for pure luminous glass clarity instead of muddy opaque gray alpha.
+  // On macOS, `backdropFilter` applies blur only (not brightness), so `glass-clear` (dark `0.11`; light `0.11` at 0%,
+  // `~0.08` at 50%, `0.09` at 100%) and the `mist` / `frosted` midpoint (`0.042` dark / `0.028` light via
+  // `regularMidBump`) use a real `plus-lighter` additive reflection film for pure luminous glass clarity instead of muddy
+  // opaque gray alpha.
   const surfaceWhiteLiftAlpha =
     canAdditiveOverlay && spec.dim >= 0.95
       ? isClearCss
@@ -1285,7 +1304,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           ? tintOverride === undefined
             ? 0.11
             : 0
-          : Math.round((0.03 + 0.06 * clearEase + 0.035 * clearMidBump) * 1000) / 1000
+          : Math.round((0.03 + 0.06 * clearEase + 0.035 * clearMidBump + 0.08 * airy) * 1000) / 1000
         : !isClearCss && cssTransfer.enabled
           ? Math.round((dark ? 0.042 : 0.028) * regularMidBump * (1 - cssTransfer.dense) * 1000) / 1000
           : 0
@@ -1294,22 +1313,27 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const darkRegularL = Math.round((0.482 + (0.33 - 0.482) * regularS - 0.126 * regularMidBump) * 1000) / 1000;
   const lightRegularL = Math.round((0.99 + 0.01 * regularMidBump) * 1000) / 1000;
   const lightRegularAlpha = Math.round((0.53 + (0.5 - 0.53) * regularS - 0.015 * regularMidBump) * 1000) / 1000;
-  // `glass` near 50% matches the native face instead: one alpha has to mute luminance and keep chroma, so it sits between.
-  const fitGlass = (value: number, fitted: number) =>
-    Math.round((value + (fitted - value) * cssTransfer.dense) * 1000) / 1000;
-  const regularFill = dark
-    ? `oklch(${fitGlass(darkRegularL, 0.525)} 0 0 / ${fitGlass(darkRegularAlpha, 0.48)})`
-    : `oklch(${fitGlass(lightRegularL, 0.985)} 0 0 / ${fitGlass(lightRegularAlpha, 0.64)})`;
-  const lightClearAlpha = Math.round((0.16 * (1 - clearEase) - 0.054 * clearMidBump) * 1000) / 1000;
+  const frostFill = dark ? [darkRegularL, darkRegularAlpha] : [lightRegularL, lightRegularAlpha];
+  // `glass` matches the native face instead: one alpha has to mute luminance and keep chroma, so it sits between.
+  const glassFill = dark
+    ? [captured(baseS, 0.485, 0.525, 0.36), captured(baseS, 0.57, 0.48, 0.61)]
+    : [captured(baseS, 0.99, 0.985, 0.985), captured(baseS, 0.6, 0.64, 0.715)];
+  const [fillL, fillAlpha] = cssTransfer.dense > 0 ? glassFill : frostFill;
+  const regularFill = `oklch(${fillL} 0 0 / ${fillAlpha})`;
+  // Toward 0% the additive film also takes over the light veil, which would gray the clear face.
+  const lightClearVeil =
+    0.16 * (1 - clearEase) - 0.054 * clearMidBump - (surfaceWhiteLiftAlpha > 0 ? 0.16 * airy : 0) + 0.1 * toDense;
+  const lightClearAlpha = Math.max(0, Math.round(lightClearVeil * 1000) / 1000);
   // The additive film replaces the dark veil wherever it is available, so backdrop colors stay saturated.
-  const darkClearAlpha = surfaceWhiteLiftAlpha > 0 ? 0.015 : 0.15;
+  const darkClearAlpha = surfaceWhiteLiftAlpha > 0 ? captured(baseS, 0.015, 0.015, 0.15) : 0.15;
+  const darkClearL = surfaceWhiteLiftAlpha > 0 ? captured(baseS, 1, 1, 0.36) : 1;
   const cssBaseTint =
     tintOverride === null
       ? undefined
       : (tintOverride ??
         (isClearCss
           ? dark
-            ? `oklch(1 0 0 / ${darkClearAlpha})`
+            ? `oklch(${darkClearL} 0 0 / ${darkClearAlpha})`
             : lightClearAlpha > 0
               ? `oklch(1 0 0 / ${lightClearAlpha})`
               : undefined
@@ -1378,7 +1402,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         left: 0,
         pointerEvents: "none",
         backdropFilter: cssMaterial.coreFilter,
-        maskImage: "linear-gradient(oklch(0 0 0), oklch(0 0 0))",
+        maskImage: cssMaterial.coreMaskImage,
       }
     : undefined;
 

@@ -555,7 +555,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(maxK.rimShine).toBe(base.rimShine);
     expect(maxK.refract).toBeLessThan(reg.refract);
     expect(maxK.dispersion).toBe(0);
-    // Dual kernel peaks at the midpoint and is a single Gaussian at both ends and on every other preset
+    // `glass-clear` peaks at the midpoint; every other preset is a single Gaussian
     expect(resolveBlurKernel("glass-clear", 2.35)).toEqual({
       sharpSigma: 0.4,
       sharpWeight: 0.4,
@@ -563,7 +563,11 @@ describe("unified material registry and routing (decision 0010)", () => {
     });
     // `glass` diffuses backdrop color far beyond its nominal blur, so a vivid shape tints the face around it
     expect(resolveBlurKernel("glass", 7).wideSigma).toBeCloseTo(15.4, 2);
-    for (const end of [0, 1]) expect(resolveBlurKernel("glass", 7, end).sharpWeight).toBe(0);
+    // Toward 0% the sharp core of `glass` takes over while the diffuse layer keeps its reach; 100% is a single Gaussian
+    expect(resolveBlurKernel("glass", 2.4, 0)).toEqual({ sharpSigma: 0.26, sharpWeight: 0.86, wideSigma: 15 });
+    expect(resolveBlurKernel("glass", 18.71, 1)).toEqual({ sharpSigma: 0.4, sharpWeight: 0, wideSigma: 12.536 });
+    expect(resolveBlurKernel("glass-clear", 15.2, 1)).toEqual({ sharpSigma: 0.4, sharpWeight: 0, wideSigma: 13.68 });
+    expect(resolveBlurKernel("glass-clear", 1.35, 0).sharpWeight).toBe(0);
     expect(resolveBlurKernel("frosted", 18).sharpWeight).toBe(0);
     expect(liquidGlassBlur("clear", 0)).toBeCloseTo(1.35, 2);
     expect(liquidGlassBlur("clear", 0.5)).toBeCloseTo(2.35, 1);
@@ -586,11 +590,18 @@ describe("unified material registry and routing (decision 0010)", () => {
     const clearLight50 = resolveGlassTransfer("glass-clear", false, 0.5);
     const clearLight1 = resolveGlassTransfer("glass-clear", false, 1);
     expect(clearDark.enabled).toBe(true);
-    expect(clearDark.transmittance).toBe(0.954);
+    expect(clearDark.transmittance).toBe(0.845);
     expect(clearDark.glintFaceGain).toBe(3.58);
-    expect(clearDark.emissionRgb).toEqual(clearLight.emissionRgb);
+    expect(clearDark.emissionRgb).toEqual([0.163, 0.163, 0.163]);
+    // Native corners lose their diagonal glint by 100%; only the even hairline stays
+    expect(clearDark.glintDirection).toBe(0.2);
+    expect(clearLight50.glintDirection).toBe(1);
+    // Toward 0% native clear glass is slightly lighter over black, and its refracted fold turns tighter around corners
+    expect(clearLight.emissionRgb).toEqual([0.148, 0.148, 0.148]);
+    expect(clearLight.fold).toBeLessThan(1);
+    expect(clearLight50.fold).toBe(1);
     expect(clearLight50.transmittance).toBeCloseTo(0.875, 2);
-    expect(clearLight1.transmittance).toBe(0.68);
+    expect(clearLight1.transmittance).toBe(0.75);
     const regDark0 = resolveGlassTransfer("glass", true, 0);
     const regDark50 = resolveGlassTransfer("glass", true, 0.5);
     const regDark1 = resolveGlassTransfer("glass", true, 1);
@@ -609,19 +620,30 @@ describe("unified material registry and routing (decision 0010)", () => {
     // `glass` at 50% is denser than both ends in luminance yet richer in chroma (native capture fit)
     expect(regDark50.transmittance).toBeLessThan(regDark0.transmittance);
     expect(regDark50.chromaGain).toBeGreaterThan(regDark0.chromaGain);
-    expect(regDark1.transmittance).toBeGreaterThan(regDark0.transmittance);
+    expect(regDark1.transmittance).toBeGreaterThan(regDark50.transmittance);
+    expect(regDark1.transmittance).toBeLessThan(regDark0.transmittance);
     expect(regLight50.emissionRgb[0] + regLight50.transmittance).toBeCloseTo(0.985, 2);
-    // Its light edge is a bright hairline, so the dark contour is off; the ends keep it
+    // Its light edge is a bright hairline at every intensity, so the dark contour is off
     expect(regLight50.contourStrength).toBe(0);
-    expect(resolveGlassTransfer("glass", false, 1).contourStrength).toBe(0.54);
+    const regLight1 = resolveGlassTransfer("glass", false, 1);
+    expect(regLight1.contourStrength).toBe(0);
+    expect(resolveGlassTransfer("frosted", false, 1).contourStrength).toBe(0.54);
+    // At 100% the light veil is the whitest and lets the least backdrop luminance through
+    expect(regLight1.emissionRgb[0]).toBeGreaterThan(regLight50.emissionRgb[0]);
+    expect(regLight1.transmittance).toBeLessThan(regLight50.transmittance);
     expect(regLight50.chromaGain).toBeGreaterThan(regLight50.transmittance);
+    // `glass` keeps one structure across the slider and only its fitted values move
+    const regLight0 = resolveGlassTransfer("glass", false, 0);
+    expect([regLight0.dense, regDark0.dense, regLight1.dense, regDark1.dense]).toEqual([1, 1, 1, 1]);
+    expect(regLight0.contourStrength).toBe(0);
+    expect(regLight0.transmittance).toBeGreaterThan(regLight50.transmittance);
     // Hue-preserving overflow and the undisplaced diffuse layer belong to measured `glass` only
     expect([regLight50.dense, regDark50.dense]).toEqual([1, 1]);
     for (const preset of ["glass-clear", "mist", "frosted"] as const)
       expect(resolveGlassTransfer(preset, false, 0.5).dense).toBe(0);
     const mistLight50 = resolveGlassTransfer("mist", false, 0.5);
     expect(mistLight50.emissionRgb[0] + mistLight50.transmittance).toBeGreaterThanOrEqual(1);
-    expect(regDark1.chromaGain).toBeLessThan(regDark0.chromaGain);
+    expect(regDark1.chromaGain).toBeLessThan(regDark50.chromaGain);
     expect(regDark1.contourStrength).toBeGreaterThan(regDark50.contourStrength);
     expect(regDark50.contourStrength).toBeGreaterThan(regDark0.contourStrength);
     expect(resolveGlassTransfer("acrylic", true, 0.5).enabled).toBe(false);
@@ -659,6 +681,17 @@ describe("unified material registry and routing (decision 0010)", () => {
       "linear-gradient(oklch(0 0 0), oklch(0 0 0))",
     );
     expect(resolveCssMaterialStyle("windows", MATERIAL_REGISTRY.frosted, false).maskImage).toBeUndefined();
+    // Toward 0% the blur layers of glass fade out, because AppKit cannot blur by less than its downsampled backdrop
+    const clearSpec = MATERIAL_REGISTRY["glass-clear"];
+    expect(resolveCssMaterialStyle("macos", clearSpec, false, 0).maskImage).toContain("/ 0.25)");
+    expect(resolveCssMaterialStyle("macos", clearSpec, false, 0.5).maskImage).toBe(
+      "linear-gradient(oklch(0 0 0), oklch(0 0 0))",
+    );
+    const glassSpec = MATERIAL_REGISTRY.glass;
+    expect(resolveCssMaterialStyle("macos", glassSpec, false, 0, 1).coreMaskImage).toContain("/ 0.5)");
+    expect(resolveCssMaterialStyle("macos", glassSpec, false, 0.5, 1).coreMaskImage).toBe(
+      "linear-gradient(oklch(0 0 0), oklch(0 0 0))",
+    );
     expect(resolvePlatformBackdrop("ios", MATERIAL_REGISTRY["glass-clear"], "popup", "menu")).toEqual({
       ios: { backdropMaterial: "ultraThin" },
     });
