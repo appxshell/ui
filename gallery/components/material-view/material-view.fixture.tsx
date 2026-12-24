@@ -2,11 +2,9 @@
 
 import { type JSX, mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, type MaterialProp } from "xshell-ui";
-import apple from "xshell-ui/themes/apple";
-import shellUi from "xshell-ui/themes/shellui";
+import { applyPreferences, Button, type MaterialProp, type PreferencesPatch } from "xshell-ui";
 
-import { MaterialView, resolveSurface } from "../../../components/core";
+import { MaterialView, resolveProgressiveBlur, resolveSurface } from "../../../components/core";
 
 function Sample(props: { testID: string; material: MaterialProp; children: JSX.Element }) {
   return (
@@ -29,8 +27,8 @@ function Sample(props: { testID: string; material: MaterialProp; children: JSX.E
 
 function Fixture() {
   const ready = signal(false);
-  void Promise.all([Storage.getItem("theme"), Storage.getItem("contrastHigh")]).then(([name, high]) => {
-    applyTheme(name === "apple" ? apple : shellUi, { contrastHigh: high === "true" });
+  void Storage.getItem("preferences").then((saved) => {
+    applyPreferences(JSON.parse(saved ?? "{}") as PreferencesPatch);
     ready.set(true);
   });
   return (
@@ -41,10 +39,21 @@ function Fixture() {
           <Sample testID="nested" material="glass">
             <Text>Nested</Text>
           </Sample>
+          <Button testID="nested-button" material="glass" label="Nested button" />
         </Sample>
-        <Sample testID="css" material={{ kind: "acrylic", backend: "css", intensity: "thin" }}>
+        <Sample testID="css" material={{ kind: "acrylic", backend: "css" }}>
           <Text>CSS</Text>
         </Sample>
+        <Sample testID="css-glass" material={{ kind: "glass", backend: "css" }}>
+          <Text>CSS glass</Text>
+        </Sample>
+        <Sample testID="css-frosted" material={{ kind: "frosted", backend: "css" }}>
+          <Text>CSS frosted</Text>
+        </Sample>
+        <Button testID="button" material={{ kind: "glass", backend: "css" }} label="Glass button" />
+        <Button testID="theme-button" material label="Theme button" />
+        <Button testID="plain-button" label="Plain button" />
+        <Text>{`Edge bands ${resolveProgressiveBlur({}).layers.length}`}</Text>
         <Sample testID="shader" material={{ kind: "glass-clear", backend: "shader", blur: 2, refract: 10 }}>
           <Text>Shader</Text>
         </Sample>

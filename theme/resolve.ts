@@ -31,7 +31,7 @@ export type Accent = { light: string; dark: string };
 export type ResolveOptions = {
   /** The built-in themes a file may extend, by id. */
   builtins?: readonly ThemeFile[];
-  /** The system's Increase Contrast setting: turns on the `contrast-high` mode. */
+  /** The app's high contrast preference: turns on the `contrast-high` mode. */
   contrastHigh?: boolean;
   /** Touch is the primary input: turns on the `input-touch` mode. */
   touch?: boolean;

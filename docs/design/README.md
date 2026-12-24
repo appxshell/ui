@@ -184,8 +184,10 @@ the platform.
 - **Material is drawn once:** a material nested inside a material is opaque; there is no second layer of blur.
 - **Legibility is checked against the solid fill:** text reaches 4.5:1 against the layer's solid fill. Text on system
   materials uses the platform's own label colors; the fill is not thickened automatically at runtime.
-- **Preferences adjust, never pick:** clarity, intensity and transparency apply to the whole app and leave the theme's
-  choice of material per layer alone.
+- **Two tiers of material:** `glass` and `glass-clear` are the base materials, which follow the user's intensity. Fixed
+  materials such as `mist` and `frosted` each pin one look, for places where the design decides (decision 0012).
+- **Preferences adjust the base only:** the choice between `glass` and `glass-clear` and the intensity leave fixed
+  materials and the theme's choice per layer alone. Turning transparency off makes every material solid.
 
 ### System controls and capability packages
 

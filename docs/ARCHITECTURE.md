@@ -83,9 +83,10 @@ docs/                       architecture, glossary, decisions, design specs, and
 theme names in component code
 _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
-**Layer & control material** (`theme/material.ts` + `components/core/material.ts` + `components/core/material-view.tsx`): maps 7 named optical material
-presets (`glass-clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`), the theme's material per layer (`Bar`, overlays), unified
-`MaterialProp` (`Button`, `IconButton`), global `Preferences.material`, and host (`view` vs `popup`) to the best available
+**Layer & control material** (`theme/material.ts` + `components/core/material.ts` + `components/core/material-view.tsx`):
+maps the two base materials (`glass`, `glass-clear`, moved by intensity) and the fixed ones (one entry each in
+`FIXED_MATERIAL_RECIPES`), the theme's material per layer (`Bar`, overlays), the `MaterialProp` of `Button` and
+`IconButton`, global `Preferences.material`, and host (`view` vs `popup`) to the best available
 backend. `resolveSurface()` decides; the internal `MaterialView` draws
 _Adapters_: native `glassEffect` / window `backdrop`, unified WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`), platform CSS
 `backdropFilter` (`ios`, `macos`, `windows` popups), opaque solid fallback

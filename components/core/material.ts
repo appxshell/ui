@@ -19,7 +19,10 @@ import { titleBar } from "nsh/desktop";
 import {
   type AppearanceValue,
   applyMaterialOptics,
+  type BaseMaterial,
   type EdgeFadeOptions,
+  FIXED_MATERIAL_RECIPES,
+  isBaseMaterial,
   type Layer,
   type Material,
   MATERIAL_REGISTRY,
@@ -56,21 +59,23 @@ import {
   effectiveMotionMode,
   isContrastHigh,
   isMaterialEnabled,
+  preferredBaseMaterial,
   preferredMaterialBackend,
-  preferredMaterialClarity,
   preferredMaterialIntensity,
 } from "./theme";
 
 export {
   type EdgeFadeOptions,
-  MATERIAL_CLARITIES,
+  BASE_MATERIALS,
+  type BaseMaterial,
+  FIXED_MATERIALS,
+  type FixedMaterial,
   MATERIAL_INTENSITIES,
   MATERIAL_INTENSITY_FACTOR,
   MATERIAL_PRESETS,
   MATERIAL_REGISTRY,
   type Material,
   type MaterialBackend,
-  type MaterialClarity,
   type MaterialIntensity,
   materialIntensityFactor,
   type MaterialOpticsOverride,
@@ -109,6 +114,8 @@ export type ResolveSurfaceOptions = {
    * caller did not explicitly specify `material.tint` or `tint: null`.
    */
   defaultTint?: string;
+  /** The base material drawn for `glass` (default: the user's `Preferences.material.base`). */
+  preferredBase?: BaseMaterial;
   /** Whether the surface sits inside the main window (`"view"`, default) or a separate popup window (`"popup"`). */
   host?: SurfaceHost;
   /** Semantic role overriding the default macOS `NSVisualEffectMaterial` and blending mode. */
@@ -952,6 +959,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     layer,
     material: materialProp,
     defaultTint,
+    preferredBase = preferredBaseMaterial(),
     host = "view",
     slot,
     cornerRadius = 12,
@@ -975,18 +983,19 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     return { translucent: false, setsInsideTranslucent: false, material: "none", path: "solid", style: baseStyle };
   }
 
-  const normalized = normalizeMaterialProp(materialProp, paint.material, preferredMaterialClarity());
+  const normalized = normalizeMaterialProp(materialProp, paint.material, preferredBase);
   if (normalized.preset === "none") {
     return { translucent: false, setsInsideTranslucent: false, material: "none", path: "solid", style: baseStyle };
   }
 
   const preset: MaterialPreset = normalized.preset;
-  const effectiveIntensity = normalized.intensity ?? preferredMaterialIntensity();
+  // The user's intensity moves the base materials only; a fixed material pins its own values.
+  const recipe = isBaseMaterial(preset) ? undefined : FIXED_MATERIAL_RECIPES[preset];
+  const effectiveIntensity = recipe ? "regular" : (normalized.intensity ?? preferredMaterialIntensity());
   const effectiveBackend = normalized.backend ?? preferredMaterialBackend();
   const spec = applyMaterialOptics(
-    resolveMaterialIntensity(materialSpec(preset), effectiveIntensity),
+    resolveMaterialIntensity(preset, materialSpec(preset), effectiveIntensity),
     normalized.optics,
-    normalized.clarity,
   );
   const sat = dark ? spec.darkSat : spec.lightSat;
   const sheen = materialSheen(dark, preset);
@@ -1014,9 +1023,9 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const effectiveTint: string | undefined =
     tintOverride === null ? undefined : (tintOverride ?? (preset === "glass-clear" ? undefined : tunedTint));
   // Native Liquid Glass (`glass-clear` / `glass`) already includes Apple's own material frost & system slider response;
-  // avoid double-tinting them by default, reserving light incremental `glassTintColor` for denser presets (`mist` /
-  // `frosted`) or explicit semantic tint overrides.
-  const nativeGlassDelta = preset === "mist" ? 0.18 : preset === "frosted" ? 0.36 : 0;
+  // avoid double-tinting them by default, reserving light incremental `glassTintColor` for fixed materials with a
+  // `nativeTint` or explicit semantic tint overrides.
+  const nativeGlassDelta = recipe?.nativeTint ?? 0;
   const nativeGlassTint: string | undefined =
     tintOverride === null
       ? undefined
@@ -1027,8 +1036,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     ? 1.0 + 0.045 * Math.max(0, 1 - spec.tintScale / 0.38) * Math.max(0, 1 - spec.blur / 14)
     : spec.darkGain;
   const effectiveGain = lightGain * spec.dim;
-  const cssTransfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
-  const cssMaterial = resolveCssMaterialStyle(platform.os, spec, dark, effectiveIntensity, cssTransfer.dense);
+  const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity);
+  const cssMaterial = resolveCssMaterialStyle(platform.os, spec, dark, effectiveIntensity, transfer.dense);
   // Soft borderless float shadow for light Liquid Glass (matches native `glassEffect` with crisp subtle edge depth).
   const glassFloatShadow =
     elevation && !dark && spec.nativeGlass !== "none"
@@ -1101,7 +1110,6 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
     const kernel = resolveBlurKernel(preset, spec.blur, effectiveIntensity);
     const gaussian = kernel.sharpWeight > 0 || spec.blur >= 3.5;
-    const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
     const hasExplicitTint = tintOverride !== undefined && tintOverride !== null;
     const shaderTint = tintOverride === null ? setColorAlpha(rawTint, 0) : (tintOverride ?? tunedTint);
     const shaderTintScale = tintOverride === null ? 0 : 1;
@@ -1168,10 +1176,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   // forces a cool-blue cast over warm backgrounds and lets the blurred backdrop provide all ambient hue naturally:
   // - Clear: mostly an additive film (the CSS form of the shader's emission), so backdrop colors stay luminous instead of
   //   graying under white alpha; hosts without `plus-lighter` fall back to a 15% white veil in dark appearance.
-  // - Dark regular: deep neutral charcoal (`oklch(0.28..0.482 0 0 / 0.36..0.44)`) + crisp additive reflection at 50%.
-  // - Light regular: pure white veil (`oklch(0.99..1 0 0 / 0.50..0.53)`) + light additive lift at 50%.
+  // - Fixed glass (`mist` / `frosted`): the fill and the additive lift pinned in their recipe.
   // - `glass` (`dense`): denser fill fitted to the native face at 0%, 50% and 100%, no additive lift.
-  // The two regular ranges above are for `mist` / `frosted`.
   const baseS = materialIntensityFactor(effectiveIntensity);
   const clearEase = baseS ** 1.8;
   const clearMidBump = 4 * baseS * (1 - baseS);
@@ -1179,12 +1185,9 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const airy = Math.max(0, 1 - 2 * baseS);
   // `0` up to 50% intensity, `1` at 100%: carries the values fitted to the native 100% captures.
   const toDense = Math.max(0, 2 * baseS - 1);
-  const regularS =
-    preset === "mist" ? Math.max(0, baseS - 0.12) : preset === "frosted" ? Math.min(1, baseS + 0.28) : baseS;
-  const regularMidBump = 4 * regularS * (1 - regularS);
+  const fixedFace = recipe?.face?.[mode];
   // On macOS, `backdropFilter` applies blur only (not brightness), so `glass-clear` (dark `0.11`; light `0.11` at 0%,
-  // `~0.08` at 50%, `0.09` at 100%) and the `mist` / `frosted` midpoint (`0.042` dark / `0.028` light via
-  // `regularMidBump`) use a real `plus-lighter` additive reflection film for pure luminous glass clarity instead of muddy
+  // `~0.08` at 50%, `0.09` at 100%) and the fixed glass materials (`cssLift`) use a real `plus-lighter` additive reflection film for pure luminous glass clarity instead of muddy
   // opaque gray alpha.
   const surfaceWhiteLiftAlpha =
     canAdditiveOverlay && spec.dim >= 0.95
@@ -1194,20 +1197,13 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
             ? 0.11
             : 0
           : Math.round((0.03 + 0.06 * clearEase + 0.035 * clearMidBump + 0.08 * airy) * 1000) / 1000
-        : !isClearCss && cssTransfer.enabled
-          ? Math.round((dark ? 0.042 : 0.028) * regularMidBump * (1 - cssTransfer.dense) * 1000) / 1000
-          : 0
+        : (fixedFace?.cssLift ?? 0)
       : 0;
-  const darkRegularAlpha = Math.round(((preset === "frosted" ? 0.52 : 0.44) - 0.08 * regularMidBump) * 1000) / 1000;
-  const darkRegularL = Math.round((0.482 + (0.33 - 0.482) * regularS - 0.126 * regularMidBump) * 1000) / 1000;
-  const lightRegularL = Math.round((0.99 + 0.01 * regularMidBump) * 1000) / 1000;
-  const lightRegularAlpha = Math.round((0.53 + (0.5 - 0.53) * regularS - 0.015 * regularMidBump) * 1000) / 1000;
-  const frostFill = dark ? [darkRegularL, darkRegularAlpha] : [lightRegularL, lightRegularAlpha];
   // `glass` matches the native face instead: one alpha has to mute luminance and keep chroma, so it sits between.
   const glassFill = dark
     ? [captured(baseS, 0.485, 0.525, 0.36), captured(baseS, 0.57, 0.48, 0.61)]
     : [captured(baseS, 0.99, 0.985, 0.985), captured(baseS, 0.6, 0.64, 0.715)];
-  const [fillL, fillAlpha] = cssTransfer.dense > 0 ? glassFill : frostFill;
+  const [fillL, fillAlpha] = fixedFace?.cssFill ?? glassFill;
   const regularFill = `oklch(${fillL} 0 0 / ${fillAlpha})`;
   // Toward 0% the additive film also takes over the light veil, which would gray the clear face.
   const lightClearVeil =
@@ -1226,7 +1222,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
             : lightClearAlpha > 0
               ? `oklch(1 0 0 / ${lightClearAlpha})`
               : undefined
-          : cssTransfer.enabled
+          : transfer.enabled
             ? regularFill
             : dark
               ? `oklch(0.3 0 0 / ${Math.round(Math.min(0.72, 0.24 + spec.tintScale * 0.48) * 1000) / 1000})`
@@ -1339,6 +1335,8 @@ export type ResolveControlMaterialOptions = {
   cornerRadius?: number;
   /** Enable press-reactive interactive glass response (default `true` for interactive controls). */
   interactive?: boolean;
+  /** Whether the control sits inside a translucent material, where it draws solid. */
+  nested: boolean;
   /** Allow WGSL `<Shader>` backend (set false after an `onError` GPU pipeline refusal). */
   allowShader?: boolean;
 };
@@ -1349,7 +1347,7 @@ export type ResolveControlMaterialOptions = {
  * `Preferences.material`, High Contrast, and Reduce Transparency fallbacks.
  */
 export function resolveControlMaterial(options: ResolveControlMaterialOptions): SurfaceRender | null {
-  const { material, tone = "neutral", cornerRadius = 8, interactive = true, allowShader = true } = options;
+  const { material, tone = "neutral", cornerRadius = 8, interactive = true, nested, allowShader = true } = options;
   if (material === undefined || material === false || material === "none") return null;
   const dark = modeKey() === "dark";
   const defaultTint =
@@ -1365,7 +1363,7 @@ export function resolveControlMaterial(options: ResolveControlMaterialOptions): 
     cornerRadius,
     interactive,
     elevation: false,
-    nested: false,
+    nested,
     allowShader,
   });
   return render.translucent ? render : null;
@@ -1415,8 +1413,8 @@ const FULL_BLEED_OVERLAY: ViewStyle = {
  * - On iOS 26+ when `scrollView` is provided for `"top"` / `"bottom"`, delegates to native `ios.scrollEdgeElement`.
  * - On platforms supporting `backdropFilter` (iOS, macOS, Android 12+, Windows, Web), returns 5 doubling-radius
  *   `backdropFilter` + OKLCH `maskImage` bands plus an optional subtle theme-tinted scrim gradient.
- * - On Linux, GPUI, Increase Contrast, or terminals, degrades cleanly to an opaque-edge OKLCH theme scrim so foreground
- *   labels stay legible.
+ * - On Linux, GPUI, terminals, or with high contrast or transparency turned off, degrades cleanly to an opaque-edge OKLCH
+ *   theme scrim so foreground labels stay legible.
  */
 export function resolveProgressiveBlur(options: ResolveProgressiveBlurOptions = {}): ProgressiveBlurRender {
   const edge = options.edge ?? "top";
@@ -1427,7 +1425,7 @@ export function resolveProgressiveBlur(options: ResolveProgressiveBlurOptions = 
   const mode = modeKey();
   const dark = mode === "dark";
 
-  if (platform.idiom === "terminal" || isContrastHigh()) {
+  if (platform.idiom === "terminal" || isContrastHigh() || !isMaterialEnabled()) {
     return {
       layers: [],
       scrimStyle: {
@@ -1484,8 +1482,8 @@ export function resolveProgressiveBlur(options: ResolveProgressiveBlurOptions = 
 
 /**
  * Returns Apple-style Vibrancy `mixBlendMode` (`"plus-darker"` in light mode, `"plus-lighter"` in dark mode) for
- * secondary chrome (`Separator`, muted `Text`) resting inside an active translucent surface. Skipped on terminals,
- * Increase Contrast, and Windows (where `mixBlendMode` ancestors suppress `windows.backdrop: blur`).
+ * secondary chrome (`Separator`, muted `Text`) resting inside an active translucent surface. Skipped on terminals, high
+ * contrast, and Windows (where `mixBlendMode` ancestors suppress `windows.backdrop: blur`).
  */
 export function vibrancyBlendStyle(insideTranslucent: boolean): ViewStyle | undefined {
   if (!insideTranslucent || isContrastHigh() || platform.idiom === "terminal" || platform.os === "windows") {

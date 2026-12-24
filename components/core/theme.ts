@@ -20,11 +20,11 @@ import {
 import {
   type Accent,
   APPLE,
+  type BaseMaterial,
   BUILT_INS,
   defaultTheme,
   MATERIAL,
   type MaterialBackend,
-  type MaterialClarity,
   type MaterialIntensityValue,
   type ResolvedTheme,
   resolveTheme,
@@ -45,9 +45,12 @@ export type DensityPreference = "auto" | "compact" | "comfortable" | "touch";
 export type MaterialPreferences = {
   /** Global transparency toggle (`false` = Reduce Transparency, degrading all translucent materials to solid). */
   readonly enabled: boolean;
-  /** Default Liquid Glass optical clarity (`"regular"` frosted vs `"clear"` crystal) when not pinned per instance. */
-  readonly clarity: MaterialClarity;
-  /** Global optical thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` scale (default `"regular"`). */
+  /** The base material drawn wherever `glass` is asked for: `"glass"` (frosted) or `"glass-clear"` (crystal). */
+  readonly base: BaseMaterial;
+  /**
+   * Thickness of the base materials: a tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` (default
+   * `"regular"`). Fixed materials ignore it.
+   */
   readonly intensity: MaterialIntensityValue;
   /** Global rendering backend preference (`"auto" | "native" | "shader" | "css" | "solid"`). */
   readonly backend: MaterialBackend;
@@ -84,7 +87,7 @@ export type ApplyPreferencesOptions = {
 
 export const DEFAULT_MATERIAL_PREFERENCES: MaterialPreferences = {
   enabled: true,
-  clarity: "regular",
+  base: "glass",
   intensity: "regular",
   backend: "auto",
 };
@@ -158,7 +161,7 @@ const motionPrefSignal = signal<MotionPreference>("system");
 const hapticsPrefSignal = signal(true);
 const densityPrefSignal = signal<DensityPreference>("auto");
 const materialEnabledSignal = signal(true);
-const materialClaritySignal = signal<MaterialClarity>("regular");
+const baseMaterialSignal = signal<BaseMaterial>("glass");
 const materialIntensitySignal = signal<MaterialIntensityValue>("regular");
 const materialBackendSignal = signal<MaterialBackend>("auto");
 
@@ -185,7 +188,7 @@ export const currentLayers = () => layersSignal();
 /** Resolved window-level backdrop setting from the active theme. */
 export const currentWindowBackdrop = () => windowBackdropSignal();
 
-/** Whether Increase Contrast is currently active. */
+/** Whether the in-app high contrast preference is active. */
 export const isContrastHigh = () => contrastHighSignal();
 
 /** Whether touch (phone/pad) sizing is currently active. */
@@ -215,7 +218,7 @@ export const currentDensity = () => densityPrefSignal();
 
 /** Fine-grained accessors for global material preferences read by `resolveSurface()`. */
 export const isMaterialEnabled = () => materialEnabledSignal();
-export const preferredMaterialClarity = () => materialClaritySignal();
+export const preferredBaseMaterial = () => baseMaterialSignal();
 export const preferredMaterialIntensity = () => materialIntensitySignal();
 export const preferredMaterialBackend = () => materialBackendSignal();
 
@@ -392,7 +395,7 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
     const nextMaterial: MaterialPreferences = patch.material
       ? {
           enabled: patch.material.enabled ?? prev.material.enabled,
-          clarity: patch.material.clarity ?? prev.material.clarity,
+          base: patch.material.base ?? prev.material.base,
           intensity: patch.material.intensity ?? prev.material.intensity,
           backend: patch.material.backend ?? prev.material.backend,
         }
@@ -432,7 +435,7 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
       if (hapticsPrefSignal() !== next.haptics) hapticsPrefSignal.set(next.haptics);
       if (densityPrefSignal() !== next.density) densityPrefSignal.set(next.density);
       if (materialEnabledSignal() !== nextMaterial.enabled) materialEnabledSignal.set(nextMaterial.enabled);
-      if (materialClaritySignal() !== nextMaterial.clarity) materialClaritySignal.set(nextMaterial.clarity);
+      if (baseMaterialSignal() !== nextMaterial.base) baseMaterialSignal.set(nextMaterial.base);
       if (materialIntensitySignal() !== nextMaterial.intensity) materialIntensitySignal.set(nextMaterial.intensity);
       if (materialBackendSignal() !== nextMaterial.backend) materialBackendSignal.set(nextMaterial.backend);
       preferencesSignal.set(next);

@@ -19,8 +19,8 @@ All concrete token names live in [Tokens and themes](tokens-and-themes.md); App 
   - Body text on its surface: **≥ 4.5:1** (normal), **≥ 7:1** (high contrast).
   - Large text, icons, focus rings and filled-control labels (`primary-foreground` on `primary`, `destructive-foreground`
     on `destructive`): **≥ 3:1** (decision 0007).
-  - Text on optical glass: **≥ 4.5:1** when `glass-tint` is composited over both `background` and `foreground`
-    (decision 0008).
+  - The `glass-tint` token: text is **≥ 4.5:1** on it when it is composited over both `background` and `foreground`. A
+    material lays it on at its own strength, so text on a material is checked per component.
 
 ## 2. Typography and type scale
 

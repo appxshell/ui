@@ -17,6 +17,7 @@ import {
   hitSlopFor,
   iconButtonSize,
   iconSize,
+  InsideTranslucent,
   look,
   MaterialBackdrop,
   pressMotion,
@@ -38,9 +39,10 @@ type ButtonOwnProps = {
    */
   variant?: ButtonVariant;
   /**
-   * Optional optical material rendered behind the button (`true`, `"glass"`, `"glass-clear"`, `"mist"`, `"frosted"`,
-   * `"acrylic"`, `"smoked"`, `"mica"`, or a `MaterialOptions` config). Orthogonal to `variant`: `primary` and
-   * `destructive` automatically derive matching semantic glass tints unless overridden.
+   * Optional optical material rendered behind the button: `true` for the theme's float material, a base material
+   * (`"glass"`, `"glass-clear"`), a fixed one (`"mist"`, `"frosted"`, `"acrylic"`, `"smoked"`, `"mica"`), or a
+   * `MaterialOptions` config. Orthogonal to `variant`: `primary` and `destructive` derive matching glass tints unless
+   * overridden. Inside a translucent bar or overlay the button draws solid.
    */
   material?: MaterialProp;
   /** An icon before the label. */
@@ -229,6 +231,7 @@ function ButtonBody(p: {
 
 export function Button(props: ButtonProps) {
   const variant = () => props.variant ?? "secondary";
+  const insideTranslucent = InsideTranslucent();
   const shaderRefused = signal(false);
   const mat = computed(() =>
     resolveControlMaterial({
@@ -236,6 +239,7 @@ export function Button(props: ButtonProps) {
       tone: controlTone(variant()),
       cornerRadius: buttonCornerRadius(false),
       interactive: !props.disabled && !props.busy,
+      nested: insideTranslucent(),
       allowShader: !shaderRefused(),
     }),
   );
@@ -256,7 +260,7 @@ type IconButtonOwnProps = {
   onPress?: () => unknown;
   /** Semantic action intent: `"ghost"` (default), `"secondary"`, `"outline"`, `"primary"`, or `"destructive"`. */
   variant?: ButtonVariant;
-  /** Optional optical material rendered behind the button (`true`, `"glass"`, `"glass-clear"`, or `MaterialOptions`). */
+  /** Optional optical material rendered behind the button; same semantics as `Button`. */
   material?: MaterialProp;
   expanded?: boolean;
   disabled?: boolean;
@@ -295,6 +299,7 @@ export type IconButtonProps = Omit<BaseButtonProps, (typeof ICON_BUTTON_KEYS)[nu
 
 export function IconButton(props: IconButtonProps) {
   const variant = () => props.variant ?? "ghost";
+  const insideTranslucent = InsideTranslucent();
   const shaderRefused = signal(false);
   const pending = createPendingPress(
     () => props.onPress,
@@ -307,6 +312,7 @@ export function IconButton(props: IconButtonProps) {
       tone: controlTone(variant()),
       cornerRadius: radius(),
       interactive: !props.disabled && !pending.active(),
+      nested: insideTranslucent(),
       allowShader: !shaderRefused(),
     }),
   );
