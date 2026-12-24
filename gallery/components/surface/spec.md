@@ -48,8 +48,7 @@ Uber-Shader (`SURFACE_MATERIAL_WGSL`). Surface is the one atom that reads layer 
 - `resolveMaterialPath()` routes each named preset cleanly across `native` (Liquid Glass `glassEffect` +
   `glassTintColor` for `glass-clear` / `glass` / `mist` / `frosted`; semantic `NSVisualEffectMaterial` / `UIBlurEffectStyle` /
   Windows popup blur for `acrylic`, `smoked`, `mica` and earlier OSes), `shader` (single WGSL Uber-Shader
-  `SURFACE_MATERIAL_WGSL` with dual-zone normalized convex lens, 16/32/64-tap linear-light Vogel blur with 2× blue-noise
-  IGN, spectral dispersion, Fluent grain/luminosity, and smoked dim), `css` (pure cross-platform `backdropFilter` +
+  `SURFACE_MATERIAL_WGSL` with quarter-circle edge lens, dual Gaussian blur (sharp core + wide layer) on glass, spectral dispersion, Fluent grain/luminosity, and smoked dim), `css` (pure cross-platform `backdropFilter` +
   isolated rounded `maskImage` child on Apple platforms + directional sheen, never hijacked by `macos.backdrop`), or `solid`.
 - `ProgressiveBlur` (co-exported from `surface`) implements NSH's 5-band doubling `backdropFilter` + OKLCH `maskImage`
   edge fade, delegating to iOS 26 `scrollEdgeElement` when bound to a `scrollView` ref and falling back to an OKLCH
