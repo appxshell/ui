@@ -558,7 +558,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(liquidGlassBlur("clear", 0.5)).toBeCloseTo(2.35, 1);
     expect(liquidGlassBlur("clear", 1)).toBeCloseTo(15.2, 1);
     expect(liquidGlassBlur("regular", 0)).toBeCloseTo(2.4, 2);
-    expect(liquidGlassBlur("regular", 0.5)).toBeCloseTo(4.5, 1);
+    expect(liquidGlassBlur("regular", 0.5)).toBeCloseTo(7, 1);
     expect(liquidGlassBlur("regular", 1)).toBeCloseTo(18.71, 1);
     expect(ultra.iosMaterial).toBe("ultraThin");
     expect(thin.iosMaterial).toBe("thin");
@@ -566,7 +566,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(resolveCssBlurRadius(0)).toBe(0);
     expect(resolveCssBlurRadius(1.35)).toBe(0.01);
     expect(resolveCssBlurRadius(2.4)).toBe(0.2);
-    expect(resolveCssBlurRadius(4.5)).toBeCloseTo(1.91, 2);
+    expect(resolveCssBlurRadius(7)).toBeCloseTo(4.32, 2);
     expect(resolveCssBlurRadius(20)).toBeCloseTo(17.6, 1);
 
     // Apple luminance/chroma face-transfer model distinguishes clear vs light/dark regular & specialty presets
@@ -595,9 +595,10 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(clearDark.emissionRgb[0]).toBe(clearDark.emissionRgb[1]);
     expect(clearDark.emissionRgb[1]).toBe(clearDark.emissionRgb[2]);
     expect(regDark1.emissionRgb[0]).toBeLessThan(regDark0.emissionRgb[0]);
-    expect(regDark50.transmittance).toBeLessThan(regDark0.transmittance);
+    expect(regDark50.transmittance).toBeGreaterThan(regDark0.transmittance);
     expect(regDark1.transmittance).toBeGreaterThan(regDark0.transmittance);
-    expect(regLight50.transmittance).toBeLessThan(0.32);
+    expect(regLight50.emissionRgb[0] + regLight50.transmittance).toBeGreaterThanOrEqual(1);
+    expect(regLight50.chromaGain).toBeGreaterThan(0.5);
     expect(regDark1.chromaGain).toBeLessThan(regDark0.chromaGain);
     expect(regDark1.contourStrength).toBeGreaterThan(regDark50.contourStrength);
     expect(regDark50.contourStrength).toBeGreaterThan(regDark0.contourStrength);

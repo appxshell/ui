@@ -23,3 +23,11 @@ test("3. disabled switch refuses presses", async () => {
   const app = await fixture();
   expect(app.enabled("id:disabled")).toBe(false);
 });
+
+test("4. invalid switch renders with its switch role and destructive track border", async () => {
+  const app = await fixture();
+  const node = app.accessibility("id:invalid");
+  expect(node?.role).toBe("switch");
+  expect(node?.name).toBe("Required consent");
+  expect(app.enabled("id:invalid")).toBe(true);
+});

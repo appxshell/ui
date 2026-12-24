@@ -3,7 +3,7 @@
 
 import { expect, open, test } from "nsh/test";
 
-test("1. desktop gallery renders all 22 atoms and switches across all axes", async () => {
+test("1. desktop gallery renders all 23 atoms and switches across all axes", async () => {
   const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
   await app.waitFor("text:Save");
   const desktopHeight = app.layout("id:demo-primary")?.height ?? 0;
@@ -31,6 +31,7 @@ test("1. desktop gallery renders all 22 atoms and switches across all axes", asy
   await app.press("id:nav-appearance-dark");
   await app.press("id:nav-contrast");
   expect(app.shows("id:demo-glass-btn")).toBe(true);
+  expect(app.shows("id:demo-shortcut")).toBe(true);
   expect(app.shows("text:3 unread")).toBe(true);
   expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
   expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);

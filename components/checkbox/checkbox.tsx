@@ -57,9 +57,10 @@ export function Checkbox(props: CheckboxProps) {
   const field = FieldContext();
   const variant = () => props.variant ?? "default";
   const disabled = () => Boolean(props.disabled || field?.disabled());
+  const invalid = () => Boolean(field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const visible = () => Boolean(props.indeterminate || props.checked);
-  const options = () => ({ variant: variant(), lit: visible() });
+  const options = () => ({ variant: variant(), lit: visible(), invalid: invalid() });
   const part = (name: CheckboxPart) => look(checkboxLook, name, options());
   const initialVisible = untracked(visible);
   const progress = createAnimatedValue(initialVisible ? 1 : 0);
@@ -92,13 +93,14 @@ export function Checkbox(props: CheckboxProps) {
         props.onChange?.({ checked: event.checked });
       }}
       disabled={disabled()}
+      invalid={invalid()}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityHint={props.accessibilityHint}
       accessibilityDescribedBy={describedBy()}
       hitSlop={variant() === "card" ? undefined : hitSlopFor()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
-      focusVisibleStyle={focusRingStyle()}
+      focusVisibleStyle={focusRingStyle(invalid())}
       style={[
         variant() === "card"
           ? {

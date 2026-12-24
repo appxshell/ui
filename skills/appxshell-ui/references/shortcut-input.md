@@ -1,0 +1,48 @@
+<!-- Generated from docs/reference/shortcut-input.md by `bun run fix`. Do not edit by hand. -->
+
+# ShortcutInput
+
+Keyboard shortcut recorder wrapping `nsh/base` `ShortcutInput` (`xshell-ui`).
+
+## Usage
+
+Let users record or clear a keyboard shortcut for a command or key-binding settings page. When focused, the next key
+pressed with its modifiers becomes the value in `nsh/keymap` format (for example `"ctrl+shift+t"`), formatted natively
+as menus show it. Pressing Escape stops recording; pressing Backspace clears the shortcut (`""`).
+
+Search terms: hotkey, keybinding, shortcut recorder, keystroke, preferences.
+
+## When not to use
+
+| Need                                   | Use instead |
+| -------------------------------------- | ----------- |
+| Free-form text, command, or path entry | `TextField` |
+| Picking from fixed preset choices      | `Select`    |
+
+## API
+
+### `ShortcutInputProps`
+
+| Name                                                                         | Type                                 | Default             | Description                                                                |
+| ---------------------------------------------------------------------------- | ------------------------------------ | ------------------- | -------------------------------------------------------------------------- |
+| `value`                                                                      | `string \| null`                     | —                   | Controlled keystroke in `nsh/keymap` notation (`""` for none).             |
+| `defaultValue`                                                               | `string \| null`                     | —                   | Initial keystroke when uncontrolled.                                       |
+| `onChange`                                                                   | `(event: { value: string }) => void` | —                   | Fires when the user records a shortcut or clears it with Backspace (`""`). |
+| `placeholder`                                                                | `string`                             | `"Press shortcut…"` | Shown when no shortcut is set.                                             |
+| `variant`                                                                    | `"default" \| "soft"`                | `"default"`         | Theme field edge or borderless muted fill.                                 |
+| `invalid`, `disabled`                                                        | `boolean`                            | `false`             | Validation and disabled states (inherit from `FieldContext`).              |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | —                   | Accessibility (command name) and styling props.                            |
+
+## Examples
+
+```tsx
+import { Field, ShortcutInput } from "xshell-ui";
+
+<Field label="Quick connect">
+  <ShortcutInput
+    accessibilityLabel="Quick connect shortcut"
+    value={hotkey()}
+    onChange={({ value: next }) => hotkey.set(next)}
+  />
+</Field>;
+```

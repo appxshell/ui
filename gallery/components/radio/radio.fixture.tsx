@@ -29,6 +29,16 @@ function Fixture() {
           { value: "relay", label: "Relay", description: "Traverses strict NAT" },
         ]}
       />
+      <RadioGroup
+        testID="invalid-group"
+        accessibilityLabel="Required plan"
+        orientation="horizontal"
+        invalid
+        items={[
+          { value: "free", label: "Free" },
+          { value: "pro", label: "Pro" },
+        ]}
+      />
       <Text testID="value">{`mode ${mode()}`}</Text>
     </View>
   );

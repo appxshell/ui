@@ -10,6 +10,7 @@ export type CheckboxLookOptions = {
   variant: CheckboxVariant;
   orientation?: CheckboxOrientation;
   lit: boolean;
+  invalid?: boolean;
 };
 
 export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: ResolvedControls): string {
@@ -28,19 +29,32 @@ export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: Reso
           "group flex-row items-start gap-(--space-control-gap) p-(--space-container)",
           "rounded-(--radius-container) border-(length:--stroke-control)",
           cornerClass(c),
-          o.lit ? "border-primary bg-selection" : "border-border bg-card hover:bg-accent",
-          focusClasses(c, "self"),
+          o.invalid
+            ? "border-destructive bg-card"
+            : o.lit
+              ? "border-primary bg-selection"
+              : "border-border bg-card hover:bg-accent",
+          focusClasses(c, "self", o.invalid),
           "motion-safe:active:scale-(--press-scale)",
           STATE_DISABLED,
         );
       }
-      return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, "self"), STATE_DISABLED);
+      return cx(
+        "group flex-row items-center gap-(--space-control-gap)",
+        focusClasses(c, "self", o.invalid),
+        STATE_DISABLED,
+      );
     case "box":
       return cx(
         "items-center justify-center border-(length:--stroke-control)",
-        borderlessUnchecked ? "bg-muted border-transparent" : "bg-background border-input",
-        "checked:bg-primary checked:border-primary",
-        "indeterminate:bg-primary indeterminate:border-primary",
+        o.invalid
+          ? "bg-background border-destructive"
+          : borderlessUnchecked
+            ? "bg-muted border-transparent"
+            : "bg-background border-input",
+        o.invalid
+          ? "checked:bg-destructive checked:border-destructive indeterminate:bg-destructive indeterminate:border-destructive"
+          : "checked:bg-primary checked:border-primary indeterminate:bg-primary indeterminate:border-primary",
         "motion-safe:group-active:scale-(--press-scale)",
       );
     case "content":

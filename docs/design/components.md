@@ -95,7 +95,7 @@ own.
 
 ## Atoms v0
 
-There are 22 atoms (including Tabs, Badge, Skeleton and Link). The second column names the nsh/base component each atom
+There are 23 atoms (including ShortcutInput, Tabs, Badge, Skeleton and Link). The second column names the nsh/base component each atom
 wraps; part names are where look files attach styles.
 
 | Atom             | nsh/base component wrapped                                                                 | Parts                                                             | System variant                       |
@@ -113,6 +113,7 @@ wraps; part names are where look files attach styles.
 | SegmentedControl | ToggleGroup, one pressed at a time                                                         | container, segment, indicator                                     | Yes                                  |
 | Select           | Select, which manages its own popup                                                        | trigger, value, chevron, popup, item                              | None                                 |
 | DateTimeField    | TimeField for time; the input part of DatePicker for date (to be verified)                 | container, segment, separator                                     | Yes, the system date and time picker |
+| ShortcutInput    | ShortcutInput (NSH 0.11+)                                                                  | input                                                             | None                                 |
 | Field            | None; ui attaches the description and error to the control with `accessibilityDescribedBy` | label, description, error                                         | None                                 |
 | ListRow          | Button; the current item uses its `selected`                                               | container, leading, content, title, subtitle, trailing, accessory | None                                 |
 | Separator        | Primitive View with the separator role                                                     | line                                                              | None                                 |
@@ -339,7 +340,7 @@ separate set of looks for the terminal style.
   kit module when an app needs them.
 - **Link is an atom.** It wraps nsh/base Link, adds only looks, and is announced as a link. It stays separate from
   Button: Link goes somewhere (a web page, another app, a screen within the app), Button performs an action.
-- **The atom count is 22.**
+- **The atom count is 23.**
 
 ## Open questions
 

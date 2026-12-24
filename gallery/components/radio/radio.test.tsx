@@ -15,3 +15,12 @@ test("2. card variant selects option on press", async () => {
   await app.press("id:tiles-relay");
   await app.waitFor("text:mode relay");
 });
+
+test("3. invalid horizontal RadioGroup renders its radios side by side", async () => {
+  const app = await open("./radio.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:mode direct");
+  expect(app.accessibility("id:invalid-group-free")?.role).toBe("radio");
+  const free = app.layout("id:invalid-group-free");
+  const pro = app.layout("id:invalid-group-pro");
+  expect(free && pro && pro.x > free.x).toBe(true);
+});

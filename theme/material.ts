@@ -305,7 +305,7 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
     windowsBlur: true,
   },
   glass: {
-    blur: 4.5,
+    blur: 7,
     lightSat: 1.12,
     darkSat: 0.94,
     darkGain: 1.06,
@@ -453,14 +453,14 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
  * Apple-measured dual-exponential blur curve for Liquid Glass along the system slider `t ∈ [0, 1]`:
  *
  * - `clear`: `1.35 * exp(1.11 * min(t, 0.5) + 3.732 * max(t - 0.5, 0))` → `1.35 / 2.35 / 15.20 pt`
- * - `regular`: `2.4 * exp(1.25722 * min(t, 0.5) + 2.84975 * max(t - 0.5, 0))` → `2.4 / 4.50 / 18.71 pt`
+ * - `regular`: `2.4 * exp(2.14089 * min(t, 0.5) + 1.96608 * max(t - 0.5, 0))` → `2.4 / 7.00 / 18.71 pt`
  */
 export function liquidGlassBlur(kind: "clear" | "regular", t: number): number {
   const s = Math.min(1, Math.max(0, t));
   if (kind === "clear") {
     return round3(1.35 * Math.exp(1.11 * Math.min(s, 0.5) + 3.732 * Math.max(s - 0.5, 0)));
   }
-  return round3(2.4 * Math.exp(1.25722 * Math.min(s, 0.5) + 2.84975 * Math.max(s - 0.5, 0)));
+  return round3(2.4 * Math.exp(2.14089 * Math.min(s, 0.5) + 1.96608 * Math.max(s - 0.5, 0)));
 }
 
 /**
@@ -522,10 +522,12 @@ export function resolveGlassTransfer(
     // macOS 26 real-device calibrated dark regular glass (strictly neutral emission + backdrop-driven color bleed):
     // - Zero hardcoded blue/cool bias in emission (`[em, em, em]`): hue comes purely from transmitted backdrop chroma
     //   and WGSL dual-scale ambient color bleed so cool wallpapers bloom slate-blue and warm wallpapers bloom warm-gray.
-    const transmittance = round3(lerp(0.46, 0.6, s ** 2.5) - 0.2 * midBump);
-    const lumaLift = round3(0.2 + 0.1 * midBump);
-    const chromaGain = round3(lerp(0.48, 0.47, s) - 0.01 * midBump);
-    const em = round3(lerp(0.2, 0.088, s ** 1.8) + 0.124 * midBump);
+    // - At 50% (`midBump = 1`), keep emission low (~0.132) and transmittance high (~0.55) so dark shadows stay deep
+    //   and highlights/chroma shine cleanly instead of flattening into a muddy gray haze.
+    const transmittance = round3(lerp(0.46, 0.6, s ** 2.5) + 0.065 * midBump);
+    const lumaLift = round3(0.2 + 0.08 * midBump);
+    const chromaGain = round3(lerp(0.48, 0.47, s) + 0.145 * midBump);
+    const em = round3(lerp(0.2, 0.088, s ** 1.8) - 0.036 * midBump);
     const contourStrength = round3(0.42 * (1 + 0.35 * s));
     return {
       enabled: true,
@@ -542,16 +544,16 @@ export function resolveGlassTransfer(
     };
   }
 
-  // Apple light regular glass: strictly neutral pearl-gray frosted veil paired with WGSL dual-scale ambient color bleed.
-  // Zero hardcoded hue in emission (`[emAlpha, emAlpha, emAlpha]`): ambient backdrop chroma naturally tints the face
-  // slate-blue over blue content, warm-rose over red/orange content, and pure neutral over white/gray surfaces.
-  const emAlpha = round3(lerp(0.54, 0.49, s ** 2.5) + 0.259 * midBump);
+  // Apple light regular glass: strictly neutral pearl-white frosted veil paired with WGSL dual-scale ambient color
+  // bleed. Zero hardcoded hue in emission (`[emAlpha, emAlpha, emAlpha]`): keep `emAlpha + transmittance >= 1.0` at
+  // 50% so white backdrops stay crisp white rather than dimming into gray, while preserving ~55% backdrop chroma.
+  const emAlpha = round3(lerp(0.54, 0.49, s ** 2.5) + 0.015 * midBump);
   return {
     enabled: true,
     emissionRgb: [emAlpha, emAlpha, emAlpha],
-    transmittance: round3(lerp(0.45, 0.53, s ** 2.5) - 0.304 * midBump),
-    lumaLift: round3(lerp(0.18, 0.06, s) + 0.26 * midBump),
-    chromaGain: round3(lerp(0.78, 0.4, s) - 0.41 * midBump),
+    transmittance: round3(lerp(0.45, 0.53, s ** 2.5) + 0.012 * midBump),
+    lumaLift: round3(lerp(0.18, 0.06, s) + 0.1 * midBump),
+    chromaGain: round3(lerp(0.78, 0.4, s) - 0.04 * midBump),
     glintLuminance: 1.6,
     glintFaceGain: 0,
     glintVibrancy: 2.85,
@@ -568,7 +570,7 @@ export function resolveGlassTransfer(
  *
  * - `clear` (`nativeGlass === "clear"`): drives blur exponentially (`1.35 → 2.35 → 15.20 pt`) while keeping `tintScale`
  *   and specular glint constant so clear glass never degrades into an opaque gray slab.
- * - `regular` (`glass` / `mist` / `frosted`): drives dual-exponential blur (`2.4 → 4.50 → 18.71 pt` scaled to preset)
+ * - `regular` (`glass` / `mist` / `frosted`): drives dual-exponential blur (`2.4 → 7.00 → 18.71 pt` scaled to preset)
  *   together with progressive opacity (`tintScale`) while keeping specular glint crisp.
  */
 export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceIntensity | undefined): MaterialSpec {
@@ -585,7 +587,7 @@ export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceI
     // Clear glass keeps constant neutral transmission across 0..1; only blur rises with the slider.
     tintScale = spec.tintScale;
   } else if (spec.nativeGlass === "regular") {
-    const scale = spec.blur / 4.5;
+    const scale = spec.blur / 7;
     blur = liquidGlassBlur("regular", t) * scale;
     const minVeil = Math.max(0.32, spec.tintScale * 0.72);
     const maxVeil = Math.min(0.84, spec.tintScale + 0.17);
@@ -884,7 +886,7 @@ export function resolvePlatformBackdrop(
  * - `0` → `0px`
  * - `0..1.35pt` (`clear` 0% `1.35pt`) maps smoothly to `0.01px`
  * - `1.35..2.4pt` (`regular` 0% `2.4pt`) ramps smoothly from `0.01px` to `0.2px`
- * - `2.4..16pt` (`regular` 50% `4.50pt` → `~1.91px`) converges to `0.88x` at `>= 16pt`
+ * - `2.4..16pt` (`regular` 50% `7.00pt` → `~4.32px`) converges to `0.88x` at `>= 16pt`
  */
 export function resolveCssBlurRadius(blur: number): number {
   if (blur <= 0) return 0;

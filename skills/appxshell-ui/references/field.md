@@ -6,7 +6,7 @@ Form field wrapper (`Field`) and grouped fieldset (`FieldSet`) providing label, 
 
 ## Usage
 
-Wrap form controls (`TextField`, `Select`, `DateTimeField`, `RadioGroup`, `Slider`, `Checkbox`, `Switch`) so labels, helper text, error messages, `invalid`, `disabled`, and `accessibilityDescribedBy` stay wired automatically.
+Wrap form controls (`TextField`, `Select`, `DateTimeField`, `ShortcutInput`, `RadioGroup`, `Slider`, `Checkbox`, `Switch`) so labels, helper text, error messages, `invalid`, `disabled`, and `accessibilityDescribedBy` stay wired automatically.
 
 Search terms: form item, label, helper text, validation error, fieldset, legend.
 

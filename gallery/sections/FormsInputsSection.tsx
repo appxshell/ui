@@ -14,6 +14,7 @@ import {
   RadioGroup,
   Select,
   Separator,
+  ShortcutInput,
   Slider,
   Surface,
   Switch,
@@ -196,6 +197,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
   const searchQuery = signal("");
   const region = signal<string | null>("tokyo");
   const schedule = signal("09:30");
+  const shortcut = signal("ctrl+shift+k");
 
   return (
     <Surface layer="content" class="p-(--space-container)">
@@ -203,7 +205,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
         <View class="w-full min-w-0 flex-row flex-wrap items-center justify-between gap-2">
           <View class="min-w-0 flex-1">
             <Text role="title" headingLevel={2}>
-              05 · Inputs & Pickers: TextField · Select · DateTimeField · Field
+              05 · Inputs & Pickers: TextField · Select · DateTimeField · ShortcutInput · Field
             </Text>
           </View>
           <Badge tone="info" label={props.themeLabel} />
@@ -294,6 +296,21 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                   onChange={({ value: v }) => schedule.set(v)}
                 />
                 <DateTimeField invalid defaultValue="12:00" accessibilityLabel="Invalid time" />
+              </View>
+            </Field>
+            <Field label="ShortcutInput (keyboard shortcut recorder)" description={`Bound: ${shortcut() || "none"}`}>
+              <View class="flex-row flex-wrap items-center gap-3">
+                <View class="min-w-36 flex-1">
+                  <ShortcutInput
+                    testID="demo-shortcut"
+                    accessibilityLabel="Quick connect shortcut"
+                    value={shortcut()}
+                    onChange={({ value: v }) => shortcut.set(v)}
+                  />
+                </View>
+                <View class="min-w-36 flex-1">
+                  <ShortcutInput variant="soft" accessibilityLabel="Toggle split" placeholder="Press shortcut…" />
+                </View>
               </View>
             </Field>
           </View>
