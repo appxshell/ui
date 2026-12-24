@@ -20,6 +20,8 @@ export type MaterialViewProps = {
   look: (translucent: boolean) => string;
   /** Press-reactive swell and highlight. Pass the same value to `resolveSurface({ interactive })`. */
   interactive?: boolean;
+  /** Called when the host refuses the shader, just before the material is resolved again without it. */
+  onShaderRefused?: () => void;
   style?: StyleProp<ViewStyle>;
   children?: JSX.Element;
   accessibilityLabel?: string;
@@ -98,7 +100,10 @@ export function MaterialView(props: MaterialViewProps) {
         }
         renderScale={render().shaderRenderScale}
         paused
-        onError={() => shaderRefused.set(true)}
+        onError={() => {
+          props.onShaderRefused?.();
+          shaderRefused.set(true);
+        }}
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
         class={props.look(true)}
