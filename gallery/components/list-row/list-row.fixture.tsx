@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, ListRow, Surface } from "xshell-ui";
+import { applyTheme, Button, Card, ListRow } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 
@@ -52,15 +52,14 @@ function Fixture() {
         <ListRow testID="long" title={LONG} />
         <ListRow testID="short" title="Short" />
         <ListRow testID="drag-src" title="Scout" dragValue="scout" onPress={() => count.update((c) => c + 10)} />
-        <Surface
+        <Card
           testID="drag-dst"
-          layer="content"
           class="p-2"
           canDrop={(v) => v === "scout"}
           onDrop={({ value }) => dropped.set(String(value))}
         >
           <Text>Drop zone</Text>
-        </Surface>
+        </Card>
         <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
         <Text testID="state">{"current " + current() + " count " + count()}</Text>
         <Text testID="drop-state">{"dropped " + dropped()}</Text>

@@ -1,6 +1,6 @@
 # ui.xshell Architecture
 
-ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 23 atoms and 6 overlays that present
+ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 24 atoms and 6 overlays that present
 Shell UI on Linux/Web and native platform feel under Apple, WinUI and Material themes. Domain terms are defined in
 [GLOSSARY.md](GLOSSARY.md); cross-platform interface rules live upstream in `docs/design/`.
 
@@ -39,6 +39,8 @@ flowchart LR
 - A module imports only modules to its left; nothing imports `gallery/`, `tools/`, or `skills/`.
 - `theme/` is pure TypeScript with zero NSH imports.
 - `kit/` and `gallery/` import ui only through the export names declared in `nsh.json`, never by relative internal path.
+  The one exception is the gallery's material lab and the `MaterialView` fixture, which import `components/core` to show
+  and test the internal renderer (decision 0011).
 - Within `components/`, atoms and overlays compose one another only through public props.
 - `components/` and `theme/` never import native capability packages (such as `nsh-system-controls`); host apps register
   them through `registerNativeControls()`.
@@ -53,8 +55,8 @@ theme/                      pure theme module: format, resolution, validation, g
   presets/<id>.theme.json   built-in theme definitions (`ink` base; `shellui`, `apple`, `winui`, `material`)
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
-components/                 main entry (`xshell-ui`): 23 atoms, 6 overlays, core helpers
-  core/                     fixed helper list enforced by the gate (classes, faces, look, material, metrics, motion, strings, theme, index)
+components/                 main entry (`xshell-ui`): 24 atoms, 6 overlays, core helpers
+  core/                     fixed helper list enforced by the gate (classes, faces, look, material, material-view, metrics, motion, strings, theme, index)
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
     look.ts                 pure function `(part, options, controls: ResolvedControls) => string`
@@ -81,9 +83,10 @@ docs/                       architecture, glossary, decisions, design specs, and
 theme names in component code
 _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
-**Surface & control material** (`theme/material.ts` + `components/core/material.ts`): maps 7 named optical material
-presets (`glass-clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`), unified `MaterialProp` (`Surface`,
-`Button`, `IconButton`), global `Preferences.material`, and host (`view` vs `popup`) to the best available backend
+**Layer & control material** (`theme/material.ts` + `components/core/material.ts` + `components/core/material-view.tsx`): maps 7 named optical material
+presets (`glass-clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`), the theme's material per layer (`Bar`, overlays), unified
+`MaterialProp` (`Button`, `IconButton`), global `Preferences.material`, and host (`view` vs `popup`) to the best available
+backend. `resolveSurface()` decides; the internal `MaterialView` draws
 _Adapters_: native `glassEffect` / window `backdrop`, unified WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`), platform CSS
 `backdropFilter` (`ios`, `macos`, `windows` popups), opaque solid fallback
 
@@ -98,7 +101,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 2. **A real need.** Add a component only when a named screen of an App X Shell app requires it.
 3. **Reference, spec and tests first.** Update `docs/reference/`, `gallery/components/<component>/spec.md`, and acceptance
    tests with the implementation.
-4. **Caps.** `components/` holds at most 23 atoms and 6 overlays. App-level compositions belong in `kit/`.
+4. **Caps.** `components/` holds at most 24 atoms and 6 overlays. App-level compositions belong in `kit/`.
 5. **Compared with shadcn-nsh.** Record line count, file count, and shared modules in `gallery/COMPARISON.md`.
 
 ## Gate
@@ -106,7 +109,8 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 `tools/gate.ts` enforces these conventions on every `bun run check` and PR:
 
 - **Layout**: rejects unlisted top-level folders or unknown root files.
-- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/` and `gallery/`, and forbids
+- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/` and `gallery/` (the material lab and the
+  `MaterialView` fixture may import `components/core`), and forbids
   importing `nsh-system-controls` inside `theme/` or `components/`.
 - **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`. A component's own prop list (`const <NAME>_KEYS = [...] as const`) is exempt, since `"material"` there is a prop.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.
@@ -119,5 +123,5 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
   unions (`"sm" | "md" | "lg"`) on controls.
 - **Exports & Admission**: verifies `nsh.json` exports, `components/index.ts` coverage, `docs/reference/` public API
   coverage, and per-component spec/test/comparison files.
-- **Caps & Themes**: enforces 23-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
+- **Caps & Themes**: enforces 24-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
   and full `validateTheme()` contrast/format checks.

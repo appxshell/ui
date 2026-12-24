@@ -5,6 +5,7 @@ import { signal, View } from "nsh";
 import {
   Badge,
   Button,
+  Card,
   ContextMenu,
   Dialog,
   Field,
@@ -19,7 +20,6 @@ import {
   Separator,
   Sheet,
   Submenu,
-  Surface,
   Text,
   TextField,
   toast,
@@ -41,7 +41,7 @@ export function OverlaysSection(props: {
   const lastMenuCmd = signal("None");
 
   return (
-    <Surface layer="content" class="p-(--space-container)">
+    <Card class="p-(--space-container)">
       <View class="gap-3">
         <View class="w-full min-w-0 flex-row flex-wrap items-center justify-between gap-2">
           <View class="min-w-0 flex-1">
@@ -148,7 +148,7 @@ export function OverlaysSection(props: {
           />
         </View>
       </View>
-    </Surface>
+    </Card>
   );
 }
 

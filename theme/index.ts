@@ -83,7 +83,7 @@ export {
   supportsCssBlur,
   supportsNativeGlass,
   type SurfaceHost,
-  type SurfaceIntensity,
+  type MaterialIntensityValue,
   type SurfaceSlot,
 } from "./material";
 export { type Accent, type Appearance, type ResolvedTheme, type ResolveOptions, resolveTheme } from "./resolve";

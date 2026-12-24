@@ -4,7 +4,9 @@
 import { signal, View } from "nsh";
 import {
   Badge,
+  Bar,
   Button,
+  Card,
   Icon,
   IconButton,
   Link,
@@ -14,7 +16,6 @@ import {
   Separator,
   Spinner,
   springSpec,
-  Surface,
   Tabs,
   Text,
   Toggle,
@@ -47,7 +48,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
 
   return (
     <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-4"}>
-      <Surface layer="chrome" radius="container" bordered class="p-(--space-control-x)">
+      <Bar placement="floating" class="p-(--space-control-x)">
         <View class={props.narrow ? "w-full gap-2" : "w-64 gap-2"}>
           <View class="flex-row items-center justify-between px-2 pt-1">
             <Text role="caption" tone="muted">
@@ -119,11 +120,11 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
             </View>
           </View>
         </View>
-      </Surface>
+      </Bar>
 
       <View class={props.narrow ? "w-full gap-4" : "min-w-80 flex-1 gap-4"}>
         {/* 02 · ACTIONS: BUTTON · TOGGLE · LINK */}
-        <Surface layer="content" class="p-(--space-container)">
+        <Card class="p-(--space-container)">
           <View class="w-full min-w-0 gap-3">
             <View class="w-full min-w-0 flex-row flex-wrap items-center justify-between gap-2">
               <View class="min-w-0 flex-1 gap-0.5">
@@ -188,7 +189,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <Text role="caption" tone="muted">
                 MATERIAL BUTTONS (ORTHOGONAL variant × material)
               </Text>
-              <Surface variant="inset" radius="container" class="relative overflow-hidden p-3">
+              <Card variant="inset" class="relative overflow-hidden p-3">
                 <View class="pointer-events-none absolute inset-0 flex-row items-center justify-around opacity-85">
                   <View class="bg-primary size-12 rounded-full" />
                   <View class="bg-info size-10 rounded-(--radius-control)" />
@@ -216,7 +217,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                     icon={<Icon name="plus" size={14} />}
                   />
                 </View>
-              </Surface>
+              </Card>
             </View>
 
             <View class="flex-row flex-wrap items-center gap-2">
@@ -310,10 +311,10 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <Link label="Disabled" disabled />
             </View>
           </View>
-        </Surface>
+        </Card>
 
         {/* 03 · TABS & SEGMENTED CONTROL */}
-        <Surface layer="content" class="p-(--space-container)">
+        <Card class="p-(--space-container)">
           <View class="gap-3">
             <Text role="title" headingLevel={2}>
               03 · Tabs (Default · Line · Pill) & SegmentedControl
@@ -442,7 +443,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               </View>
             </View>
           </View>
-        </Surface>
+        </Card>
       </View>
     </View>
   );

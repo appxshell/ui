@@ -88,7 +88,7 @@ recognized: import warns and ignores it. Only this page can add to the list, and
 | ------------------ | ---------------------------------------------------------------------- | ------------------------- |
 | `button-radius`    | Corner radius of buttons                                               | `var(--radius-control)`   |
 | `input-radius`     | Corner radius of text fields, select boxes and date entry              | `var(--radius-control)`   |
-| `card-radius`      | Corner radius of Surface used as a card                                | `var(--radius-container)` |
+| `card-radius`      | Corner radius of Card and of a floating Bar                            | `var(--radius-container)` |
 | `popover-radius`   | Corner radius shared by Popover, Menu, the Select dropdown and Tooltip | `var(--radius-container)` |
 | `dialog-radius`    | Corner radius of Dialog and Sheet                                      | `var(--radius-modal)`     |
 | `focus-ring-width` | Focus ring width                                                       | `2`                       |
@@ -225,18 +225,19 @@ weight and tracking are set by the theme. Names follow NSH's `text-<step>` form,
 
 ### Layers and materials
 
-The UI has exactly five layers. A component states only which layer it is in; background, edge line, shadow and material
+The UI has exactly five layers. They are where a thing sits, not a nesting depth: a card inside a card is still
+`content`. Each component belongs to one layer, and apps pick a component rather than a layer; background, edge line, shadow and material
 are decided by the layer, not chosen by the component. This replaces the shadcn-nsh approach of nine surface roles,
 eight stacking levels, five blur steps and four CSS fallback presets crossing each other. The table lists layers in
 stacking order, bottom to top; the order is fixed and is not a token.
 
-| Layer     | What goes in it                                 | How it shows elevation                        | Available system material                  |
-| --------- | ----------------------------------------------- | --------------------------------------------- | ------------------------------------------ |
-| `base`    | Window background                               | Lowest layer                                  | Window material: Mica on Windows           |
-| `content` | Cards, grouped lists                            | Edge line or background difference, no shadow | No material                                |
-| `chrome`  | Top bars, sidebars, bottom bars, sticky headers | Divider line on the content side              | macOS sidebar material, Apple system glass |
-| `modal`   | Dialog, Sheet, with a scrim below               | Shadow and scrim                              | Apple sheet material                       |
-| `float`   | Popover, menus, Toast, tooltips                 | Shadow and edge line                          | macOS menu material, Apple system glass    |
+| Layer     | What goes in it                                    | Component                                   | How it shows elevation                                      | Material                                                   |
+| --------- | -------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
+| `base`    | Window background                                  | The root view, with `bg-layer-base-bg`      | Lowest layer                                                | Always `none`; the window backdrop is `ui.window.backdrop` |
+| `content` | Cards, grouped lists                               | Card                                        | Edge line or background difference, no shadow               | Always `none`                                              |
+| `chrome`  | Top bars, sidebars, bottom bars, floating toolbars | Bar                                         | Divider on the content side; a full edge line when floating | Theme's choice                                             |
+| `modal`   | Dialog, Sheet, with a scrim below                  | Dialog, Sheet                               | Shadow and scrim                                            | Theme's choice                                             |
+| `float`   | Popover, menus, Toast, tooltips                    | Popover, Menu, Select popup, Toast, Tooltip | Shadow and edge line                                        | Theme's choice                                             |
 
 Each layer has two tokens, both optional:
 
@@ -247,31 +248,23 @@ Each layer has two tokens, both optional:
 
 NSH cssVars cannot hold shadows and materials, so they go in the theme file's `ui.layers.<layer>`:
 
-- `shadow`: the shadow value. Only modal and float have one; the other three layers never have a shadow.
-- `material`: what the layer is drawn with: `none` (solid), `system` (the platform's own material) or `glass` (ui's
-  one glass, the same on every platform, decision 0008). Which material and how it is drawn on a device is fixed by ui
-  per platform and layer; a theme cannot change it.
+- `shadow`: the shadow value. Only modal and float cast one; chrome may carry an inset highlight, as under WinUI.
+- `material`: on `chrome`, `modal` and `float`, one of the seven named materials (`glass-clear`, `glass`, `mist`,
+  `frosted`, `acrylic`, `smoked`, `mica`) or `none` for solid. Import rejects a material on `base` or `content`. A theme
+  can tune a named material in `ui.controls.materials`; the backend that draws it is ui's choice per host (decision 0010).
 
 #### Rules
 
-- `system` takes the first of three steps that works: first the layer's system material; if that is unavailable, a
-  drawn imitation, only on Web, iOS before 26 and macOS 14 to 15; otherwise a solid background.
-- `glass` takes the first of four steps that works, so the layer looks the same everywhere: NSH's `glassEffect` where
-  NSH draws it (iOS 26, macOS 26 and Android 13 and later; NSH's Android glass is its own shader with the same look);
-  otherwise ui's glass shader, a `<Shader>` reading `sample_backdrop`, which NSH runs on iOS, Android, macOS, Windows,
-  Linux and the Web; otherwise a `backdropFilter` blur where the platform draws one (the Web, Windows, Apple systems,
-  Android 12); otherwise a solid background (Linux without a GPU, the terminal). Both glasses take `glass-tint`: the
-  native one as `glassTintColor`, the shader as the layer it lays over the blurred backdrop.
-- Glass on a layer in a window of its own reads only that window: a popover beyond its window on Windows takes the
-  system blur (`windows={{ backdrop }}`), and on other platforms where the shader reads nothing behind it, the solid
-  background. The shader pictures the backdrop each frame it changes, and on Windows, Linux and Android each glass view
-  takes its own picture, so glass stays on bars and overlays, never on controls in a list.
-- Drawn blur is fixed per platform, and the theme does not choose its thickness: Web and macOS 14 to 15 use the layer's
-  solid background at 80% opacity, 24-point blur and 1.4× saturation; iOS before 26 uses about 90% opacity and 20-point
-  blur.
-- Solid backgrounds: Linux is fully opaque, with a 1-point edge line and a soft shadow; Windows overlays use a solid
-  background at about 96% opacity, while the window background still uses Mica; Android, the terminal, and any system
-  with Reduce Transparency on are fully opaque.
+- **Who decides:** the theme picks each layer's material. The user's preferences adjust it for the whole app: clarity,
+  intensity, or no transparency at all. `Bar` and `Card` take no `material` prop, so an app cannot step around the theme.
+  `Button` and `IconButton` do take one, because there it is the control's own option and not its layer.
+- **Backend:** each material takes the first that works. Glass materials: NSH's `glassEffect` (iOS 26, macOS 26 and
+  Android 13 and later), then ui's WGSL shader, then the platform's own backdrop, then a `backdropFilter` blur, then
+  solid. `acrylic` and `mica` start at the shader, and `smoked` starts at the platform's own backdrop. Glass takes
+  `glass-tint`: the native one as `glassTintColor`, the shader as the layer it lays over the blurred backdrop.
+- A shader reads only its own window, so popup windows never use it. The shader pictures the backdrop each frame it
+  changes, and on Windows, Linux and Android each glass view takes its own picture, so glass stays on bars, overlays and
+  single buttons, never on controls in a list.
 - No material on material: any layer that appears inside a material layer is solid.
 - Overlays on system glass draw no background, edge line or shadow of their own, only content, matching what the system
   does on iOS 26 and macOS 26.
@@ -284,7 +277,8 @@ NSH cssVars cannot hold shadows and materials, so they go in the theme file's `u
   material uses the platform's own label colors. Text on glass is checked the same way with `glass-tint` laid over
   `background` and over `foreground`; step 5 thickens the tint just enough when it falls short. Nothing else thickens
   the material or adds an underlay at runtime.
-- High contrast draws glass solid. NSH reports no Reduce Transparency setting, so Increase Contrast is the one switch.
+- High contrast, transparency turned off and the terminal all draw every material solid. NSH reports neither Increase
+  Contrast nor Reduce Transparency, so both are in-app preferences (`contrast`, `material.enabled`).
 - In dark appearance, elevation comes mainly from background color: each layer up is 0.03 lighter in OKLCH, and shadows
   weaken automatically; if the theme writes `bg`, the theme's value is used. In light appearance, elevation comes from
   edge lines and shadows.
@@ -403,7 +397,7 @@ One theme is one file: light and dark are the two sections of `cssVars`, and hig
 | Mode              | Where it is written                                        | Who chooses it                                                                 |
 | ----------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Light and dark    | `cssVars.light`, `cssVars.dark`; NSH switches between them | Follows the system; the user can pin one                                       |
-| `contrast-high`   | `ui.modes.contrast-high`, split into `light` and `dark`    | Follows the system Increase Contrast setting                                   |
+| `contrast-high`   | `ui.modes.contrast-high`, split into `light` and `dark`    | The in-app contrast preference; NSH does not report the system setting         |
 | `input-touch`     | `ui.modes.input-touch`, usually only `theme`               | The current primary input method; can change at runtime                        |
 | `density-compact` | `ui.modes.density-compact`, usually only `theme`           | Turned on by regions such as toolbars, menus and tables; no effect under touch |
 
@@ -518,7 +512,7 @@ changes, only step 2 onward is redone, with no restart and no loss of component 
    step.
 7. **Decide system controls and materials:** when the current theme is this platform's platform theme and the app has
    the system control package installed, system controls are enabled; otherwise ui draws its own. Materials are chosen
-   by the steps in "Layers and materials", glass from NSH's `platform` and `shadersAvailable()`. This step is redone
+   by the steps in "Layers and materials", from NSH's `platform` and `shadersAvailable()`. This step is redone
    when the theme changes.
 
 In the app's `nsh.json`, `"theme"` points to a plain cssVars file generated from Ink, which NSH uses at build time to
@@ -550,13 +544,13 @@ After import, every theme is stored in ui's own format; export produces only thi
 
 ### What can and cannot change
 
-| Can change                                                                                                          | Cannot change                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Values of semantic colors, extended color groups and component overrides                                            | The token list: no new tokens; unknown names are ignored with a warning                                        |
-| Latin fonts, font weight, tracking                                                                                  | Font size and line height (shared by all themes); the Chinese font fallback table                              |
-| Corner radii, strokes, each layer's background, edge line and shadow, motion durations, curve and spring parameters | The kinds of modes; the layers and their stacking order; the corner curve; which actions use springs           |
-| Whether each layer wants a system material; the recommended style                                                   | Which system material and how thick; whether system controls are used; style switches and component look files |
-| Control heights, spacing                                                                                            | Touch hit target no smaller than 44; control height no smaller than 20 for pointer and 32 for touch            |
+| Can change                                                                                                          | Cannot change                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Values of semantic colors, extended color groups and component overrides                                            | The token list: no new tokens; unknown names are ignored with a warning                                                   |
+| Latin fonts, font weight, tracking                                                                                  | Font size and line height (shared by all themes); the Chinese font fallback table                                         |
+| Corner radii, strokes, each layer's background, edge line and shadow, motion durations, curve and spring parameters | The kinds of modes; the layers and their stacking order; the corner curve; which actions use springs                      |
+| Which named material `chrome`, `modal` and `float` take, and how it is tuned                                        | Which backend draws a material; whether system controls are used; a material on `base` or `content`; component look files |
+| Control heights, spacing                                                                                            | Touch hit target no smaller than 44; control height no smaller than 20 for pointer and 32 for touch                       |
 
 ### Checks on import
 
@@ -591,13 +585,13 @@ values carried over from the matching shadcn-nsh themes. Platform themes borrow 
 follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44, and motion by NSH's five
 durations and usage. Feeling right to use comes before copying platform specs literally.
 
-| Theme                                 | Style      | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                             | Material                                                                                                                                                                             |
-| ------------------------------------- | ---------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Apple                                 | `apple`    | macOS, iOS                 | System accent color                                                                | Control 8, container 12, modal 16; 0.5-point dividers                                                                                                                                            | Bars, modals and overlays want system material, which is system glass from macOS 26 and iOS 26; on macOS 14 to 15 and iOS before 26, blur is drawn where no matching material exists |
-| WinUI                                 | `winui`    | Windows                    | System accent color                                                                | Control 4, container and modal 8                                                                                                                                                                 | Mica for the window background; overlays use a solid color at about 96% opacity                                                                                                      |
-| Material                              | `material` | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Control 4, modal 28; Material curve and spring parameters                                                                                                                                        | No material; layers are told apart by background color                                                                                                                               |
-| Ink (base only)                       | `ink`      | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 14                                                                                                                                                   | No material; all solid                                                                                                                                                               |
-| Shell UI (`app.xshell.theme.shellui`) | `ink`      | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | One glass on bars, modals and overlays everywhere: system glass where NSH draws it, ui's glass shader elsewhere (decision 0008)                                                      |
+| Theme                                 | Style      | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                             | Material                                                                                    |
+| ------------------------------------- | ---------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Apple                                 | `apple`    | macOS, iOS                 | System accent color                                                                | Control 8, container 12, modal 16; 0.5-point dividers                                                                                                                                            | `mist` bars, `frosted` modals, `glass` overlays; system glass from macOS 26 and iOS 26      |
+| WinUI                                 | `winui`    | Windows                    | System accent color                                                                | Control 4, container and modal 8                                                                                                                                                                 | Window backdrop behind the app; `acrylic` overlays; bars and modals solid                   |
+| Material                              | `material` | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Control 4, modal 28; Material curve and spring parameters                                                                                                                                        | No material; layers are told apart by background color                                      |
+| Ink (base only)                       | `ink`      | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 14                                                                                                                                                   | No material; all solid                                                                      |
+| Shell UI (`app.xshell.theme.shellui`) | `ink`      | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | `mist` bars, `frosted` modals, `glass` overlays, the same on every platform (decision 0010) |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme or style meets the same completeness
 bar and is registered in this table.
@@ -614,8 +608,7 @@ bar and is registered in this table.
 - **Motion follows NSH:** durations 120 / 180 / 240 / 360 / 500 ms; overlays and Dialog use curves with a 0.97 scale,
   growing from the trigger; springs only for dragging, flinging, Sheets and drawers, and the bouncy spring only for
   small confirmations.
-- **Drawn blur for system materials is only for Web, iOS before 26 and macOS 14 to 15.** Under `system`, Linux is fully
-  opaque and Windows overlays are about 96% opaque. Glass has its own steps.
+- **Apps pick components, not layers or materials.** The theme gives each layer its material (decision 0011).
 - **Density is per region.** The default is the middle setting; regions such as toolbars, menus and tables use compact
   locally.
 - **Component overrides are one fixed list.** Each item defaults to a role token, and a theme may set it.
@@ -633,8 +626,5 @@ bar and is registered in this table.
 - **Shell UI is the default on Linux, the Web and the terminal.** It extends Ink, takes App X Shell's brand
   colors, radii and spacing, uses the shell's product color as its accent and pairs with the `ink` style; it meets the
   same completeness and contrast bar as every built-in theme. Ink is only its base.
-- **System material wherever the platform offers it.** Themes that want material get it on every layer the table above
-  allows, not only on bars.
-- **Shell UI's bars, modals and overlays are one glass on every platform** (decision 0008): the system's glass where NSH
-  draws it, ui's glass shader elsewhere, a blur or solid only where neither draws. Platform themes keep following the
-  system.
+- **Shell UI's bars, modals and overlays keep one glass family on every platform** (decision 0010): the system's glass
+  where NSH draws it, ui's glass shader elsewhere, a blur or solid only where neither draws.

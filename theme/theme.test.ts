@@ -855,6 +855,14 @@ describe("import checks", () => {
     );
     expect(r.errors.some((e) => e.message.includes("hologram"))).toBe(true);
   });
+  test("a material on base or content is refused, because those layers are always opaque", () => {
+    for (const layer of ["base", "content"] as const) {
+      const r = validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { material: "glass" } } }), {
+        builtins: BUILT_INS,
+      });
+      expect(r.errors.some((e) => e.message.includes(`ui.layers.${layer}.material`))).toBe(true);
+    }
+  });
   test("an unknown window backdrop is refused", () => {
     const r = validateTheme(user({}, { extends: SHELL_UI.ui.id, window: { backdrop: "mica" as "window" } }), {
       builtins: BUILT_INS,

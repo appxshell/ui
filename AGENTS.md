@@ -1,6 +1,6 @@
 # ui.xshell
 
-ui.xshell is App X Shell's shared NSH component and theme library (22 atoms, 6 overlays, 4 built-in themes).
+ui.xshell is App X Shell's shared NSH component and theme library (24 atoms, 6 overlays, 4 built-in themes).
 
 Before changing anything, load the organization's skills (`bunx skills add appxshell/skills` and
 `bunx skills add longbridge/nsh`). Organization-wide rules (branches, commits, PRs, languages, releases, names) live

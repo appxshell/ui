@@ -12,10 +12,10 @@ Search terms: form item, label, helper text, validation error, fieldset, legend.
 
 ## When not to use
 
-| Need                                            | Use instead           |
-| ----------------------------------------------- | --------------------- |
-| Standalone headings or paragraphs outside forms | `Text`                |
-| Grouping navigation rows                        | `Surface` + `ListRow` |
+| Need                                            | Use instead        |
+| ----------------------------------------------- | ------------------ |
+| Standalone headings or paragraphs outside forms | `Text`             |
+| Grouping navigation rows                        | `Card` + `ListRow` |
 
 ## API
 

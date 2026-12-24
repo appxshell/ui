@@ -84,7 +84,7 @@ export {
   resolveCssBlurRadius,
   resolveMaterialIntensity,
   type SurfaceHost,
-  type SurfaceIntensity,
+  type MaterialIntensityValue,
   type SurfaceSlot,
 } from "../../theme";
 
@@ -622,7 +622,7 @@ const readPx = (name: string, fallback: number): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-/** Resolves a `Surface` radius preset to its numeric corner radius in points for WGSL SDF alignment. */
+/** Resolves a radius preset to its numeric corner radius in points for WGSL SDF alignment. */
 export function surfaceCornerRadius(radius: "none" | "control" | "container" | "modal"): number {
   if (radius === "none") return 0;
   if (radius === "control") return readPx("radius-control", 8);
@@ -944,8 +944,8 @@ function combineShadow(sheen: string | undefined, drop: string | undefined): str
 }
 
 /**
- * Resolves how a `Surface` or built-in overlay on `layer` paints its backdrop, sheen, corner curve and shadow on the
- * current host, mapping a named `MaterialPreset` across Native, WGSL shader, CSS blur, or solid fallback.
+ * Resolves how a `Bar`, `Card` or built-in overlay on `layer` paints its backdrop, sheen, corner curve and shadow on
+ * the current host, mapping a named `MaterialPreset` across Native, WGSL shader, CSS blur, or solid fallback.
  */
 export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const {

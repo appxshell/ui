@@ -18,6 +18,7 @@ import {
   iconButtonSize,
   iconSize,
   look,
+  MaterialBackdrop,
   pressMotion,
   resolveControlMaterial,
   SURFACE_MATERIAL_WGSL,
@@ -122,17 +123,7 @@ function MaterialFace(p: {
       when={p.render()?.path === "shader" ? p.render() : null}
       else={
         <>
-          <If when={p.render()?.cssBackdropClipStyle}>
-            {(clip) => (
-              <View style={clip()}>
-                <View style={p.render()?.cssBackdropStyle} />
-                <If when={p.render()?.cssBackdropCoreStyle}>
-                  <View style={p.render()?.cssBackdropCoreStyle} />
-                </If>
-              </View>
-            )}
-          </If>
-          <If when={p.render()?.cssSheenOverlayStyle}>{(sheen) => <View style={sheen()} />}</If>
+          <MaterialBackdrop render={p.render()} />
           {p.children}
         </>
       }

@@ -5,6 +5,7 @@ import { locale, signal, View } from "nsh";
 import {
   Badge,
   Button,
+  Card,
   Checkbox,
   CheckboxGroup,
   DateTimeField,
@@ -16,7 +17,6 @@ import {
   Separator,
   ShortcutInput,
   Slider,
-  Surface,
   Switch,
   Text,
   TextField,
@@ -49,7 +49,7 @@ export function ChoicesSection(props: {
     Math.round(v).toLocaleString(locale(), { style: "unit", unit: "second", unitDisplay: "narrow" });
 
   return (
-    <Surface layer="content" class="p-(--space-container)">
+    <Card class="p-(--space-container)">
       <View class="gap-4">
         <Text role="title" headingLevel={2}>
           04 · Choices & Range: Switch · Checkbox · Radio · Slider
@@ -187,7 +187,7 @@ export function ChoicesSection(props: {
           </View>
         </View>
       </View>
-    </Surface>
+    </Card>
   );
 }
 
@@ -202,7 +202,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
   const shortcut = signal("ctrl+shift+k");
 
   return (
-    <Surface layer="content" class="p-(--space-container)">
+    <Card class="p-(--space-container)">
       <View class="gap-4">
         <View class="w-full min-w-0 flex-row flex-wrap items-center justify-between gap-2">
           <View class="min-w-0 flex-1">
@@ -336,6 +336,6 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
           </View>
         </View>
       </View>
-    </Surface>
+    </Card>
   );
 }

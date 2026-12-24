@@ -25,10 +25,10 @@ import {
   MATERIAL,
   type MaterialBackend,
   type MaterialClarity,
+  type MaterialIntensityValue,
   type ResolvedTheme,
   resolveTheme,
   SHELL_UI,
-  type SurfaceIntensity,
   type ThemeFile,
   type WindowBackdrop,
   WINUI,
@@ -37,7 +37,8 @@ import { BASE_CONTROLS, BASE_LAYERS, BASE_MOTION, type ResolvedControls } from "
 
 export type AppearancePreference = "system" | "light" | "dark";
 export type AccentPreference = "theme" | "system" | Accent;
-export type ContrastPreference = "system" | "normal" | "high";
+/** An in-app choice: NSH exposes neither Increase Contrast nor Reduce Transparency, so there is no `"system"` to follow. */
+export type ContrastPreference = "normal" | "high";
 export type MotionPreference = "system" | "full" | "reduced" | "none";
 export type DensityPreference = "auto" | "compact" | "comfortable" | "touch";
 
@@ -47,7 +48,7 @@ export type MaterialPreferences = {
   /** Default Liquid Glass optical clarity (`"regular"` frosted vs `"clear"` crystal) when not pinned per instance. */
   readonly clarity: MaterialClarity;
   /** Global optical thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` scale (default `"regular"`). */
-  readonly intensity: SurfaceIntensity;
+  readonly intensity: MaterialIntensityValue;
   /** Global rendering backend preference (`"auto" | "native" | "shader" | "css" | "solid"`). */
   readonly backend: MaterialBackend;
 };
@@ -93,7 +94,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   theme: "system",
   accent: "theme",
   locale: "system",
-  contrast: "system",
+  contrast: "normal",
   motion: "system",
   density: "auto",
   haptics: true,
@@ -158,7 +159,7 @@ const hapticsPrefSignal = signal(true);
 const densityPrefSignal = signal<DensityPreference>("auto");
 const materialEnabledSignal = signal(true);
 const materialClaritySignal = signal<MaterialClarity>("regular");
-const materialIntensitySignal = signal<SurfaceIntensity>("regular");
+const materialIntensitySignal = signal<MaterialIntensityValue>("regular");
 const materialBackendSignal = signal<MaterialBackend>("auto");
 
 let lastNshKey = "";
@@ -383,7 +384,7 @@ function findThemeByKey(key: string, extra?: readonly ThemeFile[]): ThemeFile {
 /**
  * Updates global UI preferences in a single reactive `batch()`, synchronizing appearance (`setColorScheme`), active
  * theme & accent (`applyTheme`), contrast, density/touch sizing, locale, motion strength, haptics, and optical material
- * defaults across every `<Surface>`, overlay, and material-enabled control.
+ * defaults across every `<Bar>`, overlay, and material-enabled control.
  */
 export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPreferencesOptions = {}): Preferences {
   return untracked(() => {

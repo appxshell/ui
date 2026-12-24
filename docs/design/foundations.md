@@ -75,7 +75,7 @@ Five fixed layers from bottom to top: `base` → `content` → `chrome` → `mod
   vs `card`), and shadows exclusively on `modal` and `float`.
 - **Dark appearance** distinguishes layers primarily through OKLCH lightness steps (+0.02 to +0.03 per step above
   `base`), keeping shadows restrained so surfaces never look muddy.
-- **Materials never stack:** any `Surface` inside an active `glass` or `system` material degrades to opaque `solid`.
+- **Materials never stack:** any `Bar`, overlay or material button inside an active material degrades to opaque `solid`.
 
 ## 6. Icons, copy and numeric formatting
 

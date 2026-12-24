@@ -1,6 +1,7 @@
 # 0010 Unified named material registry and WGSL Uber-Shader
 
-2026-12-23. Accepted. Supersedes [0008](0008-shell-ui-glass.md).
+2026-12-23. Accepted. Supersedes [0008](0008-shell-ui-glass.md). Amended by
+[0011](0011-card-and-bar-replace-surface.md): `<Surface>` is gone, and only `<Button>` and `<IconButton>` take `material`.
 
 ## Context
 

@@ -1,18 +1,7 @@
 // Gallery Sections 06 & 07: Badge, Progress, Spinner, Skeleton, Vector Icons & Type Scale.
 
 import { View } from "nsh";
-import {
-  Badge,
-  Icon,
-  ICON_PATHS,
-  type IconName,
-  Progress,
-  Separator,
-  Skeleton,
-  Spinner,
-  Surface,
-  Text,
-} from "xshell-ui";
+import { Badge, Card, Icon, ICON_PATHS, type IconName, Progress, Separator, Skeleton, Spinner, Text } from "xshell-ui";
 
 const ALL_ICON_NAMES = Object.keys(ICON_PATHS) as IconName[];
 
@@ -20,7 +9,7 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
   return (
     <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-4"}>
       <View class={props.narrow ? "w-full" : "min-w-80 flex-1"}>
-        <Surface layer="content" class="p-(--space-container)">
+        <Card class="p-(--space-container)">
           <View class="gap-3">
             <Text role="title" headingLevel={2}>
               06 · Badge (Soft · Outline · Solid) · Spinner · Skeleton
@@ -95,11 +84,11 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
               </View>
             </View>
           </View>
-        </Surface>
+        </Card>
       </View>
 
       <View class={props.narrow ? "w-full" : "min-w-80 flex-1"}>
-        <Surface layer="content" class="p-(--space-container)">
+        <Card class="p-(--space-container)">
           <View class="gap-3">
             <Text role="title" headingLevel={2}>
               07 · Vector Icons & Type Scale
@@ -126,7 +115,7 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
               </Text>
             </View>
           </View>
-        </Surface>
+        </Card>
       </View>
     </View>
   );
