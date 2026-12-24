@@ -3,7 +3,7 @@
 // and theme-calibrated popup/sheet chrome.
 
 import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
-import { Select as BaseSelect } from "nsh/base";
+import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/base";
 
 import {
   controlStateStyles,
@@ -28,6 +28,8 @@ import { selectLook, type SelectPart, type SelectVariant } from "./look";
 export type SelectOption<T extends string = string> = {
   value: T;
   label: string;
+  /** Extra search terms matched alongside `label` when `searchable` is true (synonyms, English/Chinese aliases). */
+  keywords?: readonly string[];
   disabled?: boolean;
   group?: string;
 };
@@ -41,6 +43,8 @@ export type SelectProps<T extends string = string> = {
   defaultValue?: T | null;
   /** Runs when the user selects another item or clears selection. */
   onChange?: (event: { value: T | null }) => void;
+  /** Fires when the desktop dropdown popup is placed, with its effective placement, frame bounds, and available size. */
+  onPosition?: BaseSelectProps["onPosition"];
   placeholder?: string;
   /** Trigger look: `"default"` (theme field edge) or `"soft"` (muted fill, borderless). */
   variant?: SelectVariant;
@@ -94,6 +98,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
     props.items.map((it) => ({
       value: it.value,
       title: it.label,
+      ...(it.keywords ? { keywords: [...it.keywords] } : {}),
       disabled: it.disabled,
       group: it.group,
     }));
@@ -110,6 +115,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       searchable={props.searchable}
       searchPlaceholder={props.searchPlaceholder ?? "Search…"}
       onOpenChange={(event) => open.set(event.open)}
+      onPosition={props.onPosition}
       onChange={(event) => {
         const next = (event.value ?? null) as T | null;
         if (!isControlled()) innerValue.set(next);
@@ -124,6 +130,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
       clearButtonAccessibilityLabel="Clear selection"
       accessibilityLabel={props.accessibilityLabel}
+      accessibilityDescribedBy={describedBy()}
       testID={props.testID}
       popupClass={part("popup")}
       popupStyle={chrome().popupStyle}

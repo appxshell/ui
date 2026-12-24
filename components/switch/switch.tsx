@@ -43,8 +43,9 @@ export type SwitchProps = {
 export function Switch(props: SwitchProps) {
   const field = FieldContext();
   const disabled = () => Boolean(props.disabled || field?.disabled());
+  const invalid = () => Boolean(field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? null;
-  const part = (name: SwitchPart) => look(switchLook, name, {});
+  const part = (name: SwitchPart) => look(switchLook, name, { invalid: invalid() });
   const nativeSwitch = () =>
     (props.native ?? useNativeControl("switch")) ? (nativeControlsModule()?.Switch ?? null) : null;
   const geom = computed(() => switchMetrics(Boolean(props.checked)));
@@ -61,6 +62,7 @@ export function Switch(props: SwitchProps) {
             props.onChange?.({ checked: event.checked });
           }}
           disabled={disabled()}
+          invalid={invalid()}
           accessibilityLabel={props.accessibilityLabel}
           accessibilityHint={props.accessibilityHint}
           accessibilityDescribedBy={describedBy()}
@@ -68,13 +70,14 @@ export function Switch(props: SwitchProps) {
           testID={props.testID}
           class={cx(part("container"), props.class)}
           style={props.style}
-          focusVisibleStyle={focusRingStyle()}
+          focusVisibleStyle={focusRingStyle(invalid())}
           trackClass={part("track")}
           trackStyle={{
             justifyContent: "center",
             ...surfaceMotion(),
             ...geom().track,
             ...switchTrackStyle(Boolean(props.checked)),
+            ...(invalid() ? { borderWidth: Math.max(1, geom().track.borderWidth) } : {}),
           }}
           thumbStyle={{
             position: "absolute",

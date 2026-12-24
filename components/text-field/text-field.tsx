@@ -87,6 +87,7 @@ export type TextFieldProps = {
   keyboardType?: InputProps["keyboardType"];
   returnKeyType?: InputProps["returnKeyType"];
   autoCapitalize?: InputProps["autoCapitalize"];
+  /** Spell auto-correction (defaults on in NSH 0.11+ including Windows; pass `false` for code, IDs, and usernames). */
   autoCorrect?: InputProps["autoCorrect"];
   autoComplete?: InputProps["autoComplete"];
   accessibilityLabel?: string;

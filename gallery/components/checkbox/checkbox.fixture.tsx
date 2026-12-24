@@ -1,6 +1,6 @@
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Checkbox } from "xshell-ui";
+import { applyTheme, Checkbox, Field } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -20,6 +20,9 @@ function Fixture() {
           onChange={({ checked: v }) => checked.set(v)}
         />
         <Checkbox testID="mixed" label="Select all" indeterminate />
+        <Field label="Terms" error="Must accept">
+          <Checkbox testID="invalid" label="Accept terms" />
+        </Field>
         <Checkbox testID="disabled" label="Disabled" disabled />
         <Text testID="state">{checked() ? "checked yes" : "checked no"}</Text>
       </View>

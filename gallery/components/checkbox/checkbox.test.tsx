@@ -24,3 +24,11 @@ test("3. disabled checkbox refuses presses", async () => {
   expect(app.enabled("id:disabled")).toBe(false);
   expect(app.shows("text:Select all")).toBe(true);
 });
+
+test("4. invalid checkbox renders with its checkbox role and stays interactive", async () => {
+  const app = await fixture();
+  const node = app.accessibility("id:invalid");
+  expect(node?.role).toBe("checkbox");
+  expect(node?.name).toBe("Accept terms");
+  expect(app.enabled("id:invalid")).toBe(true);
+});

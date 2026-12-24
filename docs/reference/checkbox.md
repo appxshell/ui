@@ -27,23 +27,23 @@ Search terms: check, multi-select, indeterminate, select all, choice card.
 | `label`                                                               | `string`                                | —           | Visible label beside the checkbox.                                      |
 | `description`                                                         | `string`                                | —           | Secondary helper text (especially suited to `variant="card"`).          |
 | `variant`                                                             | `"default" \| "card"`                   | `"default"` | Standard box or bordered choice card.                                   |
-| `disabled`                                                            | `boolean`                               | `false`     | Inherits `FieldContext.disabled()` when omitted.                        |
+| `disabled`                                                            | `boolean`                               | `false`     | Inherits `disabled` and `invalid` from `FieldContext`.                  |
 | `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy` | —                                       | —           | Accessibility props.                                                    |
 | `class`, `style`, `testID`                                            | —                                       | —           | Styling and test hooks.                                                 |
 
 ### `CheckboxGroupProps<T extends string = string>`
 
-| Name                                                                         | Type                              | Default      | Description                                                     |
-| ---------------------------------------------------------------------------- | --------------------------------- | ------------ | --------------------------------------------------------------- |
-| `items`                                                                      | `readonly CheckboxGroupItem<T>[]` | required     | Options (`{ value, label, description?, disabled? }`).          |
-| `value`                                                                      | `readonly T[]`                    | —            | Controlled selected values.                                     |
-| `defaultValue`                                                               | `readonly T[]`                    | `[]`         | Initial values when uncontrolled.                               |
-| `onChange`                                                                   | `(event: { value: T[] }) => void` | —            | Runs when any item or the select-all parent changes.            |
-| `selectAllLabel`                                                             | `string`                          | —            | Renders a parent select-all checkbox synced with enabled items. |
-| `orientation`                                                                | `"vertical" \| "horizontal"`      | `"vertical"` | Layout direction.                                               |
-| `variant`                                                                    | `"default" \| "card"`             | `"default"`  | Visual look for items.                                          |
-| `disabled`                                                                   | `boolean`                         | `false`      | Disables all items.                                             |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                 | —            | Accessibility and styling props.                                |
+| Name                                                                         | Type                              | Default      | Description                                                       |
+| ---------------------------------------------------------------------------- | --------------------------------- | ------------ | ----------------------------------------------------------------- |
+| `items`                                                                      | `readonly CheckboxGroupItem<T>[]` | required     | Options (`{ value, label, description?, disabled? }`).            |
+| `value`                                                                      | `readonly T[]`                    | —            | Controlled selected values.                                       |
+| `defaultValue`                                                               | `readonly T[]`                    | `[]`         | Initial values when uncontrolled.                                 |
+| `onChange`                                                                   | `(event: { value: T[] }) => void` | —            | Runs when any item or the select-all parent changes.              |
+| `selectAllLabel`                                                             | `string`                          | —            | Renders a parent select-all checkbox synced with enabled items.   |
+| `orientation`                                                                | `"vertical" \| "horizontal"`      | `"vertical"` | Layout direction.                                                 |
+| `variant`                                                                    | `"default" \| "card"`             | `"default"`  | Visual look for items.                                            |
+| `disabled`                                                                   | `boolean`                         | `false`      | Disables all items (`FieldContext` `invalid` flows to each item). |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                 | —            | Accessibility and styling props.                                  |
 
 ## Examples
 

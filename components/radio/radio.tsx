@@ -96,9 +96,10 @@ export function RadioGroup<T extends string = string>(props: RadioGroupProps<T>)
       }}
     >
       <BaseRadioGroup
+        axis={orientation()}
+        invalid={invalid()}
         accessibilityLabel={props.accessibilityLabel}
         accessibilityDescribedBy={describedBy()}
-        accessibilityState={{ invalid: invalid(), disabled: disabled() }}
         testID={props.testID}
         class={cx(groupClass(), props.class)}
         style={props.style}
@@ -171,7 +172,7 @@ export function Radio(props: RadioProps) {
     <BaseRadio
       checked={checked()}
       disabled={disabled()}
-      accessibilityState={{ invalid: invalid(), disabled: disabled() }}
+      invalid={invalid()}
       onChange={() => {
         if (!disabled()) {
           haptic("selection");
