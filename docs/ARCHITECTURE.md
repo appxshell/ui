@@ -1,6 +1,6 @@
 # ui.xshell Architecture
 
-ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 22 atoms and 6 overlays that present
+ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 23 atoms and 6 overlays that present
 Shell UI on Linux/Web and native platform feel under Apple, WinUI and Material themes. Domain terms are defined in
 [GLOSSARY.md](GLOSSARY.md); cross-platform interface rules live upstream in `docs/design/`.
 
@@ -53,7 +53,7 @@ theme/                      pure theme module: format, resolution, validation, g
   presets/<id>.theme.json   built-in theme definitions (`ink` base; `shellui`, `apple`, `winui`, `material`)
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
-components/                 main entry (`xshell-ui`): 22 atoms, 6 overlays, core helpers
+components/                 main entry (`xshell-ui`): 23 atoms, 6 overlays, core helpers
   core/                     fixed helper list enforced by the gate (classes, faces, look, material, metrics, motion, theme, index)
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
@@ -98,7 +98,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 2. **A real need.** Add a component only when a named screen of an App X Shell app requires it.
 3. **Reference, spec and tests first.** Update `docs/reference/`, `gallery/components/<component>/spec.md`, and acceptance
    tests with the implementation.
-4. **Caps.** `components/` holds at most 22 atoms and 6 overlays. App-level compositions belong in `kit/`.
+4. **Caps.** `components/` holds at most 23 atoms and 6 overlays. App-level compositions belong in `kit/`.
 5. **Compared with shadcn-nsh.** Record line count, file count, and shared modules in `gallery/COMPARISON.md`.
 
 ## Gate
@@ -118,5 +118,5 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
   unions (`"sm" | "md" | "lg"`) on controls.
 - **Exports & Admission**: verifies `nsh.json` exports, `components/index.ts` coverage, `docs/reference/` public API
   coverage, and per-component spec/test/comparison files.
-- **Caps & Themes**: enforces 22-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
+- **Caps & Themes**: enforces 23-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
   and full `validateTheme()` contrast/format checks.

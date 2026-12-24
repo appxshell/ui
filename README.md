@@ -9,12 +9,12 @@ platform's own app on macOS, iOS, Windows, Android, Linux and the Web, and users
 
 ui.xshell is written from scratch for [NSH](https://nsh.dev), with shadcn-nsh as experience rather than a starting
 point. The complete design system specs, all four built-in themes (Shell UI, Apple, WinUI and Material) with explicit
-data-driven `ui.controls`, the cross-platform Optical Glass pipeline, and all 22 atoms + 6 overlays are in, with nothing
+data-driven `ui.controls`, the cross-platform Optical Glass pipeline, and all 23 atoms + 6 overlays are in, with nothing
 released yet. Until ui.xshell is ready, App X Shell apps keep using shadcn-nsh.
 
 ## What it holds
 
-- **22 atoms and 6 overlays**: buttons, text fields, list rows, menus, dialogs and the rest, each wrapping an
+- **23 atoms and 6 overlays**: buttons, text fields, list rows, menus, dialogs and the rest, each wrapping an
   nsh/base component and adding only its look.
 - **Themes and styles**: a platform theme by default on each platform (Apple, WinUI, Material); on Linux and the Web,
   Shell UI, App X Shell's own look built on Ink, with each shell's color as its accent; and user themes that can
