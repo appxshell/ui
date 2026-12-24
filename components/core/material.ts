@@ -1227,28 +1227,28 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   // Align CSS base fill with Apple's strictly neutral (zero-chroma) emission/transmittance model so CSS glass never
   // forces a cool-blue cast over warm backgrounds and lets the blurred backdrop provide all ambient hue naturally:
   // - Clear (light & dark): crisp constant ~15-16% neutral veil; slider 0..1 drives blur + edge glow.
-  // - Dark regular: pure neutral charcoal (`oklch(0.33..0.515 0 0 / 0.44..0.62)`) + subtle additive reflection at 50%.
-  // - Light regular: pure neutral pearl white (`oklch(0.966..0.99 0 0 / 0.50..0.83)`).
+  // - Dark regular: deep neutral charcoal (`oklch(0.28..0.482 0 0 / 0.36..0.44)`) + crisp additive reflection at 50%.
+  // - Light regular: pure white veil (`oklch(0.99..1 0 0 / 0.50..0.53)`) + light additive lift at 50%.
   const baseS = materialIntensityFactor(effectiveIntensity);
   const clearEase = baseS ** 1.8;
   const regularS =
     preset === "mist" ? Math.max(0, baseS - 0.12) : preset === "frosted" ? Math.min(1, baseS + 0.28) : baseS;
   const regularMidBump = 4 * regularS * (1 - regularS);
   // On macOS, `backdropFilter` applies blur only (not brightness), so light `glass-clear` (`0.03 -> 0.09` along `s^1.8`)
-  // and dark `regular` midpoint (`0.026 * regularMidBump`) use a real `plus-lighter` additive reflection film for pure
-  // luminous glass clarity instead of muddy opaque alpha.
+  // and `regular` midpoint (`0.042` dark / `0.028` light via `regularMidBump`) use a real `plus-lighter` additive
+  // reflection film for pure luminous glass clarity instead of muddy opaque gray alpha.
   const surfaceWhiteLiftAlpha =
     canAdditiveOverlay && spec.dim >= 0.95
       ? !dark && isClearCss
         ? Math.round((0.03 + 0.06 * clearEase) * 1000) / 1000
-        : dark && !isClearCss && cssTransfer.enabled
-          ? Math.round(0.026 * regularMidBump * 1000) / 1000
+        : !isClearCss && cssTransfer.enabled
+          ? Math.round((dark ? 0.042 : 0.028) * regularMidBump * 1000) / 1000
           : 0
       : 0;
-  const darkRegularAlpha = Math.round(((preset === "frosted" ? 0.52 : 0.44) + 0.145 * regularMidBump) * 1000) / 1000;
-  const darkRegularL = Math.round((0.482 + (0.33 - 0.482) * regularS + 0.108 * regularMidBump) * 1000) / 1000;
-  const lightRegularL = Math.round((0.99 - 0.02 * regularMidBump) * 1000) / 1000;
-  const lightRegularAlpha = Math.round((0.53 + (0.5 - 0.53) * regularS + 0.28 * regularMidBump) * 1000) / 1000;
+  const darkRegularAlpha = Math.round(((preset === "frosted" ? 0.52 : 0.44) - 0.08 * regularMidBump) * 1000) / 1000;
+  const darkRegularL = Math.round((0.482 + (0.33 - 0.482) * regularS - 0.126 * regularMidBump) * 1000) / 1000;
+  const lightRegularL = Math.round((0.99 + 0.01 * regularMidBump) * 1000) / 1000;
+  const lightRegularAlpha = Math.round((0.53 + (0.5 - 0.53) * regularS - 0.015 * regularMidBump) * 1000) / 1000;
   const lightClearAlpha = Math.round(0.16 * (1 - clearEase) * 1000) / 1000;
   const cssBaseTint =
     tintOverride === null
