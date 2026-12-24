@@ -13,7 +13,12 @@ export type UiStringKey =
   | "noMatches"
   | "loading"
   | "sheet"
-  | "pressShortcut";
+  | "pressShortcut"
+  | "chooseDate"
+  | "chooseDateTime"
+  | "previousMonth"
+  | "nextMonth"
+  | "time";
 
 type UiStringLocale = "en" | "zh-Hans" | "zh-Hant";
 
@@ -29,6 +34,11 @@ const STRINGS: Record<UiStringKey, Record<UiStringLocale, string>> = {
   loading: { en: "Loading", "zh-Hans": "加载中", "zh-Hant": "載入中" },
   sheet: { en: "Sheet", "zh-Hans": "抽屉", "zh-Hant": "抽屜" },
   pressShortcut: { en: "Press shortcut…", "zh-Hans": "按下快捷键…", "zh-Hant": "按下快速鍵…" },
+  chooseDate: { en: "Choose date…", "zh-Hans": "选择日期…", "zh-Hant": "選擇日期…" },
+  chooseDateTime: { en: "Choose date and time…", "zh-Hans": "选择日期和时间…", "zh-Hant": "選擇日期和時間…" },
+  previousMonth: { en: "Previous month", "zh-Hans": "上个月", "zh-Hant": "上個月" },
+  nextMonth: { en: "Next month", "zh-Hans": "下个月", "zh-Hant": "下個月" },
+  time: { en: "Time", "zh-Hans": "时间", "zh-Hant": "時間" },
 };
 
 function uiStringLocale(tag: string): UiStringLocale {

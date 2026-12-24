@@ -1,11 +1,33 @@
-// DateTimeField's look: segmented time/date well obeying `controls.fieldEdge`.
+// DateTimeField's look: the segmented time field, plus the DatePicker trigger, popup,
+// calendar cells and time row; all obeying `controls.fieldEdge` and surface tokens.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, fieldEdgeClasses, STATE_DISABLED } from "../core";
+import { cornerClass, cx, fieldEdgeClasses, focusClasses, STATE_DISABLED } from "../core";
 
-export type DateTimeFieldPart = "container" | "segment" | "leading";
+export type DateTimeFieldPart =
+  | "container"
+  | "trigger"
+  | "segment"
+  | "separator"
+  | "leading"
+  | "value"
+  | "placeholder"
+  | "popup"
+  | "backdrop"
+  | "calendar"
+  | "calendarHeader"
+  | "calendarBody"
+  | "calendarMonth"
+  | "calendarRow"
+  | "timeRow"
+  | "timeField"
+  | "timeLabel"
+  | "weekday"
+  | "day"
+  | "dayLabel";
 export type DateTimeFieldLookOptions = {
   invalid: boolean;
+  translucent: boolean;
 };
 
 export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookOptions, c: ResolvedControls): string {
@@ -16,13 +38,77 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
         fieldEdgeClasses(c, { invalid: o.invalid }),
         STATE_DISABLED,
       );
+    case "trigger":
+      return cx(
+        "min-h-(--control-md) flex-row items-center gap-(--space-control-gap) self-start px-(--space-control-x) py-1",
+        fieldEdgeClasses(c, { invalid: o.invalid, hover: true }),
+        focusClasses(c, "self", o.invalid),
+        STATE_DISABLED,
+      );
     case "segment":
       return cx(
         "rounded-(--radius-control) px-1 py-0.5 font-mono tabular-nums",
         "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
         "focus:bg-primary focus:text-primary-foreground",
       );
+    case "separator":
+      return "text-muted-foreground";
     case "leading":
       return "items-center justify-center text-muted-foreground";
+    case "value":
+      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+    case "placeholder":
+      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
+    case "popup":
+      return cx(
+        "rounded-(--popover-radius) p-2",
+        o.translucent
+          ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
+          : "bg-popover border-border border-(length:--stroke-hairline)",
+        cornerClass(c),
+      );
+    case "backdrop":
+      return "absolute inset-0";
+    case "calendar":
+      return "gap-2";
+    case "calendarHeader":
+      return "flex-row items-center justify-between gap-2";
+    case "calendarBody":
+      return "gap-1";
+    case "calendarMonth":
+      return "gap-1";
+    case "calendarRow":
+      return "justify-between";
+    case "timeRow":
+      return "flex-row items-center justify-between gap-2 px-1 pt-2";
+    case "timeField":
+      return "flex-row items-center";
+    case "timeLabel":
+      return "text-(length:--text-label) leading-(--text-label--line-height) text-muted-foreground";
+    case "weekday":
+      return cx(
+        "select-none",
+        "text-muted-foreground text-(length:--text-caption) leading-(--text-caption--line-height)",
+      );
+    case "day":
+      return cx(
+        "group h-(--control-md) min-w-(--control-md) shrink-0 items-center justify-center rounded-(--radius-control) select-none",
+        "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
+        "hover:bg-accent",
+        "focus-visible:ring-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:outline-none",
+        "selected:bg-primary selected:text-primary-foreground",
+        "data-today:border-primary data-today:border-(length:--stroke-hairline) data-today:font-semibold",
+        "data-outside:text-muted-foreground/60",
+        "disabled:text-muted-foreground disabled:opacity-40",
+      );
+    case "dayLabel":
+      return cx(
+        "select-none",
+        "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
+        "group-selected:text-primary-foreground",
+        "group-data-today:font-semibold",
+        "group-data-outside:text-muted-foreground/60",
+        "group-disabled:text-muted-foreground",
+      );
   }
 }

@@ -1,12 +1,19 @@
 # DateTimeField
 
-Wraps `nsh/base` `TimeField` for segmented time entry, obeying `field-edge` and Pointer/Touch control heights.
+Time entry wraps `nsh/base` `TimeField`; date and dateTime entry wrap `nsh/base` `DatePicker`'s trigger and popup (a sheet on touch), obeying `field-edge` and Pointer/Touch control heights. Native mobile delegation uses the system picker.
 
 ## Parts
 
-`container`, `segment`, `separator`, `leading`.
+`container`, `trigger`, `segment`, `separator`, `leading`, `value`, `placeholder`, `popup`, `calendar`, `calendarHeader`, `calendarBody`, `calendarMonth`, `calendarRow`, `timeRow`, `timeField`, `timeLabel`, `weekday`, `day`.
 
 ## Acceptance
 
-1. Renders segmented time entry with initial value.
-2. Disabled field refuses interaction.
+1. Time mode renders segmented entry with initial value and rejects interaction when disabled.
+2. Inside `Field`, the time entry and date trigger are named by the field label (`role:textbox[Maintenance window]` / `role:combobox[Release date]`).
+3. Date mode shows `Dec 24, 2026`, opens the calendar on click, picks a day and emits the canonical value, and a disabled trigger refuses to open; selecting a day closes the popup and emits once.
+4. An uncontrolled date mode with `defaultValue="2026-12-24"` shows its value and records picks in its own state.
+5. DateTime mode shows both halves (`Dec 24, 2026, 02:30 PM`), picking a day preserves the time half and emits `2026-12-15T14:30`.
+6. Min/max bounds disable days outside them; choosing a bounded day or editing a time past a bound clamps to the nearest allowed value and never emits an out-of-range value; a date-only max includes that whole day.
+7. Locale-aware display with the app languages listed in `nsh.json`: `zh-CN` shows `2026年12月24日` and Chinese weekday names in the calendar, while `en-GB` shows `24 Dec 2026` / `24 Dec 2026, 02:30 PM`.
+8. External `mode` and `value` changes update the rendered date trigger and time entry.
+9. The Field label focuses the date trigger and its keyboard activation opens the popup; time mode has no label focus target.

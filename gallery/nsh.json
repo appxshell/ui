@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "build": 1,
   "appearance": "system",
+  "locales": ["zh-CN", "zh-TW"],
   "window": {
     "title": "ui.xshell Gallery",
     "titleBar": {
