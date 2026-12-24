@@ -97,13 +97,22 @@ _Avoid_: skin, styles (for a component)
 A token on a fixed list that tunes one kind of component inside a theme, such as `button-radius`.
 
 **Layer**:
-One of the five stacking planes, bottom to top: base, content, chrome, modal, float. A component declares its layer;
-the layer decides background, border, shadow and material.
-_Avoid_: tier, z-index, elevation level
+One of the five stacking planes, bottom to top: base, content, chrome, modal, float. Each component belongs to one
+layer, whose theme settings decide its background, border, shadow and material. Apps pick components, not layers.
+_Avoid_: tier, z-index, elevation level, nesting depth
+
+**Card**:
+An opaque content group on the content layer, or a recessed well (`variant="inset"`) inside one.
+_Avoid_: surface, panel
+
+**Bar**:
+Window chrome on the chrome layer, docked to an edge or floating, in the theme's chrome material.
+_Avoid_: surface, toolbar (one use of a bar)
 
 **Material**:
-How a surface or control's translucent backdrop is drawn: one of 7 named optical presets (`glass`, `glass-clear`, `mist`,
-`frosted`, `acrylic`, `smoked`, `mica`), routed across Native, WGSL, CSS, or solid fallback via a unified `material` prop.
+How a layer's or control's translucent backdrop is drawn: one of 7 named optical presets (`glass`, `glass-clear`, `mist`,
+`frosted`, `acrylic`, `smoked`, `mica`), routed across Native, WGSL, CSS, or solid fallback. The theme picks it for the chrome, modal
+and float layers; `Button` and `IconButton` take it as a `material` prop.
 Distinct from desktop OS window-level `Window.backdrop`.
 
 **Glass**:

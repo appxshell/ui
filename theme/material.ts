@@ -1,6 +1,6 @@
 // Unified cross-platform material registry (decision 0010):
 //
-// Defines the 7 named optical material presets (`MaterialPreset`) shared across themes, `<Surface>`,
+// Defines the 7 named optical material presets (`MaterialPreset`) shared across themes, `<Bar>`, `<Button>`
 // and built-in overlays, together with their deterministic Native, WGSL shader, and CSS fallback
 // mappings. All 7 presets (including `acrylic` and `mica`) operate as pure view-level materials so
 // they can float over in-app wallpapers and content without depending on OS desktop wallpaper hooks.
@@ -55,7 +55,7 @@ export type MaterialOpticsOverride = {
   rimShine?: number;
 };
 
-/** Full declarative material configuration shared across `<Surface>`, `<Button>`, overlays, and preferences. */
+/** Full declarative material configuration shared across `<Button>`, `<IconButton>`, overlays, and preferences. */
 export type MaterialOptions = MaterialOpticsOverride & {
   /**
    * Physical material preset (`"glass"`, `"glass-clear"`, `"mist"`, `"frosted"`, `"acrylic"`, `"smoked"`, `"mica"`, or
@@ -65,7 +65,7 @@ export type MaterialOptions = MaterialOpticsOverride & {
   /** Optical clarity (`"regular"` frosted vs `"clear"` crystal; inherits global preference when omitted). */
   clarity?: MaterialClarity;
   /** Optical thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` value (inherits global preference). */
-  intensity?: SurfaceIntensity;
+  intensity?: MaterialIntensityValue;
   /** Explicit OKLCH tint override (`null` restores untinted system glass). */
   tint?: string | null;
   /** Rendering backend override (`"auto" | "native" | "shader" | "css" | "solid"`; inherits global preference). */
@@ -73,7 +73,7 @@ export type MaterialOptions = MaterialOpticsOverride & {
 };
 
 /**
- * Unified `material` prop accepted by `<Surface>`, `<Button>`, `<IconButton>`, and future material-enabled components:
+ * Unified `material` prop accepted by `<Button>` and `<IconButton>`:
  *
  * - `boolean`: `true` enables default glass (following theme/preferences); `false` forces opaque solid (`"none"`)
  * - `Material`: named preset shorthand (`"glass"`, `"glass-clear"`, `"mist"`, `"frosted"`, `"acrylic"`, `"smoked"`,
@@ -86,7 +86,7 @@ export type MaterialProp = boolean | Material | MaterialOptions;
 export type NormalizedMaterial = {
   readonly preset: Material;
   readonly clarity?: MaterialClarity;
-  readonly intensity?: SurfaceIntensity;
+  readonly intensity?: MaterialIntensityValue;
   readonly tint?: string | null;
   readonly backend?: MaterialBackend;
   readonly optics?: MaterialOpticsOverride;
@@ -97,10 +97,10 @@ export const MATERIAL_INTENSITIES = ["ultraThin", "thin", "regular", "thick"] as
 export type MaterialIntensity = (typeof MATERIAL_INTENSITIES)[number];
 
 /**
- * Surface material intensity: a named thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or normalized
- * `0..1` value (`0` = airiest clarity, `0.5` = balanced, `1` = densest frost).
+ * Material intensity: a named thickness tier (`"ultraThin" | "thin" | "regular" | "thick"`) or normalized `0..1` value
+ * (`0` = airiest clarity, `0.5` = balanced, `1` = densest frost).
  */
-export type SurfaceIntensity = MaterialIntensity | number;
+export type MaterialIntensityValue = MaterialIntensity | number;
 
 /** Canonical normalized `0..1` optical intensity for each named thickness tier. */
 export const MATERIAL_INTENSITY_FACTOR: Record<MaterialIntensity, number> = {
@@ -459,8 +459,8 @@ export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
   },
 };
 
-/** Resolves a `SurfaceIntensity` tier or normalized numeric value (`0..1`) into a clamped `0..1` optical position. */
-export function materialIntensityFactor(intensity: SurfaceIntensity | undefined): number {
+/** Resolves a `MaterialIntensityValue` tier or normalized numeric value (`0..1`) into a clamped `0..1` optical position. */
+export function materialIntensityFactor(intensity: MaterialIntensityValue | undefined): number {
   if (intensity === undefined) return MATERIAL_INTENSITY_FACTOR.regular;
   if (typeof intensity === "number") {
     return Number.isFinite(intensity) ? round3(Math.min(1, Math.max(0, intensity))) : MATERIAL_INTENSITY_FACTOR.regular;
@@ -498,7 +498,11 @@ export type BlurKernel = { readonly sharpSigma: number; readonly sharpWeight: nu
  * `glass-clear` eases into a single Gaussian. At `1` both are one wide Gaussian (about 12.5 pt and 13.7 pt). Every
  * other preset is a single Gaussian (`sharpWeight` 0).
  */
-export function resolveBlurKernel(preset: MaterialPreset, blur: number, intensity?: SurfaceIntensity): BlurKernel {
+export function resolveBlurKernel(
+  preset: MaterialPreset,
+  blur: number,
+  intensity?: MaterialIntensityValue,
+): BlurKernel {
   const u = Math.min(1, Math.max(0, (blur - 3.5) / 6.5));
   const single = blur * lerp(0.48, 0.72, u * u * (3 - 2 * u));
   if (preset !== "glass" && preset !== "glass-clear") {
@@ -536,7 +540,7 @@ export function resolveBlurKernel(preset: MaterialPreset, blur: number, intensit
 export function resolveGlassTransfer(
   preset: MaterialPreset,
   dark: boolean,
-  intensity?: SurfaceIntensity,
+  intensity?: MaterialIntensityValue,
   clarity?: MaterialClarity,
 ): GlassTransferModel {
   const isLiquid = preset === "glass-clear" || preset === "glass" || preset === "mist" || preset === "frosted";
@@ -657,7 +661,10 @@ export function resolveGlassTransfer(
  * - `regular` (`glass` / `mist` / `frosted`): drives dual-exponential blur (`2.4 → 7.00 → 18.71 pt` scaled to preset)
  *   together with progressive opacity (`tintScale`) while keeping specular glint crisp.
  */
-export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceIntensity | undefined): MaterialSpec {
+export function resolveMaterialIntensity(
+  spec: MaterialSpec,
+  intensity: MaterialIntensityValue | undefined,
+): MaterialSpec {
   if (intensity === undefined || intensity === "regular") return spec;
   const t = materialIntensityFactor(intensity);
   const low = Math.min(1, t / 0.5);
@@ -722,7 +729,7 @@ export function resolveMaterialIntensity(spec: MaterialSpec, intensity: SurfaceI
 }
 
 /**
- * Normalizes a component's `material?: MaterialProp` alongside its host fallback (`Surface` layer material or control
+ * Normalizes a component's `material?: MaterialProp` alongside its host fallback (the layer's theme material or control
  * default `"glass"`) and global preference clarity (`"regular" | "clear"`) into a canonical `NormalizedMaterial`.
  */
 export function normalizeMaterialProp(
@@ -1021,7 +1028,7 @@ export function resolveCssMaterialStyle(
   os: string,
   spec: MaterialSpec,
   dark: boolean,
-  intensity?: SurfaceIntensity,
+  intensity?: MaterialIntensityValue,
   dense = 0,
 ): CssMaterialStyle {
   const isClear = spec.nativeGlass === "clear";

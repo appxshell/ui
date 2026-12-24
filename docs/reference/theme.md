@@ -12,7 +12,8 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 
 | Need                                     | Use instead                                        |
 | ---------------------------------------- | -------------------------------------------------- |
-| Styling one panel or layer material      | `Surface` (`layer`, `variant="inset"`, `material`) |
+| Grouping content or building window bars | `Card` or `Bar`                                    |
+| One translucent button                   | `Button` / `IconButton` with `material`            |
 | Adding translucent material to a button  | `Button` / `IconButton` (`material`)               |
 | Reading component visual styles directly | Let `xshell-ui` components resolve their own looks |
 
@@ -44,7 +45,7 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 | `theme`      | `string`                                                 | `"system"`                     | Theme key (`"system"`, `"shellui"`, `"apple"`, `"winui"`, `"material"`, or a user theme `ui.id`/`ui.name`).                                                                                                                       |
 | `accent`     | `"theme" \| "system" \| { light: string; dark: string }` | `"theme"`                      | Accent color source (`"theme"` keeps preset accent, `"system"` follows OS accent, or custom OKLCH pair).                                                                                                                          |
 | `locale`     | `"system" \| string`                                     | `"system"`                     | BCP-47 locale override read by `activeLocale()` (`Progress`, `Slider`, `DateTimeField`, built-in component words and announcements, etc.). An app lists its languages in `nsh.json` (`locales`) so NSH bundles their locale data. |
-| `contrast`   | `"system" \| "normal" \| "high"`                         | `"system"`                     | High-contrast mode (`"high"` enables high-contrast tokens and forces all translucent materials solid).                                                                                                                            |
+| `contrast`   | `"normal" \| "high"`                                     | `"normal"`                     | In-app high contrast (`"high"` enables high-contrast tokens and forces all translucent materials solid). NSH exposes neither Increase Contrast nor Reduce Transparency, so no value follows the system.                           |
 | `motion`     | `"system" \| "full" \| "reduced" \| "none"`              | `"system"`                     | Motion strength (`"full"` springs, `"reduced"` subtle 120ms fades without bounce, `"none"` instant 0ms).                                                                                                                          |
 | `density`    | `"auto" \| "compact" \| "comfortable" \| "touch"`        | `"auto"`                       | Pointer vs touch sizing and spacing density.                                                                                                                                                                                      |
 | `haptics`    | `boolean`                                                | `true`                         | Enables or suppresses mobile `haptic()` feedback.                                                                                                                                                                                 |
@@ -61,18 +62,17 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 
 ### Constants & Registry (`xshell-ui`)
 
-| Name                           | Type                                       | Default | Description                                                                                                                                   |
-| ------------------------------ | ------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEFAULT_PREFERENCES`          | `Preferences`                              | —       | Default application preferences snapshot (`appearance: "system"`, `theme: "system"`, `material: DEFAULT_MATERIAL_PREFERENCES`, etc.).         |
-| `DEFAULT_MATERIAL_PREFERENCES` | `MaterialPreferences`                      | —       | Default optical material preferences (`enabled: true`, `clarity: "regular"`, `intensity: "regular"`, `backend: "auto"`).                      |
-| `SURFACE_MATERIAL_WGSL`        | `string`                                   | —       | Unified cross-platform WGSL material Uber-Shader (quarter-circle edge lens, dual Gaussian blur on glass, dispersion, grain, dim).             |
-| `MATERIAL_PRESETS`             | `readonly MaterialPreset[]`                | —       | All 7 named optical material presets: 4 Liquid Glass (`glass-clear`, `glass`, `mist`, `frosted`) + 3 specialty (`acrylic`, `smoked`, `mica`). |
-| `MATERIAL_CLARITIES`           | `readonly MaterialClarity[]`               | —       | Optical clarity modes (`"regular"`, `"clear"`) for Liquid Glass materials and global preferences.                                             |
-| `MATERIAL_INTENSITIES`         | `readonly MaterialIntensity[]`             | —       | Discrete optical thickness tiers (`ultraThin`, `thin`, `regular`, `thick`).                                                                   |
-| `MATERIAL_INTENSITY_FACTOR`    | `Record<MaterialIntensity, number>`        | —       | Canonical normalized `0..1` intensities (`0.15`, `0.35`, `0.5`, `0.85`) for the 4 intensity tiers.                                            |
-| `materialIntensityFactor`      | `(intensity?: SurfaceIntensity) => number` | `0.5`   | Resolves a tier name or numeric `0..1` intensity to a clamped normalized factor.                                                              |
-| `MATERIAL_REGISTRY`            | `Record<MaterialPreset, MaterialSpec>`     | —       | Canonical cross-platform Native / WGSL / CSS parameter table for all 7 named material presets.                                                |
-| `edgeFadeMask`                 | `(options?: EdgeFadeOptions) => ViewStyle` | —       | OKLCH linear-gradient `maskImage` helper for horizontal/vertical edge fade on overflowing containers.                                         |
+| Name                           | Type                                             | Default | Description                                                                                                                                   |
+| ------------------------------ | ------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEFAULT_PREFERENCES`          | `Preferences`                                    | —       | Default application preferences snapshot (`appearance: "system"`, `theme: "system"`, `material: DEFAULT_MATERIAL_PREFERENCES`, etc.).         |
+| `DEFAULT_MATERIAL_PREFERENCES` | `MaterialPreferences`                            | —       | Default optical material preferences (`enabled: true`, `clarity: "regular"`, `intensity: "regular"`, `backend: "auto"`).                      |
+| `MATERIAL_PRESETS`             | `readonly MaterialPreset[]`                      | —       | All 7 named optical material presets: 4 Liquid Glass (`glass-clear`, `glass`, `mist`, `frosted`) + 3 specialty (`acrylic`, `smoked`, `mica`). |
+| `MATERIAL_CLARITIES`           | `readonly MaterialClarity[]`                     | —       | Optical clarity modes (`"regular"`, `"clear"`) for Liquid Glass materials and global preferences.                                             |
+| `MATERIAL_INTENSITIES`         | `readonly MaterialIntensity[]`                   | —       | Discrete optical thickness tiers (`ultraThin`, `thin`, `regular`, `thick`).                                                                   |
+| `MATERIAL_INTENSITY_FACTOR`    | `Record<MaterialIntensity, number>`              | —       | Canonical normalized `0..1` intensities (`0.15`, `0.35`, `0.5`, `0.85`) for the 4 intensity tiers.                                            |
+| `materialIntensityFactor`      | `(intensity?: MaterialIntensityValue) => number` | `0.5`   | Resolves a tier name or numeric `0..1` intensity to a clamped normalized factor.                                                              |
+| `MATERIAL_REGISTRY`            | `Record<MaterialPreset, MaterialSpec>`           | —       | Canonical cross-platform Native / WGSL / CSS parameter table for all 7 named material presets.                                                |
+| `edgeFadeMask`                 | `(options?: EdgeFadeOptions) => ViewStyle`       | —       | OKLCH linear-gradient `maskImage` helper for horizontal/vertical edge fade on overflowing containers.                                         |
 
 ### Presets (`xshell-ui/themes/*`)
 
@@ -108,8 +108,9 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 ## Examples
 
 ```tsx
+import { View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, Button, Surface, windowProps } from "xshell-ui";
+import { applyPreferences, Button, windowProps } from "xshell-ui";
 
 applyPreferences({
   appearance: "dark",
@@ -125,9 +126,9 @@ applyPreferences({
 export function Root() {
   return (
     <Window id="main" {...windowProps()}>
-      <Surface layer="base" class="p-4">
+      <View class="bg-layer-base-bg flex-1 p-4">
         <Button variant="primary" material label="Launch" />
-      </Surface>
+      </View>
     </Window>
   );
 }

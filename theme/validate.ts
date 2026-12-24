@@ -316,6 +316,12 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         message: `ui.layers.${layer}.material: ${JSON.stringify(material)} is not one of ${MATERIALS.join(", ")}`,
       });
     }
+    if ((layer === "base" || layer === "content") && material !== undefined && material !== "none") {
+      errors.push({
+        check: "format",
+        message: `ui.layers.${layer}.material: ${layer} is always opaque; only chrome, modal and float take a material`,
+      });
+    }
     const border = settings?.border;
     if (typeof border === "string") checkPaint(`ui.layers.${layer}.border`, border);
     else if (border && typeof border === "object") {

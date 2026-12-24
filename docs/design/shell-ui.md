@@ -54,9 +54,9 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 | Layer     | Role                                  | Light appearance (value & cue)                         | Dark appearance (value & cue)                                             | Material in Shell UI |
 | --------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------- |
 | `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                  | Deep ink `L=0.155`                                                        | `none` (solid)       |
-| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `glass`              |
+| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist`               |
 | `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border             | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`)                | `none` (solid)       |
-| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `glass`              |
+| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `frosted`            |
 | `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`               | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `glass`              |
 
 ### Dark neutral ramp & control elevation principle
@@ -138,19 +138,19 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts when the preset enables `windowsBlur`; in-window
      panels rely on window-level Mica or the WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`).
    - All 7 named material presets (`glass-clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked`, `mica`), the 4
-     intensity tiers (`ultraThin`, `thin`, `regular`, `thick`), unified `MaterialProp` (`Surface`, `Button`,
+     intensity tiers (`ultraThin`, `thin`, `regular`, `thick`), unified `MaterialProp` (`Button`,
      `IconButton`), and global `Preferences.material` defaults live in `theme/material.ts` & `components/core/theme.ts`
      and may be tuned per theme via `ui.controls.materials` (decision 0010).
-4. **`solid`** (High Contrast, Reduce Transparency, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
+4. **`solid`** (in-app high contrast, transparency turned off, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
    `layer-<layer>-border`.
 
-**Nesting rule (material is drawn once):** any `Surface` rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
+**Nesting rule (material is drawn once):** any `Bar` or material button rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 
-**Surface ownership boundary:**
+**Who draws which layer:**
 
-- **Built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `Tooltip`, `Toast`)** own their `modal` / `float` material internally via the unified `resolveSurface()` pipeline; apps never wrap them in an extra `<Surface>`.
-- **Page regions** use `<Surface>` to declare their stacking plane (`base`, `content`, `chrome`, `float`) or recessed wells (`variant="inset"` within `content`, never adding a 6th `layer`).
-- **Interactive atoms (`Button`, `TextField`, `Switch`, `ListRow`, …)** sit on surfaces without wrapping themselves in `<Surface>`.
+- **Built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `Tooltip`, `Toast`)** own their `modal` / `float` material internally via the unified `resolveSurface()` pipeline; apps never wrap them in a `<Card>` or `<Bar>`.
+- **Page regions** use `<Bar>` for window chrome and `<Card>` for content groups, with `<Card variant="inset">` for recessed wells (never adding a 6th `layer`). The root view takes `bg-layer-base-bg`. Neither component takes a material: the theme decides (decision 0011).
+- **Interactive atoms (`Button`, `TextField`, `Switch`, `ListRow`, …)** sit on them and draw no layer of their own.
 
 ## 5. Geometry, typography and density
 

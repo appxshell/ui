@@ -84,12 +84,12 @@ flowchart TD
 
 ## 6. Accessibility and system preferences checklist
 
-Every release verifies five system preferences across built-in themes:
+Every release verifies five preferences across built-in themes:
 
 1. **Appearance (Light / Dark):** automatic via NSH `colorScheme`, overridable per app setting.
-2. **Increase Contrast (`contrast-high`):** body text ≥ 7:1, heavier borders (`border`, `line`, `input`), all glass
+2. **High contrast (`contrast-high`, in-app `contrast: "high"`; NSH reports no Increase Contrast):** body text ≥ 7:1, heavier borders (`border`, `line`, `input`), all glass
    surfaces automatically drawn solid.
 3. **Reduce Motion:** all transitions behind `motion-safe:`; static `Spinner` / `Skeleton` fallback.
-4. **Reduce Transparency:** honors `solid` surface fallback (coupled with high contrast until NSH exposes a separate
-   signal).
+4. **Transparency off (in-app `material.enabled: false`; NSH reports no Reduce Transparency):** every material draws
+   solid.
 5. **Dynamic Type / Text Scale:** containers expand cleanly up to 200% with no clipped labels.

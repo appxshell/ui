@@ -6,11 +6,11 @@
 
 App X Shell 各个应用共用的界面组件、主题和风格。同一份应用代码，在 macOS、iOS、Windows、Android、Linux 和 Web 上用起来都像那个平台自己的应用；用户还可以换主题，或者导入自己的主题。
 
-ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验参考，不是起点。当前已完成完整设计体系文档、四套内置主题（Shell UI、Apple、WinUI、Material）与数据驱动的 `ui.controls` 结构配置、跨平台 Optical Glass 材质管道，以及全部 23 个原子组件与 6 个浮层，还没有发布。在 ui.xshell 可用之前，App X Shell 的应用继续用 shadcn-nsh。
+ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验参考，不是起点。当前已完成完整设计体系文档、四套内置主题（Shell UI、Apple、WinUI、Material）与数据驱动的 `ui.controls` 结构配置、跨平台 Optical Glass 材质管道，以及全部 24 个原子组件与 6 个浮层，还没有发布。在 ui.xshell 可用之前，App X Shell 的应用继续用 shadcn-nsh。
 
 ## 里面有什么
 
-- **23 个原子组件和 6 个浮层**：按钮、输入框、列表行、菜单、对话框等，每个都包一个 nsh/base 组件，只加外观。
+- **24 个原子组件和 6 个浮层**：按钮、输入框、列表行、菜单、对话框等，每个都包一个 nsh/base 组件，只加外观。
 - **主题和风格**：每个平台默认用本平台主题（Apple、WinUI、Material）；Linux 和 Web 默认用品牌主题 Shell UI，它在墨色的基础上带上 App X Shell 的设计语言，强调色是各个壳的产品色；用户可以像 VS Code 那样导入自己的主题。
 - **kit**：应用需要的较大组件，比如数据表、差异视图，只用 ui 公开的部分搭成。
 

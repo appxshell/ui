@@ -35,11 +35,12 @@ export const ATOMS = [
   "spinner",
   "badge",
   "skeleton",
-  "surface",
+  "card",
+  "bar",
   "tabs",
 ] as const;
 export const OVERLAYS = ["popover", "menu", "tooltip", "toast", "dialog", "sheet"] as const;
-const CAPS = { atoms: 23, overlays: 6 };
+const CAPS = { atoms: 24, overlays: 6 };
 
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
@@ -48,6 +49,7 @@ const CORE_FILES = new Set([
   "index.ts",
   "look.ts",
   "material.ts",
+  "material-view.tsx",
   "metrics.ts",
   "motion.ts",
   "strings.ts",
@@ -56,6 +58,12 @@ const CORE_FILES = new Set([
 
 /** Components allowed to handle keys, focus or presses themselves: behavior is nsh/base's, which has no field label. */
 const BEHAVIOR_ALLOW = new Set<string>(["field"]);
+
+/** Gallery files that show or test the internal renderer, so they may import components/core by path. */
+const CORE_GALLERY_FILES = new Set([
+  join("gallery", "sections", "MaterialLabSection.tsx"),
+  join("gallery", "components", "material-view", "material-view.fixture.tsx"),
+]);
 
 /** Files at the root besides the folders `## Layout` lists. */
 const ROOT_FILES = new Set([
@@ -161,8 +169,10 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
     for (const spec of imports(stripComments(read(file)))) {
       const rel = relative(root, file);
       if (spec.startsWith(".")) {
-        const target = moduleOf(root, resolve(dirname(file), spec));
+        const path = resolve(dirname(file), spec);
+        const target = moduleOf(root, path);
         if (target === from) continue;
+        if (CORE_GALLERY_FILES.has(rel) && relative(root, path) === join("components", "core")) continue;
         if (target === "gallery" || target === "tools") {
           out.push({
             check: "dependencies",

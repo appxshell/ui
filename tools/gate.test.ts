@@ -119,6 +119,21 @@ describe("gate", () => {
     expect(checks(root)).toContain("dependencies");
   });
 
+  test("only the material lab and the MaterialView fixture may import components/core, and nothing else by path", () => {
+    const allowed = copy();
+    const source = 'import { cx } from "../../components/core";\nexport const x = cx;\n';
+    write(allowed, "gallery/sections/MaterialLabSection.tsx", source);
+    expect(checks(allowed)).not.toContain("dependencies");
+
+    const otherFile = copy();
+    write(otherFile, "gallery/sections/OtherSection.tsx", source);
+    expect(checks(otherFile)).toContain("dependencies");
+
+    const otherPath = copy();
+    write(otherPath, "gallery/sections/MaterialLabSection.tsx", source.replace("components/core", "components/bar"));
+    expect(checks(otherPath)).toContain("dependencies");
+  });
+
   test("a component the spec does not list is blocked", () => {
     const root = copy();
     component(root, "password-input", "export function PasswordInput() { return 1; }\n");

@@ -3,7 +3,7 @@
 
 import { expect, open, test } from "nsh/test";
 
-test("1. desktop gallery renders all 23 atoms and switches across all axes", async () => {
+test("1. desktop gallery renders all 24 atoms and switches across all axes", async () => {
   const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
   await app.waitFor("text:Save");
   const desktopHeight = app.layout("id:demo-primary")?.height ?? 0;

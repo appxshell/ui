@@ -1,8 +1,10 @@
-// xshell-ui: all 23 atoms, 6 overlays, motion primitives, window backdrop helpers, and applying a theme.
+// xshell-ui: all 24 atoms, 6 overlays, motion primitives, window backdrop helpers, and applying a theme.
 // Apps import components from here only.
 
 export * from "./badge";
+export * from "./bar";
 export * from "./button";
+export * from "./card";
 export * from "./checkbox";
 export {
   type AccentPreference,
@@ -60,8 +62,7 @@ export {
   type SpringRole,
   type SpringSpec,
   springSpec,
-  SURFACE_MATERIAL_WGSL,
-  type SurfaceIntensity,
+  type MaterialIntensityValue,
   windowBackdrop,
   windowProps,
 } from "./core";
@@ -83,7 +84,6 @@ export * from "./shortcut-input";
 export * from "./skeleton";
 export * from "./slider";
 export * from "./spinner";
-export * from "./surface";
 export * from "./switch";
 export * from "./tabs";
 export * from "./text";

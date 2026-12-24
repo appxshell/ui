@@ -75,7 +75,7 @@ export {
   surfaceCornerRadius,
   type SurfaceHost,
   type SurfaceHostProps,
-  type SurfaceIntensity,
+  type MaterialIntensityValue,
   type SurfaceRender,
   type SurfaceSlot,
   titleBarInset,
@@ -87,6 +87,7 @@ export {
   windowBackdrop,
   windowProps,
 } from "./material";
+export { MaterialBackdrop, type MaterialResolveContext, MaterialView, type MaterialViewProps } from "./material-view";
 export {
   badgeMetrics,
   buttonMetrics,
