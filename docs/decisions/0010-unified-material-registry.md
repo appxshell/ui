@@ -52,20 +52,23 @@ with a hardcoded 16pt corner radius. That split left two problems:
      in one pass because the core needs the untouched backdrop. On `glass-clear` the mix peaks at 50% and eases to a
      single Gaussian at both ends. On `glass` the core grows to 86% toward 0%, fitted on 0% captures: the face turns
      neutral and clear while the wide layer keeps its reach. At 100% both are one Gaussian, fitted on 100% captures
-     (`glass` about 12.5 pt, `glass-clear` about 13.7 pt), and the lens drops to 20% (`denseRefract`). Both stay on the
-     one-pass path up to 100%: mounting the pre-blur pass mid-drag showed vertical streaks until its first frame. The
-     taps grow from 96 to about 240 toward 100%, where the bare wide layer would show grain. `sample_backdrop` is
+     (`glass` about 12.5 pt, `glass-clear` about 13.7 pt), and the lens drops to 20% (`denseRefract`). The taps grow from 96 to about 240 toward 100%, where the bare wide layer would show grain. `sample_backdrop` is
      transparent outside the box, so the wide layer is clamped to it. On `glass` the wide layer is about 15 pt, so vivid
      neighbors tint the whole face; emission itself stays neutral. That layer ignores the lens there (`dense`), so edges
      mix in the shapes right behind them. Its core is a 27-tap contrast-weighted Gaussian on a mirrored grid, split into
      left and right halves; the half closer to the diffuse ground wins, so strokes fuse inward and text never grows
      wider or taller. Dark glass spreads it a little more. The inward pull and the dark lift fade as the core takes over
      toward 0%, where native softens evenly.
-   - For the single Gaussian of every other preset, separable 2-pass sRGB Gaussian blur (`SURFACE_HBLUR_WGSL` horizontal
-     1D + `SURFACE_MATERIAL_WGSL` vertical 1D, up to 65×65 = 4,225 effective continuous samples with zero grain/moire or
-     linear-light red/blue violet bleed for `blur >= 3.5pt`, and 16/24-tap Vogel disk below `3.5pt`) driven by
-     dual-exponential slider curves (`liquidGlassBlur`: `clear` `1.35 → 2.35 → 15.20 pt`; `regular`
+   - Every other preset is a single sRGB Gaussian: the wide layer alone for `blur >= 3.5pt`, and a 16/24-tap Vogel disk
+     below it, driven by dual-exponential slider curves (`liquidGlassBlur`: `clear` `1.35 → 2.35 → 15.20 pt`; `regular`
      `2.4 → 7.00 → 18.71 pt` with neutral crisp-cool emission and progressive face transfer).
+   - One `<Shader>` per surface, with the content inside it. On iOS `sample_backdrop` is the window without the reader's
+     own view, unlike macOS, which also leaves out everything drawn above the reader. Content beside the shader is
+     refracted into its own glass there, and a separate pre-blur shader is never seen by the second pass, which leaves
+     vertical streaks.
+   - The shader path casts no elevation shadow on iOS. NSH pictures the whole window on the main thread for each frame in
+     which anything moves, and Core Graphics blurs every `boxShadow` on screen again in each picture. On the simulator,
+     scrolling a list of shadowed glass cards took 973 ms per step against 346 ms without shadows.
    - Separate luminance/chroma face transfer (`resolveGlassTransfer`:
      `emission + T · (Y + L · Y(1-Y)) + G · (backdrop - Y)`): `glass` at 50% is fitted on native captures as a dense face with low `T` and high `G` (light `0.215` /
      `0.55`, jointly on three themes; dark `0.36` / `0.85`), so backdrop shapes read as tints. Over-range colors

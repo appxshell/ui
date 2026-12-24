@@ -140,7 +140,8 @@ export type ResolveSurfaceOptions = {
  * - True-corner rounded-box SDF (`corner_r`) + finite-difference edge normals (`∇sdf`) and 3D bevel height field
  * - Quarter-circle bezel lens: inward sampling by `refract * (1 - sqrt((2 - x) * x))` within `bevel` of the edge, 1:1
  *   inside; `glass` bends its long edges a little further
- * - Dual Gaussian on `glass` / `glass-clear`: sharp core + wide diffuse layer (`resolveBlurKernel`)
+ * - Dual Gaussian on `glass` / `glass-clear`: sharp core + wide diffuse layer (`resolveBlurKernel`); the other presets
+ *   use the wide layer alone from 3.5 pt up. Always one pass: iOS leaves other shaders out of `sample_backdrop`
  * - Edge chromatic RGB wavelength dispersion (`dispersion`) with 5-tap spectral blend on clear glass
  * - Adaptive Golden-Angle Vogel disk Gaussian blur with per-pixel Interleaved Gradient Noise rotation (zero ringing)
  * - Fluent-style luminosity flattening (`luminosity`), saturation lift (`saturate`), HUD dimming (`dim`), and fine
@@ -149,74 +150,6 @@ export type ResolveSurfaceOptions = {
  * - IOS 26 45-degree diagonal dual-edge specular rim (`rim_shine`, softened 0.55x + subtle outer anchor in dark mode)
  * - Hue-preserving interactive press glow (`L' = L^(1/(1+glow))`) radiating from the pointer contact point
  */
-/**
- * Pass 1 of separable 2-pass WGSL Gaussian blur (horizontal 1D sRGB convolution matching CoreAnimation UI blur without
- * linear-light red/blue violet bleed, zero random jitter, zero moire/grain). Mounted directly beneath
- * `SURFACE_MATERIAL_WGSL` when `blur >= 3.5pt`, except on `glass` / `glass-clear`, which blur in one pass; combined
- * with Pass 2's vertical 1D Gaussian pass it yields up to 65x65 = 4,225 effective continuous 2D Gaussian samples at
- * only 65+65 sequential taps.
- */
-export const SURFACE_HBLUR_WGSL = `
-struct Uniforms {
-  sigma: f32,
-  corner_r: f32,
-}
-
-fn sample_mirrored(uv: vec2f) -> vec4f {
-  let m = vec2f(1.0, 1.0) - abs(fract(uv * 0.5) * 2.0 - vec2f(1.0, 1.0));
-  return sample_backdrop(clamp(m, vec2f(0.001, 0.001), vec2f(0.999, 0.999)));
-}
-
-fn sd_round_box(p: vec2f, b: vec2f, r: f32) -> f32 {
-  let q = abs(p) - b + vec2f(r, r);
-  let m = max(q, vec2f(0.0));
-  let m2 = m * m;
-  let m4 = m2 * m2;
-  let corner_d = mix(length(m), sqrt(sqrt(m4.x + m4.y)), 0.42);
-  return corner_d + min(max(q.x, q.y), 0.0) - r;
-}
-
-fn shade(uv: vec2f) -> vec4f {
-  let size = max(nsh.size, vec2f(1.0, 1.0));
-  let half_size = size * 0.5;
-  let corner_r = min(max(uniforms.corner_r, 0.0), min(half_size.x, half_size.y));
-  let sigma = max(uniforms.sigma, 0.5);
-  let reach = sigma * 2.25;
-  let steps = select(select(32, 20, sigma <= 12.0), 12, sigma <= 6.0);
-  let step_pt = reach / f32(steps);
-  let step_x = step_pt / size.x;
-  let inv_2s2 = 0.5 / (sigma * sigma);
-
-  let c0 = sample_mirrored(uv);
-  var acc = c0;
-  var total = 1.0;
-
-  for (var i: i32 = 1; i <= 32; i = i + 1) {
-    if (i > steps) {
-      break;
-    }
-    let d = f32(i) * step_pt;
-    let w_base = exp(-d * d * inv_2s2);
-    let dx = f32(i) * step_x;
-
-    let uv1 = uv + vec2f(dx, 0.0);
-    let w1 = w_base * step(sd_round_box(uv1 * size - half_size, half_size, corner_r), 0.5);
-    if (w1 > 0.0001) {
-      acc += sample_mirrored(uv1) * w1;
-      total += w1;
-    }
-
-    let uv2 = uv - vec2f(dx, 0.0);
-    let w2 = w_base * step(sd_round_box(uv2 * size - half_size, half_size, corner_r), 0.5);
-    if (w2 > 0.0001) {
-      acc += sample_mirrored(uv2) * w2;
-      total += w2;
-    }
-  }
-  return acc / max(total, 0.0001);
-}
-`;
-
 export const SURFACE_MATERIAL_WGSL = `
 struct Uniforms {
   tint: vec4f,
@@ -281,42 +214,6 @@ fn sd_round_box(p: vec2f, b: vec2f, r: f32) -> f32 {
 fn sd_lens(p: vec2f, b: vec2f, r: f32) -> f32 {
   let q = abs(p) - b + vec2f(r, r);
   return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - r;
-}
-
-fn sample_vblur(center_uv: vec2f, sigma: f32, size: vec2f, half_size: vec2f, corner_r: f32) -> vec4f {
-  let reach = sigma * 2.25;
-  let steps = select(select(32, 20, sigma <= 12.0), 12, sigma <= 6.0);
-  let step_pt = reach / f32(steps);
-  let step_y = step_pt / size.y;
-  let inv_2s2 = 0.5 / (sigma * sigma);
-
-  let c0 = sample_mirrored(center_uv);
-  var acc = c0;
-  var total = 1.0;
-
-  for (var i: i32 = 1; i <= 32; i = i + 1) {
-    if (i > steps) {
-      break;
-    }
-    let d = f32(i) * step_pt;
-    let w_base = exp(-d * d * inv_2s2);
-    let dy = f32(i) * step_y;
-
-    let uv1 = center_uv + vec2f(0.0, dy);
-    let w1 = w_base * step(sd_round_box(uv1 * size - half_size, half_size, corner_r), 0.5);
-    if (w1 > 0.0001) {
-      acc += sample_mirrored(uv1) * w1;
-      total += w1;
-    }
-
-    let uv2 = center_uv - vec2f(0.0, dy);
-    let w2 = w_base * step(sd_round_box(uv2 * size - half_size, half_size, corner_r), 0.5);
-    if (w2 > 0.0001) {
-      acc += sample_mirrored(uv2) * w2;
-      total += w2;
-    }
-  }
-  return acc / max(total, 0.0001);
 }
 
 // Dual Gaussian of native Liquid Glass (sRGB): kernel.y of a sharp core (sigma kernel.x) over a wide diffuse layer
@@ -474,11 +371,8 @@ fn shade(uv: vec2f) -> vec4f {
   let base_uv = uv + bend;
 
   var bg = vec4f(0.0);
-  if (uniforms.kernel.w > 1.5) {
+  if (uniforms.kernel.w > 0.5) {
     bg = sample_dual(base_uv, mix(base_uv, uv, uniforms.dense), inv, size, half_size, corner_r);
-  } else if (uniforms.kernel.w > 0.5) {
-    // Pass 1 already convolved horizontally; complete the separable Gaussian vertically at the refracted UV.
-    bg = sample_vblur(base_uv, max(uniforms.kernel.z, 0.5), size, half_size, corner_r);
   } else {
     let rot = ign_blue(px) * 6.2831853;
     bg = sample_vogel(base_uv, radius, inv, rot, size, half_size, corner_r);
@@ -705,12 +599,6 @@ export type SurfaceRender = {
   cssSheenOverlayStyle?: ViewStyle;
   /** Platform-specific native backdrop props (`ios`, `macos`, `windows`), kept opaque to component files. */
   hostProps?: SurfaceHostProps;
-  /** Pass 1 horizontal pre-blur mounted beneath Pass 2 when `blur >= 3.5pt` (never on `glass` / `glass-clear`). */
-  shaderPreBlur?: {
-    source: string;
-    uniforms: Record<string, number>;
-    renderScale?: number;
-  };
   /** Uniforms for `<Shader>` when `path === "shader"` (Pass 2 vertical Gaussian + refraction + face transfer + glint). */
   shaderUniforms?: Record<string, ShaderUniform>;
   /** Render resolution scale for `<Shader>` (`0.5` for soft large-blur materials without fine refraction/grain). */
@@ -1200,40 +1088,29 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   if (path === "shader") {
     const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
     const kernel = resolveBlurKernel(preset, spec.blur, effectiveIntensity);
-    // `glass` / `glass-clear` always blur in one pass, because their sharp core needs the untouched backdrop. Keeping that
-    // up to 100% also avoids mounting the pre-blur mid-drag, when a frame without it would show vertical streaks.
-    const onePass = kernel.sharpWeight > 0 || (kernel.sharpSigma > 0 && spec.blur >= 3.5);
-    const useTwoPass = !onePass && spec.blur >= 3.5;
+    const gaussian = kernel.sharpWeight > 0 || spec.blur >= 3.5;
     const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity, normalized.clarity);
     const hasExplicitTint = tintOverride !== undefined && tintOverride !== null;
     const shaderTint = tintOverride === null ? setColorAlpha(rawTint, 0) : (tintOverride ?? tunedTint);
     const shaderTintScale = tintOverride === null ? 0 : 1;
+    // No shadow on iOS: `sample_backdrop` there pictures the whole window on the CPU each time anything moves, and every
+    // `boxShadow` on screen is blurred again in each picture, which drops a scroll past a few cards to a few frames/s.
     const shaderShadow =
-      glassFloatShadow ??
-      (elevation
-        ? dark
-          ? "0 8px 24px oklch(0 0 0 / 0.34)"
-          : "0 6px 18px oklch(0 0 0 / 0.085), 0 1.5px 4px oklch(0 0 0 / 0.055)"
-        : undefined);
+      platform.os === "ios"
+        ? undefined
+        : (glassFloatShadow ??
+          (elevation
+            ? dark
+              ? "0 8px 24px oklch(0 0 0 / 0.34)"
+              : "0 6px 18px oklch(0 0 0 / 0.085), 0 1.5px 4px oklch(0 0 0 / 0.055)"
+            : undefined));
     const [emR, emG, emB] = transfer.emissionRgb;
     return {
       translucent: true,
       material: preset,
       path: "shader",
-      style: {
-        ...baseStyle,
-        ...(shaderShadow ? { boxShadow: shaderShadow } : {}),
-      },
+      style: { ...baseStyle, boxShadow: shaderShadow },
       shaderRenderScale: softLowRes ? 0.5 : 1,
-      ...(useTwoPass
-        ? {
-            shaderPreBlur: {
-              source: SURFACE_HBLUR_WGSL,
-              uniforms: { sigma: kernel.wideSigma, corner_r: cornerRadius },
-              renderScale: softLowRes ? 0.5 : 1,
-            },
-          }
-        : {}),
       shaderUniforms: {
         tint: shaderTint,
         rim: readColor("glass-rim"),
@@ -1246,7 +1123,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           transfer.contourStrength,
         ],
         contour_cfg: [transfer.contourDirectionality, transfer.bevelShadowStrength],
-        kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, onePass ? 2 : useTwoPass ? 1 : 0],
+        kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, gaussian ? 1 : 0],
         dense: transfer.dense,
         fold: transfer.fold,
         blur: spec.blur,
