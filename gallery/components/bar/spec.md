@@ -39,3 +39,4 @@ The internal `MaterialView`, which draws NSH `View` or `<Shader>`. `ProgressiveB
 3. A floating bar is rounded with the card radius; a docked bar is square.
 4. A bar inside a translucent bar draws solid.
 5. `ProgressiveBlur` renders its edge-fading bands and foreground content.
+6. Content made from a signal follows it, translucent or solid.

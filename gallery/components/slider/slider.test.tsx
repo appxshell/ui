@@ -31,3 +31,11 @@ test("3. ref focuses the slider thumb", async () => {
   await app.keyboard.press("right");
   await app.waitUntil(() => app.shows("text:gain 65"));
 });
+
+test("4. a step keeps the fraction of a large value", async () => {
+  const app = await open("./slider.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:time 1700000000.25");
+  await app.press("id:focus-time");
+  await app.keyboard.press("right");
+  await app.waitFor("text:time 1700000001.25");
+});

@@ -466,7 +466,7 @@ One theme is one file: light and dark are the two sections of `cssVars`, and hig
 
 Each mode holds only the tokens that differ from normal, in the same format as `cssVars`.
 
-NSH 0.10.1 reports no Increase Contrast setting, so until it does, the app passes it to `applyTheme`
+NSH (as of 0.11.1) reports no Increase Contrast setting, so until it does, the app passes it to `applyTheme`
 (`contrastHigh`) when it knows it.
 
 ### Metadata

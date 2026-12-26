@@ -1,6 +1,6 @@
 // Separator: a hairline rule dividing groups of content or toolbar sections.
 // Adapts automatically to translucent surfaces via Vibrancy `mixBlendMode` (`plus-darker` / `plus-lighter`).
-// NSH 0.10.1's AccessibilityRole has no "separator" value yet; marked non-interactive (`role="none"`).
+// NSH's AccessibilityRole has no "separator" value yet; marked non-interactive (`role="none"`).
 
 import { type StyleProp, View, type ViewStyle } from "nsh";
 
