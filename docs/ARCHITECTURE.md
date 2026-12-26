@@ -36,11 +36,12 @@ flowchart LR
   nsh -. used by .-> kit
 ```
 
-- A module imports only modules to its left; nothing imports `gallery/`, `tools/`, or `skills/`.
+- A module imports only modules to its left; nothing imports `gallery/`, `showcase/`, `tools/`, or `skills/`.
 - `theme/` is pure TypeScript with zero NSH imports.
-- `kit/` and `gallery/` import ui only through the export names declared in `nsh.json`, never by relative internal path.
-  The one exception is the gallery's material lab and the `MaterialView` fixture, which import `components/core` to show
-  and test the internal renderer (decision 0011).
+- `kit/`, `gallery/` and `showcase/` import ui only through the export names declared in `nsh.json`, never by relative
+  internal path. The exceptions import `components/core` for the internal renderer (decision 0011): the gallery's material
+  lab and the `MaterialView` fixture, which show and test it, and the showcase's `MaterialPanel`, which draws whole blocks
+  of one material that no public component offers.
 - Within `components/`, atoms and overlays compose one another only through public props.
 - `components/` and `theme/` never import native capability packages (such as `nsh-system-controls`); host apps register
   them through `registerNativeControls()`.
@@ -67,6 +68,10 @@ gallery/                    NSH workbench app consuming `xshell-ui` by public ex
   sections/                 modular showcase sections
   COMPARISON.md             size and dependency comparison table against shadcn-nsh
   components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`
+showcase/                   NSH app of whole pages that check the design language, by public export names
+  App.tsx                   the window: which page fills it, and the system material behind it
+  pages/                    the sample product's home (working intensity) and its website (display intensity)
+  parts/, lib/              what both pages share: window frame, look settings, timer, tasks and day cards, sample data, trial theme, material panel, two languages
 skills/                     agent skills shipped with this repository (`npx skills add appxshell/ui`)
   appxshell-ui/             hand-written `SKILL.md` + generated `references/` synced from `docs/reference/`
 tools/                      gate (`gate.ts`), theme generator (`theme-build.ts`), reference/skill generator (`docs-build.ts`)
@@ -110,8 +115,8 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 `tools/gate.ts` enforces these conventions on every `bun run check` and PR:
 
 - **Layout**: rejects unlisted top-level folders or unknown root files.
-- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/` and `gallery/` (the material lab and the
-  `MaterialView` fixture may import `components/core`), and forbids
+- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/`, `gallery/` and `showcase/` (the material lab, the
+  `MaterialView` fixture and the showcase's `MaterialPanel` may import `components/core`), and forbids
   importing `nsh-system-controls` inside `theme/` or `components/`.
 - **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`. A component's own prop list (`const <NAME>_KEYS = [...] as const`) is exempt, since `"material"` there is a prop.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.

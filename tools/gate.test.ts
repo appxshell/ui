@@ -119,6 +119,21 @@ describe("gate", () => {
     expect(checks(root)).toContain("dependencies");
   });
 
+  test("the showcase follows the gallery's rules, with MaterialPanel its one file on components/core", () => {
+    const source = 'import { cx } from "../../components/core";\nexport const x = cx;\n';
+    const allowed = copy();
+    write(allowed, "showcase/lib/MaterialPanel.tsx", source);
+    expect(checks(allowed)).not.toContain("dependencies");
+
+    const otherFile = copy();
+    write(otherFile, "showcase/pages/Page.tsx", source);
+    expect(checks(otherFile)).toContain("dependencies");
+
+    const imported = copy();
+    write(imported, "gallery/leak.tsx", 'import { t } from "../showcase/lib/locale";\nexport const x = t;\n');
+    expect(checks(imported)).toContain("dependencies");
+  });
+
   test("only the material lab and the MaterialView fixture may import components/core, and nothing else by path", () => {
     const allowed = copy();
     const source = 'import { cx } from "../../components/core";\nexport const x = cx;\n';

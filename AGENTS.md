@@ -18,8 +18,9 @@ Bun 1.5 or later runs everything (`bunfig.toml`); Node.js is not needed. NSH com
   gate, and generated-file drift checks (`app-theme.json`, skill references). Read-only.
 - `bun run fix`: regenerates `theme/app-theme.json` and `skills/appxshell-ui/references/`, then runs `bun lint --fix`
   and `bun fmt`.
-- `bun run test`: runs Bun unit tests (`theme/`, `tools/`) and NSH headless acceptance tests (`gallery/`).
+- `bun run test`: runs Bun unit tests (`theme/`, `tools/`) and NSH headless acceptance tests (`gallery/`, `showcase/`).
 - `nsh run gallery`: opens the interactive workbench across themes, appearances, product accents and densities.
+- `nsh run showcase`: opens the whole pages that check the design language (a sample product's home and its website).
 
 ## Working here
 
