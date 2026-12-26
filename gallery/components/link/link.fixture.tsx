@@ -9,6 +9,7 @@ function Fixture() {
   const refNode = signal<ViewRef | null>(null);
   const opened = signal(0);
   const blocked = signal(0);
+  const copied = signal(false);
   return (
     <View class="bg-background flex-1 gap-3 p-4">
       <Link
@@ -30,6 +31,12 @@ function Fixture() {
         openWith="app"
         onOpen={() => blocked.update((n) => n + 1)}
         disabled
+      />
+      <Link
+        testID="copy"
+        label="Copy link"
+        icon={copied() ? <Text>done</Text> : <Text>copy</Text>}
+        onPress={() => copied.set(true)}
       />
       <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
       <Text testID="count">{`clicks ${clicks()}`}</Text>

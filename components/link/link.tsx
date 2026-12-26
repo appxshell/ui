@@ -86,7 +86,7 @@ export function Link(props: LinkProps) {
       <If when={icon() || props.external}>
         <View class={part("icon")} style={springMotion("snappy", "transform")}>
           <If when={icon()} else={<Icon name="external-link" size={iconSize("sm")} tone={iconTone()} />}>
-            {(el) => el()}
+            {(el) => <>{el()}</>}
           </If>
         </View>
       </If>

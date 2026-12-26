@@ -62,7 +62,7 @@ export function Tooltip(props: TooltipProps) {
             </>
           }
         >
-          {(body) => body()}
+          {(body) => <>{body()}</>}
         </If>
       </InsideTranslucent.Provider>
     </BaseTooltip>
