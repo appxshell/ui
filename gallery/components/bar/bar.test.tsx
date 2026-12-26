@@ -47,3 +47,16 @@ test("5. ProgressiveBlur renders its edge-fading bands and foreground content", 
   expect(app.shows("text:Progressive edge")).toBe(true);
   expect(app.layout("id:progressive-blur")?.height).toBeGreaterThan(20);
 });
+
+for (const [fill, contrastHigh] of [
+  ["translucent", false],
+  ["solid", true],
+] as const) {
+  test(`6. content made from a signal follows it (${fill})`, async () => {
+    const app = await fixture("shellui", "light", contrastHigh);
+    expect(app.shows("text:1 selected")).toBe(true);
+    await app.press("id:select-more");
+    await app.waitFor("text:2 selected");
+    expect(app.shows("text:1 selected")).toBe(false);
+  });
+}

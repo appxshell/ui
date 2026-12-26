@@ -30,3 +30,16 @@ test("3. popover title is a level-2 heading", async () => {
   expect(title?.role).toBe("header");
   expect(title?.level).toBe(2);
 });
+
+for (const platform of ["macos", "windows", "linux"] as const) {
+  test(`4. onOpen can focus a field in a popover opened from the keyboard (${platform})`, async () => {
+    const app = await open("./popover.fixture.tsx", { platform });
+    await app.waitFor("id:find-trigger");
+    await app.keyboard.press("tab");
+    await app.keyboard.press("tab");
+    await app.keyboard.press("enter");
+    await app.waitFor("id:find-field");
+    await app.keyboard.press("a");
+    await app.waitUntil(() => app.value("id:find-field") === "a");
+  });
+}

@@ -6,7 +6,9 @@ import shellUi from "xshell-ui/themes/shellui";
 function Fixture() {
   untracked(() => applyTheme(shellUi));
   const volume = signal(64);
+  const time = signal(1_700_000_000.25);
   const refNode = signal<{ focus: () => void } | null>(null);
+  const timeRef = signal<{ focus: () => void } | null>(null);
   return (
     <View class="bg-background flex-1 gap-4 p-4">
       <Slider
@@ -25,6 +27,17 @@ function Fixture() {
       <Field testID="disabled-field" label="Disabled gain field" disabled>
         <Slider testID="field-disabled" value={40} />
       </Field>
+      <Slider
+        testID="time"
+        accessibilityLabel="Playback time"
+        min={1_700_000_000.25}
+        max={1_700_000_005.25}
+        value={time()}
+        onChange={({ value: v }) => time.set(v)}
+        ref={(el) => timeRef.set(el)}
+      />
+      <Button testID="focus-time" label="Focus time" onPress={() => timeRef()?.focus()} />
+      <Text>{`time ${time()}`}</Text>
       <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
       <Text testID="value">{`gain ${Math.round(volume())}`}</Text>
       <Text testID="ref-state">{refNode() ? "ref set" : "ref none"}</Text>

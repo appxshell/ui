@@ -1,13 +1,14 @@
 // Popover acceptance fixture.
 
-import { mount, signal, View } from "nsh";
+import { type InputRef, mount, signal, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Popover, Text } from "xshell-ui";
+import { applyTheme, Button, Popover, Text, TextField } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
   applyTheme(shellUi);
   const open = signal(false);
+  let search: InputRef | undefined;
   return (
     <View class="bg-background flex-1 items-start gap-4 p-6">
       <Popover
@@ -19,6 +20,9 @@ function Fixture() {
         trigger={<Button testID="pop-trigger" label="Inspect relay" />}
       >
         <Text>Region: Tokyo</Text>
+      </Popover>
+      <Popover trigger={<Button testID="find-trigger" label="Find" />} onOpen={() => search?.focus()}>
+        <TextField testID="find-field" accessibilityLabel="Find" inputRef={(el) => (search = el)} />
       </Popover>
     </View>
   );

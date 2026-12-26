@@ -13,3 +13,5 @@ Wraps `nsh/base` `Menu`, `ContextMenu`, `Submenu`, `MenuItem` and `MenuSeparator
 1. Pressing the trigger opens the menu showing labels, items, shortcuts and destructive rows.
 2. Selecting an item runs `onSelect` and closes the menu.
 3. Disabled items refuse selection.
+4. Items made from a signal follow it while the menu, context menu or submenu is open.
+5. A field that a keyboard choice opens with `autoFocus` keeps the focus as the menu closes.
