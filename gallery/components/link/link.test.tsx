@@ -34,3 +34,11 @@ test("4. base open props pass through and disabled link keeps blocking", async (
   await app.wait(50);
   expect(app.shows("text:ref set opened 1 blocked 0")).toBe(true);
 });
+
+test("5. an icon made from a signal follows it", async () => {
+  const app = await open("./link.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:copy");
+  await app.press("id:copy");
+  await app.waitFor("text:done");
+  expect(app.shows("text:copy")).toBe(false);
+});

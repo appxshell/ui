@@ -12,3 +12,4 @@ Wraps `nsh/base` `Tooltip` on the `float` layer with `TooltipTrigger` convenienc
 
 1. Controlled `open` renders its hint text and optional shortcut without stealing focus.
 2. Disabled tooltip stays hidden even when `open` is requested.
+3. Custom content made from a signal follows it while shown.
