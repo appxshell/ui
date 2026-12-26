@@ -18,7 +18,8 @@ All concrete token names live in [Tokens and themes](tokens-and-themes.md); App 
 - **Contrast floors (enforced on import and at runtime).**
   - Body text on its surface: **≥ 4.5:1** (normal), **≥ 7:1** (high contrast).
   - Large text, icons, focus rings and filled-control labels (`primary-foreground` on `primary`, `destructive-foreground`
-    on `destructive`): **≥ 3:1** (decision 0007).
+    on `destructive`): **≥ 3:1** (decision 0007). An app's product color is deepened until its label has **5:1**
+    (decision 0015); the system's accent is drawn as given.
   - The `glass-tint` token: text is **≥ 4.5:1** on it when it is composited over both `background` and `foreground`. A
     material lays it on at its own strength, so text on a material is checked per component.
 

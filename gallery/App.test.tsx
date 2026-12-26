@@ -2,8 +2,11 @@
 // and adapts its shell cleanly for phone viewports.
 
 import { expect, open, test } from "nsh/test";
-import { MATERIAL_PRESETS } from "xshell-ui";
-import { DERIVED_MATERIALS } from "xshell-ui/theme";
+import { GLASS_STYLES } from "xshell-ui";
+import { BASE_MATERIALS, DERIVED_MATERIALS } from "xshell-ui/theme";
+
+/** The rows of the material lab: every material, with tinted glass once per style. */
+const MATERIAL_ROWS = [...BASE_MATERIALS, ...DERIVED_MATERIALS, ...GLASS_STYLES];
 
 test("1. desktop gallery renders all 24 atoms and switches across all axes", async () => {
   const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
@@ -29,8 +32,14 @@ test("1. desktop gallery renders all 24 atoms and switches across all axes", asy
   await app.press("id:nav-base-glass-clear");
   await app.waitUntil(() => drawnOn()[0] !== onGlass[0]);
   for (const [i, row] of drawnOn().entries()) expect(row).not.toBe(onGlass[i]);
+  // The style of tinted glass is one choice for the whole page
+  const tintedFill = () => app.viewStyle("id:tinted-save-css")?.backgroundColor;
+  const lens = tintedFill();
+  expect(lens).toBeDefined();
+  await app.press("id:nav-glass-style-crystal");
+  await app.waitUntil(() => tintedFill() !== lens);
   // One slider in the preferences bar moves every material on the page
-  const parameters = () => MATERIAL_PRESETS.map((name) => app.texts(`id:material-row-${name}`).join());
+  const parameters = () => MATERIAL_ROWS.map((name) => app.texts(`id:material-row-${name}`).join());
   const regular = parameters();
   await app.press("id:nav-appearance-light");
   // The bar comes last in focus order, so go backwards until the slider has the focus and takes the key
@@ -52,7 +61,7 @@ test("1. desktop gallery renders all 24 atoms and switches across all axes", asy
   expect(app.shows("text:3 unread")).toBe(true);
   expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
   expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);
-  for (const name of MATERIAL_PRESETS) expect(app.shows(`id:material-row-${name}`)).toBe(true);
+  for (const name of MATERIAL_ROWS) expect(app.shows(`id:material-row-${name}`)).toBe(true);
   expect(app.shows("text:11 · System Materials: Liquid Glass · Backdrops")).toBe(true);
 });
 

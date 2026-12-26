@@ -41,6 +41,11 @@ are enough to build real interfaces.
 A composition of atoms and overlays kept in the gallery for apps to copy; never exported and never promised stable.
 _Avoid_: pattern, template, snippet
 
+**Showcase**:
+The app of whole pages (a sample product's home and its website) that checks the design language on everything together; the
+gallery checks one component at a time.
+_Avoid_: demo, second gallery
+
 **Part**:
 A named piece of a component that its look can style and that reports its own states, such as Button's `container`,
 `label` and `icon`.
@@ -110,7 +115,7 @@ Window chrome on the chrome layer, docked to an edge or floating, in the theme's
 _Avoid_: surface, toolbar (one use of a bar)
 
 **Material**:
-How a layer's or control's translucent backdrop is drawn: a base or a derived material, routed across Native, WGSL, CSS,
+How a layer's or control's translucent backdrop is drawn: a base, derived or tinted material, routed across Native, WGSL, CSS,
 or solid fallback. The theme picks it for the chrome, modal and float layers; `Button` and `IconButton` take it as a
 `material` prop. Distinct from desktop OS window-level `Window.backdrop`.
 
@@ -120,14 +125,28 @@ drawn as the base material the user prefers.
 _Avoid_: clarity, glass mode
 
 **Derived material**:
-A named material built on `glass` at 50% intensity, thinner and thicker with the user's intensity. From bright to dark:
-`pearl`, `acrylic`, `frosted`, `mica`, `mist`, `linen`, `silver`, `titanium`, `smoked`, `obsidian` (decision 0013).
+A named material built on `glass` at 50% intensity, thinner and thicker with the user's intensity. The six are
+`mist`, `linen`, `frosted`, `pearl`, `acrylic` and `mica` (decisions 0013 and 0014).
 On `glass-clear`, when the user prefers it, it keeps its color and lets more through.
 _Avoid_: fixed material, preset (for the tier), specialty material
 
+**Tinted glass**:
+`glass-tinted`: glass stained with the control's whole color, or gray and opposite to the page without one, for the button
+that has to stand out. Its text takes the color of the page (decision 0015). Never a layer's material.
+_Avoid_: contrast material, accent material
+
+**Glass style**:
+How tinted glass looks throughout an app: `crystal`, `lens` (default) or `glaze`. Set in `Preferences.material.style`.
+_Avoid_: glass variant, glass mode
+
+**Form**:
+Glass or Regular: whether the page shows through Shell UI's bars, overlays and controls, or everything is opaque. Regular is
+what turning transparency off gives.
+_Avoid_: theme, mode
+
 **Glass**:
 The look of the two base materials and of everything derived from them. The system's own glass or
-material draws it first; where the system has none, ui's WGSL shader does, and then CSS blur. Shell UI uses it on bars, modals, overlays, and opt-in
+material draws it first; where the system has none for that tone, ui's WGSL shader does, and then CSS blur. Shell UI uses it on bars, modals, overlays, and opt-in
 material controls (decision 0010).
 _Avoid_: system glass (that is Apple's), frosted layer
 

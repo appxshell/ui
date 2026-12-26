@@ -1,6 +1,9 @@
 # 0013 Ten materials derived from glass, from bright to dark
 
-2026-12-24. Accepted. Amends [0012](0012-base-and-fixed-materials.md).
+2026-12-24. Accepted. Amends [0012](0012-base-and-fixed-materials.md). Amended by
+[0014](0014-materials-per-appearance.md): a layer takes a material per appearance, a macOS window draws no tinted glass, and the
+materials are no longer ordered from bright to dark. Amended by [0015](0015-tinted-glass-and-styles.md): six derived materials
+are left, and `glass-tinted` joins them.
 
 ## Context
 

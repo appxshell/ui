@@ -22,6 +22,35 @@ import {
   ToggleGroup,
 } from "xshell-ui";
 
+/** The solid buttons next to those of tinted glass, in the style chosen in the preferences bar. */
+function TintedButtons() {
+  return (
+    <View class="gap-2">
+      <Each of={["solid", "glass-tinted"] as const} key={(name) => name}>
+        {(name) => {
+          const material = () => {
+            const kind = name();
+            return kind === "solid" ? undefined : kind;
+          };
+          return (
+            <View class="flex-row flex-wrap items-center gap-2">
+              <View class="bg-card w-24 items-center rounded-(--radius-control) px-1.5 py-0.5">
+                <Text role="caption" mono>
+                  {name()}
+                </Text>
+              </View>
+              <Button label="Save" variant="primary" material={material()} icon={<Icon name="check" size={14} />} />
+              <Button label="Delete" variant="destructive" material={material()} />
+              <Button label="Neutral" material={material()} />
+              <Button label="Disabled" variant="primary" material={material()} disabled />
+            </View>
+          );
+        }}
+      </Each>
+    </View>
+  );
+}
+
 export function ActionsNavigationSection(props: { narrow: boolean }) {
   const folder = signal("Inbox");
   const progressVal = signal(68);
@@ -218,6 +247,31 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
                   />
                 </View>
               </Card>
+            </View>
+
+            <View class="gap-1.5">
+              <Text role="caption" tone="muted">
+                TINTED GLASS (one per view · its style is the app's choice)
+              </Text>
+              <View class={props.narrow ? "gap-3" : "flex-row gap-3"}>
+                <Card class={props.narrow ? "p-3" : "min-w-0 flex-1 p-3"}>
+                  <TintedButtons />
+                </Card>
+                <Card
+                  variant="inset"
+                  class={props.narrow ? "relative overflow-hidden p-3" : "relative min-w-0 flex-1 overflow-hidden p-3"}
+                >
+                  <View class="pointer-events-none absolute inset-0 flex-row">
+                    <View class="bg-warning flex-1" />
+                    <View class="bg-destructive flex-1" />
+                    <View class="bg-info flex-1" />
+                    <View class="bg-success flex-1" />
+                  </View>
+                  <View class="relative">
+                    <TintedButtons />
+                  </View>
+                </Card>
+              </View>
             </View>
 
             <View class="flex-row flex-wrap items-center gap-2">

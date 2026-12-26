@@ -14,6 +14,8 @@ export type ButtonLookOptions = {
   busy?: boolean;
   /** True when optical material (`material` prop) is actively rendering the button's background. */
   translucent?: boolean;
+  /** True when that material is tinted glass, whose text takes the color of the page. */
+  tinted?: boolean;
   /** True when the WGSL shader draws the background: its view holds the content, so the padding moves to `face`. */
   shader?: boolean;
 };
@@ -70,13 +72,18 @@ const TEXT_COLOR: Record<ButtonVariant, string> = {
   destructive: "text-destructive-foreground",
 };
 
-const TRANSLUCENT_TEXT_COLOR: Record<ButtonVariant, string> = {
-  primary: "text-foreground",
-  secondary: "text-foreground",
-  outline: "text-foreground",
-  ghost: "text-foreground",
-  destructive: "text-foreground",
+const TINTED_TEXT_COLOR: Record<ButtonVariant, string> = {
+  primary: "text-primary-foreground",
+  secondary: "text-background",
+  outline: "text-background",
+  ghost: "text-background",
+  destructive: "text-destructive-foreground",
 };
+
+function textColor(o: ButtonLookOptions): string {
+  if (o.tinted) return TINTED_TEXT_COLOR[o.variant];
+  return o.translucent ? "text-foreground" : TEXT_COLOR[o.variant];
+}
 
 export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedControls): string {
   switch (part) {
@@ -97,15 +104,11 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
     case "label":
       return cx(
         "text-(length:--text-label) leading-(--text-label--line-height) select-none",
-        o.translucent ? TRANSLUCENT_TEXT_COLOR[o.variant] : TEXT_COLOR[o.variant],
+        textColor(o),
         activeLabelClass(c),
       );
     case "icon":
-      return cx(
-        "size-(--icon-md) items-center justify-center",
-        o.translucent ? TRANSLUCENT_TEXT_COLOR[o.variant] : TEXT_COLOR[o.variant],
-        activeLabelClass(c),
-      );
+      return cx("size-(--icon-md) items-center justify-center", textColor(o), activeLabelClass(c));
     case "spinnerOverlay":
       return "absolute inset-0 items-center justify-center";
   }

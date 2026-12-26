@@ -10,7 +10,7 @@ import {
   CONTRAST_PAIRS,
   type CssVarSection,
   type FaceRecipe,
-  MATERIALS,
+  LAYER_MATERIALS,
   NSH_KEPT,
   REQUIRED_COLORS,
   SPEC_VERSION,
@@ -310,17 +310,23 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
   }
   for (const [layer, settings] of Object.entries(file.ui.layers ?? {})) {
     const material = settings?.material;
-    if (material !== undefined && !(MATERIALS as readonly string[]).includes(material)) {
-      errors.push({
-        check: "format",
-        message: `ui.layers.${layer}.material: ${JSON.stringify(material)} is not one of ${MATERIALS.join(", ")}`,
-      });
-    }
-    if ((layer === "base" || layer === "content") && material !== undefined && material !== "none") {
-      errors.push({
-        check: "format",
-        message: `ui.layers.${layer}.material: ${layer} is always opaque; only chrome, modal and float take a material`,
-      });
+    const perAppearance = typeof material === "object" && material !== null;
+    const named = perAppearance
+      ? [["material.light", material.light] as const, ["material.dark", material.dark] as const]
+      : [["material", material] as const];
+    for (const [key, name] of named) {
+      if (name !== undefined && !(LAYER_MATERIALS as readonly string[]).includes(name)) {
+        errors.push({
+          check: "format",
+          message: `ui.layers.${layer}.${key}: ${JSON.stringify(name)} is not one of ${LAYER_MATERIALS.join(", ")}`,
+        });
+      }
+      if ((layer === "base" || layer === "content") && name !== undefined && name !== "none") {
+        errors.push({
+          check: "format",
+          message: `ui.layers.${layer}.${key}: ${layer} is always opaque; only chrome, modal and float take a material`,
+        });
+      }
     }
     const border = settings?.border;
     if (typeof border === "string") checkPaint(`ui.layers.${layer}.border`, border);

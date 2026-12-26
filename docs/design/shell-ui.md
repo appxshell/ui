@@ -51,13 +51,13 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 
 ### Surface hierarchy
 
-| Layer     | Role                                  | Light appearance (value & cue)                         | Dark appearance (value & cue)                                             | Material in Shell UI |
-| --------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------- |
-| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                  | Deep ink `L=0.155`                                                        | `none` (solid)       |
-| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist`               |
-| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border             | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`)                | `none` (solid)       |
-| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `frosted`            |
-| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`               | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `glass`              |
+| Layer     | Role                                  | Light appearance (value & cue)                         | Dark appearance (value & cue)                                             | Material in Shell UI        |
+| --------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- | --------------------------- |
+| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                  | Deep ink `L=0.155`                                                        | `none` (solid)              |
+| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist` light, `pearl` dark  |
+| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border             | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`)                | `none` (solid)              |
+| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `pearl` light, `linen` dark |
+| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`               | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `pearl` light, `linen` dark |
 
 ### Dark neutral ramp & control elevation principle
 
@@ -107,12 +107,12 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
 
 1. **`native`** (first wherever the system has it: iOS 26+, macOS 26+, Android 13+): NSH `glassEffect: "regular"` (or `"clear"`), untinted for `glass` /
    `glass-clear`, plus a subtle `glass-rim` edge where appropriate. A derived material draws the system material it copies
-   (`macos.backdrop` or `ios.backdropMaterial`) and, where the platform has none or the user prefers `glass-clear`, `glassEffect` under its `nativeTint`.
+   (`macos.backdrop` or `ios.backdropMaterial`) and, where the platform has none, `glassEffect` under its `nativeTint`, or under its `clearTint` when the user prefers `glass-clear` (in a macOS window: path 2 or 3, decision 0014).
    Interactive press response (`"regular interactive"` / `"clear interactive"`) activates on iOS 26+, **macOS 27+**, and
    Android 13+. One view never gets both `macos.backdrop` and `glassEffect`, because AppKit would drop the glass.
    On Windows a popup is the system's flyout blur under the material's fill.
-2. **`shader`** (in a window on a host with GPU shaders whose system has no glass, such as Windows and the web, or a theme
-   with `preferShader: true`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
+2. **`shader`** (in a window on a host with GPU shaders whose system has no glass, such as Windows and the web, a derived
+   material without a system material in a macOS window, or a theme with `preferShader: true`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
    - Dual-layer blur on `glass` / `glass-clear`: a sharp core keeps shapes readable while a wide layer diffuses color.
      On `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it
      gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains, so
@@ -143,8 +143,8 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
 4. **`solid`** (in-app high contrast, transparency turned off, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
    `layer-<layer>-border`.
 
-**Two tiers of material** (decisions 0012 and 0013, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
-base materials. The derived ones are ten tones built on `glass` at 50%, from bright `pearl` to dark `obsidian`. All of them thin and thicken with the user's intensity, and the derived ones turn clearer when the user prefers `glass-clear`. Shell UI gives bars `mist`, modals `frosted` and overlays `glass`.
+**Three tiers of material** (decisions 0012, 0013 and 0015, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
+base materials. The derived ones are six backgrounds built on `glass` at 50%, `mist` to `mica`. The third, `glass-tinted`, is for the button that has to stand out: stained with the product color, in the style the app picks (`crystal`, `lens` or `glaze`; decision 0015). Base and derived materials thin and thicken with the user's intensity, and the derived ones turn clearer when the user prefers `glass-clear`. Shell UI picks one per appearance (decision 0014), each a system material on macOS: bars are `mist` in light and `pearl` in dark appearance, modals and overlays `pearl` in light and `linen` in dark. In light appearance a bar is a step darker than the page and what floats is brighter than it; in dark appearance each step up is lighter: card, bar, then modal and overlay. `glass` stays for controls that take a material.
 
 **Nesting rule (material is drawn once):** any `Bar` or material button rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 

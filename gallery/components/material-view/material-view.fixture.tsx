@@ -41,6 +41,9 @@ function Fixture() {
           </Sample>
           <Button testID="nested-button" material="glass" label="Nested button" />
         </Sample>
+        <Sample testID="native-fill" material={{ kind: "mica", backend: "native" }}>
+          <Text>Native fill</Text>
+        </Sample>
         <Sample testID="css" material={{ kind: "acrylic", backend: "css" }}>
           <Text>CSS</Text>
         </Sample>
@@ -58,7 +61,7 @@ function Fixture() {
         <Sample testID="shader" material={{ kind: "glass-clear", backend: "shader", blur: 2, refract: 10 }}>
           <Text>Shader</Text>
         </Sample>
-        <Sample testID="solid" material={{ kind: "smoked", backend: "solid" }}>
+        <Sample testID="solid" material={{ kind: "mist", backend: "solid" }}>
           <Text>Solid</Text>
         </Sample>
       </View>

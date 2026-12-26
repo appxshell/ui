@@ -63,3 +63,9 @@ test("6. a window takes the system's own mica and acrylic, and none under high c
   expect((await fixture({ contrast: "high" })).shows("text:Windows none none")).toBe(true);
   expect((await fixture({ material: { enabled: false } })).shows("text:Windows none none")).toBe(true);
 });
+
+test("7. macOS fills over a system material where none has the tone, and tints glass on the clear base", async () => {
+  expect((await fixture()).viewStyle("id:native-fill")?.backgroundColor).toBeDefined();
+  const clear = await fixture({ material: { base: "glass-clear" } });
+  expect(clear.viewStyle("id:native-fill")?.backgroundColor).toBeUndefined();
+});

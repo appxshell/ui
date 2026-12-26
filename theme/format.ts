@@ -2,9 +2,16 @@
 // and a `ui` section for what cssVars cannot hold. The spec is docs/design/tokens-and-themes.md, "Theme
 // file"; this file is its code form, and the token lists below are its tables.
 
-import { type Layer, LAYERS, type Material, type MaterialPreset, MATERIALS, type MaterialSpec } from "./material";
+import {
+  type Layer,
+  LAYER_MATERIALS,
+  type LayerMaterial,
+  LAYERS,
+  type MaterialPreset,
+  type MaterialSpec,
+} from "./material";
 
-export { LAYERS, type Layer, type Material, type MaterialPreset, MATERIALS, type MaterialSpec };
+export { LAYER_MATERIALS, LAYERS, type Layer, type LayerMaterial, type MaterialPreset, type MaterialSpec };
 
 /** A theme's values for one section of cssVars. `syntax` holds the code colors. */
 export type CssVarSection = { [token: string]: string | number | SyntaxGroup | undefined; syntax?: SyntaxGroup };
@@ -27,8 +34,8 @@ export type WindowSettings = {
 export type AppearanceValue<T> = T | { light?: T; dark?: T };
 
 export type LayerSettings = {
-  /** What the layer is drawn with; see MATERIALS. */
-  material?: Material;
+  /** What the layer is drawn with; see LAYER_MATERIALS. One for both appearances, or one for each. */
+  material?: AppearanceValue<LayerMaterial>;
   /** CSS box-shadow (string or light/dark map). Modal, float, and chrome sheen may carry one. */
   shadow?: AppearanceValue<string>;
   /** Optional translucent border stroke per appearance (e.g. flyout stroke or transparent). */

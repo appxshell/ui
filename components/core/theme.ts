@@ -22,7 +22,9 @@ import {
   APPLE,
   type BaseMaterial,
   BUILT_INS,
+  DEFAULT_GLASS_STYLE,
   defaultTheme,
+  type GlassStyle,
   MATERIAL,
   type MaterialBackend,
   type MaterialIntensityValue,
@@ -50,6 +52,8 @@ export type MaterialPreferences = {
    * (crystal).
    */
   readonly base: BaseMaterial;
+  /** How `glass-tinted` catches the light in the whole app: `"crystal"`, `"lens"` (default) or `"glaze"`. */
+  readonly style: GlassStyle;
   /** Thickness of every material: a tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` (default `"regular"`). */
   readonly intensity: MaterialIntensityValue;
   /** Global rendering backend preference (`"auto" | "native" | "shader" | "css" | "solid"`). */
@@ -88,6 +92,7 @@ export type ApplyPreferencesOptions = {
 export const DEFAULT_MATERIAL_PREFERENCES: MaterialPreferences = {
   enabled: true,
   base: "glass",
+  style: DEFAULT_GLASS_STYLE,
   intensity: "regular",
   backend: "auto",
 };
@@ -105,8 +110,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
 };
 
 export type ApplyOptions = {
-  /** The app's accent: under Shell UI, the shell's product color. */
+  /** The app's accent: under Shell UI, the shell's product color. It gets as deep as the label on it needs. */
   accent?: Accent;
+  /** Draws `accent` exactly as given, as for the system's accent color. */
+  exactAccent?: boolean;
   /** Increase Contrast. NSH exposes no such setting yet, so apps pass it when they know it. */
   contrastHigh?: boolean;
   /** Override pointer vs touch sizing (for example an iPad switching when a keyboard attaches). */
@@ -143,7 +150,7 @@ const MAX_ENTRIES_PER_FILE = 32;
 const defaultTouch = () => platform.idiom === "phone" || platform.idiom === "pad";
 
 const DEFAULT_LAYERS = Object.fromEntries(
-  Object.entries(BASE_LAYERS).map(([k, v]) => [k, { material: "none" as const, ...v }]),
+  Object.entries(BASE_LAYERS).map(([k, v]) => [k, { ...v, material: { light: "none", dark: "none" } }]),
 ) as ResolvedTheme["layers"];
 
 const current = signal<ResolvedTheme | null>(null);
@@ -162,6 +169,7 @@ const hapticsPrefSignal = signal(true);
 const densityPrefSignal = signal<DensityPreference>("auto");
 const materialEnabledSignal = signal(true);
 const baseMaterialSignal = signal<BaseMaterial>("glass");
+const glassStyleSignal = signal<GlassStyle>(DEFAULT_GLASS_STYLE);
 const materialIntensitySignal = signal<MaterialIntensityValue>("regular");
 const materialBackendSignal = signal<MaterialBackend>("auto");
 
@@ -219,6 +227,7 @@ export const currentDensity = () => densityPrefSignal();
 /** Fine-grained accessors for global material preferences read by `resolveSurface()`. */
 export const isMaterialEnabled = () => materialEnabledSignal();
 export const preferredBaseMaterial = () => baseMaterialSignal();
+export const preferredGlassStyle = () => glassStyleSignal();
 export const preferredMaterialIntensity = () => materialIntensitySignal();
 export const preferredMaterialBackend = () => materialBackendSignal();
 
@@ -269,11 +278,12 @@ function matchesHostPlatform(file: ThemeFile): boolean {
 function resolveCached(
   file: ThemeFile,
   accent: Accent | undefined,
+  exactAccent: boolean,
   contrastHigh: boolean,
   touch: boolean,
   systemAccent: string | null,
 ): CachedEntry {
-  const key = `${accent?.light ?? ""}|${accent?.dark ?? ""}|${contrastHigh ? 1 : 0}|${touch ? 1 : 0}|${systemAccent ?? ""}`;
+  const key = `${accent?.light ?? ""}|${accent?.dark ?? ""}|${exactAccent ? 1 : 0}|${contrastHigh ? 1 : 0}|${touch ? 1 : 0}|${systemAccent ?? ""}`;
   let byOpts = RESOLVE_CACHE.get(file);
   if (!byOpts) {
     byOpts = new Map();
@@ -285,6 +295,7 @@ function resolveCached(
   const resolved = resolveTheme(file, {
     builtins: BUILT_INS,
     accent,
+    exactAccent,
     contrastHigh,
     touch,
     systemAccent,
@@ -345,7 +356,7 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
     const supportsNativeControls = hasNativeControlHost() && matchesHostPlatform(file);
     const nativeControls = (options.nativeControls ?? true) && supportsNativeControls;
     const sysAccent = matchesHostPlatform(file) ? accentColor() : null;
-    const entry = resolveCached(file, options.accent, contrastHigh, touch, sysAccent);
+    const entry = resolveCached(file, options.accent, options.exactAccent ?? false, contrastHigh, touch, sysAccent);
     const { resolved } = entry;
     const nextBackdrop = effectiveWindowBackdrop(resolved, contrastHigh);
 
@@ -412,6 +423,7 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
       ? {
           enabled: patch.material.enabled ?? prev.material.enabled,
           base: patch.material.base ?? prev.material.base,
+          style: patch.material.style ?? prev.material.style,
           intensity: patch.material.intensity ?? prev.material.intensity,
           backend: patch.material.backend ?? prev.material.backend,
         }
@@ -452,11 +464,13 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
       if (densityPrefSignal() !== next.density) densityPrefSignal.set(next.density);
       if (materialEnabledSignal() !== nextMaterial.enabled) materialEnabledSignal.set(nextMaterial.enabled);
       if (baseMaterialSignal() !== nextMaterial.base) baseMaterialSignal.set(nextMaterial.base);
+      if (glassStyleSignal() !== nextMaterial.style) glassStyleSignal.set(nextMaterial.style);
       if (materialIntensitySignal() !== nextMaterial.intensity) materialIntensitySignal.set(nextMaterial.intensity);
       if (materialBackendSignal() !== nextMaterial.backend) materialBackendSignal.set(nextMaterial.backend);
       preferencesSignal.set(next);
       applyTheme(themeFile, {
         accent: resolvedAccent,
+        exactAccent: next.accent === "system",
         contrastHigh,
         touch,
         nativeControls: options.nativeControls,

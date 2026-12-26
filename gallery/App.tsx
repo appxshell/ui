@@ -10,6 +10,7 @@ import {
   Badge,
   Bar,
   type BaseMaterial,
+  type GlassStyle,
   hasNativeControlHost,
   Icon,
   type MotionPreference,
@@ -59,19 +60,19 @@ type DensityKey = "desktop" | "mobile";
 type LocaleKey = "system" | "zh-CN" | "en-US";
 
 /** Product lines strictly override only the primary accent hue; structure, surface and glass stay the theme's. */
-const PRODUCTS: Record<"neutral" | "dsh" | "link" | "ops", { label: string; accent?: Accent }> = {
+const PRODUCTS: Record<"neutral" | "dsh" | "browser" | "notes", { label: string; accent?: Accent }> = {
   neutral: { label: "Default", accent: undefined },
   dsh: {
     label: "DSH",
     accent: { light: "oklch(0.5915 0.2202 269.602)", dark: "oklch(0.6938 0.1604 272.175)" },
   },
-  link: {
-    label: "Link",
-    accent: { light: "oklch(0.55 0.145 178)", dark: "oklch(0.72 0.13 178)" },
+  browser: {
+    label: "Browser",
+    accent: { light: "oklch(0.5876 0.1389 241.966)", dark: "oklch(0.7535 0.139 232.661)" },
   },
-  ops: {
-    label: "Ops",
-    accent: { light: "oklch(0.58 0.185 45)", dark: "oklch(0.74 0.155 52)" },
+  notes: {
+    label: "Notes",
+    accent: { light: "oklch(0.6034 0.1281 71.378)", dark: "oklch(0.8077 0.1478 79.739)" },
   },
 };
 type ProductKey = keyof typeof PRODUCTS;
@@ -137,6 +138,7 @@ function App() {
   const motionPref = signal<Exclude<MotionPreference, "system">>("full");
   const transparency = signal(true);
   const baseMaterial = signal<BaseMaterial>("glass");
+  const glassStyle = signal<GlassStyle>("lens");
   /** Thickness of every material, in percent; 50 is the calibrated look. */
   const intensity = signal(50);
   const localePref = signal<LocaleKey>("system");
@@ -178,6 +180,7 @@ function App() {
         material: {
           enabled: transparency(),
           base: baseMaterial(),
+          style: glassStyle(),
           intensity: intensity() / 100,
         },
       },
@@ -392,8 +395,8 @@ function App() {
                   items={[
                     { value: "neutral", label: "Default" },
                     { value: "dsh", label: "DSH" },
-                    { value: "link", label: "Link" },
-                    { value: "ops", label: "Ops" },
+                    { value: "browser", label: "Browser" },
+                    { value: "notes", label: "Notes" },
                   ]}
                   value={product()}
                   onChange={choose(product)}
@@ -425,6 +428,19 @@ function App() {
                   ]}
                   value={baseMaterial()}
                   onChange={choose(baseMaterial)}
+                  disabled={!translucent()}
+                />
+                <Choice
+                  label="Style"
+                  testID="nav-glass-style"
+                  narrow={isNarrow()}
+                  items={[
+                    { value: "crystal", label: "Crystal" },
+                    { value: "lens", label: "Lens" },
+                    { value: "glaze", label: "Glaze" },
+                  ]}
+                  value={glassStyle()}
+                  onChange={choose(glassStyle)}
                   disabled={!translucent()}
                 />
                 <Switch

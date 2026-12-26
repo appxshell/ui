@@ -22,8 +22,11 @@ import {
   type BaseMaterial,
   DERIVED_MATERIAL_RECIPES,
   type EdgeFadeOptions,
+  type GlassStyle,
+  glassStyleSpec,
   glassVeil,
   isBaseMaterial,
+  isTintedGlass,
   type Layer,
   type Material,
   MATERIAL_REGISTRY,
@@ -38,18 +41,24 @@ import {
   resolveBlurKernel,
   resolveCssMaterialStyle,
   resolveEdgeFadeMask,
+  resolveGlassStain,
   resolveGlassTransfer,
   resolveMaterialIntensity,
   resolveMaterialPath,
   resolvePlatformBackdrop,
   resolveProgressiveBlurLayers,
+  resolveTintedFill,
+  resolveTintedLight,
+  resolveTintedShadow,
+  resolveTintedTransfer,
   supportsCssBlur,
   supportsNativeGlass,
   type SurfaceHost,
   type SurfaceSlot,
   type WindowBackdrop,
 } from "../../theme";
-import { captured } from "../../theme/material";
+import { encodeSrgb, parseColor, toOklch } from "../../theme/color";
+import { captured, GLASS_STYLE_RECIPES, type GlassStain, type GlassStainMode } from "../../theme/material";
 import { cornerCurve, modeKey, readColor, resolvePaint, scaleColorAlpha, setColorAlpha } from "./faces";
 import { springMotion } from "./motion";
 import {
@@ -61,6 +70,7 @@ import {
   isContrastHigh,
   isMaterialEnabled,
   preferredBaseMaterial,
+  preferredGlassStyle,
   preferredMaterialBackend,
   preferredMaterialIntensity,
   type WindowMaterial,
@@ -71,8 +81,12 @@ export {
   type EdgeFadeOptions,
   BASE_MATERIALS,
   type BaseMaterial,
+  DEFAULT_GLASS_STYLE,
   DERIVED_MATERIALS,
   type DerivedMaterial,
+  GLASS_STYLES,
+  type GlassStyle,
+  isTintedGlass,
   MATERIAL_INTENSITIES,
   MATERIAL_INTENSITY_FACTOR,
   MATERIAL_PRESETS,
@@ -94,6 +108,8 @@ export {
   type SurfaceHost,
   type MaterialIntensityValue,
   type SurfaceSlot,
+  TINTED_GLASS,
+  type TintedGlass,
 } from "../../theme";
 
 /**
@@ -117,10 +133,17 @@ export type ResolveSurfaceOptions = {
    * caller did not explicitly specify `material.tint` or `tint: null`.
    */
   defaultTint?: string;
-  /** The host takes a style but no platform props, so a system material could not reach it: draw tinted glass instead. */
+  /** The host takes a style but no platform props, so a system material could not reach it. */
   styleOnly?: boolean;
+  /**
+   * The host is a single view without room for ui's blur, sheen or shader layers inside (default: a popup). CSS then
+   * blurs on that view itself.
+   */
+  singleView?: boolean;
   /** The base material drawn for `glass` and under every derived one (default: the user's `Preferences.material.base`). */
   preferredBase?: BaseMaterial;
+  /** How tinted glass is drawn (default: the app's `Preferences.material.style`). */
+  glassStyle?: GlassStyle;
   /** Whether the surface sits inside the main window (`"view"`, default) or a separate popup window (`"popup"`). */
   host?: SurfaceHost;
   /** Semantic role overriding the default macOS `NSVisualEffectMaterial` and blending mode. */
@@ -139,7 +162,7 @@ export type ResolveSurfaceOptions = {
    * `InsideTranslucent()`).
    */
   nested?: boolean;
-  /** Allow resolving to the WGSL `<Shader>` backend (defaults to `true` when `host === "view"`, `false` for `"popup"`). */
+  /** Allow resolving to the WGSL `<Shader>` backend (defaults to `true`, except on a `singleView`). */
   allowShader?: boolean;
 };
 
@@ -170,6 +193,9 @@ struct Uniforms {
   transfer: vec4f,
   glint_params: vec4f,
   contour_cfg: vec2f,
+  stain: vec4f,
+  stain_lit: vec4f,
+  stain_body: vec4f,
   kernel: vec4f,
   dense: f32,
   fold: f32,
@@ -424,7 +450,28 @@ fn shade(uv: vec2f) -> vec4f {
   var transmitted = vec3f(0.0);
   let bg_luma = dot(bg.rgb, luma_w);
 
-  if (use_glass_model) {
+  // Tinted glass (decision 0015): stain is its color and clarity, stain_lit the light at its lower edge and the mode.
+  let stain_mode = uniforms.stain_lit.w;
+  let stained = stain_mode > 0.5;
+  if (stained) {
+    let tone = uniforms.stain.rgb;
+    let clarity = uniforms.stain.w;
+    if (stain_mode < 1.5) {
+      // Filter: mostly the light and dark of the backdrop with some of its hue, and never down to mud.
+      let seen = clamp(bg.rgb / 0.963, vec3f(0.0), vec3f(1.0));
+      let level = mix(0.42, 1.0, clamp(bg_luma / 0.963, 0.0, 1.0));
+      rgb = tone * mix(1.0, level, clarity) + (seen - vec3f(dot(seen, luma_w))) * 0.24 * clarity;
+    } else if (stain_mode < 2.5) {
+      // Shade: light behind a deep color deepens it instead of washing it out under a white label.
+      rgb = tone * (1.0 - 0.34 * clarity * bg_luma) + (bg.rgb - vec3f(bg_luma)) * 0.2 * clarity;
+    } else {
+      // Screen: a pale color only gains light. What the dark page itself gives does not count.
+      let through = clamp((bg.rgb - vec3f(0.09)) / 0.91, vec3f(0.0), vec3f(1.0));
+      rgb = vec3f(1.0) - (vec3f(1.0) - tone) * (vec3f(1.0) - through * clarity * 0.8);
+    }
+    transmitted = rgb * 0.5;
+    transmission = 0.5;
+  } else if (use_glass_model) {
     // Apple iOS/macOS 26/27 luminance/chroma split face transfer:
     //   face = emission + T * (Y + L * Y * (1 - Y)) + G * (backdrop - Y)
     // Keeps dark glass deep (32/255 emission) while lifting midtone luminance and preserving vivid color chroma,
@@ -483,8 +530,24 @@ fn shade(uv: vec2f) -> vec4f {
     rgb = clamp(rgb + vec3f(grain), vec3f(0.0), vec3f(1.0));
   }
 
-  // Orthogonal dark contour, transmitted-only inner bevel shadow, and Apple super-SDR chromatic glint + 4x bleed:
   let light_dir = vec2f(-0.70710678, -0.70710678);
+  if (stained) {
+    let v = px.y / size.y;
+    // Glass is thicker, so deeper in color, toward its edge.
+    let rim_t = clamp(1.0 - max(-f_sdf, 0.0) / max(lens_h, 4.0), 0.0, 1.0);
+    rgb *= mix(vec3f(1.0), mix(uniforms.stain.rgb, vec3f(0.35), 0.35), uniforms.stain_body.z * rim_t * rim_t);
+    // Light falls in from above and gathers at the lower edge.
+    let focus = smoothstep(0.45, 1.0, v) * smoothstep(0.0, 5.0, dist_in + 1.0);
+    rgb = mix(rgb, uniforms.stain_lit.rgb, uniforms.stain_body.y * focus * 0.7);
+    let sheen = (1.0 - smoothstep(0.0, 0.52, v)) * smoothstep(0.6, 3.0, dist_in);
+    rgb = mix(rgb, vec3f(1.0), uniforms.stain_body.x * sheen * 0.55);
+    // A bright line all around, strongest on the light axis and at the top.
+    let line = clamp(1.0 - abs(dist_in - 0.7) / 0.8, 0.0, 1.0);
+    let facing_light = clamp(abs(dot(dir, light_dir)) + 0.25 * max(-dir.y, 0.0), 0.0, 1.0);
+    rgb = mix(rgb, vec3f(1.0), uniforms.stain_body.w * line * mix(0.16, 1.0, facing_light * facing_light));
+  }
+
+  // Orthogonal dark contour, transmitted-only inner bevel shadow, and Apple super-SDR chromatic glint + 4x bleed:
   let perp_dir = vec2f(0.70710678, -0.70710678);
   let tangency = abs(dot(dir, perp_dir));
   let contour_strength = uniforms.glint_params.w;
@@ -653,7 +716,7 @@ function pickAppearance<T>(val: AppearanceValue<T> | undefined, mode: "light" | 
 function layerPaint(layer: Layer, mode: "light" | "dark"): { shadow?: string; border?: string; material: Material } {
   const settings = currentLayers()[layer];
   return {
-    material: settings?.material ?? "none",
+    material: settings.material[mode],
     shadow: pickAppearance(settings?.shadow, mode),
     border: resolvePaint(pickAppearance(settings?.border, mode)),
   };
@@ -825,7 +888,7 @@ export function modalChromeProps(nested?: boolean): ModalChromeProps {
     layer: "modal",
     host: "view",
     slot: "sheet",
-    allowShader: false,
+    singleView: true,
     nested,
   });
   const enter = currentMotion().dialogEnter;
@@ -878,7 +941,7 @@ export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nest
     slot: "sheet",
     // NSH's Sheet passes no platform props to its panel
     styleOnly: true,
-    allowShader: false,
+    singleView: true,
     nested,
   });
   const r = ctl.sheetRadius;
@@ -928,7 +991,7 @@ export function toastChromeProps(nested?: boolean): ToastChromeProps {
     layer: "float",
     host: "view",
     slot: "toast",
-    allowShader: false,
+    singleView: true,
     nested,
   });
   return {
@@ -942,10 +1005,24 @@ export function toastChromeProps(nested?: boolean): ToastChromeProps {
   };
 }
 
-function materialSpec(preset: MaterialPreset): MaterialSpec {
-  const base = MATERIAL_REGISTRY[preset];
+function materialSpec(preset: MaterialPreset, style: GlassStyle): MaterialSpec {
+  const base = isTintedGlass(preset) ? glassStyleSpec(style) : MATERIAL_REGISTRY[preset];
   const override = currentControls().materials?.[preset];
   return override ? { ...base, ...override } : base;
+}
+
+/** The shader's number for what the light behind may do to tinted glass; `0` is every other material. */
+const STAIN_MODE: Record<GlassStainMode, number> = { filter: 1, shade: 2, screen: 3 };
+
+/** What the shader needs to draw tinted glass; all zero turns that branch off. */
+function stainUniforms(style: GlassStyle, stain: GlassStain | undefined): Record<string, ShaderUniform> {
+  if (!stain) return { stain: [0, 0, 0, 0], stain_lit: [0, 0, 0, 0], stain_body: [0, 0, 0, 0] };
+  const { clarity, sheen, caustic, depth, line } = GLASS_STYLE_RECIPES[style];
+  return {
+    stain: [...stain.tone, clarity],
+    stain_lit: [...stain.lit, STAIN_MODE[stain.mode]],
+    stain_body: [sheen, caustic, depth, line],
+  };
 }
 
 /** Multi-layer optical sheen read from theme data (`controls.glassSheen`). */
@@ -976,7 +1053,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     interactive = false,
     elevation = true,
   } = options;
-  const allowShader = options.allowShader ?? host === "view";
+  const singleView = options.singleView ?? host === "popup";
+  const allowShader = options.allowShader ?? !singleView;
   const mode = modeKey();
   const dark = mode === "dark";
   const paint = layerPaint(layer, mode);
@@ -999,24 +1077,34 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   }
 
   const preset: MaterialPreset = normalized.preset;
-  const recipe = isBaseMaterial(preset) ? undefined : DERIVED_MATERIAL_RECIPES[preset];
+  const tinted = isTintedGlass(preset);
+  const glassStyle = options.glassStyle ?? preferredGlassStyle();
+  const recipe = isBaseMaterial(preset) || tinted ? undefined : DERIVED_MATERIAL_RECIPES[preset];
+  // Tinted glass is lit as the opposite appearance is: its face is dark on a light page and light on a dark one.
+  const faceDark = tinted ? !dark : dark;
   const effectiveIntensity = normalized.intensity ?? preferredMaterialIntensity();
   const effectiveBackend = normalized.backend ?? preferredMaterialBackend();
   const spec = applyMaterialOptics(
-    resolveMaterialIntensity(preset, materialSpec(preset), effectiveIntensity, preferredBase),
+    resolveMaterialIntensity(preset, materialSpec(preset, glassStyle), effectiveIntensity, preferredBase),
     normalized.optics,
   );
-  const sat = dark ? spec.darkSat : spec.lightSat;
+  const sat = faceDark ? spec.darkSat : spec.lightSat;
   const sheen = materialSheen(dark, preset);
   const tintOverride = normalized.tint !== undefined ? normalized.tint : defaultTint;
   // A derived face draws the system material it copies. That material takes no tint and has no clear form, so a tint or
   // the clear base asks for glass instead.
   const derivedFace = recipe?.face?.[mode];
-  const onClear = derivedFace !== undefined && preferredBase === "glass-clear";
+  const onClear = !isBaseMaterial(preset) && preferredBase === "glass-clear";
   const systemMaterial = tintOverride || onClear || options.styleOnly ? undefined : derivedFace?.system;
   const drawsSystemMaterial =
     (platform.os === "macos" && systemMaterial?.macos !== undefined) ||
     (platform.os === "ios" && systemMaterial?.ios !== undefined);
+  // Where macOS has no such material, a fill over the blur of another one holds the tone that tinted glass loses. WGSL
+  // stays first in a window (decision 0014), so this draws popups and an explicit `"native"`.
+  const macosFill =
+    platform.os !== "macos" || drawsSystemMaterial || tintOverride || onClear || options.styleOnly
+      ? undefined
+      : derivedFace?.macosFill;
   const path = resolveMaterialPath(
     preset,
     {
@@ -1042,38 +1130,53 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   // Native Liquid Glass (`glass-clear` / `glass`) already includes Apple's own material frost & system slider response;
   // avoid double-tinting them by default. A derived face without a system material is that glass under a tint.
   const veil = glassVeil(effectiveIntensity, preferredBase);
+  // `glass-tinted` takes a fill instead: the system's own tint keeps neither its tone nor the color of a product.
   const nativeGlassTint: string | undefined =
-    tintOverride === null
+    tinted || tintOverride === null
       ? undefined
-      : (tintOverride ?? (derivedFace ? scaleColorAlpha(derivedFace.nativeTint, veil) : undefined));
+      : (tintOverride ??
+        (derivedFace
+          ? onClear
+            ? scaleColorAlpha(derivedFace.clearTint, veil / glassVeil(0.5, preferredBase))
+            : scaleColorAlpha(derivedFace.nativeTint, veil)
+          : undefined));
   // Subtle white balance lift on airy clear glass only; frosted regular glass stays neutral so it keeps tactile gray body.
   const lightGain = !dark
     ? 1.0 + 0.045 * Math.max(0, 1 - spec.tintScale / 0.38) * Math.max(0, 1 - spec.blur / 14)
     : spec.darkGain;
   const effectiveGain = lightGain * spec.dim;
-  const transfer = resolveGlassTransfer(preset, dark, effectiveIntensity, preferredBase);
-  const cssMaterial = resolveCssMaterialStyle(
-    platform.os,
-    spec,
-    dark,
-    effectiveIntensity,
-    transfer.dense,
-    preferredBase,
-  );
+  const stainColor = tinted && tintOverride ? parseColor(tintOverride) : null;
+  const stainRgb = stainColor ? encodeSrgb(stainColor) : undefined;
+  const stain = resolveGlassStain(glassStyle, dark, stainRgb);
+  const transfer = isTintedGlass(preset)
+    ? resolveTintedTransfer(glassStyle, stain, effectiveIntensity)
+    : resolveGlassTransfer(preset, dark, effectiveIntensity, preferredBase);
+  const tintedPaint = tinted
+    ? {
+        fill: resolveTintedFill(transfer),
+        shadow: resolveTintedShadow(glassStyle, stainRgb),
+        light: resolveTintedLight(glassStyle, stain),
+      }
+    : undefined;
+  const cssMaterial = {
+    ...resolveCssMaterialStyle(platform.os, spec, faceDark, effectiveIntensity, transfer.dense, preferredBase),
+    ...tintedPaint?.light,
+  };
   // Soft borderless float shadow for light Liquid Glass (matches native `glassEffect` with crisp subtle edge depth).
   const glassFloatShadow =
     elevation && !dark && spec.nativeGlass !== "none"
       ? "0 6px 18px oklch(0 0 0 / 0.085), 0 1.5px 4px oklch(0 0 0 / 0.055)"
       : dropShadow;
-  const pressGlowLayer = dark
+  const pressGlowLayer = faceDark
     ? "radial-gradient(circle at 50% 50%, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0.05) 58%, oklch(1 0 0 / 0))"
     : "radial-gradient(circle at 50% 50%, oklch(1 0 0 / 0.28), oklch(1 0 0 / 0.08) 58%, oklch(1 0 0 / 0))";
-  const pressRimLift = dark ? "inset 0 0 0 1px oklch(1 0 0 / 0.22)" : "inset 0 0 0 1px oklch(1 0 0 / 0.38)";
+  const pressRimLift = faceDark ? "inset 0 0 0 1px oklch(1 0 0 / 0.22)" : "inset 0 0 0 1px oklch(1 0 0 / 0.38)";
   const allowSwell = effectiveMotionMode() === "full";
 
   if (path === "native") {
     const usesLiquidGlass =
       !drawsSystemMaterial &&
+      !macosFill &&
       spec.nativeGlass !== "none" &&
       supportsNativeGlass({ os: platform.os, version: platform.version });
     if (usesLiquidGlass) {
@@ -1095,6 +1198,13 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           ...baseStyle,
           glassEffect: effect,
           glassTintColor: nativeGlassTint,
+          ...(tintedPaint
+            ? {
+                backgroundColor: tintedPaint.fill,
+                backgroundImage: tintedPaint.light.backgroundImage,
+                boxShadow: `${tintedPaint.light.rimShadow}, ${tintedPaint.shadow}`,
+              }
+            : {}),
           backdropFilter: cssMaterial.backdropFilter,
         },
       };
@@ -1120,7 +1230,13 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
       translucent: true,
       material: preset,
       path: "native",
-      hostProps: resolvePlatformBackdrop(platform.os, spec, host, slot, systemMaterial),
+      hostProps: resolvePlatformBackdrop(
+        platform.os,
+        spec,
+        host,
+        slot,
+        macosFill ? { macos: macosFill.material } : systemMaterial,
+      ),
       style: {
         ...baseStyle,
         ...(interactive ? springMotion("snappy", "transform") : {}),
@@ -1128,6 +1244,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         ...(platform.os === "ios"
           ? { backdropFilter: `blur(${spec.iosBlurRadius}px)`, backgroundColor: iosTintHint }
           : {}),
+        ...(macosFill ? { backgroundColor: scaleColorAlpha(macosFill.fill, veil) } : {}),
         ...(platform.os === "windows" ? { backgroundColor: windowsFill } : {}),
       },
       activeStyle: nativeActiveStyle,
@@ -1138,7 +1255,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
     const kernel = resolveBlurKernel(preset, spec.blur, effectiveIntensity, preferredBase);
     const gaussian = kernel.sharpWeight > 0 || spec.blur >= 3.5;
-    const hasExplicitTint = tintOverride !== undefined && tintOverride !== null;
+    // The stain of tinted glass already carries its tint.
+    const hasExplicitTint = !tinted && tintOverride !== undefined && tintOverride !== null;
     const shaderTint = tintOverride === null ? setColorAlpha(rawTint, 0) : (tintOverride ?? tunedTint);
     const shaderTintScale = tintOverride === null ? 0 : 1;
     // No shadow on iOS: `sample_backdrop` there pictures the whole window on the CPU each time anything moves, and every
@@ -1146,7 +1264,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     const shaderShadow =
       platform.os === "ios"
         ? undefined
-        : (glassFloatShadow ??
+        : (tintedPaint?.shadow ??
+          glassFloatShadow ??
           (elevation
             ? dark
               ? "0 8px 24px oklch(0 0 0 / 0.34)"
@@ -1171,6 +1290,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           transfer.contourStrength,
         ],
         contour_cfg: [transfer.contourDirectionality, transfer.bevelShadowStrength],
+        ...stainUniforms(glassStyle, tinted ? stain : undefined),
         kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, gaussian ? 1 : 0],
         dense: transfer.dense,
         fold: transfer.fold,
@@ -1188,7 +1308,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         luminosity: spec.luminosity,
         gain: effectiveGain,
         corner_r: cornerRadius,
-        dark_mode: dark ? 1 : 0,
+        dark_mode: faceDark ? 1 : 0,
         glow: 0,
         glow_x: -1,
         glow_y: -1,
@@ -1239,7 +1359,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const darkClearAlpha = surfaceWhiteLiftAlpha > 0 ? captured(baseS, 0.015, 0.015, 0.15) : 0.15;
   const darkClearL = surfaceWhiteLiftAlpha > 0 ? captured(baseS, 1, 1, 0.36) : 1;
   const cssBaseTint =
-    tintOverride === null
+    tintedPaint?.fill ??
+    (tintOverride === null
       ? undefined
       : (tintOverride ??
         (isClearCss
@@ -1252,14 +1373,16 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
             ? regularFill
             : dark
               ? `oklch(0.3 0 0 / ${Math.round(Math.min(0.72, 0.24 + spec.tintScale * 0.48) * 1000) / 1000})`
-              : tunedTint));
+              : tunedTint)));
 
   const cornerStyle: ViewStyle = {
     ...(cornerRadius > 0 ? { borderRadius: cornerRadius } : {}),
     borderCurve: cornerCurve(),
   };
-  const separateMaskedBackdrop = Boolean(cssMaterial.maskImage);
-  const useAdditiveSheen = canAdditiveOverlay && (spec.rimShine >= 0.4 || surfaceWhiteLiftAlpha > 0);
+  const separateMaskedBackdrop = !singleView && Boolean(cssMaterial.maskImage);
+  // The light on tinted glass has a color and deepens the edge, which adding light cannot do.
+  const useAdditiveSheen =
+    !tinted && !singleView && canAdditiveOverlay && (spec.rimShine >= 0.4 || surfaceWhiteLiftAlpha > 0);
   // Render specular sheen + inner white rim ABOVE `cssBackdropClipStyle` so the masked backdrop child never occludes
   // the glass highlight edge (preventing dark-mode CSS edges from looking like black shadow outlines).
   const cssSheenOverlayStyle: ViewStyle | undefined =
@@ -1317,7 +1440,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
       }
     : undefined;
 
-  const cssElevationShadow = elevation ? (dropShadow ?? cssMaterial.outerShadow) : undefined;
+  const cssElevationShadow = tintedPaint?.shadow ?? (elevation ? (dropShadow ?? cssMaterial.outerShadow) : undefined);
   const hostBoxShadow = separateMaskedBackdrop
     ? cssElevationShadow
     : combineShadow(cssMaterial.rimShadow, cssElevationShadow);
@@ -1367,21 +1490,28 @@ export type ResolveControlMaterialOptions = {
   allowShader?: boolean;
 };
 
+/** Chroma from which a theme's color counts as one. A gray `primary` leaves tinted glass its own tone. */
+const TINT_CHROMA = 0.03;
+
+/** The tint a control's tone gives its material: a trace of color in others, the whole color in tinted glass. */
+function controlTint(tone: "primary" | "destructive", tinted: boolean): string | undefined {
+  const color = readColor(tone);
+  if (!tinted) return setColorAlpha(color, modeKey() === "dark" ? 0.42 : 0.32);
+  const parsed = parseColor(color);
+  return parsed && toOklch(parsed).c >= TINT_CHROMA ? color : undefined;
+}
+
 /**
  * Shared optical material resolver for interactive controls (`Button`, `IconButton`, and future material-enabled
- * atoms): derives subtle semantic OKLCH glass tints for `primary`/`destructive` intents while honoring global
- * `Preferences.material`, High Contrast, and Reduce Transparency fallbacks.
+ * atoms): derives the OKLCH tint of the `primary`/`destructive` intents while honoring global `Preferences.material`,
+ * High Contrast, and Reduce Transparency fallbacks.
  */
 export function resolveControlMaterial(options: ResolveControlMaterialOptions): SurfaceRender | null {
   const { material, tone = "neutral", cornerRadius = 8, interactive = true, nested, allowShader = true } = options;
   if (material === undefined || material === false || material === "none") return null;
-  const dark = modeKey() === "dark";
-  const defaultTint =
-    tone === "primary"
-      ? setColorAlpha(readColor("primary"), dark ? 0.42 : 0.32)
-      : tone === "destructive"
-        ? setColorAlpha(readColor("destructive"), dark ? 0.42 : 0.32)
-        : undefined;
+  const kind = typeof material === "object" ? material.kind : material;
+  const tinted = typeof kind === "string" && isTintedGlass(kind);
+  const defaultTint = tone === "neutral" ? undefined : controlTint(tone, tinted);
   const render = resolveSurface({
     layer: "float",
     material,

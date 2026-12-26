@@ -44,17 +44,17 @@
     "window": { "backdrop": "window" },
     "layers": {
       "chrome": {
-        "material": "mist"
+        "material": { "light": "mist", "dark": "pearl" }
       },
       "modal": {
-        "material": "frosted",
+        "material": { "light": "pearl", "dark": "linen" },
         "shadow": {
           "light": "0 16px 48px oklch(0.15 0.005 106 / 0.16), 0 0 0 1px oklch(0.15 0.005 106 / 0.06)",
           "dark": "0 16px 48px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.08)"
         }
       },
       "float": {
-        "material": "glass",
+        "material": { "light": "pearl", "dark": "linen" },
         "shadow": {
           "light": "0 8px 28px oklch(0.15 0.005 106 / 0.12), 0 1px 3px oklch(0.15 0.005 106 / 0.06)",
           "dark": "0 8px 28px oklch(0 0 0 / 0.42), 0 0 0 1px oklch(1 0 0 / 0.08)"

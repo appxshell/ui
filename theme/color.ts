@@ -18,6 +18,16 @@ function linearToSrgb(v: number): number {
   return v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
 }
 
+/** The encoded sRGB channels of a color (`0..1`), the values a renderer blends. */
+export function encodeSrgb(c: Rgba): [number, number, number] {
+  return [linearToSrgb(c.r), linearToSrgb(c.g), linearToSrgb(c.b)];
+}
+
+/** An opaque or translucent color from encoded sRGB channels (`0..1`). */
+export function decodeSrgb([r, g, b]: readonly [number, number, number], a = 1): Rgba {
+  return { r: srgbToLinear(r), g: srgbToLinear(g), b: srgbToLinear(b), a };
+}
+
 /** OKLab of a linear sRGB color. */
 function linearToOklab(c: Rgba): [number, number, number] {
   const l = Math.cbrt(0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b);

@@ -184,10 +184,16 @@ the platform.
 - **Material is drawn once:** a material nested inside a material is opaque; there is no second layer of blur.
 - **Legibility is checked against the solid fill:** text reaches 4.5:1 against the layer's solid fill. Text on system
   materials uses the platform's own label colors; the fill is not thickened automatically at runtime.
-- **Two tiers of material:** `glass` and `glass-clear` are the base materials. Derived materials such as `mist` and
-  `frosted` are tones built on `glass` at 50% intensity, for places where the design decides (decision 0013).
+- **Two forms, one library:** in the Glass form the page shows through bars, overlays and controls; the Regular form is the
+  same layout in opaque color. Products differ by their product color, not by their form. Turning transparency off gives the
+  Regular form.
+- **Three tiers of material:** `glass` and `glass-clear` are the base materials. Derived materials such as `mist` and
+  `frosted` are backgrounds built on `glass` at 50% intensity, for places where the design decides (decision 0013).
+  `glass-tinted` is stained with the product color for the button that has to stand out, in one style per app:
+  `crystal`, `lens` or `glaze` (decision 0015).
 - **Preferences adjust the glass, not the choice:** the intensity and the choice between `glass` and `glass-clear` move
-  every material except a system material, which keeps its own thickness. Neither changes which material the theme gives a layer. Turning
+  every material except a system material, which keeps its own thickness. Neither changes which material the theme gives a layer;
+  a theme may give one for light and another for dark appearance (decision 0014). Turning
   transparency off makes every material solid.
 
 ### System controls and capability packages
@@ -237,7 +243,7 @@ How Shell UI applies that language:
 
 - **Accent is the shell's product color.** Each App X Shell app gives its product color (light and dark values from
   `brand/products.json`) as Shell UI's `primary`: filled buttons, switches, selection and focus. An app with no
-  product color uses `ink`. Where the accent would set text, the contrast steps in
+  product color uses `ink`. `primary` gets as deep as the label on it needs (decision 0015). Where the accent would set text, the contrast steps in
   [Tokens and themes](tokens-and-themes.md#runtime-resolution) adjust it, so the product color itself never sets small
   text. Under platform themes the accent still follows the system.
 - **Style `ink`.** Shell UI pairs with the `ink` style; it has no style of its own.

@@ -1,6 +1,7 @@
 # 0007 The label of a filled control needs 3:1
 
-2026-12-19. Accepted.
+2026-12-19. Accepted. Amended by [0015](0015-tinted-glass-and-styles.md): an app's product color is made deep enough for its
+label; the system's accent is not.
 
 ## Context
 

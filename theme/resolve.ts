@@ -6,6 +6,7 @@
 import { BASE_CONTROLS, BASE_CSS_VARS, BASE_LAYERS, BASE_MODES, BASE_MOTION, type ResolvedControls } from "./base";
 import { contrast, formatOklch, fromOklch, lightnessToContrast, over, parseColor, type Rgba, toOklch } from "./color";
 import {
+  type AppearanceValue,
   CONTRAST_MIN,
   type ControlFaces,
   type ControlsSettings,
@@ -14,6 +15,7 @@ import {
   type FaceRecipe,
   type InteractiveFace,
   type Layer,
+  type LayerMaterial,
   LAYERS,
   type LayerSettings,
   type Motion,
@@ -35,8 +37,10 @@ export type ResolveOptions = {
   contrastHigh?: boolean;
   /** Touch is the primary input: turns on the `input-touch` mode. */
   touch?: boolean;
-  /** The app's accent, written as `primary` over the theme's own. */
+  /** The app's accent, written as `primary` over the theme's own, and as deep as the label on it needs. */
   accent?: Accent;
+  /** Draws the accent exactly as given, for one that is the user's own choice in the system (decision 0015). */
+  exactAccent?: boolean;
   /** The system accent color, written as `system-accent` (NSH's `accentColor()`). */
   systemAccent?: string | null;
 };
@@ -51,7 +55,8 @@ export type ResolvedTheme = {
   cssVars: Required<Pick<CssVars, "theme" | "light" | "dark">>;
   /** What a region that turns on compact density lays over its subtree. */
   compact: CssVarSection;
-  layers: { [L in Layer]: Required<Pick<LayerSettings, "material">> & LayerSettings };
+  /** Each layer's settings, with the material of both appearances written out. */
+  layers: { [L in Layer]: Omit<LayerSettings, "material"> & { material: Record<Appearance, LayerMaterial> } };
   motion: Required<Motion>;
   /** Resolved theme-driven control geometry, archetypes, focus, and per-state face recipes. */
   controls: ResolvedControls;
@@ -237,6 +242,15 @@ export function parentOf(file: ThemeFile, builtins: readonly ThemeFile[] = []): 
   return parent;
 }
 
+const materialPair = (value: AppearanceValue<LayerMaterial> | undefined): ModePair<LayerMaterial> | undefined =>
+  typeof value === "string" ? { light: value, dark: value } : value;
+
+/** A child that names a material for one appearance keeps its parent's for the other. */
+function mergeLayer(parent: LayerSettings | undefined, child: LayerSettings | undefined): LayerSettings {
+  const material = mergeModePair(materialPair(parent?.material), materialPair(child?.material));
+  return { ...parent, ...child, ...(material ? { material } : {}) };
+}
+
 /** `child` laid over `parent`, section by section and mode by mode. */
 function flatten(parent: ThemeFile, child: ThemeFile): ThemeFile {
   const pm = parent.ui.modes ?? {};
@@ -247,7 +261,7 @@ function flatten(parent: ThemeFile, child: ThemeFile): ThemeFile {
       ...child.ui,
       extends: undefined,
       window: { ...parent.ui.window, ...child.ui.window },
-      layers: Object.fromEntries(LAYERS.map((l) => [l, { ...parent.ui.layers?.[l], ...child.ui.layers?.[l] }])),
+      layers: Object.fromEntries(LAYERS.map((l) => [l, mergeLayer(parent.ui.layers?.[l], child.ui.layers?.[l])])),
       motion: { ...parent.ui.motion, ...child.ui.motion },
       controls: mergeControls(parent.ui.controls, child.ui.controls),
       modes: {
@@ -478,6 +492,9 @@ function materializeControlColors(
   return walk(controls, null) as typeof BASE_CONTROLS;
 }
 
+/** Contrast of the label on an app's accent: 4.5:1, and room for what a material lets through. */
+const ACCENT_LABEL_CONTRAST = 5;
+
 /** Step 5: keep text legible whatever accent the system or the app gave. */
 function guaranteeLegibility(
   theme: CssVarSection,
@@ -485,6 +502,7 @@ function guaranteeLegibility(
   appearance: Appearance,
   adjustments: string[],
   glass: boolean,
+  deepenPrimary: boolean,
 ): CssVarSection {
   const colors = evaluateColors(theme, section);
   const out: CssVarSection = {};
@@ -508,6 +526,14 @@ function guaranteeLegibility(
           `switched to ${black > white ? "black" : "white"}`,
       );
     }
+  }
+  // A product color gives way to its label, so that a button reads in solid and in material (decision 0015).
+  const primary = colors.get("primary");
+  const swapped = out["primary-foreground"];
+  const onPrimary = typeof swapped === "string" ? parseColor(swapped) : colors.get("primary-foreground");
+  if (deepenPrimary && primary && onPrimary && contrast(onPrimary, primary) < ACCENT_LABEL_CONTRAST) {
+    out.primary = formatOklch(toOklch(lightnessToContrast(primary, onPrimary, ACCENT_LABEL_CONTRAST)));
+    adjustments.push(`${appearance}: primary moved along lightness to give its label ${ACCENT_LABEL_CONTRAST}:1`);
   }
   const background = colors.get("background");
   const ink = colors.get("primary-ink");
@@ -577,17 +603,21 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
     deriveTerminal(theme, dark, "dark"),
   );
   const layers = Object.fromEntries(
-    LAYERS.map((l) => [l, { material: "none", ...BASE_LAYERS[l], ...own.ui.layers?.[l] }]),
+    LAYERS.map((l) => {
+      const settings = mergeLayer(BASE_LAYERS[l], own.ui.layers?.[l]);
+      return [l, { ...settings, material: { light: "none", dark: "none", ...materialPair(settings.material) } }];
+    }),
   ) as ResolvedTheme["layers"];
   for (const l of ["base", "content"] as const) delete layers[l].shadow;
   // High contrast draws every translucent layer solid and turns off window backdrop translucency.
   if (options.contrastHigh) {
-    for (const l of LAYERS) layers[l].material = "none";
+    for (const l of LAYERS) layers[l].material = { light: "none", dark: "none" };
   }
   const windowBackdrop: WindowBackdrop = options.contrastHigh ? "none" : (own.ui.window?.backdrop ?? "none");
-  const hasTranslucent = LAYERS.some((l) => l !== "base" && layers[l].material !== "none");
-  light = merge(light, guaranteeLegibility(theme, light, "light", adjustments, hasTranslucent));
-  dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments, hasTranslucent));
+  const translucent = (mode: Appearance) => LAYERS.some((l) => l !== "base" && layers[l].material[mode] !== "none");
+  const deepen = options.accent !== undefined && !options.exactAccent;
+  light = merge(light, guaranteeLegibility(theme, light, "light", adjustments, translucent("light"), deepen));
+  dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments, translucent("dark"), deepen));
 
   const mergedControls = mergeControls(BASE_CONTROLS, own.ui.controls) as typeof BASE_CONTROLS;
   const resolvedControls = materializeControlColors(

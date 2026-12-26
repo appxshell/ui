@@ -18,6 +18,7 @@ import {
   iconButtonSize,
   iconSize,
   InsideTranslucent,
+  isTintedGlass,
   look,
   MaterialBackdrop,
   pressMotion,
@@ -40,9 +41,10 @@ type ButtonOwnProps = {
   variant?: ButtonVariant;
   /**
    * Optional optical material rendered behind the button: `true` for the theme's float material, a base material
-   * (`"glass"`, `"glass-clear"`), a derived one (`"pearl"` to `"obsidian"`, see `DERIVED_MATERIALS`), or a
-   * `MaterialOptions` config. Orthogonal to `variant`: `primary` and `destructive` derive matching glass tints unless
-   * overridden. Inside a translucent bar or overlay the button draws solid.
+   * (`"glass"`, `"glass-clear"`), a derived one (`"mist"` to `"mica"`, see `DERIVED_MATERIALS`), `"glass-tinted"` for
+   * the button that has to stand out, or a `MaterialOptions` config. Orthogonal to `variant`: `primary` and
+   * `destructive` tint the material with their color unless overridden. Inside a translucent bar or overlay the button
+   * draws solid, so give tinted glass the variant it falls back to.
    */
   material?: MaterialProp;
   /** An icon before the label. */
@@ -95,6 +97,22 @@ const FOREGROUND_TOKEN: Record<ButtonVariant, string> = {
   ghost: "primary-ink",
   destructive: "destructive-foreground",
 };
+
+/** The same on tinted glass, whose text takes the color of the page. */
+const TINTED_FOREGROUND_TOKEN: Record<ButtonVariant, string> = {
+  primary: "primary-foreground",
+  secondary: "background",
+  outline: "background",
+  ghost: "background",
+  destructive: "destructive-foreground",
+};
+
+const onTintedGlass = (mat: SurfaceRender | null) => mat !== null && isTintedGlass(mat.material);
+
+function foregroundToken(variant: ButtonVariant, mat: SurfaceRender | null): string {
+  if (onTintedGlass(mat)) return TINTED_FOREGROUND_TOKEN[variant];
+  return mat ? "foreground" : FOREGROUND_TOKEN[variant];
+}
 
 function buttonCornerRadius(iconOnly: boolean): number {
   const override = buttonMetrics().borderRadius;
@@ -167,6 +185,7 @@ function ButtonBody(p: {
     disabled: Boolean(p.props.disabled),
     busy: pending.active(),
     translucent: translucent(),
+    tinted: onTintedGlass(p.mat()),
     shader: p.mat()?.path === "shader",
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
@@ -243,7 +262,7 @@ export function Button(props: ButtonProps) {
       allowShader: !shaderRefused(),
     }),
   );
-  const fgToken = () => (mat() ? "foreground" : FOREGROUND_TOKEN[variant()]);
+  const fgToken = () => foregroundToken(variant(), mat());
   return (
     <ForegroundTokenContext.Provider value={fgToken}>
       <ButtonBody props={props} variant={variant} mat={mat} onShaderError={() => shaderRefused.set(true)} />
@@ -324,12 +343,13 @@ export function IconButton(props: IconButtonProps) {
     disabled: Boolean(props.disabled),
     busy: pending.active(),
     translucent: translucent(),
+    tinted: onTintedGlass(mat()),
     shader: mat()?.path === "shader",
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
   const side = () => iconButtonSize();
   const state = computed(() => controlStateStyles(`button-${variant()}` as ControlInteractionKind));
-  const fgToken = () => (translucent() ? "foreground" : FOREGROUND_TOKEN[variant()]);
+  const fgToken = () => foregroundToken(variant(), mat());
   const [, rest] = split(props as BaseButtonProps & IconButtonOwnProps, ICON_BUTTON_KEYS);
 
   return (
