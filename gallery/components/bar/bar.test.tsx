@@ -60,3 +60,10 @@ for (const [fill, contrastHigh] of [
     expect(app.shows("text:1 selected")).toBe(false);
   });
 }
+
+test("7. takes a cover of its own, and ignores the cover under high contrast", async () => {
+  const app = await fixture();
+  expect(app.viewStyle("id:covered")?.backgroundColor).toMatch(/^#[0-9a-f]{6}4d$/i);
+  const solid = await fixture("shellui", "light", true);
+  expect(solid.viewStyle("id:covered")).toEqual(solid.viewStyle("id:top"));
+});

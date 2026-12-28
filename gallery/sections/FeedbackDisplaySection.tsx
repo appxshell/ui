@@ -1,9 +1,36 @@
 // Gallery Sections 06 & 07: Badge, Progress, Spinner, Skeleton, Vector Icons & Type Scale.
 
 import { View } from "nsh";
-import { Badge, Card, Icon, ICON_PATHS, type IconName, Progress, Separator, Skeleton, Spinner, Text } from "xshell-ui";
+import {
+  Badge,
+  Bar,
+  Card,
+  Icon,
+  ICON_PATHS,
+  type IconName,
+  Progress,
+  Separator,
+  Skeleton,
+  Spinner,
+  Text,
+} from "xshell-ui";
+
+import { Scene } from "./Scene";
 
 const ALL_ICON_NAMES = Object.keys(ICON_PATHS) as IconName[];
+
+/** One badge of each look, to judge on gray and on glass. */
+function BadgeRow() {
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <Badge label="Neutral" />
+      <Badge tone="accent" label="Accent" />
+      <Badge tone="success" label="Success" />
+      <Badge variant="solid" tone="accent" label="Solid" />
+      <Badge variant="solid" tone="destructive" label="Error" />
+    </View>
+  );
+}
 
 export function FeedbackDisplaySection(props: { narrow: boolean }) {
   return (
@@ -12,7 +39,7 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
         <Card class="p-(--space-container)">
           <View class="gap-3">
             <Text role="title" headingLevel={2}>
-              06 · Badge (Soft · Outline · Solid) · Spinner · Skeleton
+              06 · Badge (Soft · Solid) · Spinner · Skeleton
             </Text>
 
             <View class="gap-2">
@@ -29,17 +56,6 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
               </View>
               <View class="flex-row flex-wrap items-center gap-2">
                 <Text role="caption" tone="muted">
-                  OUTLINE
-                </Text>
-                <Badge variant="outline" label="Neutral" />
-                <Badge variant="outline" tone="accent" label="Accent" />
-                <Badge variant="outline" tone="info" label="Info" />
-                <Badge variant="outline" tone="success" label="Success" />
-                <Badge variant="outline" tone="warning" label="Warning" />
-                <Badge variant="outline" tone="destructive" label="Error" />
-              </View>
-              <View class="flex-row flex-wrap items-center gap-2">
-                <Text role="caption" tone="muted">
                   SOLID
                 </Text>
                 <Badge variant="solid" label="Neutral" />
@@ -49,6 +65,17 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
                 <Badge variant="solid" tone="warning" label="Warning" />
                 <Badge variant="solid" tone="destructive" label="Error" />
               </View>
+            </View>
+
+            <View class={props.narrow ? "gap-3" : "flex-row gap-3"}>
+              <Card variant="inset" class={props.narrow ? "p-4" : "min-w-0 flex-1 justify-center p-4"}>
+                <BadgeRow />
+              </Card>
+              <Scene picture="dusk" class={props.narrow ? "" : "min-w-0 flex-1"}>
+                <Bar placement="floating" class="p-3">
+                  <BadgeRow />
+                </Bar>
+              </Scene>
             </View>
 
             <Separator />

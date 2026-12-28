@@ -21,16 +21,16 @@ Search terms: hotkey, keybinding, shortcut recorder, keystroke, preferences.
 
 ### `ShortcutInputProps`
 
-| Name                                                                         | Type                                 | Default                       | Description                                                                |
-| ---------------------------------------------------------------------------- | ------------------------------------ | ----------------------------- | -------------------------------------------------------------------------- |
-| `value`                                                                      | `string \| null`                     | —                             | Controlled keystroke in `nsh/keymap` notation (`""` for none).             |
-| `defaultValue`                                                               | `string \| null`                     | —                             | Initial keystroke when uncontrolled.                                       |
-| `onChange`                                                                   | `(event: { value: string }) => void` | —                             | Fires when the user records a shortcut or clears it with Backspace (`""`). |
-| `placeholder`                                                                | `string`                             | localised `"Press shortcut…"` | Shown when no shortcut is set.                                             |
-| `variant`                                                                    | `"default" \| "soft"`                | `"default"`                   | Theme field edge or borderless muted fill.                                 |
-| `invalid`, `disabled`                                                        | `boolean`                            | `false`                       | Validation and disabled states (inherit from `FieldContext`).              |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | field label                   | Accessibility (command name; defaults to `Field` label) and styling props. |
-| `ref`                                                                        | `BaseShortcutInputProps["ref"]`      | —                             | Focuses the shortcut recorder (callback ref or signal).                    |
+| Name                                                                         | Type                                 | Default                       | Description                                                                                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `value`                                                                      | `string \| null`                     | —                             | Controlled keystroke in `nsh/keymap` notation (`""` for none).                                                       |
+| `defaultValue`                                                               | `string \| null`                     | —                             | Initial keystroke when uncontrolled.                                                                                 |
+| `onChange`                                                                   | `(event: { value: string }) => void` | —                             | Fires when the user records a shortcut or clears it with Backspace (`""`).                                           |
+| `placeholder`                                                                | `string`                             | localised `"Press shortcut…"` | Shown when no shortcut is set.                                                                                       |
+| `cover`                                                                      | `number`                             | —                             | How much of what lies behind is covered, `0..1`. Left out, the default of its kind.                                  |
+| `invalid`, `disabled`                                                        | `boolean`                            | `false`                       | Validation and disabled states (inherit from `FieldContext`).                                                        |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | field label                   | Accessibility (command name; defaults to `Field` label) and styling props. The container takes `<testID>-container`. |
+| `ref`                                                                        | `BaseShortcutInputProps["ref"]`      | —                             | Focuses the shortcut recorder (callback ref or signal).                                                              |
 
 ## Examples
 

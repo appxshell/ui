@@ -15,8 +15,8 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import type { FaceRecipe, InteractiveFace } from "../../theme";
-import { currentControls } from "./theme";
+import type { FaceRecipe, GlassFills, InteractiveFace } from "../../theme";
+import { currentControls, isContrastHigh } from "./theme";
 
 /** In-app drag-and-drop props picked directly from NSH `ViewProps`. */
 export type DragDropProps = Pick<
@@ -90,9 +90,15 @@ export function setColorAlpha(color: string, alpha: number): string {
   return `#${hex[1]}${nextA}`;
 }
 
+/** In high contrast the colors and shadows of a face give way to the plain tokens, which that mode makes stronger. */
 function recipeToStyle(recipe: FaceRecipe | undefined, invalid = false): ViewStyle {
   if (!recipe) return {};
   const out: ViewStyle = {};
+  if (isContrastHigh()) {
+    if (recipe.borderWidth !== undefined) out.borderWidth = recipe.borderWidth;
+    if (recipe.opacity !== undefined) out.opacity = recipe.opacity;
+    return out;
+  }
   if (recipe.background !== undefined) out.backgroundColor = resolvePaint(recipe.background);
   if (recipe.borderWidth !== undefined) out.borderWidth = recipe.borderWidth;
   if (recipe.border !== undefined) out.borderColor = invalid ? readColor("destructive") : resolvePaint(recipe.border);
@@ -168,9 +174,12 @@ export function primaryAccentColor(): string {
   return readColor("primary");
 }
 
-/** Corner curve driven explicitly by `controls.cornerCurve`. */
-export function cornerCurve(): "circular" | "continuous" {
-  return currentControls().cornerCurve;
+/** From this radius up a corner is a capsule's, whose ends are true arcs under every theme. */
+const CAPSULE_RADIUS = 999;
+
+/** Corner curve driven explicitly by `controls.cornerCurve`. Pass the radius of a shape that may be a capsule. */
+export function cornerCurve(radius = 0): "circular" | "continuous" {
+  return radius >= CAPSULE_RADIUS ? "circular" : currentControls().cornerCurve;
 }
 
 /**
@@ -261,7 +270,51 @@ export function fieldInputColors(): { caretColor: string; selectionColor: string
   return { caretColor: ink, selectionColor: ink };
 }
 
-export type ControlElevationKind = "button-primary" | "button-secondary" | "button-outline" | "well" | "card";
+/** The bevel of a control in the color of its role, in the theme's shared finish. */
+export function filledFinish(): ViewStyle {
+  const shadow = currentControls().finishes?.filled?.[modeKey()]?.shadow;
+  return shadow === undefined || isContrastHigh() ? {} : { boxShadow: shadow };
+}
+
+/** The edge of a quiet fill, which comes close to a gray backdrop: only high contrast draws one. */
+export function quietEdge(): ViewStyle {
+  return isContrastHigh() ? { borderWidth: 1, borderColor: readColor("border") } : {};
+}
+
+/** The finish of a large track or plate. High contrast draws the plain tokens instead. */
+function partFinishStyle(name: "track" | "knob"): ViewStyle {
+  const { background, border, shadow } = currentControls().finishes?.[name]?.[modeKey()] ?? {};
+  return recipeToStyle({ background, border, shadow });
+}
+
+/** Colors of a small track or knob, which high contrast keeps: they stand out by themselves. */
+export function smallPartFinish(name: "track" | "knob"): { fill?: string; border?: string; shadow?: string } {
+  const { small, border, shadow } = currentControls().finishes?.[name]?.[modeKey()] ?? {};
+  return { fill: resolvePaint(small), border: resolvePaint(border), shadow };
+}
+
+/** Paint of the groove of a slider or a progress bar. */
+export function grooveFill(): ViewStyle {
+  const { fill } = smallPartFinish("track");
+  return fill ? { backgroundColor: fill } : {};
+}
+
+/** Opacity of a role color at the edge of real glass. */
+export function filledEdgeOpacity(): number {
+  return currentControls().finishes?.filled?.[modeKey()]?.glass ?? 1;
+}
+
+/** What fills real glass under a control without a role color. */
+export function glassFills(): GlassFills {
+  return currentControls().glassFills?.[modeKey()] ?? {};
+}
+
+/** Adds a finish to the resting style of a face. */
+function withFinish(props: ControlInteractionProps, finish: ViewStyle): ControlInteractionProps {
+  return Object.keys(finish).length > 0 ? { ...props, style: { ...props.style, ...finish } } : props;
+}
+
+type ControlElevationKind = "button-primary" | "button-secondary" | "well" | "card";
 
 /** Surface elevation & bevel stroke read directly from the active theme's `controls.faces`. */
 export function controlElevation(kind: ControlElevationKind): ViewStyle {
@@ -270,23 +323,19 @@ export function controlElevation(kind: ControlElevationKind): ViewStyle {
   if (kind === "well") return recipeToStyle(faces?.well?.[mode]);
   if (kind === "card") return recipeToStyle(faces?.card?.[mode]);
   if (kind === "button-primary") return recipeToStyle(faces?.primary?.[mode]?.rest);
-  if (kind === "button-secondary") return recipeToStyle(faces?.secondary?.[mode]?.rest);
-  return recipeToStyle(faces?.outline?.[mode]?.rest);
+  return recipeToStyle(faces?.secondary?.[mode]?.rest);
 }
 
 export type ControlInteractionKind =
   | "button-primary"
   | "button-secondary"
-  | "button-outline"
   | "button-ghost"
   | "button-destructive"
-  | "toggle"
   | "select-trigger"
   | "list-row"
   | "segmented-track"
   | "segmented-plate"
-  | "text-field"
-  | "text-field-soft";
+  | "text-field";
 
 export type ControlInteractionProps = {
   style?: ViewStyle;
@@ -317,7 +366,7 @@ function interactiveProps(
 
 /**
  * Returns native state-style recipes (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`)
- * directly from the active theme's `controls.faces` data.
+ * directly from the active theme's `controls.finishes` and `controls.faces` data.
  */
 export function controlStateStyles(
   kind: ControlInteractionKind,
@@ -329,21 +378,18 @@ export function controlStateStyles(
   const focusVisibleStyle = focusRingStyle(invalid);
 
   if (kind === "button-primary") {
-    return interactiveProps(faces?.primary?.[mode], invalid, focusVisibleStyle);
+    return withFinish(interactiveProps(faces?.primary?.[mode], invalid, focusVisibleStyle), filledFinish());
   }
   if (kind === "button-destructive") {
-    return interactiveProps(faces?.destructive?.[mode], invalid, focusVisibleStyle);
+    return withFinish(interactiveProps(faces?.destructive?.[mode], invalid, focusVisibleStyle), filledFinish());
   }
   if (kind === "button-secondary") {
-    return interactiveProps(faces?.secondary?.[mode], invalid, focusVisibleStyle);
+    return withFinish(interactiveProps(faces?.secondary?.[mode], invalid, focusVisibleStyle), quietEdge());
   }
-  if (kind === "button-outline" || kind === "toggle" || kind === "select-trigger") {
-    const out = interactiveProps(faces?.outline?.[mode], invalid, focusVisibleStyle);
-    if (kind === "select-trigger" && !out.style) {
-      const well = recipeToStyle(faces?.well?.[mode]);
-      if (Object.keys(well).length > 0) return { ...out, style: well };
-    }
-    return out;
+  if (kind === "select-trigger") {
+    const out = interactiveProps(faces?.trigger?.[mode], invalid, focusVisibleStyle);
+    const well = recipeToStyle(faces?.well?.[mode]);
+    return !out.style && Object.keys(well).length > 0 ? { ...out, style: well } : out;
   }
   if (kind === "button-ghost") {
     return interactiveProps(faces?.ghost?.[mode], invalid, focusVisibleStyle);
@@ -352,11 +398,11 @@ export function controlStateStyles(
     return interactiveProps(faces?.listRow?.[mode], invalid, focusVisibleStyle);
   }
   if (kind === "segmented-track") {
-    const s = recipeToStyle(faces?.segmentedTrack?.[mode]);
+    const s = { ...partFinishStyle("track"), ...recipeToStyle(faces?.segmentedTrack?.[mode]) };
     return Object.keys(s).length ? { style: s } : {};
   }
   if (kind === "segmented-plate") {
-    const s = recipeToStyle(faces?.segmentedPlate?.[mode]);
+    const s = { ...partFinishStyle("knob"), ...recipeToStyle(faces?.segmentedPlate?.[mode]) };
     return Object.keys(s).length ? { style: s } : {};
   }
   if (kind === "text-field") {
@@ -365,10 +411,6 @@ export function controlStateStyles(
     if (Object.keys(tf).length > 0) return { style: tf };
     const well = recipeToStyle(faces?.well?.[mode]);
     return Object.keys(well).length ? { style: well } : {};
-  }
-  if (kind === "text-field-soft") {
-    const s = recipeToStyle(faces?.textFieldSoft?.[mode]);
-    return Object.keys(s).length ? { style: s } : {};
   }
   return { focusVisibleStyle };
 }

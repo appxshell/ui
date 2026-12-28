@@ -2,13 +2,13 @@
 // weights (NSH parses `font-(number:--x)` as fontFamily), and Pointer (desktop) vs Touch (mobile)
 // per-control geometry driven explicitly by the resolved theme's `controls` and `motion` data.
 
-import { colorScheme, token, type ViewStyle } from "nsh";
+import { token, type ViewStyle } from "nsh";
 
-import { currentControls, currentMotion, isTouchSizing } from "./theme";
+import { controlStateStyles, filledFinish, grooveFill, modeKey, smallPartFinish } from "./faces";
+import { currentControls, currentMotion, isCompactSizing, isTouchSizing } from "./theme";
 
 /** A token by name. ui's token names are typed against the app's theme, which need not list them. */
 const read = (name: string) => Number(token(name as Parameters<typeof token>[0]));
-const modeKey = (): "light" | "dark" => (colorScheme() === "dark" ? "dark" : "light");
 
 /** How far presses count past a standard control so its hit target reaches `hit-min`. */
 export function hitSlopFor(): number {
@@ -27,7 +27,13 @@ export function fontWeightFor(role: "label" | "title"): number {
 export function buttonMetrics() {
   const tier = isTouchSizing() ? "touch" : "pointer";
   const borderRadius = currentControls().buttonCorners?.[tier];
-  return { borderRadius };
+  const radius = borderRadius ?? Number.parseFloat(String(token("button-radius")));
+  return { borderRadius, radius: Number.isFinite(radius) && radius >= 0 ? radius : 8 };
+}
+
+/** Corner radius of an entry field, as `fieldCornerClass` draws it. */
+export function fieldRadius(multiline = false): number {
+  return read(multiline ? "textarea-radius" : "input-radius");
 }
 
 /** Resolved body font size from active theme tokens for multiline auto-grow line-height calculation. */
@@ -37,7 +43,7 @@ export function textFieldMetrics() {
   return { fontSize: Number.isFinite(parsed) && parsed > 0 ? parsed : fallback };
 }
 
-export type SwitchGeometry = {
+type SwitchGeometry = {
   readonly track: { readonly width: number; readonly height: number; readonly borderWidth: number };
   readonly thumb: { readonly width: number; readonly height: number; readonly top: number; readonly left: number };
   /** Horizontal travel in points from unchecked (0) to checked (`travel`). */
@@ -94,23 +100,24 @@ export function checkboxMetrics() {
   };
 }
 
-/** Minimum row height for ListRow across Pointer (desktop) and Touch (mobile), single-line vs two-line. */
+/** Minimum row height for ListRow, single-line vs two-line. A compact row is one grid step lower. */
 export function listRowMetrics(hasSubtitle: boolean) {
   if (isTouchSizing()) return { minHeight: hasSubtitle ? 56 : 48 };
   if (hasSubtitle) return { minHeight: 44 };
-  return { minHeight: currentControls().listRowHeight };
+  return { minHeight: currentControls().listRowHeight - (isCompactSizing() ? 4 : 0) };
 }
 
-/** Popup option row height, embedded search sizing, and clear button positioning across Pointer and Touch. */
+/** Popup option row height, embedded search sizing, and clear button positioning. A compact row is one control tall. */
 export function selectPopupMetrics() {
   const touch = isTouchSizing();
+  const compact = isCompactSizing();
   const controlH = read("control-md") || (touch ? 44 : 28);
   const clearSide = touch ? 28 : 20;
   const rowCfg = currentControls().menuRowHeight;
   return {
-    rowMinHeight: touch ? rowCfg.touch : rowCfg.pointer,
+    rowMinHeight: touch ? rowCfg.touch : compact ? controlH : rowCfg.pointer,
     rowFontSize: touch ? 15 : 13,
-    searchHeight: touch ? 36 : 26,
+    searchHeight: touch ? 36 : compact ? controlH : 26,
     searchFontSize: touch ? 14 : 12,
     clearButton: {
       position: "absolute" as const,
@@ -128,7 +135,7 @@ export function progressTrackHeight(): number {
   return isTouchSizing() ? cfg.touch : cfg.pointer;
 }
 
-export type SpinnerKind = "spokes" | "arc" | "ring";
+type SpinnerKind = "spokes" | "arc" | "ring";
 
 /** Activity indicator visual form driven explicitly by `controls.spinnerKind`. */
 export function spinnerKind(): SpinnerKind {
@@ -216,15 +223,15 @@ export function sliderMetrics() {
   return {
     track: { height: cfg.track, borderRadius: cfg.track / 2 },
     thumb: { width: cfg.thumbW, height: cfg.thumbH, borderRadius: Math.min(cfg.thumbW, cfg.thumbH) / 2 },
-    bandHeight: Math.max(cfg.thumbH + 8, tier === "touch" ? 44 : 28),
+    bandHeight: Math.max(cfg.thumbH + 8, tier === "touch" ? 44 : isCompactSizing() ? read("control-md") : 28),
   };
 }
 
-/** Switch track surface overrides driven by `controls.switch.style`, `edge` and `trackOff`. */
+/** Switch track surface overrides driven by `controls.switch` and the `track` finish. */
 export function switchTrackStyle(checked: boolean): ViewStyle {
   const sw = currentControls().switch;
   const style = sw?.style ?? "default";
-  const offBg = sw?.trackOff?.[modeKey()];
+  const offBg = sw?.trackOff?.[modeKey()] ?? smallPartFinish("track").fill;
   if (sw?.edge) {
     return {
       borderWidth: checked ? sw.edge.on : sw.edge.off,
@@ -240,21 +247,20 @@ export function switchTrackStyle(checked: boolean): ViewStyle {
   if (style === "default" && offBg) {
     return {
       backgroundColor: checked ? token("primary") : offBg,
+      ...(checked ? filledFinish() : {}),
     };
   }
   return {};
 }
 
-/**
- * Switch thumb micro-animation classes & elevation driven by `controls.switch.thumbScale`, `thumbInteraction`,
- * `thumbOff` and `thumbShadow`.
- */
+/** Switch thumb micro-animation classes & elevation driven by `controls.switch` and the `knob` finish. */
 export function switchThumbInteraction(checked: boolean, disabled = false): { className: string; style: ViewStyle } {
   const sw = currentControls().switch;
   const style = sw?.style ?? "default";
   const kind = sw?.thumbInteraction ?? "subtle";
-  const shadow = sw?.thumbShadow?.[modeKey()];
-  const offThumb = style === "default" ? sw?.thumbOff?.[modeKey()] : undefined;
+  const knob = smallPartFinish("knob");
+  const shadow = sw?.thumbShadow?.[modeKey()] ?? knob.shadow;
+  const offThumb = style === "default" ? (sw?.thumbOff?.[modeKey()] ?? knob.fill) : undefined;
   const baseStyle: ViewStyle = {
     ...(shadow ? { boxShadow: shadow } : {}),
     ...(offThumb ? { backgroundColor: checked ? token("primary-foreground") : offThumb } : {}),
@@ -296,18 +302,22 @@ export function switchThumbInteraction(checked: boolean, disabled = false): { cl
   };
 }
 
-/**
- * Slider thumb micro-animation classes & elevation driven by `controls.slider.thumbInteraction`, `thumbFill`,
- * `thumbBorder` and `thumbShadow`.
- */
+/** Paint of the unfilled part of a slider's track: the slider's own, else the theme's groove. */
+export function sliderTrackFill(): ViewStyle {
+  const fill = currentControls().slider?.trackFill?.[modeKey()];
+  return fill ? { backgroundColor: fill } : grooveFill();
+}
+
+/** Slider thumb micro-animation classes & elevation driven by `controls.slider` and the `knob` finish. */
 export function sliderThumbInteraction(): { className: string; style: ViewStyle } {
   const sl = currentControls().slider;
   const style = sl?.style ?? "default";
   const kind = sl?.thumbInteraction ?? "scale";
   const mode = modeKey();
-  const shadow = sl?.thumbShadow?.[mode];
-  const fill = style === "default" ? sl?.thumbFill?.[mode] : undefined;
-  const border = style === "default" ? sl?.thumbBorder?.[mode] : undefined;
+  const knob = smallPartFinish("knob");
+  const shadow = sl?.thumbShadow?.[mode] ?? knob.shadow;
+  const fill = style === "default" ? (sl?.thumbFill?.[mode] ?? knob.fill) : undefined;
+  const border = style === "default" ? (sl?.thumbBorder?.[mode] ?? knob.border) : undefined;
   const baseStyle: ViewStyle = {
     ...(shadow ? { boxShadow: shadow } : {}),
     ...(fill ? { backgroundColor: fill } : {}),
@@ -348,6 +358,11 @@ export function skeletonLineHeight(): number {
   return isTouchSizing() ? 16 : 14;
 }
 
+/** Corner radius of a Badge: a capsule or the control radius. */
+export function badgeRadius(): number {
+  return currentControls().badgeShape === "pill" ? 999 : read("radius-control");
+}
+
 /** Default padding and text size for Badge. */
 export function badgeMetrics() {
   return { paddingHorizontal: 8, paddingVertical: 2, fontSize: 11 };
@@ -358,25 +373,44 @@ export function grabberMetrics(): ViewStyle {
   return { width: 36, height: 4 };
 }
 
-/** SegmentedControl track, concentric plate corner radii, padding and font metrics per tier. */
+function segmentedIsCapsule(): boolean {
+  const rule = currentControls().segmentedCapsule;
+  return rule === "always" || (rule === "touch" && isTouchSizing());
+}
+
+/** Distance from the outer edge of a track to the plate inside it, the same on all four sides. */
+const TRACK_INSET = 3;
+
+/** Width of the edge the theme gives a solid track, which may be none. */
+function trackEdge(): number {
+  const width = controlStateStyles("segmented-track").style?.borderWidth;
+  return typeof width === "number" ? width : read("stroke-hairline");
+}
+
+/**
+ * Geometry shared by every track with a plate in it: SegmentedControl, a bare ToggleGroup and pill Tabs. The plate
+ * keeps one distance to the track on all sides, and its corners are concentric with the track's. `bordered` is a track
+ * with an edge of its own (one in the theme's own fill), whose width is part of that distance. `tall` is a vertical
+ * one, which is too high for a capsule.
+ */
+export function trackMetrics(o: { bordered: boolean; tall?: boolean }) {
+  const capsule = segmentedIsCapsule() && !o.tall;
+  const radius = capsule ? 999 : read("radius-control") + 2;
+  return {
+    padding: TRACK_INSET - (o.bordered ? trackEdge() : 0),
+    radius,
+    plateRadius: capsule ? 999 : Math.max(0, radius - TRACK_INSET),
+  };
+}
+
+/** SegmentedControl height, segment padding and font size per tier. */
 export function segmentedMetrics() {
   const touch = isTouchSizing();
-  const capsuleRule = currentControls().segmentedCapsule;
   const height = read("control-md") || (touch ? 44 : 28);
-  const inset = 3;
-  const isCapsule = capsuleRule === "always" || (capsuleRule === "touch" && touch);
-  const baseRadius = read("radius-control");
-  const trackRadius = isCapsule ? 999 : Number.isFinite(baseRadius) && baseRadius > 0 ? baseRadius + 2 : 8;
-  const plateRadius = isCapsule ? 999 : Math.max(2, trackRadius - inset);
-  const padX = touch ? 14 : 10;
-  const fontSize = touch ? 14 : 13;
   return {
     height,
-    inset,
-    padX,
-    fontSize,
-    plateHeight: Math.max(16, height - inset * 2),
-    trackRadius,
-    plateRadius,
+    padX: touch ? 14 : 10,
+    fontSize: touch ? 14 : 13,
+    plateHeight: Math.max(16, height - TRACK_INSET * 2),
   };
 }

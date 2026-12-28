@@ -1,6 +1,7 @@
 # 0011 Card and Bar replace the public Surface
 
-2026-12-24. Accepted. Amends [0010](0010-unified-material-registry.md).
+2026-12-24. Accepted. Amends [0010](0010-unified-material-registry.md). Amended by [0016](0016-cover-scope-and-panel.md):
+`Panel` names a material, and controls take `cover` instead of `material`.
 
 ## Context
 

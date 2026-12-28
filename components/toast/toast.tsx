@@ -33,6 +33,7 @@ import {
   iconSize,
   InsideTranslucent,
   look,
+  OverlayMaterial,
   titleBarInset,
   toastChromeProps,
   uiString,
@@ -106,7 +107,7 @@ export function Toast(props: ToastProps) {
       style={[chrome().style, props.style ?? null]}
       {...chrome().hostProps}
     >
-      <InsideTranslucent.Provider value={() => chrome().translucent}>
+      <OverlayMaterial translucent={chrome().translucent}>
         <View class={part("icon")}>
           <Icon name={TONE_ICON[tone()]} size={iconSize("sm")} tone={TONE_ICON_COLOR[tone()]} />
         </View>
@@ -139,7 +140,7 @@ export function Toast(props: ToastProps) {
             />
           </If>
         </View>
-      </InsideTranslucent.Provider>
+      </OverlayMaterial>
     </BaseToast>
   );
 }

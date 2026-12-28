@@ -1,10 +1,10 @@
-// The look of the whole showcase: theme, accent, appearance, motion, language and transparency, all chosen
-// from one settings button that each page puts where its product would.
+// The look of the whole showcase: theme, accent, appearance, density, motion and language, all chosen from
+// one settings button that each page puts where its product would.
 
-import { batch, signal, untracked, View } from "nsh";
+import { batch, platform, signal, untracked, View } from "nsh";
 import {
   applyPreferences,
-  type BaseMaterial,
+  type DensityPreference,
   Icon,
   IconButton,
   type MaterialBackend,
@@ -18,19 +18,19 @@ import {
   Text,
 } from "xshell-ui";
 
+import { drawnBy } from "../lib/drawn-by";
 import { isChinese, t } from "../lib/locale";
-import { drawnBy } from "../lib/MaterialPanel";
 import { type AccentKey, ACCENTS, type ThemeKey, THEMES } from "../lib/themes";
 
 export function createLook() {
   const theme = signal<ThemeKey>("shellui");
   const accent = signal<AccentKey>("dsh");
   const appearance = signal<"light" | "dark">("light");
+  const density = signal<DensityPreference>("auto");
   const locale = signal<"zh-CN" | "en-US">(isChinese() ? "zh-CN" : "en-US");
   const motionPreference = signal<Exclude<MotionPreference, "system">>("full");
-  const backend = signal<Exclude<MaterialBackend, "solid">>("auto");
+  const backend = signal<MaterialBackend>("auto");
   const intensity = signal(50);
-  const transparency = signal(true);
   const highContrast = signal(false);
 
   const apply = () => {
@@ -39,10 +39,14 @@ export function createLook() {
       appearance: appearance(),
       theme: THEMES[theme()].ui.id,
       accent: product === "theme" ? "theme" : ACCENTS[product],
+      density: density(),
       locale: locale(),
       motion: motionPreference(),
       contrast: highContrast() ? "high" : "normal",
-      material: { enabled: transparency(), intensity: intensity() / 100, backend: backend() },
+      material: {
+        intensity: intensity() / 100,
+        backend: backend(),
+      },
     });
   };
   /** Writes one preference and applies them all. */
@@ -60,11 +64,11 @@ export function createLook() {
     theme,
     accent,
     appearance,
+    density,
     locale,
     motionPreference,
     backend,
     intensity,
-    transparency,
     highContrast,
     choose,
   };
@@ -102,7 +106,7 @@ function Choice<T extends string>(props: {
   );
 }
 
-export function LookButton(props: { look: Look; align: "start" | "end"; material?: BaseMaterial }) {
+export function LookButton(props: { look: Look; align: "start" | "end"; onPicture: boolean }) {
   const look = untracked(() => props.look);
   return (
     <Popover
@@ -111,8 +115,7 @@ export function LookButton(props: { look: Look; align: "start" | "end"; material
       trigger={
         <IconButton
           testID="bench-settings"
-          variant={props.material ? undefined : "ghost"}
-          material={props.material}
+          variant={props.onPicture ? "secondary" : "ghost"}
           icon={<Icon name="settings" />}
           accessibilityLabel={t("外观", "Look")}
         />
@@ -153,6 +156,19 @@ export function LookButton(props: { look: Look; align: "start" | "end"; material
           value={look.appearance()}
           onChange={look.choose(look.appearance)}
         />
+        {/* A phone or tablet keeps touch sizing under compact, so there is nothing to choose */}
+        <If when={platform.idiom !== "phone" && platform.idiom !== "pad"}>
+          <Choice
+            testID="bench-density"
+            label={t("密度", "Density")}
+            items={[
+              { value: "auto", label: t("标准", "Standard") },
+              { value: "compact", label: t("紧凑", "Compact") },
+            ]}
+            value={look.density()}
+            onChange={look.choose(look.density)}
+          />
+        </If>
         <Choice
           testID="bench-motion"
           label={t("动效", "Motion")}
@@ -184,7 +200,7 @@ export function LookButton(props: { look: Look; align: "start" | "end"; material
             { value: "css", label: "CSS" },
           ]}
           value={look.backend()}
-          disabled={!look.transparency() || look.highContrast()}
+          disabled={look.highContrast()}
           onChange={look.choose(look.backend)}
         />
         <Text testID="bench-drawn" role="caption" tone="muted">
@@ -203,17 +219,10 @@ export function LookButton(props: { look: Look; align: "start" | "end"; material
           max={100}
           step={1}
           value={look.intensity()}
-          disabled={!look.transparency() || look.highContrast()}
+          disabled={look.highContrast()}
           valueVisible
           formatValue={(value) => `${Math.round(value)}%`}
           onChange={({ value }) => look.choose(look.intensity)(value)}
-        />
-        <Switch
-          testID="bench-transparency"
-          native={false}
-          label={t("透明效果", "Transparency")}
-          checked={look.transparency()}
-          onChange={({ checked }) => look.choose(look.transparency)(checked)}
         />
         <Switch
           testID="bench-contrast"

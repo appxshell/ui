@@ -28,6 +28,9 @@ function Fixture() {
         <Bar testID="floating" placement="floating" class="p-(--space-control-x)">
           <Text>Floating bar</Text>
         </Bar>
+        <Bar testID="covered" cover={0.3} class="p-(--space-control-x)">
+          <Text>Covered bar</Text>
+        </Bar>
         <Bar testID="live" class="p-(--space-control-x)">
           {count() > 1 ? <Text>{`${count()} selected`}</Text> : <Text>1 selected</Text>}
         </Bar>

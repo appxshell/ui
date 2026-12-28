@@ -3,13 +3,12 @@
 // components/core, because it draws with the internal MaterialView.
 
 import { computed, type JSX, signal, View } from "nsh";
-import { Button, Card, type GlassStyle, type MaterialPreset, Switch, Text } from "xshell-ui";
-import { isBaseMaterial, isTintedGlass } from "xshell-ui/theme";
+import { Button, Card, type MaterialPreset, MaterialScope, Switch, Text } from "xshell-ui";
 
 import {
   cx,
   InsideTranslucent,
-  type MaterialPath,
+  type MaterialBackend,
   MaterialView,
   resolveSurface,
   surfaceCornerRadius,
@@ -19,8 +18,6 @@ import { BackendBadge } from "./BackendBadge";
 
 type LabMaterial = {
   readonly key: MaterialPreset;
-  /** The style of tinted glass, which is otherwise the app's. */
-  readonly style?: GlassStyle;
   readonly summary: string;
 };
 
@@ -32,21 +29,15 @@ const BASE_ROWS: readonly LabMaterial[] = [
 const DERIVED_ROWS: readonly LabMaterial[] = [
   { key: "mist", summary: "Bar fog · lets color through" },
   { key: "linen", summary: "Plain cloth · nearly opaque" },
-  { key: "frosted", summary: "Dense modal frost" },
+  { key: "frost", summary: "Dense modal frost" },
   { key: "pearl", summary: "Brightest white · soft sheen" },
   { key: "acrylic", summary: "Windows Acrylic · grain" },
   { key: "mica", summary: "Windows Mica · wide wash" },
 ];
 
-const TINTED_ROWS: readonly LabMaterial[] = [
-  { key: "glass-tinted", style: "crystal", summary: "Crystal · clear, colored edge" },
-  { key: "glass-tinted", style: "lens", summary: "Lens · thick dome, lit from above" },
-  { key: "glass-tinted", style: "glaze", summary: "Glaze · glossy, nearly solid" },
-];
-
 /** The three ways ui draws a material, and what each one is. */
-const BACKENDS: readonly { key: MaterialPath; title: string; detail: string }[] = [
-  { key: "native", title: "Native", detail: "System material, alone or under a fill; else tinted glass" },
+const BACKENDS: readonly { key: Exclude<MaterialBackend, "auto">; title: string; detail: string }[] = [
+  { key: "native", title: "Native", detail: "System material, alone, tinted or under a fill" },
   { key: "shader", title: "WGSL", detail: "ui's shader: lens, dispersion, grain, rim" },
   { key: "css", title: "CSS", detail: "backdropFilter, fill and sheen" },
 ];
@@ -148,10 +139,9 @@ function MaterialTargetCard(props: { children: JSX.Element }) {
  */
 function MaterialSample(props: {
   preset: MaterialPreset;
-  glassStyle?: GlassStyle;
   /** One line on the material, inside the sample. */
   summary: string;
-  backend: MaterialPath;
+  backend: Exclude<MaterialBackend, "auto">;
   interactive: boolean;
 }) {
   const insideTranslucent = InsideTranslucent();
@@ -159,19 +149,14 @@ function MaterialSample(props: {
   const render = computed(() =>
     resolveSurface({
       layer: "float",
-      material: { kind: props.preset, backend: props.backend },
-      // The lab compares `glass` with `glass-clear`, so the user's choice must not swap one for the other. The derived
-      // materials follow it.
-      preferredBase: isBaseMaterial(props.preset) ? "glass" : undefined,
-      glassStyle: props.glassStyle,
+      material: props.preset,
+      scope: { backend: props.backend },
       cornerRadius: surfaceCornerRadius("modal"),
       interactive: props.interactive,
       nested: insideTranslucent(),
       allowShader: !shaderRefused(),
     }),
   );
-  /** On tinted glass the text takes the color of the page, as a button's does. */
-  const onTintedGlass = () => isTintedGlass(props.preset) && render().path !== "solid";
   return (
     <View class="gap-1.5">
       <MaterialTargetCard>
@@ -190,17 +175,12 @@ function MaterialSample(props: {
         >
           <View class="min-w-0 gap-1">
             <View class="flex-row items-center justify-between gap-2">
-              <Text role="label" mono class={cx("min-w-0 flex-1", onTintedGlass() && "text-background")}>
-                {props.glassStyle ? `${props.preset} · ${props.glassStyle}` : props.preset}
+              <Text role="label" mono class="min-w-0 flex-1">
+                {props.preset}
               </Text>
-              <BackendBadge requested={props.backend} path={render().path} solid={onTintedGlass()} />
+              <BackendBadge requested={props.backend} path={render().path} />
             </View>
-            <Text
-              role="caption"
-              tone={onTintedGlass() ? undefined : "muted"}
-              numberOfLines={1}
-              class={onTintedGlass() ? "text-background" : undefined}
-            >
+            <Text role="caption" tone="muted" numberOfLines={1}>
               {props.summary}
             </Text>
           </View>
@@ -234,15 +214,14 @@ function MaterialMatrix(props: { materials: readonly LabMaterial[]; interactive:
           </Each>
         </View>
       </If>
-      <Each of={props.materials} key={(m) => m.style ?? m.key}>
+      <Each of={props.materials} key={(m) => m.key}>
         {(m) => (
-          <View testID={`material-row-${m().style ?? m().key}`} class={props.narrow ? "gap-3" : "flex-row gap-3"}>
+          <View testID={`material-row-${m().key}`} class={props.narrow ? "gap-3" : "flex-row gap-3"}>
             <Each of={BACKENDS} key={(b) => b.key}>
               {(b) => (
                 <View class={props.narrow ? "w-full" : "min-w-0 flex-1"}>
                   <MaterialSample
                     preset={m().key}
-                    glassStyle={m().style}
                     summary={m().summary}
                     backend={b().key}
                     interactive={props.interactive}
@@ -257,23 +236,30 @@ function MaterialMatrix(props: { materials: readonly LabMaterial[]; interactive:
   );
 }
 
-/** Tinted glass as it is used: buttons in the app's glass style, one column per backend. */
-function TintedButtonMatrix(props: { narrow: boolean }) {
+const STRIPES = ["bg-warning", "bg-info", "bg-success", "bg-destructive", "bg-primary"] as const;
+
+/** Buttons of glass in their variants' colors, one column per backend, over stripes that show through their edges. */
+function FilledButtonMatrix(props: { narrow: boolean }) {
   return (
-    <View testID="tinted-button-matrix" class={props.narrow ? "gap-3" : "flex-row gap-3"}>
+    <View testID="filled-button-matrix" class={props.narrow ? "gap-3" : "flex-row gap-3"}>
       <Each of={BACKENDS} key={(b) => b.key}>
         {(b) => (
-          <View class={props.narrow ? "w-full gap-2" : "min-w-0 flex-1 gap-2"}>
-            <View class="flex-row flex-wrap items-center gap-2">
-              <Button
-                testID={`tinted-save-${b().key}`}
-                label="Save"
-                variant="primary"
-                material={{ kind: "glass-tinted", backend: b().key }}
-              />
-              <Button label="Delete" variant="destructive" material={{ kind: "glass-tinted", backend: b().key }} />
-              <Button label="Neutral" material={{ kind: "glass-tinted", backend: b().key }} />
-            </View>
+          <View class={props.narrow ? "w-full gap-1.5" : "min-w-0 flex-1 gap-1.5"}>
+            <Card variant="inset" class="relative overflow-hidden px-3 py-5">
+              <View class="pointer-events-none absolute inset-0 flex-row">
+                <Each of={[...STRIPES, ...STRIPES]}>{(stripe) => <View class={cx("flex-1", stripe())} />}</Each>
+              </View>
+              <View class="relative flex-row flex-wrap items-center justify-center gap-2">
+                <MaterialScope backend={b().key}>
+                  <Button testID={`filled-save-${b().key}`} label="Save" variant="primary" />
+                  <Button label="Delete" variant="destructive" />
+                  <Button label="Neutral" />
+                </MaterialScope>
+              </View>
+            </Card>
+            <Text role="caption" mono tone="muted">
+              {b().title}
+            </Text>
           </View>
         )}
       </Each>
@@ -282,8 +268,8 @@ function TintedButtonMatrix(props: { narrow: boolean }) {
 }
 
 /**
- * Section 10: ui's own materials, the two base ones, the six derived from `glass` and tinted glass in its three styles,
- * all at the intensity set in the preferences bar.
+ * Section 10: ui's own materials, the two base ones and the six derived from `glass`, and the buttons of glass that
+ * carry a color, all at the intensity set in the preferences bar.
  */
 export function MaterialLabSection(props: { narrow: boolean; appearance: "light" | "dark" }) {
   const interactive = signal(false);
@@ -294,11 +280,10 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
         <View class={props.narrow ? "gap-3" : "flex-row items-center justify-between gap-4"}>
           <View class="min-w-0 gap-0.5">
             <Text role="title" headingLevel={2}>
-              10 · Material Lab: Base · Derived · Tinted glass
+              10 · Material Lab: Base · Derived · Filled buttons
             </Text>
             <Text role="caption" mono tabular tone="muted">
-              {BASE_ROWS.length + DERIVED_ROWS.length + 1} materials · {TINTED_ROWS.length} glass styles × Native · WGSL
-              · CSS · Mode: {props.appearance}
+              {BASE_ROWS.length + DERIVED_ROWS.length} materials × Native · WGSL · CSS · Mode: {props.appearance}
             </Text>
           </View>
           <Switch
@@ -315,7 +300,7 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
               10.1 Base materials
             </Text>
             <Text role="caption" tone="muted">
-              Fitted on native captures from 0% to 100%.
+              Fitted on native captures; above 50%, WGSL and CSS glass turns nearly solid, denser than native.
             </Text>
           </View>
           <MaterialMatrix materials={BASE_ROWS} interactive={interactive()} narrow={props.narrow} />
@@ -338,26 +323,14 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
         <View class="gap-4">
           <View class="gap-0.5">
             <Text role="label" headingLevel={3}>
-              10.3 Tinted glass, for the button that has to stand out
+              10.3 Glass buttons filled with their variant's color
             </Text>
             <Text role="caption" tone="muted">
-              Dark on a light page, light on a dark one. The samples show all three styles in neutral gray. The buttons
-              take the product color and the style chosen in the preferences bar.
+              The middle is the solid button's color, so the label reads the same; the edge lets the page through. A
+              button without a variant stays plain glass.
             </Text>
           </View>
-          <MaterialMatrix materials={TINTED_ROWS} interactive={interactive()} narrow={props.narrow} />
-          <TintedButtonMatrix narrow={props.narrow} />
-        </View>
-
-        <View class="gap-1.5">
-          <Text role="label" headingLevel={3}>
-            10.4 Solid fallback
-          </Text>
-          <Text role="caption" tone="muted">
-            Every material looks like this under high contrast, with transparency off, nested in another, or in a
-            terminal.
-          </Text>
-          <MaterialSample preset="glass" summary="Layer paint and border" backend="solid" interactive={false} />
+          <FilledButtonMatrix narrow={props.narrow} />
         </View>
       </View>
     </Card>

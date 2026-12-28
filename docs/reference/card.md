@@ -7,7 +7,8 @@ Opaque group of reading content on the content layer, or a recessed well inside 
 - **`variant="default"`** groups related content, such as a settings block or a summary.
 - **`variant="inset"`** draws a recessed muted well inside a card, such as a code block or a preview area.
 
-A card is always opaque, in every theme, so text on it stays legible. It has no `material` prop. The window's root
+A card is always opaque, in every theme, so text on it stays legible. It takes no material; for a block of glass on a picture use
+`Panel`. The window's root
 background is no card: give the root `View` the class `bg-layer-base-bg`.
 
 Search terms: card, panel, group, well, inset, container, surface, drop zone.
@@ -16,6 +17,7 @@ Search terms: card, panel, group, well, inset, container, surface, drop zone.
 
 | Need                                                  | Use instead                            |
 | ----------------------------------------------------- | -------------------------------------- |
+| A block of glass on a picture or video                | `Panel`                                |
 | Top bars, sidebars, bottom bars and floating toolbars | `Bar`                                  |
 | Content that opens above the page                     | `Dialog`, `Sheet`, `Popover` or `Menu` |
 | The window's root background                          | A `View` with `bg-layer-base-bg`       |

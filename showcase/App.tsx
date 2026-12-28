@@ -24,11 +24,7 @@ function App() {
   }
   const picture = () => accentPicture(accentColor(look.accent(), look.theme()));
   const settings: WindowFrame["settings"] = (place) => (
-    <LookButton
-      look={look}
-      align={place === "sidebar" ? "start" : "end"}
-      material={place === "field" ? "glass" : undefined}
-    />
+    <LookButton look={look} align={place === "sidebar" ? "start" : "end"} onPicture={place === "field"} />
   );
   /** Where the system draws the window's backdrop, the sidebar lets it through; elsewhere the page is painted. */
   const painted = () => !desktopAvailable || backdrop() === "none";

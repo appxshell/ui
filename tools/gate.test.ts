@@ -58,11 +58,7 @@ describe("gate", () => {
     expect(checks(rootMatTheme)).toContain("unaware");
 
     const rootMatProp = copy();
-    component(
-      rootMatProp,
-      "badge",
-      'const BADGE_KEYS = [\n  "label",\n  "material",\n] as const;\nexport function Badge() { return BADGE_KEYS.length; }\n',
-    );
+    component(rootMatProp, "badge", "export function Badge(props: { material?: string }) { return props.material; }\n");
     expect(checks(rootMatProp)).not.toContain("unaware");
   });
 
@@ -107,6 +103,16 @@ describe("gate", () => {
     expect(checks(root)).toContain("behavior");
   });
 
+  test("a press may only be passed on, to the caller or to the parent part", () => {
+    const passedOn = copy();
+    component(passedOn, "badge", "export function Badge() { return <View onPress={() => group.onSelect(1)} />; }\n");
+    expect(checks(passedOn)).not.toContain("behavior");
+
+    const handled = copy();
+    component(handled, "badge", "export function Badge() { return <View onPress={() => open.set(true)} />; }\n");
+    expect(checks(handled)).toContain("behavior");
+  });
+
   test("theme importing components is blocked", () => {
     const root = copy();
     write(root, "theme/leak.ts", 'import { applyTheme } from "../components";\nexport const x = applyTheme;\n');
@@ -119,10 +125,10 @@ describe("gate", () => {
     expect(checks(root)).toContain("dependencies");
   });
 
-  test("the showcase follows the gallery's rules, with MaterialPanel its one file on components/core", () => {
+  test("the showcase follows the gallery's rules, with drawn-by its one file on components/core", () => {
     const source = 'import { cx } from "../../components/core";\nexport const x = cx;\n';
     const allowed = copy();
-    write(allowed, "showcase/lib/MaterialPanel.tsx", source);
+    write(allowed, "showcase/lib/drawn-by.ts", source);
     expect(checks(allowed)).not.toContain("dependencies");
 
     const otherFile = copy();

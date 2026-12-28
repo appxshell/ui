@@ -61,6 +61,7 @@ export const BASE_CSS_VARS: CssVars = {
     "stroke-control": "1px",
     "button-radius": "var(--radius-control)",
     "input-radius": "var(--radius-control)",
+    "textarea-radius": "var(--input-radius)",
     "card-radius": "var(--radius-container)",
     "popover-radius": "var(--radius-container)",
     "dialog-radius": "var(--radius-modal)",
@@ -74,6 +75,7 @@ export const BASE_CSS_VARS: CssVars = {
     "icon-lg": "20px",
     "hit-min": "0px",
     "space-control-x": "10px",
+    "space-field-x": "var(--space-control-x)",
     "space-button-x": "12px",
     "space-button-icon-x": "10px",
     "space-control-gap": "8px",
@@ -138,9 +140,11 @@ export const BASE_MODES: Modes = {
       "control-sm": "20px",
       "control-md": "24px",
       "control-lg": "28px",
-      "space-control-x": "4px",
-      "space-button-x": "8px",
-      "space-button-icon-x": "6px",
+      "space-control-x": "8px",
+      "space-button-x": "10px",
+      "space-button-icon-x": "8px",
+      "space-container": "12px",
+      "space-container-gap": "8px",
     },
   },
 };
@@ -164,16 +168,16 @@ export const BASE_MOTION: Required<Motion> = {
 export const BASE_LAYERS: NonNullable<UiSection["layers"]> = {
   base: { material: "none" },
   content: { material: "none" },
-  chrome: { material: "none" },
+  chrome: { material: { light: "mist", dark: "pearl" } },
   modal: {
-    material: "none",
+    material: { light: "pearl", dark: "linen" },
     shadow: {
       light: "0 16px 48px oklch(0 0 0 / 0.16), 0 0 0 1px oklch(0 0 0 / 0.06)",
       dark: "0 16px 48px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.08)",
     },
   },
   float: {
-    material: "none",
+    material: { light: "pearl", dark: "linen" },
     shadow: {
       light: "0 8px 28px oklch(0 0 0 / 0.12), 0 1px 3px oklch(0 0 0 / 0.06)",
       dark: "0 8px 28px oklch(0 0 0 / 0.42), 0 0 0 1px oklch(1 0 0 / 0.08)",
@@ -184,6 +188,7 @@ export const BASE_LAYERS: NonNullable<UiSection["layers"]> = {
 export type ResolvedControls = Required<
   Pick<
     ControlsSettings,
+    | "material"
     | "cornerCurve"
     | "fieldEdge"
     | "listSelectedMark"
@@ -199,7 +204,6 @@ export type ResolvedControls = Required<
     | "segmentedCapsule"
     | "progressHeight"
     | "listRowHeight"
-    | "outlineRaised"
     | "menuHighlight"
     | "menuSelectedMark"
     | "menuRowHeight"
@@ -208,6 +212,7 @@ export type ResolvedControls = Required<
   ControlsSettings;
 
 export const BASE_CONTROLS: ResolvedControls = {
+  material: "none",
   cornerCurve: "continuous",
   fieldEdge: "box",
   listSelectedMark: "tint",
@@ -227,7 +232,6 @@ export const BASE_CONTROLS: ResolvedControls = {
   segmentedCapsule: "never",
   progressHeight: { pointer: 4, touch: 6 },
   listRowHeight: 32,
-  outlineRaised: false,
   menuHighlight: "accent",
   menuSelectedMark: "check",
   menuRowHeight: { pointer: 28, touch: 40 },
@@ -265,6 +269,23 @@ export const BASE_CONTROLS: ResolvedControls = {
     checkboxBox: { pointer: 16, touch: 20, radiusPointer: 4, radiusTouch: 5 },
     radioOuter: { pointer: 16, touch: 20, dotPointer: 7, dotTouch: 8 },
   },
+  finishes: {
+    filled: { light: { glass: 0.72 }, dark: { glass: 0.72 } },
+  },
+  glassFills: {
+    light: {
+      neutral: "oklch(0.86 0 0 / 0.4)",
+      field: "oklch(0.88 0 0 / 0.5)",
+      track: "oklch(0.9 0 0 / 0.4)",
+      status: 0.7,
+    },
+    dark: {
+      neutral: "oklch(0.38 0 0 / 0.36)",
+      field: "oklch(0.3 0 0 / 0.4)",
+      track: "oklch(0.1 0 0 / 0.5)",
+      status: 0.7,
+    },
+  },
   faces: {
     well: {
       light: { shadow: "inset 0 1px 1px oklch(0 0 0 / 0.06)" },
@@ -289,5 +310,5 @@ export const BASE_CONTROLS: ResolvedControls = {
   },
 };
 
-/** Tokens whose values touch sizing or compact density may change, and whose floors the import checks hold. */
+/** The least height of a control under pointer sizing (compact included) and touch, and the least hit target. */
 export const SIZE_FLOORS = { pointer: 20, touch: 32, hit: 44 } as const;

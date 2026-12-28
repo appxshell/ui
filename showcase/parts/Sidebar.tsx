@@ -82,7 +82,6 @@ export function Sidebar(props: {
       <View class="px-3">
         <TextField
           testID="search"
-          variant="soft"
           clearable
           accessibilityLabel={t("搜索待办", "Search tasks")}
           placeholder={t("搜索", "Search")}

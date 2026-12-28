@@ -1,10 +1,10 @@
 // Popover: nsh/base Popover wrapping an anchored float layer with platform-calibrated glass, shadow,
 // entrance/exit choreography, and optional title/description header.
 
-import { computed, type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
+import { type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Popover as BasePopover, type PopoverProps as BasePopoverProps } from "nsh/base";
 
-import { cx, fontWeightFor, InsideTranslucent, look, popupChromeProps } from "../core";
+import { createPopupChrome, cx, fontWeightFor, look, OverlayMaterial } from "../core";
 import { popoverLook, type PopoverPart } from "./look";
 
 export type PopoverProps = {
@@ -42,8 +42,7 @@ export type PopoverProps = {
 };
 
 export function Popover(props: PopoverProps) {
-  const insideTranslucent = InsideTranslucent();
-  const chrome = computed(() => popupChromeProps("popover", insideTranslucent()));
+  const chrome = createPopupChrome("popover");
   const part = (name: PopoverPart) => look(popoverLook, name, { translucent: chrome().translucent });
 
   return (
@@ -78,7 +77,7 @@ export function Popover(props: PopoverProps) {
       popupMacos={chrome().popupMacos}
       popupWindows={chrome().popupWindows}
     >
-      <InsideTranslucent.Provider value={() => chrome().translucent}>
+      <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
         <If when={Boolean(props.title) || Boolean(props.description)}>
           <View class={part("header")}>
             <If when={props.title}>
@@ -97,7 +96,7 @@ export function Popover(props: PopoverProps) {
           </View>
         </If>
         <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
-      </InsideTranslucent.Provider>
+      </OverlayMaterial>
     </BasePopover>
   );
 }

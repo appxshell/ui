@@ -22,30 +22,32 @@ Search terms: pressed button, toolbar toggle, filter chip, toggle group.
 
 ### `ToggleProps`
 
-| Name                                                         | Type                                    | Default     | Description                                                                   |
-| ------------------------------------------------------------ | --------------------------------------- | ----------- | ----------------------------------------------------------------------------- |
-| `label`                                                      | `string`                                | —           | Visible text label (omit for icon-only toggle; provide `accessibilityLabel`). |
-| `icon`                                                       | `JSX.Element`                           | —           | Optional icon.                                                                |
-| `value`                                                      | `string`                                | —           | Item value when composed inside `<ToggleGroup>`.                              |
-| `pressed`                                                    | `boolean`                               | `false`     | Controlled pressed state (`aria-pressed`).                                    |
-| `onChange`                                                   | `(event: { pressed: boolean }) => void` | —           | Runs when toggled.                                                            |
-| `variant`                                                    | `"outline" \| "ghost"`                  | `"outline"` | Bordered button or bare toolbar look.                                         |
-| `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                                       | —           | State, accessibility, and styling props.                                      |
-| `ref`                                                        | `BaseToggleProps["ref"]`                | —           | Focuses the underlying `nsh/base` toggle (callback ref or signal).            |
+| Name                                                         | Type                                    | Default  | Description                                                                                                   |
+| ------------------------------------------------------------ | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `label`                                                      | `string`                                | —        | Visible text label (omit for icon-only toggle; provide `accessibilityLabel`).                                 |
+| `icon`                                                       | `JSX.Element`                           | —        | Optional icon.                                                                                                |
+| `value`                                                      | `string`                                | —        | Item value when composed inside `<ToggleGroup>`.                                                              |
+| `pressed`                                                    | `boolean`                               | `false`  | Controlled pressed state (`aria-pressed`).                                                                    |
+| `onChange`                                                   | `(event: { pressed: boolean }) => void` | —        | Runs when toggled.                                                                                            |
+| `variant`                                                    | `"soft" \| "ghost"`                     | `"soft"` | Filled button or bare toolbar look.                                                                           |
+| `cover`                                                      | `number`                                | —        | How much of what lies behind is covered, `0..1`. Left out, the default of its kind. A pressed one ignores it. |
+| `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                                       | —        | State, accessibility, and styling props.                                                                      |
+| `ref`                                                        | `BaseToggleProps["ref"]`                | —        | Focuses the underlying `nsh/base` toggle (callback ref or signal).                                            |
 
 Other `nsh/base` `Toggle` props pass through before `Toggle`'s own props; `pressed`, `disabled`, styling, and toggle behavior still win.
 
 ### `ToggleGroupProps<T extends string = string>`
 
-| Name                                                                     | Type                                  | Default     | Description                                                                       |
-| ------------------------------------------------------------------------ | ------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
-| `value`                                                                  | `readonly T[]`                        | required    | Selected values.                                                                  |
-| `onChange`                                                               | `(event: { value: T[] }) => void`     | —           | Runs when selection changes.                                                      |
-| `items`                                                                  | `readonly ToggleGroupItemOption<T>[]` | —           | Shorthand item list (`{ value, label?, icon?, accessibilityLabel?, disabled? }`). |
-| `multiple`                                                               | `boolean`                             | `false`     | Allows multiple active items simultaneously.                                      |
-| `deselectable`                                                           | `boolean`                             | `true`      | Allows unpressing the last active item.                                           |
-| `variant`                                                                | `"outline" \| "ghost"`                | `"outline"` | Variant propagated to items.                                                      |
-| `disabled`, `accessibilityLabel`, `class`, `style`, `testID`, `children` | —                                     | —           | State, accessibility, and children props.                                         |
+| Name                                                                     | Type                                  | Default   | Description                                                                                                   |
+| ------------------------------------------------------------------------ | ------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------- |
+| `value`                                                                  | `readonly T[]`                        | required  | Selected values.                                                                                              |
+| `onChange`                                                               | `(event: { value: T[] }) => void`     | —         | Runs when selection changes.                                                                                  |
+| `items`                                                                  | `readonly ToggleGroupItemOption<T>[]` | —         | Shorthand item list (`{ value, label?, icon?, accessibilityLabel?, disabled? }`).                             |
+| `multiple`                                                               | `boolean`                             | `false`   | Allows multiple active items simultaneously.                                                                  |
+| `deselectable`                                                           | `boolean`                             | `true`    | Allows unpressing the last active item.                                                                       |
+| `variant`                                                                | `"soft" \| "ghost"`                   | `"ghost"` | `"ghost"`: bare toggles in a shared track. `"soft"`: separate filled toggles.                                 |
+| `cover`                                                                  | `number`                              | —         | How much of what lies behind is covered, `0..1`. Left out, the default of its kind. A pressed one ignores it. |
+| `disabled`, `accessibilityLabel`, `class`, `style`, `testID`, `children` | —                                     | —         | State, accessibility, and children props.                                                                     |
 
 ## Examples
 

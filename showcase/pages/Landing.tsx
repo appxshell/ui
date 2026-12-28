@@ -13,13 +13,13 @@ import {
   MATERIAL_PRESETS,
   type MaterialPreset,
   motion,
+  Panel,
   Text,
   toast,
   Toggle,
 } from "xshell-ui";
 
 import { type Copy, isChinese, say, t } from "../lib/locale";
-import { MaterialPanel } from "../lib/MaterialPanel";
 import { type AccentPicture, ON_FIELD, ON_FIELD_MUTED } from "../lib/picture";
 import { NoteCard, ScheduleCard } from "../parts/DayCards";
 import { createFocus, FocusPanel } from "../parts/FocusPanel";
@@ -87,11 +87,7 @@ function Slab(props: {
 }) {
   return (
     <View style={{ marginLeft: props.left, width: props.width, transform: [{ translateY: props.shift }] }}>
-      <MaterialPanel
-        material={props.material}
-        radius={20}
-        style={{ boxShadow: "0 24px 48px oklch(0.15 0.005 106 / 0.28)" }}
-      >
+      <Panel material={props.material} radius="modal" style={{ boxShadow: "0 24px 48px oklch(0.15 0.005 106 / 0.28)" }}>
         <View class="flex-row items-center gap-3 px-5 py-4">
           <Text role="title" numberOfLines={1} class="min-w-0 flex-1">
             {props.text}
@@ -100,7 +96,7 @@ function Slab(props: {
             {props.detail}
           </Text>
         </View>
-      </MaterialPanel>
+      </Panel>
     </View>
   );
 }
@@ -125,7 +121,7 @@ function Day(props: { picture: AccentPicture; narrow: boolean; width: number; of
       />
       <View class={props.narrow ? "gap-3" : "gap-5"}>
         <Slab
-          material="frosted"
+          material="frost"
           text={t("团队晨会", "Team stand-up")}
           detail="10:00"
           left={unit() * 0.22}
@@ -161,10 +157,7 @@ function Day(props: { picture: AccentPicture; narrow: boolean; width: number; of
   );
 }
 
-/**
- * The covers a daybook can have. `wordless` ones carry no words: they pass too much of the picture through, or have the
- * brightness of the text.
- */
+/** The covers a daybook can have. `wordless` ones carry no words: they pass too much of the picture through. */
 const COVERS: Record<MaterialPreset, { look: Copy; wordless?: true }> = {
   "glass-clear": {
     look: ["最通透，后面的光看得清清楚楚。", "The clearest. The light behind stays sharp."],
@@ -173,14 +166,10 @@ const COVERS: Record<MaterialPreset, { look: Copy; wordless?: true }> = {
   glass: { look: ["磨砂玻璃，光变得柔和。", "Frosted glass that softens the light."] },
   pearl: { look: ["最亮，像珍珠一样干净。", "The brightest, clean as a pearl."] },
   acrylic: { look: ["清爽轻薄，透一点颜色。", "Light and thin, with a hint of color."] },
-  frosted: { look: ["细腻的霜面，字最好读。", "A fine frost that is easy to read on."] },
+  frost: { look: ["细腻的霜面，字最好读。", "A fine frost that is easy to read on."] },
   mica: { look: ["沉稳平整，颜色很淡。", "Steady and even, with very little color."] },
   mist: { look: ["像隔着一层薄雾。", "Like looking through a thin mist."] },
   linen: { look: ["柔和的中灰，像亚麻布。", "A soft mid gray, like linen."] },
-  "glass-tinted": {
-    look: ["厚实的彩色玻璃，边缘聚着光。", "Thick colored glass that gathers light at its edge."],
-    wordless: true,
-  },
 };
 
 function Cover(props: { picture: AccentPicture; material: MaterialPreset; narrow: boolean }) {
@@ -200,19 +189,14 @@ function Cover(props: { picture: AccentPicture; material: MaterialPreset; narrow
             style={{ width: props.narrow ? 120 : 200, height: props.narrow ? 120 : 200, backgroundColor: ON_FIELD }}
           />
         </View>
-        <MaterialPanel
-          testID="page-cover"
-          material={props.material}
-          radius={20}
-          style={{ width: "72%", maxWidth: 560 }}
-        >
+        <Panel testID="page-cover" material={props.material} radius="modal" style={{ width: "72%", maxWidth: 560 }}>
           <View class="justify-between p-6" style={{ height: props.narrow ? 160 : 240 }}>
             <If when={!COVERS[props.material].wordless}>
               <Text role="display">{t("六月", "June")}</Text>
               <Text role="label">Daybook</Text>
             </If>
           </View>
-        </MaterialPanel>
+        </Panel>
       </View>
       <View class="gap-1">
         <Text role="headline" headingLevel={3}>
@@ -248,7 +232,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
   const size = signal({ width: 0, height: 0 });
   const offset = signal(0);
   const demoTop = signal(0);
-  const material = signal<MaterialPreset>("frosted");
+  const material = signal<MaterialPreset>("frost");
   const focus = createFocus(() => toast.success(t("时间到，歇一会儿", "Time's up, take a break")));
   let page: ScrollRef | null = null;
 
@@ -324,7 +308,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
                 )}
               </Paragraph>
               <View class="flex-row">
-                <Button testID="page-try" material="glass" label={t("现在试试", "Try it now")} onPress={toDemo} />
+                <Button testID="page-try" variant="primary" label={t("现在试试", "Try it now")} onPress={toDemo} />
               </View>
             </View>
             <Day picture={props.picture} narrow={narrow()} width={pictureWidth()} offset={offset()} />
@@ -374,7 +358,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
           />
         </Section>
 
-        {/* 4 · Covers: the twelve materials, large */}
+        {/* 4 · Covers: every material, large */}
         <Section testID="page-covers" narrow={narrow()}>
           <View class="gap-4">
             <Heading level={2} size={sectionSize()}>
@@ -426,7 +410,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
           <Heading level={2} size={sectionSize()} color={ON_FIELD} class="text-center">
             {t("从今天的第一件事开始。", "Start with one thing today.")}
           </Heading>
-          <Button material="glass" label={t("回去试试", "Give it a try")} onPress={toDemo} />
+          <Button variant="primary" label={t("回去试试", "Give it a try")} onPress={toDemo} />
           <Text role="detail" class="text-center" style={{ color: ON_FIELD_MUTED }}>
             {t(
               "Daybook 是示例产品，用来检验 App X Shell 的设计语言。",

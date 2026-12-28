@@ -22,17 +22,20 @@ import {
   animateSpring,
   controlStateStyles,
   cornerCurve,
-  currentControls,
+  createControlMaterial,
   cx,
   focusRingStyle,
   fontWeightFor,
+  ForegroundTokenContext,
   haptic,
   look,
+  MaterialGroove,
   nativeControlsModule,
   primaryAccentColor,
   segmentedMetrics,
   segmentedStretchScale,
   surfaceMotion,
+  trackMetrics,
   useNativeControl,
 } from "../core";
 import { segmentedControlLook, type SegmentedControlPart } from "./look";
@@ -41,7 +44,10 @@ export type SegmentedItem<T extends string = string> = {
   value: T;
   /** Visible segment label. Omit for an icon-only segment (provide `accessibilityLabel`). */
   label?: string;
-  /** Optional leading icon (or sole content when `label` is omitted). */
+  /**
+   * Optional leading icon (or sole content when `label` is omitted). Written as a function, `() => <Icon name="sun"
+   * />`, an `Icon` without a `tone` follows the label's color.
+   */
   icon?: JSX.Element;
   /** Optional platform symbol name for native segmented controls (e.g. `"sun.max"`). */
   symbol?: string;
@@ -56,6 +62,8 @@ export type SegmentedControlProps<T extends string = string> = {
   onChange?: (event: { value: T }) => void;
   /** Stretch across the available width so segments share space equally. */
   fill?: boolean;
+  /** How much of what lies behind the track is covered, `0..1`. The selected segment stays solid. */
+  cover?: number;
   /** Override whether to render the OS-native segmented control on supporting mobile hosts. */
   native?: boolean;
   disabled?: boolean;
@@ -69,10 +77,19 @@ type SegmentBox = { readonly x: number; readonly width: number };
 
 export function SegmentedControl<T extends string = string>(props: SegmentedControlProps<T>) {
   const fill = () => Boolean(props.fill);
-  const tonalFill = () => currentControls().segmentedCapsule === "always";
   const nativeSegmented = () =>
     (props.native ?? useNativeControl("segmented")) ? (nativeControlsModule()?.SegmentedControl ?? null) : null;
   const metrics = computed(() => segmentedMetrics());
+
+  const track = createControlMaterial(() => ({
+    cover: props.cover,
+    tone: "track",
+    cornerRadius: trackMetrics({ bordered: false }).radius,
+    interactive: false,
+  }));
+  const glass = () => track.render();
+  const geometry = computed(() => trackMetrics({ bordered: !glass() }));
+  const padding = () => geometry().padding;
 
   const frameX = signal<number | undefined>(undefined);
   const boxes = signal<Record<string, SegmentBox>>({});
@@ -129,6 +146,8 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
   const options = () => ({
     fill: fill(),
     hasPlate: plate() !== undefined,
+    glass: Boolean(glass()),
+    overMaterial: track.overMaterial(),
   });
   const part = (name: SegmentedControlPart) => look(segmentedControlLook, name, options());
 
@@ -149,92 +168,98 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
           class={cx(part("container"), props.class)}
           style={[
             {
-              borderCurve: cornerCurve(),
+              borderCurve: cornerCurve(geometry().radius),
               minHeight: metrics().height,
-              padding: metrics().inset,
-              borderRadius: metrics().trackRadius,
-              ...(!tonalFill() ? controlStateStyles("segmented-track").style : {}),
+              padding: padding(),
+              borderRadius: geometry().radius,
+              ...(glass() ?? track.ownFill({ fill: "muted", state: controlStateStyles("segmented-track") })).style,
             },
             props.style ?? null,
           ]}
         >
-          <View
-            class={part("frame")}
-            style={{
-              top: metrics().inset,
-              bottom: metrics().inset,
-              start: metrics().inset,
-              end: metrics().inset,
-            }}
-            onLayout={({ bounds }) => frameX.set(bounds.origin.x)}
-          >
-            <If when={plate() !== undefined}>
-              <View
-                testID={props.testID === undefined ? undefined : props.testID + "-plate"}
-                class={part("plate")}
-                style={{
-                  borderCurve: cornerCurve(),
-                  start: 0,
-                  width: plate()?.width ?? 0,
-                  borderRadius: metrics().plateRadius,
-                  transform: [{ translateX: plateX }, { scaleX: plateStretch }],
-                  ...(!tonalFill() ? controlStateStyles("segmented-plate").style : {}),
-                }}
-              />
-            </If>
-          </View>
-
-          <Each of={props.items} key={(item) => item.value}>
-            {(item) => {
-              const iconOnly = () => item().icon !== undefined && !item().label;
-              return (
-                <Toggle
-                  pressed={props.value === item().value}
-                  disabled={props.disabled || item().disabled}
-                  accessibilityLabel={item().accessibilityLabel ?? item().label}
-                  onChange={(event) => {
-                    if (event.pressed) {
-                      haptic("selection");
-                      props.onChange?.({ value: item().value });
-                    }
-                  }}
-                  onLayout={({ bounds }) => {
-                    const key = item().value;
-                    const prev = boxes()[key];
-                    if (prev?.x !== bounds.origin.x || prev.width !== bounds.size.width) {
-                      boxes.set({ ...boxes(), [key]: { x: bounds.origin.x, width: bounds.size.width } });
-                    }
-                  }}
-                  testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
-                  class={part("segment")}
-                  focusVisibleStyle={focusRingStyle()}
+          <MaterialGroove material={track}>
+            <View
+              class={part("frame")}
+              style={{
+                top: padding(),
+                bottom: padding(),
+                start: padding(),
+                end: padding(),
+              }}
+              onLayout={({ bounds }) => frameX.set(bounds.origin.x)}
+            >
+              <If when={plate() !== undefined}>
+                <View
+                  testID={props.testID === undefined ? undefined : props.testID + "-plate"}
+                  class={part("plate")}
                   style={{
-                    borderCurve: cornerCurve(),
-                    minHeight: metrics().plateHeight,
-                    minWidth: iconOnly() ? metrics().plateHeight : undefined,
-                    paddingHorizontal: iconOnly() ? 0 : metrics().padX,
-                    borderRadius: metrics().plateRadius,
-                    ...surfaceMotion(),
+                    borderCurve: cornerCurve(geometry().plateRadius),
+                    start: 0,
+                    width: plate()?.width ?? 0,
+                    borderRadius: geometry().plateRadius,
+                    transform: [{ translateX: plateX }, { scaleX: plateStretch }],
+                    ...controlStateStyles("segmented-plate").style,
                   }}
-                >
-                  <If when={item().icon}>{item().icon}</If>
-                  <If when={item().label}>
-                    <Text
-                      class={part("label")}
-                      maxFontSizeMultiplier={1.35}
-                      style={{
-                        fontSize: metrics().fontSize,
-                        fontWeight: fontWeightFor("label"),
-                        numberOfLines: 1,
-                      }}
-                    >
-                      {item().label}
-                    </Text>
-                  </If>
-                </Toggle>
-              );
-            }}
-          </Each>
+                />
+              </If>
+            </View>
+
+            <Each of={props.items} key={(item) => item.value}>
+              {(item) => {
+                const pressed = () => props.value === item().value;
+                const iconToken = () => (pressed() || track.overMaterial() ? "foreground" : "muted-foreground");
+                const iconOnly = () => item().icon !== undefined && !item().label;
+                return (
+                  <Toggle
+                    pressed={pressed()}
+                    disabled={props.disabled || item().disabled}
+                    accessibilityLabel={item().accessibilityLabel ?? item().label}
+                    onChange={(event) => {
+                      if (event.pressed) {
+                        haptic("selection");
+                        props.onChange?.({ value: item().value });
+                      }
+                    }}
+                    onLayout={({ bounds }) => {
+                      const key = item().value;
+                      const prev = boxes()[key];
+                      if (prev?.x !== bounds.origin.x || prev.width !== bounds.size.width) {
+                        boxes.set({ ...boxes(), [key]: { x: bounds.origin.x, width: bounds.size.width } });
+                      }
+                    }}
+                    testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
+                    class={part("segment")}
+                    focusVisibleStyle={focusRingStyle()}
+                    style={{
+                      borderCurve: cornerCurve(geometry().plateRadius),
+                      minHeight: metrics().plateHeight,
+                      minWidth: iconOnly() ? metrics().plateHeight : undefined,
+                      paddingHorizontal: iconOnly() ? 0 : metrics().padX,
+                      borderRadius: geometry().plateRadius,
+                      ...surfaceMotion(),
+                    }}
+                  >
+                    <ForegroundTokenContext.Provider value={iconToken}>
+                      <If when={item().icon}>{item().icon}</If>
+                    </ForegroundTokenContext.Provider>
+                    <If when={item().label}>
+                      <Text
+                        class={part("label")}
+                        maxFontSizeMultiplier={1.35}
+                        style={{
+                          fontSize: metrics().fontSize,
+                          fontWeight: fontWeightFor("label"),
+                          numberOfLines: 1,
+                        }}
+                      >
+                        {item().label}
+                      </Text>
+                    </If>
+                  </Toggle>
+                );
+              }}
+            </Each>
+          </MaterialGroove>
         </ToggleGroup>
       }
     >

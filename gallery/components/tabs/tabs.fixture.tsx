@@ -1,6 +1,6 @@
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Tabs } from "xshell-ui";
+import { applyTheme, Tabs, TabsList, TabsPanel, TabsTab } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
@@ -15,18 +15,22 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View class="bg-background flex-1 gap-3 p-4">
-        <Tabs
-          testID="tabs"
-          accessibilityLabel="Sections"
-          items={[
-            { value: "overview", label: "Overview" },
-            { value: "controls", label: "Controls" },
-            { value: "tokens", label: "Tokens" },
-          ]}
-          value={tab()}
-          onChange={({ value: v }) => tab.set(v)}
-        />
-        <Text testID="current">{"tab " + tab()}</Text>
+        <Tabs value={tab()} onChange={({ value: v }) => tab.set(v)}>
+          <TabsList testID="tabs" accessibilityLabel="Sections">
+            <TabsTab testID="tab-overview" value="overview" label="Overview" />
+            <TabsTab testID="tab-controls" value="controls" label="Controls" />
+            <TabsTab testID="tab-tokens" value="tokens" label="Tokens" disabled />
+          </TabsList>
+          <TabsPanel testID="panel-overview" value="overview">
+            <Text>Overview content</Text>
+          </TabsPanel>
+          <TabsPanel testID="panel-controls" value="controls">
+            <Text>Controls content</Text>
+          </TabsPanel>
+          <TabsPanel testID="panel-tokens" value="tokens">
+            <Text>Tokens content</Text>
+          </TabsPanel>
+        </Tabs>
       </View>
     </If>
   );

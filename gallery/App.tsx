@@ -1,4 +1,4 @@
-// The gallery: App X Shell design system workbench displaying all 24 atoms and 6 overlays
+// The gallery: App X Shell design system workbench displaying all 25 atoms and 6 overlays
 // under a floating glass preferences bar in three rows: brand, material, and how the app adapts to its user.
 
 import { batch, effect, mount, platform, Scroll, signal, untracked, View, windowSize } from "nsh";
@@ -9,8 +9,7 @@ import {
   applyPreferences,
   Badge,
   Bar,
-  type BaseMaterial,
-  type GlassStyle,
+  type DensityPreference,
   hasNativeControlHost,
   Icon,
   type MotionPreference,
@@ -56,7 +55,7 @@ const THEMES = {
 } as const;
 type ThemeKey = keyof typeof THEMES;
 type AppearanceKey = "light" | "dark";
-type DensityKey = "desktop" | "mobile";
+type DensityKey = Exclude<DensityPreference, "auto">;
 type LocaleKey = "system" | "zh-CN" | "en-US";
 
 /** Product lines strictly override only the primary accent hue; structure, surface and glass stay the theme's. */
@@ -132,13 +131,10 @@ function App() {
   const theme = signal<ThemeKey>("shellui");
   const appearance = signal<AppearanceKey>("light");
   const product = signal<ProductKey>("neutral");
-  const density = signal<DensityKey>(isPhoneDevice ? "mobile" : "desktop");
+  const density = signal<DensityKey>(isPhoneDevice ? "touch" : "comfortable");
   const highContrast = signal(false);
   const nativeControls = signal(true);
   const motionPref = signal<Exclude<MotionPreference, "system">>("full");
-  const transparency = signal(true);
-  const baseMaterial = signal<BaseMaterial>("glass");
-  const glassStyle = signal<GlassStyle>("lens");
   /** Thickness of every material, in percent; 50 is the calibrated look. */
   const intensity = signal(50);
   const localePref = signal<LocaleKey>("system");
@@ -176,11 +172,8 @@ function App() {
         locale: localePref(),
         contrast: highContrast() ? "high" : "normal",
         motion: motionPref(),
-        density: density() === "mobile" ? "touch" : "comfortable",
+        density: density(),
         material: {
-          enabled: transparency(),
-          base: baseMaterial(),
-          style: glassStyle(),
           intensity: intensity() / 100,
         },
       },
@@ -196,8 +189,6 @@ function App() {
         apply();
       });
     };
-  /** Whether materials are drawn at all; the material controls do nothing without them. */
-  const translucent = () => transparency() && !highContrast();
   untracked(() => {
     apply();
   });
@@ -225,7 +216,7 @@ function App() {
           max={100}
           step={0.1}
           value={intensity()}
-          disabled={!translucent()}
+          disabled={highContrast()}
           valueVisible
           formatValue={(v) => `${Math.round(v)}%`}
           onChange={({ value }) => choose(intensity)(value)}
@@ -418,48 +409,18 @@ function App() {
                 <If when={!isNarrow()}>
                   <IntensitySlider />
                 </If>
-                <Choice
-                  label="Glass"
-                  testID="nav-base"
-                  narrow={isNarrow()}
-                  items={[
-                    { value: "glass", label: "Regular" },
-                    { value: "glass-clear", label: "Clear" },
-                  ]}
-                  value={baseMaterial()}
-                  onChange={choose(baseMaterial)}
-                  disabled={!translucent()}
-                />
-                <Choice
-                  label="Style"
-                  testID="nav-glass-style"
-                  narrow={isNarrow()}
-                  items={[
-                    { value: "crystal", label: "Crystal" },
-                    { value: "lens", label: "Lens" },
-                    { value: "glaze", label: "Glaze" },
-                  ]}
-                  value={glassStyle()}
-                  onChange={choose(glassStyle)}
-                  disabled={!translucent()}
-                />
-                <Switch
-                  testID="nav-transparency"
-                  native={false}
-                  label="Transparency"
-                  checked={transparency()}
-                  onChange={({ checked }) => choose(transparency)(checked)}
-                />
               </View>
               {/* Adaptation: how the app fits its device and its user */}
               <View class={isNarrow() ? "gap-2.5" : "flex-row flex-wrap items-center gap-x-5 gap-y-2"}>
                 <Choice
-                  label="Input"
+                  label="Density"
                   testID="nav-density"
                   narrow={isNarrow()}
                   items={[
-                    { value: "desktop", label: "Pointer" },
-                    { value: "mobile", label: "Touch" },
+                    { value: "comfortable", label: "Standard" },
+                    // A phone keeps touch sizing under compact, so there is nothing to show
+                    ...(isPhoneDevice ? [] : [{ value: "compact" as const, label: "Compact" }]),
+                    { value: "touch", label: "Touch" },
                   ]}
                   value={density()}
                   onChange={choose(density)}

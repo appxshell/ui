@@ -51,12 +51,12 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 
 - **Base grid:** 4-point spatial grid (`gap-1` = 4 pt, `gap-2` = 8 pt, `gap-3` = 12 pt, `gap-4` = 16 pt).
 - **Sizing follows input, not OS:**
-  - Pointer sizing (`control-sm/md/lg` = 24 / 28 / 32 pt, `icon-sm/md/lg` = 12 / 16 / 20 pt).
+  - Pointer sizing (`control-sm/md/lg` = 24 / 28 / 32 pt by default and 24 / 32 / 40 pt under Shell UI,
+    `icon-sm/md/lg` = 12 / 16 / 20 pt).
   - Touch sizing (`control-sm/md/lg` = 36 / 44 / 48 pt, `icon-sm/md/lg` = 16 / 20 / 24 pt, `hit-min` = 44 pt).
   - Visual controls smaller than `hit-min` extend their pressable area via `hitSlop` without distorting layout.
-- **Regional density:** Standard is the window default. Compact (`control-sm/md/lg` = 20 / 24 / 28 pt,
-  `space-control-x` = 4 pt, `space-button-x` = 8 pt) applies only per region (toolbars, menus, sidebars, tables) and
-  only under pointer sizing.
+- **Density:** Standard is the default. Compact (`control-sm/md/lg` = 20 / 24 / 28 pt, `space-control-x` = 8 pt,
+  `space-button-x` = 10 pt) is the user's choice for the whole app and tightens pointer sizing only.
 
 ## 4. Concentric corners and hairlines
 
@@ -76,7 +76,7 @@ Five fixed layers from bottom to top: `base` → `content` → `chrome` → `mod
   vs `card`), and shadows exclusively on `modal` and `float`.
 - **Dark appearance** distinguishes layers primarily through OKLCH lightness steps (+0.02 to +0.03 per step above
   `base`), keeping shadows restrained so surfaces never look muddy.
-- **Materials never stack:** any `Bar`, overlay or material button inside an active material degrades to opaque `solid`.
+- **Materials never stack:** any `Bar`, `Panel`, overlay or glass control inside an active material degrades to opaque `solid`.
 
 ## 6. Icons, copy and numeric formatting
 

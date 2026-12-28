@@ -4,6 +4,7 @@
 import { locale, signal, View } from "nsh";
 import {
   Badge,
+  Bar,
   Button,
   Card,
   Checkbox,
@@ -21,6 +22,8 @@ import {
   Text,
   TextField,
 } from "xshell-ui";
+
+import { Scene } from "./Scene";
 
 const REGIONS = [
   { value: "tokyo", label: "Tokyo · ap-northeast-1", group: "Asia-Pacific" },
@@ -60,6 +63,27 @@ export function ChoicesSection(props: {
           <Switch label="Off" checked={false} />
           <Switch label="Disabled" checked disabled />
         </View>
+
+        <Scene picture="sunset" class="items-center">
+          <Bar placement="floating" class="w-full max-w-sm p-4">
+            <View class="gap-3">
+              <View class="flex-row items-center justify-between gap-3">
+                <Text role="label">On glass over a picture</Text>
+                <Badge tone="accent" label="Live" />
+              </View>
+              <Slider
+                accessibilityLabel="Relay bandwidth cap over a picture"
+                value={gain()}
+                onChange={({ value: v }) => gain.set(v)}
+              />
+              <View class="flex-row flex-wrap items-center gap-4">
+                <Switch label="Relay" checked={autoRelay()} onChange={({ checked: v }) => autoRelay.set(v)} />
+                <Switch label="Off" checked={false} />
+                <Checkbox label="Trust" checked={remember()} onChange={({ checked: v }) => remember.set(v)} />
+              </View>
+            </View>
+          </Bar>
+        </Scene>
 
         <View class="flex-row flex-wrap items-center gap-4">
           <Checkbox label="Trust local peer" checked={remember()} onChange={({ checked: v }) => remember.set(v)} />
@@ -194,7 +218,6 @@ export function ChoicesSection(props: {
 export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
   const host = signal("relay.xshell.app");
   const rejectTick = signal(0);
-  const searchQuery = signal("");
   const region = signal<string | null>("tokyo");
   const schedule = signal("09:30");
   const releaseDate = signal("2026-12-24");
@@ -216,10 +239,10 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
         <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-4"}>
           <View class={props.narrow ? "w-full gap-3" : "min-w-72 flex-1 gap-3"}>
             <Text role="caption" tone="muted">
-              TEXTFIELD LOOKS (DEFAULT · SOFT · GHOST)
+              TEXTFIELD
             </Text>
             <Field
-              label="Default (clearable + reject shake)"
+              label="Clearable + reject shake"
               description="Box (Shell UI/Apple) · Beveled underline (WinUI 3) · Filled underline (Material 3)"
             >
               <View class="flex-row items-center gap-2">
@@ -235,22 +258,8 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                     onChange={({ value: v }) => host.set(v)}
                   />
                 </View>
-                <Button label="Shake" variant="outline" onPress={() => rejectTick.set(rejectTick() + 1)} />
+                <Button label="Shake" onPress={() => rejectTick.set(rejectTick() + 1)} />
               </View>
-            </Field>
-            <Field label="Soft variant (muted fill, borderless)">
-              <TextField
-                variant="soft"
-                clearable
-                accessibilityLabel="Filter sessions"
-                placeholder="Filter by host or tag…"
-                leading={<Icon name="prompt" size={14} tone="muted" />}
-                value={searchQuery()}
-                onChange={({ value: v }) => searchQuery.set(v)}
-              />
-            </Field>
-            <Field label="Ghost variant (transparent inline)">
-              <TextField variant="ghost" accessibilityLabel="Inline note" defaultValue="Inline editable title" />
             </Field>
             <FieldSet
               legend="FieldSet & Context Propagation"
@@ -267,7 +276,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
 
           <View class={props.narrow ? "w-full gap-3" : "min-w-72 flex-1 gap-3"}>
             <Text role="caption" tone="muted">
-              SELECT (SEARCHABLE · GROUPED · 2 LOOKS) & DATETIMEFIELD
+              SELECT (SEARCHABLE · GROUPED) & DATETIMEFIELD
             </Text>
             <Field label="Select · searchable + grouped + leading icon">
               <Select
@@ -281,13 +290,8 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                 cleanable
               />
             </Field>
-            <Field label="Select · soft variant">
-              <Select
-                variant="soft"
-                accessibilityLabel="Fallback region"
-                items={REGIONS}
-                placeholder="Choose fallback region…"
-              />
+            <Field label="Select · placeholder">
+              <Select accessibilityLabel="Fallback region" items={REGIONS} placeholder="Choose fallback region…" />
             </Field>
             <Field label="DateTimeField (segmented HH:mm entry)">
               <View class="flex-row flex-wrap items-center gap-3">
@@ -329,7 +333,7 @@ export function InputsSection(props: { narrow: boolean; themeLabel: string }) {
                   />
                 </View>
                 <View class="min-w-36 flex-1">
-                  <ShortcutInput variant="soft" accessibilityLabel="Toggle split" placeholder="Press shortcut…" />
+                  <ShortcutInput accessibilityLabel="Toggle split" placeholder="Press shortcut…" />
                 </View>
               </View>
             </Field>

@@ -219,7 +219,7 @@ export function NoteCard() {
         <View class="flex-row justify-end">
           <Button
             testID="note-save"
-            variant="primary"
+            variant="secondary"
             label={t("记下", "Save")}
             disabled={draft().trim() === ""}
             onPress={save}

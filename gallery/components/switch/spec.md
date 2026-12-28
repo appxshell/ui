@@ -1,6 +1,6 @@
 # Switch
 
-Wraps `nsh/base` `Switch` for immediate on/off settings. Obeys the `thumb-stroke` style switch.
+Wraps `nsh/base` `Switch` for immediate on/off settings. Its geometry and thumb follow `controls.switch`.
 
 ## Parts
 

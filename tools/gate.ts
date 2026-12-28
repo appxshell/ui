@@ -37,10 +37,11 @@ export const ATOMS = [
   "skeleton",
   "card",
   "bar",
+  "panel",
   "tabs",
 ] as const;
 export const OVERLAYS = ["popover", "menu", "tooltip", "toast", "dialog", "sheet"] as const;
-const CAPS = { atoms: 24, overlays: 6 };
+const CAPS = { atoms: 25, overlays: 6 };
 
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
@@ -66,7 +67,7 @@ const APPS = ["gallery", "showcase"];
 const CORE_APP_FILES = new Set([
   join("gallery", "sections", "MaterialLabSection.tsx"),
   join("gallery", "components", "material-view", "material-view.fixture.tsx"),
-  join("showcase", "lib", "MaterialPanel.tsx"),
+  join("showcase", "lib", "drawn-by.ts"),
 ]);
 
 /** Files at the root besides the folders `## Layout` lists. */
@@ -89,12 +90,10 @@ const ROOT_FILES = new Set([
 const IGNORED = new Set([".git", ".githooks", ".github", "node_modules", ".nsh", ".DS_Store"]);
 
 // Whole words only: a token such as `primary-ink` or `terminal-bg` is a role, not a theme's name.
-// `material` as a prop name (`material?: MaterialProp`, `props.material`) is the optical material API, so only
-// Material theme references (`"material"`, `MATERIAL`, `material3`/`material-3`, or `themes/material`) are blocked.
+// `material` as a prop name (`Panel`) or a field is the material API, so only references to the Material theme
+// (`"material"`, `MATERIAL`, `material3`/`material-3`, or `themes/material`) are blocked.
 const NAME_WORDS =
   /(?<![\w-])(ink|shell-?ui|apple|winui|material-?3|terminal|ios|android|macos|windows|linux|web)(?![\w-])|["']material["']|platform\.(os|idiom)|currentTheme/i;
-/** A component's list of its own prop names (`BUTTON_KEYS`), where `"material"` is a prop and not the theme. */
-const PROP_KEYS = /const [A-Z_]+_KEYS = \[[^\]]*\] as const;/g;
 const MATERIAL_THEME_CONST = /(?<![\w-])MATERIAL(?![\w-])/;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -232,7 +231,7 @@ function componentFiles(root: string): string[] {
 export function checkUnaware(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   for (const file of componentFiles(root)) {
-    const src = stripComments(read(file)).replace(PROP_KEYS, (list) => list.replaceAll(/[^\n]/g, ""));
+    const src = stripComments(read(file));
     src.split("\n").forEach((line, i) => {
       if (/^\s*import\b/.test(line) && !/themes?\//.test(line)) return;
       const m = NAME_WORDS.exec(line) ?? MATERIAL_THEME_CONST.exec(line) ?? /from\s+["'][^"']*theme[s]?\//.exec(line);
@@ -282,6 +281,7 @@ export function checkTokens(root: string): GateFinding[] {
   return out;
 }
 
+/** A press may only be passed on: to the caller's `onPress` or `onChange`, or to the `onSelect` of the parent part. */
 export function checkBehavior(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   for (const file of componentFiles(root).filter((f) => f.endsWith(".tsx"))) {
@@ -292,7 +292,7 @@ export function checkBehavior(root: string): GateFinding[] {
       .forEach((line, i) => {
         const m =
           /\b(onKey\w*|keymap|onFocus|onBlur|onPressDown|onPressUp|PanResponder)\b|\.focus\(/.exec(line) ??
-          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*props\.onChange\?\.\()/.exec(line);
+          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*(?:props\.onChange\?\.|\w+\.onSelect)\()/.exec(line);
         if (m)
           out.push({
             check: "behavior",

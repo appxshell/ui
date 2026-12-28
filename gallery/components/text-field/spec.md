@@ -21,25 +21,28 @@ are the platform's own. The label, description and error are Field's (a later at
 
 ## Props
 
-| Prop                                                                             | Type                                 | Default     |
-| -------------------------------------------------------------------------------- | ------------------------------------ | ----------- |
-| `value`, `defaultValue`                                                          | `string`                             | none        |
-| `onChange`                                                                       | `(event: { value: string }) => void` | none        |
-| `onSubmit`                                                                       | `(event: { value: string }) => void` | none        |
-| `placeholder`                                                                    | `string`                             | none        |
-| `variant`                                                                        | `"default" \| "soft" \| "ghost"`     | `"default"` |
-| `multiline`, `clearable`, `masked`, `disabled`, `readOnly`, `invalid`            | `boolean`                            | `false`     |
-| `leading`, `trailing`                                                            | `JSX.Element`                        | none        |
-| `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | as nsh/base `Input`                  | `Input`'s   |
-| `accessibilityLabel`, `testID`                                                   | `string`                             | none        |
+| Prop                                                                             | Type                                 | Default         |
+| -------------------------------------------------------------------------------- | ------------------------------------ | --------------- |
+| `value`, `defaultValue`                                                          | `string`                             | none            |
+| `onChange`                                                                       | `(event: { value: string }) => void` | none            |
+| `onSubmit`                                                                       | `(event: { value: string }) => void` | none            |
+| `placeholder`                                                                    | `string`                             | none            |
+| `multiline`, `clearable`, `masked`, `disabled`, `readOnly`, `invalid`            | `boolean`                            | `false`         |
+| `leading`, `trailing`                                                            | `JSX.Element`                        | none            |
+| `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | as nsh/base `Input`                  | `Input`'s       |
+| `cover`                                                                          | `number` (`0..1`)                    | the theme's own |
+| `accessibilityLabel`, `testID`                                                   | `string`                             | none            |
 
 `testID` names the input; the container takes `<testID>-container`, so tests can read its edge and size.
 
 ## Looks
 
 - Height is `control-md` (pointer vs touch sizing from the active theme); multiline grows with its text from that height.
-- `field-edge: box` draws four edges in `input` with `input-radius`; `underline` draws only the bottom edge.
-- Focus follows the `focus` switch on the container (`focus-within:`): a `ring` or a thicker underline in `ring`.
+- Where the theme's controls are glass (`controls.material`), glass with a tone of its own and, with a `glassFills.fieldLine`,
+  a thin line. Elsewhere `fieldEdge: "box"` draws four edges in `input`, or in the theme's own `faces.textField`, with `input-radius`
+  (`textarea-radius` for several lines);
+  `bevel-underline` makes the bottom one stronger, and `filled-underline` draws only that one.
+- Focus follows `focusStyle` on the container (`focus-within:`): a `ring` or a thicker underline in `ring`.
 - Invalid draws the edge and the focus in `destructive` and reports `invalid`.
 - Read-only lies on `muted` with no edge; disabled is drawn at 50% opacity.
 - The caret is `primary-ink`, the selection `selection`, the placeholder `muted-foreground`.
@@ -52,6 +55,7 @@ are the platform's own. The label, description and error are Field's (a later at
 4. Return submits the value.
 5. Disabled and read-only take no typing; read-only keeps its text.
 6. Invalid draws the destructive edge.
-7. `field-edge: box` draws four edges.
-8. Pointer sizing on the desktop (28 points for `md`), touch sizing on a phone (44 points).
+7. Without glass `fieldEdge: "box"` draws four edges, and `filled-underline` a gray without one until it is invalid.
+8. Pointer sizing on the desktop (32 points for `md`), touch sizing on a phone (44 points).
 9. Leading and trailing content shows beside the input.
+10. A Shell UI field is a capsule; one of several lines takes `textarea-radius`.

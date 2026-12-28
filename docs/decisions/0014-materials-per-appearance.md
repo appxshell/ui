@@ -1,8 +1,8 @@
 # 0014 Materials per appearance, and no tinted glass in macOS windows
 
 2026-12-25. Accepted. Amends [0013](0013-derived-material-scale.md). Amended by
-[0015](0015-tinted-glass-and-styles.md): `silver`, `titanium`, `smoked` and `obsidian` are gone, and Shell UI takes `pearl` and
-`linen` in dark appearance.
+[0015](0015-filled-glass-controls.md): `silver`, `titanium`, `smoked` and `obsidian` are gone, Shell UI takes `pearl` and
+`linen` in dark appearance, and point 9 is gone with the derived materials on `glass-clear`.
 
 ## Context
 

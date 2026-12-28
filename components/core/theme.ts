@@ -1,4 +1,4 @@
-// The theme and style a window shows, applied once and followed live: Runtime resolution, steps 1 to 7
+// The theme a window shows, applied once and followed live: Runtime resolution, steps 1 to 7
 // of docs/design/tokens-and-themes.md. The resolved cssVars go to NSH's `setTheme`; what cssVars cannot
 // hold (layers, motion, controls, contrastHigh) is split into fine-grained signals updated inside one
 // `batch()` with equality skipping so color/theme switches never trigger redundant full-tree work.
@@ -20,11 +20,8 @@ import {
 import {
   type Accent,
   APPLE,
-  type BaseMaterial,
   BUILT_INS,
-  DEFAULT_GLASS_STYLE,
   defaultTheme,
-  type GlassStyle,
   MATERIAL,
   type MaterialBackend,
   type MaterialIntensityValue,
@@ -42,27 +39,22 @@ export type AccentPreference = "theme" | "system" | Accent;
 /** An in-app choice: NSH exposes neither Increase Contrast nor Reduce Transparency, so there is no `"system"` to follow. */
 export type ContrastPreference = "normal" | "high";
 export type MotionPreference = "system" | "full" | "reduced" | "none";
+/**
+ * How large controls are and how much room they take. `"auto"` follows the device, `"comfortable"` is standard pointer
+ * sizing, `"touch"` touch sizing. `"compact"` tightens pointer sizing; a phone or tablet keeps touch sizing under it.
+ */
 export type DensityPreference = "auto" | "compact" | "comfortable" | "touch";
 
 export type MaterialPreferences = {
-  /** Global transparency toggle (`false` = Reduce Transparency, degrading all translucent materials to solid). */
-  readonly enabled: boolean;
-  /**
-   * What `glass` is drawn as, and what every derived material is built on: `"glass"` (frosted) or `"glass-clear"`
-   * (crystal).
-   */
-  readonly base: BaseMaterial;
-  /** How `glass-tinted` catches the light in the whole app: `"crystal"`, `"lens"` (default) or `"glaze"`. */
-  readonly style: GlassStyle;
   /** Thickness of every material: a tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` (default `"regular"`). */
   readonly intensity: MaterialIntensityValue;
-  /** Global rendering backend preference (`"auto" | "native" | "shader" | "css" | "solid"`). */
+  /** Global rendering backend preference (`"auto" | "native" | "shader" | "css"`). */
   readonly backend: MaterialBackend;
 };
 
 /**
  * Serializable application-wide UI preferences covering appearance, theme & accent, locale, contrast, motion strength,
- * density/touch sizing, haptics, and global optical material defaults. Safe to persist directly in `nsh/storage`.
+ * density, haptics, and global optical material defaults. Safe to persist directly in `nsh/storage`.
  */
 export type Preferences = {
   readonly appearance: AppearancePreference;
@@ -90,9 +82,6 @@ export type ApplyPreferencesOptions = {
 };
 
 export const DEFAULT_MATERIAL_PREFERENCES: MaterialPreferences = {
-  enabled: true,
-  base: "glass",
-  style: DEFAULT_GLASS_STYLE,
   intensity: "regular",
   backend: "auto",
 };
@@ -118,6 +107,8 @@ export type ApplyOptions = {
   contrastHigh?: boolean;
   /** Override pointer vs touch sizing (for example an iPad switching when a keyboard attaches). */
   touch?: boolean;
+  /** Compact density: lower controls and rows, less padding. Touch sizing wins over it. */
+  compact?: boolean;
   /**
    * Allow OS-native mobile controls (`nsh-system-controls`: UISegmentedControl, UISwitch, UIDatePicker / Android
    * counterparts) when the active theme matches the current mobile host OS (Apple on iOS, Material on Android).
@@ -160,6 +151,7 @@ const layersSignal = signal<ResolvedTheme["layers"]>(DEFAULT_LAYERS);
 const windowBackdropSignal = signal<WindowBackdrop>("none");
 const contrastHighSignal = signal(false);
 const touchSizingSignal = signal(defaultTouch());
+const compactSizingSignal = signal(false);
 const nativeControlsSignal = signal(false);
 
 const preferencesSignal = signal<Preferences>(DEFAULT_PREFERENCES);
@@ -167,9 +159,6 @@ const localePrefSignal = signal<string>("system");
 const motionPrefSignal = signal<MotionPreference>("system");
 const hapticsPrefSignal = signal(true);
 const densityPrefSignal = signal<DensityPreference>("auto");
-const materialEnabledSignal = signal(true);
-const baseMaterialSignal = signal<BaseMaterial>("glass");
-const glassStyleSignal = signal<GlassStyle>(DEFAULT_GLASS_STYLE);
 const materialIntensitySignal = signal<MaterialIntensityValue>("regular");
 const materialBackendSignal = signal<MaterialBackend>("auto");
 
@@ -179,7 +168,7 @@ let lastMotionKey = "";
 let lastLayersKey = "";
 let lastAppearance: AppearancePreference | null = null;
 
-export type NativeControlKind = "switch" | "segmented" | "datetime";
+type NativeControlKind = "switch" | "segmented" | "datetime";
 
 /** The resolved theme the window shows, or null before `applyTheme`. */
 export const currentTheme = () => current();
@@ -201,6 +190,9 @@ export const isContrastHigh = () => contrastHighSignal();
 
 /** Whether touch (phone/pad) sizing is currently active. */
 export const isTouchSizing = () => touchSizingSignal();
+
+/** Whether compact density is drawn; never together with touch sizing. */
+export const isCompactSizing = () => compactSizingSignal();
 
 /** Serializable snapshot of the active UI preferences. */
 export const currentPreferences = () => preferencesSignal();
@@ -225,9 +217,6 @@ export const isHapticsEnabled = () => hapticsPrefSignal();
 export const currentDensity = () => densityPrefSignal();
 
 /** Fine-grained accessors for global material preferences read by `resolveSurface()`. */
-export const isMaterialEnabled = () => materialEnabledSignal();
-export const preferredBaseMaterial = () => baseMaterialSignal();
-export const preferredGlassStyle = () => glassStyleSignal();
 export const preferredMaterialIntensity = () => materialIntensitySignal();
 export const preferredMaterialBackend = () => materialBackendSignal();
 
@@ -245,7 +234,7 @@ export const hasNativeControlHost = () =>
 /** What pressing a Field's label does to its control: toggles it, or focuses its element. */
 export type FieldTarget = { press: () => void } | { element: () => { focus(): void } | null | undefined };
 
-export type FieldContextValue = {
+type FieldContextValue = {
   invalid: () => boolean;
   disabled: () => boolean;
   describedBy: () => ViewRef | null;
@@ -281,9 +270,10 @@ function resolveCached(
   exactAccent: boolean,
   contrastHigh: boolean,
   touch: boolean,
+  compact: boolean,
   systemAccent: string | null,
 ): CachedEntry {
-  const key = `${accent?.light ?? ""}|${accent?.dark ?? ""}|${exactAccent ? 1 : 0}|${contrastHigh ? 1 : 0}|${touch ? 1 : 0}|${systemAccent ?? ""}`;
+  const key = `${accent?.light ?? ""}|${accent?.dark ?? ""}|${exactAccent ? 1 : 0}|${contrastHigh ? 1 : 0}|${touch ? 1 : 0}|${compact ? 1 : 0}|${systemAccent ?? ""}`;
   let byOpts = RESOLVE_CACHE.get(file);
   if (!byOpts) {
     byOpts = new Map();
@@ -298,6 +288,7 @@ function resolveCached(
     exactAccent,
     contrastHigh,
     touch,
+    compact,
     systemAccent,
   });
   const nsh = toNsh(resolved);
@@ -323,9 +314,9 @@ export type WindowMaterial = "mica" | "acrylic";
 /** NSH's window backdrop for each: Windows 11 draws `window` as Mica and `popover` as Acrylic. */
 const WINDOW_MATERIAL_BACKDROPS: Record<WindowMaterial, WindowBackdrop> = { mica: "window", acrylic: "popover" };
 
-/** Whether this host draws a system material behind a window: a desktop, with transparency on and normal contrast. */
+/** Whether this host draws a system material behind a window: a desktop, with normal contrast. */
 function drawsWindowBackdrop(contrastHigh: boolean): boolean {
-  if (contrastHigh || !materialEnabledSignal() || platform.idiom === "terminal") return false;
+  if (contrastHigh || platform.idiom === "terminal") return false;
   return platform.os === "windows" || platform.os === "macos";
 }
 
@@ -345,18 +336,27 @@ function effectiveWindowBackdrop(resolved: ResolvedTheme, contrastHigh: boolean)
 }
 
 /**
- * Applies a theme (the platform's default when none is given) and its style to the app. Call it again to switch;
- * components follow without remounting, coalesced into a single reactive `batch()`.
+ * Applies a theme (the platform's default when none is given) to the app. Call it again to switch; components follow
+ * without remounting, coalesced into a single reactive `batch()`.
  */
 export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options: ApplyOptions = {}): ResolvedTheme {
   // Untracked: a component that applies a theme in its body must not re-run when what it read moves.
   return untracked(() => {
     const contrastHigh = options.contrastHigh ?? false;
     const touch = options.touch ?? defaultTouch();
+    const compact = !touch && (options.compact ?? false);
     const supportsNativeControls = hasNativeControlHost() && matchesHostPlatform(file);
     const nativeControls = (options.nativeControls ?? true) && supportsNativeControls;
     const sysAccent = matchesHostPlatform(file) ? accentColor() : null;
-    const entry = resolveCached(file, options.accent, options.exactAccent ?? false, contrastHigh, touch, sysAccent);
+    const entry = resolveCached(
+      file,
+      options.accent,
+      options.exactAccent ?? false,
+      contrastHigh,
+      touch,
+      compact,
+      sysAccent,
+    );
     const { resolved } = entry;
     const nextBackdrop = effectiveWindowBackdrop(resolved, contrastHigh);
 
@@ -367,6 +367,7 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
       }
       if (contrastHighSignal() !== contrastHigh) contrastHighSignal.set(contrastHigh);
       if (touchSizingSignal() !== touch) touchSizingSignal.set(touch);
+      if (compactSizingSignal() !== compact) compactSizingSignal.set(compact);
       if (nativeControlsSignal() !== nativeControls) nativeControlsSignal.set(nativeControls);
       if (entry.controlsKey !== lastControlsKey) {
         lastControlsKey = entry.controlsKey;
@@ -413,17 +414,14 @@ function findThemeByKey(key: string, extra?: readonly ThemeFile[]): ThemeFile {
 
 /**
  * Updates global UI preferences in a single reactive `batch()`, synchronizing appearance (`setColorScheme`), active
- * theme & accent (`applyTheme`), contrast, density/touch sizing, locale, motion strength, haptics, and optical material
- * defaults across every `<Bar>`, overlay, and material-enabled control.
+ * theme & accent (`applyTheme`), contrast, density, locale, motion strength, haptics, and optical material defaults
+ * across every `<Bar>`, overlay, and material-enabled control.
  */
 export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPreferencesOptions = {}): Preferences {
   return untracked(() => {
     const prev = preferencesSignal();
     const nextMaterial: MaterialPreferences = patch.material
       ? {
-          enabled: patch.material.enabled ?? prev.material.enabled,
-          base: patch.material.base ?? prev.material.base,
-          style: patch.material.style ?? prev.material.style,
           intensity: patch.material.intensity ?? prev.material.intensity,
           backend: patch.material.backend ?? prev.material.backend,
         }
@@ -442,7 +440,8 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
 
     const themeFile = findThemeByKey(next.theme, options.themes);
     const contrastHigh = next.contrast === "high";
-    const touch = next.density === "auto" ? defaultTouch() : next.density === "touch";
+    const compact = next.density === "compact";
+    const touch = next.density === "auto" || compact ? defaultTouch() : next.density === "touch";
     const sysAccent = accentColor();
     const resolvedAccent: Accent | undefined =
       next.accent === "theme"
@@ -462,9 +461,6 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
       if (motionPrefSignal() !== next.motion) motionPrefSignal.set(next.motion);
       if (hapticsPrefSignal() !== next.haptics) hapticsPrefSignal.set(next.haptics);
       if (densityPrefSignal() !== next.density) densityPrefSignal.set(next.density);
-      if (materialEnabledSignal() !== nextMaterial.enabled) materialEnabledSignal.set(nextMaterial.enabled);
-      if (baseMaterialSignal() !== nextMaterial.base) baseMaterialSignal.set(nextMaterial.base);
-      if (glassStyleSignal() !== nextMaterial.style) glassStyleSignal.set(nextMaterial.style);
       if (materialIntensitySignal() !== nextMaterial.intensity) materialIntensitySignal.set(nextMaterial.intensity);
       if (materialBackendSignal() !== nextMaterial.backend) materialBackendSignal.set(nextMaterial.backend);
       preferencesSignal.set(next);
@@ -473,6 +469,7 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
         exactAccent: next.accent === "system",
         contrastHigh,
         touch,
+        compact,
         nativeControls: options.nativeControls,
       });
     });

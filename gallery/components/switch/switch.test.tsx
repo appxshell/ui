@@ -65,3 +65,10 @@ test("9. ref focuses the switch", async () => {
   await app.keyboard.press("space");
   await app.waitFor("text:state on");
 });
+
+test("10. its label has the weight of the other form labels", async () => {
+  const app = await fixture();
+  const weight = (query: string) => app.spanStyle(query)?.fontWeight;
+  expect(weight("text:Auto relay")).toBeDefined();
+  expect(weight("text:Auto relay")).toBe(weight("id:field-label >> text:Field controlled switch"));
+});

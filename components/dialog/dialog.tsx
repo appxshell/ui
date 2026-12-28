@@ -28,6 +28,7 @@ import {
   InsideTranslucent,
   look,
   modalChromeProps,
+  OverlayMaterial,
   titleBarInset,
   uiString,
 } from "../core";
@@ -129,7 +130,7 @@ export function Dialog(props: DialogProps) {
         ]}
         {...chrome().hostProps}
       >
-        <InsideTranslucent.Provider value={() => chrome().translucent}>
+        <OverlayMaterial translucent={chrome().translucent}>
           <View class={part("header")}>
             <View class={part("headerText")}>
               <Text
@@ -159,7 +160,7 @@ export function Dialog(props: DialogProps) {
           <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
 
           <If when={props.footer}>{(footer) => <View class={part("footer")}>{footer()}</View>}</If>
-        </InsideTranslucent.Provider>
+        </OverlayMaterial>
       </View>
     </BaseDialog>
   );

@@ -1,3 +1,5 @@
+// Shortcut recorders under the theme (else Shell UI) in storage. CSS paints a glass whose fill the tests can read.
+
 import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
 import { applyPreferences, applyTheme, Button, Field, ShortcutInput, TextField } from "xshell-ui";
@@ -15,6 +17,7 @@ function Fixture() {
   const fieldOn = signal(false);
   const refNode = signal<ViewRef | null>(null);
   void Storage.getItem("theme").then((name) => {
+    applyPreferences({ material: { backend: "css" } });
     applyTheme(THEMES[name as keyof typeof THEMES] ?? shellUi);
     ready.set(true);
   });
@@ -28,7 +31,7 @@ function Fixture() {
           onChange={({ value: v }) => binding.set(v)}
           ref={refNode}
         />
-        <ShortcutInput testID="empty" variant="soft" accessibilityLabel="Toggle split" placeholder="Record key…" />
+        <ShortcutInput testID="empty" accessibilityLabel="Toggle split" placeholder="Record key…" />
         <ShortcutInput testID="default-empty" accessibilityLabel="Default empty" />
         <Button testID="locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
         <Field testID="conflict" label="Conflict" error="Already bound to Close Tab">

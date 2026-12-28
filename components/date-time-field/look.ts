@@ -2,13 +2,15 @@
 // calendar cells and time row; all obeying `controls.fieldEdge` and surface tokens.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldEdgeClasses, focusClasses, STATE_DISABLED } from "../core";
+import { cornerClass, cx, fieldEdgeClasses, fieldGlassClasses, focusClasses, STATE_DISABLED } from "../core";
 
 export type DateTimeFieldPart =
   | "container"
   | "trigger"
+  | "face"
   | "segment"
   | "separator"
+  | "popupSeparator"
   | "leading"
   | "value"
   | "placeholder"
@@ -27,38 +29,55 @@ export type DateTimeFieldPart =
   | "dayLabel";
 export type DateTimeFieldLookOptions = {
   invalid: boolean;
+  /** Whether the popup is. */
   translucent: boolean;
+  /** A material draws the field. */
+  glass: boolean;
+  /** The WGSL shader draws it: its view holds the content, so the layout moves to `face`. */
+  shader: boolean;
 };
+
+const FIELD_LAYOUT = "flex-row items-center gap-(--space-control-gap) px-(--space-field-x) py-px";
 
 export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "container":
       return cx(
-        "min-h-(--control-md) flex-row items-center gap-(--space-control-gap) self-start px-(--space-control-x) py-1",
-        fieldEdgeClasses(c, { invalid: o.invalid }),
+        "min-h-(--control-md) self-start",
+        o.shader ? "flex-row" : FIELD_LAYOUT,
+        o.glass ? fieldGlassClasses(c) : fieldEdgeClasses(c, { invalid: o.invalid }),
         STATE_DISABLED,
       );
     case "trigger":
       return cx(
-        "min-h-(--control-md) flex-row items-center gap-(--space-control-gap) self-start px-(--space-control-x) py-1",
-        fieldEdgeClasses(c, { invalid: o.invalid, hover: true }),
+        "min-h-(--control-md) self-start",
+        o.shader ? "flex-row" : FIELD_LAYOUT,
+        o.glass ? fieldGlassClasses(c) : fieldEdgeClasses(c, { invalid: o.invalid, hover: true }),
         focusClasses(c, "self", o.invalid),
         STATE_DISABLED,
       );
+    case "face":
+      return cx("grow self-stretch", FIELD_LAYOUT);
     case "segment":
       return cx(
-        "rounded-(--radius-control) px-1 py-0.5 font-mono tabular-nums",
+        "rounded-(--radius-control) px-1 font-mono tabular-nums",
         "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
         "focus:bg-primary focus:text-primary-foreground",
       );
     case "separator":
+      // Muted text is made for the page, not for a picture.
+      return o.glass ? "text-foreground/75" : "text-muted-foreground";
+    case "popupSeparator":
       return "text-muted-foreground";
     case "leading":
-      return "items-center justify-center text-muted-foreground";
+      return cx("items-center justify-center", o.glass ? "text-foreground" : "text-muted-foreground");
     case "value":
       return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
     case "placeholder":
-      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
+      return cx(
+        "flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
+        o.glass ? "text-foreground/75" : "text-muted-foreground",
+      );
     case "popup":
       return cx(
         "rounded-(--popover-radius) p-2",

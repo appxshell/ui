@@ -76,6 +76,9 @@ test("5. the settings change theme, accent and appearance on both pages", async 
   await app.waitFor("id:home");
   await app.press("id:bench-settings");
   await app.waitFor("id:bench-accent-ops");
+  await app.press("id:bench-density-compact");
+  await app.waitUntil(() => app.layout("id:bench-density")?.height === 24);
+  await app.press("id:bench-density-auto");
   for (const choice of ["accent-ops", "appearance-dark", "theme-winui", "motion-none", "locale-zh-CN"])
     // oxlint-disable-next-line no-await-in-loop -- one press after another, as a person does
     await app.press(`id:bench-${choice}`);
@@ -147,7 +150,8 @@ test("9. the settings choose what draws the materials, and say what does", async
   // Overlays have no shader, so they fall back.
   await app.waitUntil(() => drawn().endsWith("overlays CSS"));
   expect(app.shows("id:sidebar")).toBe(true);
-  await app.press("id:bench-transparency");
+  // High contrast draws no blur at all.
+  await app.press("id:bench-contrast");
   await app.waitUntil(() => drawn() === "Drawn by: bars Solid, overlays Solid");
 });
 

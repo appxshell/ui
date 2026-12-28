@@ -1,37 +1,33 @@
-// ShortcutInput's look: field-styled shortcut recorder obeying `controls.fieldEdge`
-// (`box`, `bevel`, `filled-underline`) with recording focus state and muted empty placeholder.
+// ShortcutInput's look: a shortcut recorder drawn as a field, on glass or with the theme's `controls.fieldEdge`, with recording focus state and muted empty placeholder.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldEdgeClasses, STATE_DISABLED } from "../core";
+import { cx, fieldEdgeClasses, fieldGlassClasses, STATE_DISABLED } from "../core";
 
-export type ShortcutInputPart = "input";
-export type ShortcutInputVariant = "default" | "soft";
+export type ShortcutInputPart = "container" | "face" | "input";
 export type ShortcutInputLookOptions = {
-  variant: ShortcutInputVariant;
   invalid: boolean;
+  /** A material draws the recorder. */
+  glass: boolean;
 };
 
 function edge(o: ShortcutInputLookOptions, c: ResolvedControls): string {
-  const curve = cornerClass(c);
-  if (o.variant === "soft") {
-    return cx(
-      "rounded-(--input-radius) border-(length:--stroke-hairline)",
-      curve,
-      o.invalid ? "border-destructive bg-muted" : "bg-muted hover:bg-accent border-transparent",
-    );
-  }
+  if (o.glass) return fieldGlassClasses(c);
   return fieldEdgeClasses(c, { invalid: o.invalid, hover: true });
 }
 
 export function shortcutInputLook(part: ShortcutInputPart, o: ShortcutInputLookOptions, c: ResolvedControls): string {
   switch (part) {
+    case "container":
+      return cx("min-h-(--control-md) w-full flex-row overflow-hidden", edge(o, c), STATE_DISABLED);
+    case "face":
+      return "grow self-stretch flex-row";
     case "input":
       return cx(
-        "min-h-(--control-md) w-full flex-row items-center justify-center overflow-hidden px-(--space-control-x) py-1 whitespace-nowrap",
+        "flex-1 flex-row items-center justify-center self-stretch overflow-hidden px-(--space-field-x) py-px whitespace-nowrap outline-none",
         "text-foreground font-mono text-(length:--text-body) leading-(--text-body--line-height) font-medium select-none",
-        "data-empty:text-muted-foreground data-empty:font-sans data-empty:font-normal",
-        edge(o, c),
-        STATE_DISABLED,
+        "data-empty:font-sans data-empty:font-normal",
+        // Muted text is made for the page, not for a picture.
+        o.glass ? "data-empty:text-foreground/75" : "data-empty:text-muted-foreground",
       );
   }
 }

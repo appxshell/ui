@@ -1,7 +1,8 @@
 import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, applyTheme, Button, DateTimeField, type DateTimeFieldMode, Field } from "xshell-ui";
+import { applyPreferences, applyTheme, Button, DateTimeField, type DateTimeFieldMode, Field, Select } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
+import winui from "xshell-ui/themes/winui";
 
 function Fixture() {
   untracked(() => {
@@ -103,6 +104,7 @@ function Fixture() {
           value="2026-12-24"
           disabled
         />
+        <Select testID="select" accessibilityLabel="Plain select" items={[{ value: "a", label: "Choice" }]} />
         <DateTimeField
           testID="date-switch"
           mode={switchMode()}
@@ -111,6 +113,14 @@ function Fixture() {
           onChange={({ value: v }) => switchValue.set(v)}
         />
         <View class="flex-row gap-2">
+          <Button
+            testID="winui-default"
+            label="WinUI"
+            onPress={() => {
+              applyPreferences({ locale: "en-US" });
+              applyTheme(winui);
+            }}
+          />
           <Button testID="locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
           <Button testID="locale-gb" label="English GB" onPress={() => applyPreferences({ locale: "en-GB" })} />
         </View>

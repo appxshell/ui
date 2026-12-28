@@ -1,2 +1,11 @@
-export { type TabsOrientation, type TabsVariant } from "./look";
-export { type TabItem, Tabs, type TabsProps } from "./tabs";
+export { type TabsOrientation } from "./look";
+export {
+  Tabs,
+  TabsList,
+  type TabsListProps,
+  TabsPanel,
+  type TabsPanelProps,
+  type TabsProps,
+  TabsTab,
+  type TabsTabProps,
+} from "./tabs";

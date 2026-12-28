@@ -13,7 +13,7 @@ of them.
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | G1 Feels native          | Under the default theme, users on Mac, iPhone, Windows and Android each feel this is an app for their platform and cannot tell it is cross-platform                    | On each platform, people who know that platform try it; every "does not feel like this platform" spot is recorded                              |
 | G2 One codebase          | Component names, props, parts and behavior are the same on every platform; app code has no platform branches                                                           | Static check: component and app code do not read `platform.os`                                                                                 |
-| G3 Few and solid         | 24 atoms and 6 overlays; everything else is composed from them; each control is done thoroughly on every platform                                                      | A new control must pass the tier admission criteria below                                                                                      |
+| G3 Few and solid         | 25 atoms and 6 overlays; everything else is composed from them; each control is done thoroughly on every platform                                                      | A new control must pass the tier admission criteria below                                                                                      |
 | G4 Usable by everyone    | Keyboard, screen reader, touch and pointer are equally complete; the system's text size, dark appearance, Reduce Motion and Increase Contrast settings all take effect | Native behavior tests cover each item                                                                                                          |
 | G5 Verifiable            | Every rule has a test or check; no rule relies on memory alone                                                                                                         | Spec items map one-to-one to tests                                                                                                             |
 | G6 Themes of your choice | Users can switch built-in themes or import user themes, like VS Code; switching a theme changes only looks, never behavior                                             | The same behavior tests pass under every built-in theme; user themes are contrast-checked on load                                              |
@@ -83,10 +83,9 @@ or the Material 3 theme on a desktop, as in shadcn-nsh:
 - **Size follows the device.** Every theme provides two size tiers, pointer sizing and touch sizing (control height,
   icons, padding, hit targets). At runtime the tier is chosen by whether the device uses a pointer or touch. Touch
   sizing is never smaller than pointer sizing, and hit targets are at least 44.
-- **Material follows the platform.** System materials (Apple's glass, Windows' Mica and so on) are used only on their
-  own platform. When a theme runs on another platform, a drawn blur of the same color imitates them (only on Web, iOS
-  before 26 and macOS 14 to 15); elsewhere a solid fill is drawn. Shell UI is the exception: its glass is one material
-  that ui carries to every platform (decision 0008).
+- **Material follows the theme, not the platform.** Shell UI's controls are glass, and the other themes' have the fill of
+  their own system (decision 0015). The system draws a material where it can, and ui's shader or a blur draws it elsewhere;
+  only a host that can do none of these is opaque.
 - **The theme handles only looks.** Color, corner radius, shadow and motion curves are set by the theme and are the
   same on every device.
 
@@ -113,13 +112,13 @@ So macOS and iOS share one Apple theme, and the differences between them are han
 kept separate. Behavior comes directly from NSH's nsh/base; ui does not write its own. Kit components are composed from
 the lower tiers in this repository's kit module; ui's main entry holds none. Overlays are a tier of their own.
 
-| Tier          | What it holds                                                                                                                          | Examples                                                                                                                                                                                              | Who sets the look             | Where it lives                         |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------- |
-| NSH primitive | Layout, text, images, lists, scrolling, drag and drop, keyboard, navigation                                                            | View, Text, Image, List, Scroll, navigation stack                                                                                                                                                     | NSH, not wrapped              | NSH                                    |
-| Behavior      | nsh/base's unstyled components: press, state, focus, key bindings and screen reader information; ui does not write its own             | nsh/base's Button, Toggle, Select, Menu, Dialog and so on                                                                                                                                             | No look                       | NSH                                    |
-| Atom          | Wraps one nsh/base component; the look comes from the shared look file used by every style, which reads only tokens and style switches | Text, Icon, Button, Toggle, Link, TextField, Checkbox, Radio, Switch, Slider, SegmentedControl, Select, DateTimeField, Field, ListRow, Separator, Progress, Spinner, Badge, Skeleton, Card, Bar, Tabs | Theme                         | ui's main entry                        |
-| Overlay       | Appears temporarily; the tier with the largest platform differences                                                                    | Popover, Menu, Tooltip, Dialog, Sheet, Toast                                                                                                                                                          | Theme                         | ui's main entry                        |
-| Kit component | Wraps nsh/base's ready-made components, with atoms and overlays; only message is built from atoms. Uses only ui's public entry         | Data table, editor, calendar, message, chart, diff view                                                                                                                                               | Reuses ui's themes and tokens | This repository's kit module, above ui |
+| Tier          | What it holds                                                                                                                    | Examples                                                                                                                                                                                                                    | Who sets the look             | Where it lives                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------- |
+| NSH primitive | Layout, text, images, lists, scrolling, drag and drop, keyboard, navigation                                                      | View, Text, Image, List, Scroll, navigation stack                                                                                                                                                                           | NSH, not wrapped              | NSH                                    |
+| Behavior      | nsh/base's unstyled components: press, state, focus, key bindings and screen reader information; ui does not write its own       | nsh/base's Button, Toggle, Select, Menu, Dialog and so on                                                                                                                                                                   | No look                       | NSH                                    |
+| Atom          | Wraps one nsh/base component; the look comes from one look file shared by every theme, which reads only tokens and `ui.controls` | Text, Icon, Button, Toggle, Link, TextField, Checkbox, Radio, Switch, Slider, SegmentedControl, Select, DateTimeField, Field, ListRow, Separator, Progress, Spinner, Badge, Skeleton, ShortcutInput, Card, Bar, Panel, Tabs | Theme                         | ui's main entry                        |
+| Overlay       | Appears temporarily; the tier with the largest platform differences                                                              | Popover, Menu, Tooltip, Dialog, Sheet, Toast                                                                                                                                                                                | Theme                         | ui's main entry                        |
+| Kit component | Wraps nsh/base's ready-made components, with atoms and overlays; only message is built from atoms. Uses only ui's public entry   | Data table, editor, calendar, message, chart, diff view                                                                                                                                                                     | Reuses ui's themes and tokens | This repository's kit module, above ui |
 
 **Composition acceptance.** The six kit components above are ui's acceptance cases: each must be buildable from only
 public behavior, atoms, overlays and tokens, with no private ui interface. They live in this repository's kit module,
@@ -146,17 +145,14 @@ A theme can change looks: color, type, corner radius, material, shadow, motion d
 density. A theme cannot change behavior or the baseline: state priority, focus visibility, the hit target minimum, the
 contrast minimum. Contrast is checked when a theme loads; a theme that falls short is flagged or refused.
 
-**Themes hold values; styles hold a few structural choices.** In shadcn-nsh each component has its own look function
-that puts theme checks and class concatenation in the component code, so user themes cannot reach the component level.
-ui.xshell separates the two. The theme file gives only token values (color, corner radius, type, motion and so on),
-and at runtime it is NSH cssVars. A style is a small set of structural switches that ui ships (whether focus draws a
-ring or an underline, whether the selection mark is a check or a pill, and the like, about 7 in all); user themes
-cannot change them. Each component has a single look file shared by every style: values come from tokens, structure
-from style switches, and the look is applied through the part classes, styles and state styles that nsh/base exposes.
-A theme that wants a clearly different look without switching style can write component overrides from a fixed list,
-such as `button-radius` and `input-radius`; any it leaves out take the role token. In v0 the four styles apple, winui,
-material and ink share the look; the terminal character interface differs too much, so the terminal style has its own
-look. Users can choose a style but cannot import one.
+**Themes are data; looks are shared.** In shadcn-nsh each component has its own look function that puts theme checks and
+class concatenation in the component code, so user themes cannot reach the component level. ui.xshell separates the two.
+The theme file gives token values (color, corner radius, type, motion and so on), which are NSH cssVars at runtime, and
+a few structural choices in `ui.controls`, such as whether focus is a ring or an underline (decision 0009). Each
+component has a single look file shared by every theme: values come from tokens, structure from `ui.controls`, and the
+look is applied through the part classes, styles and state styles that nsh/base exposes. To tune one kind of component, a
+theme can write component overrides from a fixed list, such as `button-radius` and `input-radius`; any it leaves out take
+the role token.
 
 **Built-in extended color groups.** Terminal colors (background, text, cursor, selection, the 8 standard and 8 bright
 ANSI colors) and code highlighting syntax colors are built-in token groups. Every built-in theme gives them values; for
@@ -171,10 +167,11 @@ the platform.
 
 ### Materials
 
-- **The theme picks, the host draws:** a theme gives bars, modals and overlays one of ui's named materials or none; ui
+- **The theme picks, the host draws:** a theme gives bars, modals and overlays one of ui's named materials; ui
   draws it with the best backend the host has, down to a solid fill. The layers, the materials and the order of backends
   are in "Layers and materials" in [Tokens and themes](tokens-and-themes.md#layers-and-materials).
-- **Apps pick components:** `Card` for content and `Bar` for window chrome. Neither takes a material; page content is
+- **Apps pick components:** `Card` for content and `Bar` for window chrome. Neither names a material; `Panel`, which lies on
+  pictures and video, is the one component that does (decision 0016). Page content is
   always opaque (decision 0011).
 - **Window materials need both sides:** the macOS sidebar material and Windows' Mica are enabled only when the app
   declares them in `nsh.json` and the current theme requests the same one; if either side does not, the window is
@@ -184,17 +181,18 @@ the platform.
 - **Material is drawn once:** a material nested inside a material is opaque; there is no second layer of blur.
 - **Legibility is checked against the solid fill:** text reaches 4.5:1 against the layer's solid fill. Text on system
   materials uses the platform's own label colors; the fill is not thickened automatically at runtime.
-- **Two forms, one library:** in the Glass form the page shows through bars, overlays and controls; the Regular form is the
-  same layout in opaque color. Products differ by their product color, not by their form. Turning transparency off gives the
-  Regular form.
-- **Three tiers of material:** `glass` and `glass-clear` are the base materials. Derived materials such as `mist` and
-  `frosted` are backgrounds built on `glass` at 50% intensity, for places where the design decides (decision 0013).
-  `glass-tinted` is stained with the product color for the button that has to stand out, in one style per app:
-  `crystal`, `lens` or `glaze` (decision 0015).
-- **Preferences adjust the glass, not the choice:** the intensity and the choice between `glass` and `glass-clear` move
-  every material except a system material, which keeps its own thickness. Neither changes which material the theme gives a layer;
-  a theme may give one for light and another for dark appearance (decision 0014). Turning
-  transparency off makes every material solid.
+- **One look per theme:** in Shell UI the page shows through bars, overlays and controls. Under Apple, WinUI and Material
+  bars and overlays have a material and controls the fill their system gives them. Nothing switches this: products differ by
+  their product color, and an app that wants another look takes another theme. A popup looks like the region that opened it.
+  `MaterialScope` sets the intensity of one region, and `cover` how much one part hides. The parts are in
+  [One look per theme](tokens-and-themes.md#one-look-per-theme).
+- **Two tiers of material:** `glass` and `glass-clear` are the base materials. Derived materials such as `mist` and
+  `frost` are backgrounds built on `glass` at 50% intensity, for places where the design decides (decision 0013).
+- **The variant chooses a control's color, the theme how it is drawn:** on glass a `primary` button is filled with the
+  product color, solid under its label and thinner at the edge (decision 0015).
+- **Preferences adjust the material, not the choice:** the intensity moves every material except a system material, which
+  keeps its own thickness. It does not change which material the theme gives a layer; a theme may give one for light and
+  another for dark appearance (decision 0014).
 
 ### System controls and capability packages
 
@@ -205,7 +203,7 @@ the platform.
   has a system variant. When the capability package is installed and the platform has a system control, the system
   control is used; otherwise ui's own drawn control is. Both take the same props and value conventions. The choice is
   made once at startup per platform, not at render time.
-- **System-branch limits are documented:** system controls do not read look files, style switches or component
+- **System-branch limits are documented:** system controls do not read look files, `ui.controls` or component
   overrides; they read only a few tokens such as the accent color. The docs state which props have no effect in the
   system branch.
 - **New capability packages connect the same way:** when NSH or a third party exposes more system capabilities, only a
@@ -246,7 +244,6 @@ How Shell UI applies that language:
   product color uses `ink`. `primary` gets as deep as the label on it needs (decision 0015). Where the accent would set text, the contrast steps in
   [Tokens and themes](tokens-and-themes.md#runtime-resolution) adjust it, so the product color itself never sets small
   text. Under platform themes the accent still follows the system.
-- **Style `ink`.** Shell UI pairs with the `ink` style; it has no style of its own.
 - **Radii and spacing from the brand tokens.** Corner radii and spacing take the brand's `radius-*` and `space-*`
   values; the initial mapping is control `radius-sm`, container `radius-md`, modal `radius-lg`.
 - **Ink is only its base.** Ink holds the neutral defaults Shell UI and user themes build on; it is not offered
@@ -262,8 +259,8 @@ system native themes — is specified in [Shell UI](shell-ui.md).
 
 ## Spec catalogue
 
-Adapted from Tone UI's five catalogue groups and regrouped into six for a cross-platform, atom-based library. Three
-sections are written, 17 are v0, 11 are Later, and 4 rows are Not written.
+Adapted from Tone UI's five catalogue groups and regrouped into six for a cross-platform, atom-based library. The
+status column says which sections are written.
 
 | Group                     | Section                                                  | Status                                                          | Key questions to settle                                                                                  |
 | ------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -291,7 +288,7 @@ These are directions, not final values.
 | Color                        | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform                                                                                                       | Platform themes follow the system accent color; Shell UI takes its neutrals from the App X Shell brand colors; Shell UI's accent is the shell's product color |
 | Dark appearance and contrast | Follow the system's light/dark appearance; under the in-app high contrast, borders and focus rings get heavier                                                                          | Body text contrast minimum 4.5:1 (WCAG AA), checked when a theme is imported                                                                                  |
 | Type and type scale          | Each platform's system font; type scale in 7 roles (caption to display)                                                                                                                 | One CJK fallback table, listing each platform's system CJK fonts                                                                                              |
-| Layout, spacing and density  | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer                                                                                                       | Two density tiers, standard and compact; compact is used by region (toolbars, menus, tables); touch devices use only standard                                 |
+| Layout, spacing and density  | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer                                                                                                       | Two density tiers, standard and compact; compact is the user's choice for the whole app; touch devices keep touch sizing                                      |
 | Elevation and stacking       | Five layers in fixed order, bottom to top: `base`, `content`, `chrome`, `modal`, `float` (see "Layers and materials" in [Tokens and themes](tokens-and-themes.md#layers-and-materials)) | Light appearance shows height with borders and shadows; dark appearance mainly with background lightness. Themes do not choose                                |
 | Icons                        | One shared icon set keeps the API consistent                                                                                                                                            | v0 uses only the shared icon set and does not map to system icons                                                                                             |
 | Motion                       | Components state only semantics such as enter, exit and switch; duration and curve come entirely from the theme                                                                         | Following the NSH design guide: five durations from 120 to 500 ms; overlays use a curve plus 0.97 scale; springs only for drag, fling, Sheet and drawer       |
@@ -300,7 +297,7 @@ These are directions, not final values.
 
 | Treatment                 | Content                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brought over as is        | The interaction baseline (state priority, focus, keyboard and IME, overlay order, text, environment, copy style) as the draft for the input and interaction sections; the gallery's native behavior tests; `ui.yml` multilingual copy                                                                                                                                        |
+| Brought over as is        | The interaction baseline (state priority, focus, keyboard and IME, overlay order, text, environment, copy style) as the draft for the input and interaction sections; the gallery's native behavior tests; multilingual interface copy                                                                                                                                       |
 | Brought over after rework | The four-level theme architecture and 8 authoring axes become "semantic tokens + switchable themes"; apple, material and winui become platform themes, each with pointer and touch sizing; shadcn neutral becomes the built-in Ink theme, the base of Shell UI; the approach of `lib/`'s surface, field-state, motion and typography is handed to nsh/base and theme recipes |
 | Not brought over          | The NSH Gallery showcase themes, the full set of 80-plus components, the per-component look functions, the documentation site demos                                                                                                                                                                                                                                          |
 

@@ -3,10 +3,11 @@
 // cleanable clear button, mobile sheet backdrop, and empty state.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldEdgeClasses, focusClasses, STATE_DISABLED } from "../core";
+import { cornerClass, cx, fieldEdgeClasses, fieldGlassClasses, focusClasses, STATE_DISABLED } from "../core";
 
 export type SelectPart =
   | "trigger"
+  | "face"
   | "leading"
   | "value"
   | "placeholder"
@@ -25,24 +26,22 @@ export type SelectPart =
   | "itemCheckFocused"
   | "groupHeader"
   | "empty";
-export type SelectVariant = "default" | "soft";
 export type SelectLookOptions = {
-  variant: SelectVariant;
   invalid: boolean;
+  /** Whether the popup is. */
   translucent: boolean;
+  /** A material draws the trigger. */
+  glass: boolean;
+  /** The WGSL shader draws it: its view holds the content, so the layout moves to `face`. */
+  shader: boolean;
 };
 
 function triggerEdge(o: SelectLookOptions, c: ResolvedControls): string {
-  const curve = cornerClass(c);
-  if (o.variant === "soft") {
-    return cx(
-      "rounded-(--input-radius) border-(length:--stroke-hairline)",
-      curve,
-      o.invalid ? "border-destructive bg-muted" : "bg-muted hover:bg-accent border-transparent",
-    );
-  }
+  if (o.glass) return fieldGlassClasses(c);
   return fieldEdgeClasses(c, { invalid: o.invalid, hover: true });
 }
+
+const TRIGGER_LAYOUT = "flex-row items-center justify-between gap-(--space-control-gap) px-(--space-field-x) py-px";
 
 export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedControls): string {
   const primaryHighlight = c.menuHighlight === "primary";
@@ -53,17 +52,24 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
   switch (part) {
     case "trigger":
       return cx(
-        "min-h-(--control-md) w-full flex-row items-center justify-between gap-(--space-control-gap) px-(--space-control-x) py-1",
+        "min-h-(--control-md) w-full",
+        o.shader ? "flex-row" : TRIGGER_LAYOUT,
         triggerEdge(o, c),
         focusClasses(c, "self", o.invalid),
         STATE_DISABLED,
       );
+    case "face":
+      return cx("grow self-stretch", TRIGGER_LAYOUT);
     case "leading":
       return "items-center justify-center";
     case "value":
       return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
     case "placeholder":
-      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
+      return cx(
+        "flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
+        // Muted text is made for the page, not for a picture.
+        o.glass ? "text-foreground/75" : "text-muted-foreground",
+      );
     case "chevronWrap":
       return "items-center justify-center";
     case "clearButton":
@@ -80,8 +86,10 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
       );
     case "search":
       return cx(
-        "mb-1 w-full px-2",
-        "border-border/70 bg-muted/60 rounded-(--radius-control) border-(length:--stroke-hairline)",
+        "mb-1 w-full px-(--space-field-x)",
+        "bg-muted/60 rounded-(--input-radius) border-(length:--stroke-hairline)",
+        // A theme with a line around its fields draws one around this field too.
+        c.glassFills?.light?.fieldLine ? "border-input/60" : "border-border/70",
         c.focusStyle === "halo"
           ? "focus:bg-background focus:border-primary-ink/50"
           : "focus:bg-background focus:border-primary-ink/70",
@@ -109,7 +117,7 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
         : "";
     case "itemLabel":
       return cx(
-        "text-popover-foreground flex-1 leading-none select-none",
+        "text-popover-foreground flex-1 leading-tight select-none",
         primaryHighlight && "group-focus:text-primary-foreground",
       );
     case "itemCheck":

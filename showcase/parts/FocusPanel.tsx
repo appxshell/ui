@@ -1,10 +1,9 @@
 // The focus timer: the one place in the app where the accent fills a picture, with its controls on a frosted block.
 
 import { batch, cleanup, signal, View } from "nsh";
-import { Button, Icon, Progress, SegmentedControl, Slider, Text } from "xshell-ui";
+import { Button, Icon, Panel, Progress, SegmentedControl, Slider, Text } from "xshell-ui";
 
 import { t } from "../lib/locale";
-import { MaterialPanel } from "../lib/MaterialPanel";
 import { type AccentPicture, ON_FIELD, ON_FIELD_MUTED } from "../lib/picture";
 
 type FocusKind = "focus" | "break";
@@ -117,21 +116,20 @@ export function FocusPanel(props: {
           <View class="flex-row flex-wrap items-center gap-2">
             <Button
               testID="focus-toggle"
-              material="glass"
+              variant="primary"
               label={props.focus.running() ? t("暂停", "Pause") : t("开始", "Start")}
               icon={<Icon name="clock" size={14} />}
               onPress={props.focus.toggle}
             />
             <Button
               testID="focus-reset"
-              material="glass"
               label={t("重来", "Reset")}
               disabled={props.focus.left() === total()}
               onPress={props.focus.reset}
             />
           </View>
         </View>
-        <MaterialPanel material="frosted" radius={12} style={stacked() ? undefined : { width: 248 }}>
+        <Panel material="frost" style={stacked() ? undefined : { width: 248 }}>
           <View class="gap-4 p-4">
             <SegmentedControl
               testID="focus-kind"
@@ -162,7 +160,7 @@ export function FocusPanel(props: {
               value={((total() - props.focus.left()) / total()) * 100}
             />
           </View>
-        </MaterialPanel>
+        </Panel>
       </View>
     </View>
   );

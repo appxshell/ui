@@ -15,6 +15,13 @@ export type BarProps = {
   placement?: BarPlacement;
   /** Draw the edge line on a solid bar (default `true`). A translucent bar shows the material's own rim instead. */
   bordered?: boolean;
+  /** How much of what lies behind is covered, `0..1` (default: the veil of the theme's chrome material). */
+  cover?: number;
+  /**
+   * Blur radius in points, `0..60` (default: the material's own). The system's materials have no such setting, so ui
+   * draws the material itself.
+   */
+  blur?: number;
   class?: string;
   style?: StyleProp<ViewStyle>;
   children?: JSX.Element;
@@ -31,6 +38,9 @@ export function Bar(props: BarProps) {
       resolve={(context) =>
         resolveSurface({
           layer: "chrome",
+          scope: context.scope,
+          cover: props.cover,
+          blur: props.blur,
           cornerRadius: surfaceCornerRadius(placement() === "floating" ? "container" : "none"),
           nested: context.nested,
           allowShader: context.allowShader,

@@ -54,14 +54,18 @@ test("6. invalid draws the destructive edge", async () => {
   expect(invalid).not.toBe(plain);
 });
 
-test("7. field-edge box draws four edges", async () => {
-  const app = await fixture();
-  expect(app.viewStyle(box("plain"))?.borderWidths).toEqual([1, 1, 1, 1]);
+test("7. a field has a line around it, on glass and in a theme's own fill", async () => {
+  for (const app of await Promise.all([fixture("macos", "apple"), fixture("macos", "shellui")])) {
+    const edge = (id: string) => app.viewStyle(box(id))?.borderColors?.[0];
+    expect(app.viewStyle(box("plain"))?.borderWidths).toEqual([1, 1, 1, 1]);
+    expect(edge("plain")).not.toMatch(/00$/);
+    expect(edge("invalid")).not.toBe(edge("plain"));
+  }
 });
 
 test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {
   const desktop = await fixture("macos");
-  expect(desktop.layout(box("plain"))?.height).toBe(28);
+  expect(desktop.layout(box("plain"))?.height).toBe(32);
   const phone = await fixture("ios");
   expect(phone.layout(box("plain"))?.height).toBe(44);
 });
@@ -105,4 +109,11 @@ test("14. required mark is not in the accessibility tree", async () => {
   const tree = JSON.stringify(app.accessibility());
   expect(tree).not.toContain('"*"');
   expect(app.accessibility("id:required")?.label).toBe("Required name");
+});
+
+test("15. a Shell UI field is a capsule, and one of several lines a rounded box", async () => {
+  const [shell, apple] = await Promise.all([fixture("macos", "shellui"), fixture("macos", "apple")]);
+  expect(shell.viewStyle(box("plain"))?.cornerRadii?.[0]).toBe(999);
+  expect(shell.viewStyle(box("several"))?.cornerRadii?.[0]).toBe(10);
+  expect(apple.viewStyle(box("several"))?.cornerRadii?.[0]).toBe(apple.viewStyle(box("plain"))?.cornerRadii?.[0]);
 });

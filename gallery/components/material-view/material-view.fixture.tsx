@@ -2,11 +2,25 @@
 
 import { type JSX, mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, Button, type MaterialProp, type PreferencesPatch, windowProps } from "xshell-ui";
+import {
+  applyPreferences,
+  Button,
+  type Material,
+  type MaterialBackend,
+  MaterialScope,
+  type PreferencesPatch,
+  windowProps,
+} from "xshell-ui";
 
 import { MaterialView, resolveProgressiveBlur, resolveSurface } from "../../../components/core";
 
-function Sample(props: { testID: string; material: MaterialProp; children: JSX.Element }) {
+function Sample(props: {
+  testID: string;
+  material?: Material;
+  backend?: MaterialBackend;
+  blur?: number;
+  children: JSX.Element;
+}) {
   return (
     <MaterialView
       testID={props.testID}
@@ -14,6 +28,8 @@ function Sample(props: { testID: string; material: MaterialProp; children: JSX.E
         resolveSurface({
           layer: "float",
           material: props.material,
+          scope: { ...context.scope, ...(props.backend ? { backend: props.backend } : {}) },
+          blur: props.blur,
           nested: context.nested,
           allowShader: context.allowShader,
         })
@@ -34,34 +50,44 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View testID="base" class="bg-layer-base-bg flex-1 gap-3 p-(--space-container)">
-        <Sample testID="native" material={{ kind: "acrylic", backend: "native" }}>
+        <Sample testID="native" material="acrylic" backend="native">
           <Text>Native</Text>
           <Sample testID="nested" material="glass">
             <Text>Nested</Text>
           </Sample>
-          <Button testID="nested-button" material="glass" label="Nested button" />
+          <Button testID="nested-button" label="Nested button" />
         </Sample>
-        <Sample testID="native-fill" material={{ kind: "mica", backend: "native" }}>
+        <Sample testID="native-fill" material="mica" backend="native">
           <Text>Native fill</Text>
         </Sample>
-        <Sample testID="css" material={{ kind: "acrylic", backend: "css" }}>
+        <Sample testID="css" material="acrylic" backend="css">
           <Text>CSS</Text>
         </Sample>
-        <Sample testID="css-glass" material={{ kind: "glass", backend: "css" }}>
+        <Sample testID="css-glass" material="glass" backend="css">
           <Text>CSS glass</Text>
         </Sample>
-        <Sample testID="css-frosted" material={{ kind: "frosted", backend: "css" }}>
-          <Text>CSS frosted</Text>
+        <Sample testID="css-frost" material="frost" backend="css">
+          <Text>CSS frost</Text>
         </Sample>
-        <Button testID="button" material={{ kind: "glass", backend: "css" }} label="Glass button" />
-        <Button testID="theme-button" material label="Theme button" />
-        <Button testID="plain-button" label="Plain button" />
+        <Sample testID="css-pearl" material="pearl" backend="css">
+          <Text>CSS pearl</Text>
+        </Sample>
+        <Sample testID="theme-layer">
+          <Text>Theme layer</Text>
+        </Sample>
+        <MaterialScope backend="css">
+          <Button testID="button" label="Glass button" />
+        </MaterialScope>
+        <Button testID="theme-button" label="Theme button" />
         <Text>{`Windows ${windowProps("mica").backdrop} ${windowProps("acrylic").backdrop}`}</Text>
+        <Text testID="paths">
+          {[undefined, 12].map((blur) => resolveSurface({ layer: "float", material: "linen", blur }).path).join(" ")}
+        </Text>
         <Text>{`Edge bands ${resolveProgressiveBlur({}).layers.length}`}</Text>
-        <Sample testID="shader" material={{ kind: "glass-clear", backend: "shader", blur: 2, refract: 10 }}>
+        <Sample testID="shader" material="glass-clear" backend="shader" blur={2}>
           <Text>Shader</Text>
         </Sample>
-        <Sample testID="solid" material={{ kind: "mist", backend: "solid" }}>
+        <Sample testID="solid" material="none">
           <Text>Solid</Text>
         </Sample>
       </View>

@@ -19,6 +19,9 @@ import {
   Select,
   Submenu,
   Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
   Text,
   TextField,
   toast,
@@ -90,9 +93,7 @@ function TaskRow(props: { book: Daybook; task: Task; narrow: boolean; onOpen: (i
                 <If when={props.task.priority === "high"}>
                   <Badge tone="warning" label={t("重要", "Important")} />
                 </If>
-                <If when={props.narrow ? undefined : project()}>
-                  {(found) => <Badge variant="outline" label={say(found().name)} />}
-                </If>
+                <If when={props.narrow ? undefined : project()}>{(found) => <Badge label={say(found().name)} />}</If>
               </View>
             }
           />
@@ -101,6 +102,26 @@ function TaskRow(props: { book: Daybook; task: Task; narrow: boolean; onOpen: (i
     >
       <TaskMenu book={props.book} task={props.task} />
     </ContextMenu>
+  );
+}
+
+function TaskRows(props: { book: Daybook; done: boolean; narrow: boolean; onOpen: (id: number) => void }) {
+  const shown = () => props.book.shown(props.done);
+  return (
+    <If
+      when={shown().length > 0}
+      else={
+        <Text role="label" tone="muted" class="px-4 py-8 text-center">
+          {props.book.query().trim() === ""
+            ? t("这里没有待办。", "Nothing here.")
+            : t("没有找到，换个词试试。", "No match. Try another word.")}
+        </Text>
+      }
+    >
+      <Each of={shown()} key={(item) => item.id}>
+        {(item) => <TaskRow book={props.book} task={item()} narrow={props.narrow} onOpen={props.onOpen} />}
+      </Each>
+    </If>
   );
 }
 
@@ -113,7 +134,6 @@ export function TaskList(props: {
 }) {
   const tab = signal<"open" | "done">("open");
   const draft = signal("");
-  const shown = () => props.book.shown(tab() === "done");
   const add = () => {
     const title = draft().trim();
     if (title === "") return;
@@ -123,92 +143,78 @@ export function TaskList(props: {
   };
   return (
     <Card testID="task-list">
-      <View class="gap-3 p-4 pb-3">
-        <View class="flex-row items-center gap-2">
-          <Tabs
-            testID="task-tabs"
-            accessibilityLabel={t("待办状态", "Task state")}
-            items={[
-              { value: "open", label: t("未完成", "To do") },
-              { value: "done", label: t("已完成", "Done") },
-            ]}
-            value={tab()}
-            onChange={({ value }) => tab.set(value)}
-          />
-          <View class="flex-1" />
-          <Menu
-            align="end"
-            trigger={
-              <Button
-                testID="task-more"
-                variant="ghost"
-                label={t("整理", "Arrange")}
-                icon={<Icon name="chevron-down" size={12} />}
+      <Tabs value={tab()} onChange={({ value }) => tab.set(value)} style={{ gap: 0 }}>
+        <View class="gap-3 p-4 pb-3">
+          <View class="flex-row items-center gap-2">
+            <TabsList accessibilityLabel={t("待办状态", "Task state")}>
+              <TabsTab testID="task-tabs-open" value="open" label={t("未完成", "To do")} />
+              <TabsTab testID="task-tabs-done" value="done" label={t("已完成", "Done")} />
+            </TabsList>
+            <View class="flex-1" />
+            <Menu
+              align="end"
+              trigger={
+                <Button
+                  testID="task-more"
+                  variant="ghost"
+                  label={t("整理", "Arrange")}
+                  icon={<Icon name="chevron-down" size={12} />}
+                />
+              }
+            >
+              <MenuLabel label={t("排序", "Sort by")} />
+              <MenuItem
+                testID="sort-due"
+                label={t("日期", "Date")}
+                role="menuitemradio"
+                checked={props.book.order() === "due"}
+                onSelect={() => props.book.order.set("due")}
               />
-            }
-          >
-            <MenuLabel label={t("排序", "Sort by")} />
-            <MenuItem
-              testID="sort-due"
-              label={t("日期", "Date")}
-              role="menuitemradio"
-              checked={props.book.order() === "due"}
-              onSelect={() => props.book.order.set("due")}
+              <MenuItem
+                testID="sort-priority"
+                label={t("重要程度", "Priority")}
+                role="menuitemradio"
+                checked={props.book.order() === "priority"}
+                onSelect={() => props.book.order.set("priority")}
+              />
+              <MenuSeparator />
+              <MenuItem
+                testID="clear-done"
+                label={t("清空已完成…", "Clear completed…")}
+                destructive
+                disabled={!props.book.tasks().some((item) => item.done)}
+                onSelect={props.onClear}
+              />
+            </Menu>
+          </View>
+          <View class="flex-row items-center gap-2">
+            <TextField
+              testID="task-draft"
+              class="min-w-0 flex-1"
+              accessibilityLabel={t("新待办", "New task")}
+              placeholder={t("加一件要做的事", "Add something to do")}
+              leading={<Icon name="plus" size={14} tone="muted" />}
+              inputRef={(input) => props.inputRef(() => input.focus())}
+              value={draft()}
+              onChange={({ value }) => draft.set(value)}
+              onSubmit={add}
             />
-            <MenuItem
-              testID="sort-priority"
-              label={t("重要程度", "Priority")}
-              role="menuitemradio"
-              checked={props.book.order() === "priority"}
-              onSelect={() => props.book.order.set("priority")}
+            <Button
+              testID="task-add"
+              variant="secondary"
+              label={t("添加", "Add")}
+              disabled={draft().trim() === ""}
+              onPress={add}
             />
-            <MenuSeparator />
-            <MenuItem
-              testID="clear-done"
-              label={t("清空已完成…", "Clear completed…")}
-              destructive
-              disabled={!props.book.tasks().some((item) => item.done)}
-              onSelect={props.onClear}
-            />
-          </Menu>
+          </View>
         </View>
-        <View class="flex-row items-center gap-2">
-          <TextField
-            testID="task-draft"
-            class="min-w-0 flex-1"
-            accessibilityLabel={t("新待办", "New task")}
-            placeholder={t("加一件要做的事", "Add something to do")}
-            leading={<Icon name="plus" size={14} tone="muted" />}
-            inputRef={(input) => props.inputRef(() => input.focus())}
-            value={draft()}
-            onChange={({ value }) => draft.set(value)}
-            onSubmit={add}
-          />
-          <Button
-            testID="task-add"
-            variant="secondary"
-            label={t("添加", "Add")}
-            disabled={draft().trim() === ""}
-            onPress={add}
-          />
-        </View>
-      </View>
-      <View class="pb-2">
-        <If
-          when={shown().length > 0}
-          else={
-            <Text role="label" tone="muted" class="px-4 py-8 text-center">
-              {props.book.query().trim() === ""
-                ? t("这里没有待办。", "Nothing here.")
-                : t("没有找到，换个词试试。", "No match. Try another word.")}
-            </Text>
-          }
-        >
-          <Each of={shown()} key={(item) => item.id}>
-            {(item) => <TaskRow book={props.book} task={item()} narrow={props.narrow} onOpen={props.onOpen} />}
-          </Each>
-        </If>
-      </View>
+        <TabsPanel value="open" class="pb-2">
+          <TaskRows done={false} book={props.book} narrow={props.narrow} onOpen={props.onOpen} />
+        </TabsPanel>
+        <TabsPanel value="done" class="pb-2">
+          <TaskRows done book={props.book} narrow={props.narrow} onOpen={props.onOpen} />
+        </TabsPanel>
+      </Tabs>
     </Card>
   );
 }
@@ -267,7 +273,6 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
       <Field label={t("备注", "Notes")}>
         <TextField
           testID="detail-note"
-          variant="soft"
           multiline
           grow={5}
           placeholder={t("补充一点细节", "Add some detail")}
@@ -278,7 +283,6 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
       <View class="flex-row items-center gap-2">
         <Toggle
           testID="detail-done"
-          variant="outline"
           label={props.task.done ? t("已完成", "Done") : t("标为完成", "Mark as done")}
           icon={<Icon name="check" size={14} />}
           pressed={props.task.done}

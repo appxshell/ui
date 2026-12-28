@@ -21,7 +21,7 @@ _Avoid_: headless component, logic
 
 **Atom**:
 A component in ui's main entry that wraps one nsh/base component (or a primitive) and adds named parts and a look. ui
-has 22.
+has 25.
 _Avoid_: control, widget, primitive
 
 **Overlay**:
@@ -88,9 +88,9 @@ Shell's brand colors and each shell's product color as its accent; the default o
 _Avoid_: X Shell theme, default theme, ui.xshell (the library)
 
 **Controls (`ui.controls`)**:
-The validated structural and surface-recipe data inside a theme (`fieldEdge`, `listSelectedMark`, `tabIndicator`,
-`focusStyle`, `cornerCurve`, `spinnerKind`, `progressSweep`, `menuHighlight`, `switch`, `slider`, `choice`, `faces`,
-`glassClarities`) that every look reads directly.
+The validated structural and surface-recipe data inside a theme (`material`, `fieldEdge`, `listSelectedMark`, `tabIndicator`,
+`segmentedCapsule`, `focusStyle`, `cornerCurve`, `spinnerKind`, `progressSweep`, `menuHighlight`,
+`switch`, `slider`, `choice`, `faces`, `finishes`, `glassFills`) that every look reads directly.
 _Avoid_: style, style switch, variant
 
 **Look**:
@@ -111,43 +111,44 @@ An opaque content group on the content layer, or a recessed well (`variant="inse
 _Avoid_: surface, panel
 
 **Bar**:
-Window chrome on the chrome layer, docked to an edge or floating, in the theme's chrome material.
+Window chrome on the chrome layer, docked to an edge or floating, in the theme's chrome material. `cover` and `blur` adjust it.
 _Avoid_: surface, toolbar (one use of a bar)
 
+**Panel**:
+A pane of material on a picture or video that holds text and controls. The one component whose caller names the material
+(decision 0016).
+_Avoid_: glass card, card (which is opaque), surface
+
 **Material**:
-How a layer's or control's translucent backdrop is drawn: a base, derived or tinted material, routed across Native, WGSL, CSS,
-or solid fallback. The theme picks it for the chrome, modal and float layers; `Button` and `IconButton` take it as a
-`material` prop. Distinct from desktop OS window-level `Window.backdrop`.
+How a layer's or control's translucent backdrop is drawn: a base or derived material, routed across Native, WGSL, CSS,
+or solid fallback. The theme picks it for the chrome, modal and float layers, and the caller for a `Panel`; controls name none:
+the theme draws them in `glass` or with its own fill (`controls.material`, decision 0015). Distinct from desktop OS window-level `Window.backdrop`.
+
+**Material scope**:
+A region with an intensity or backend of its own, set by `MaterialScope`. Popups opened from it follow it; Dialog, Sheet, Toast and Tooltip follow the app.
+
+**Cover**:
+How much of what lies behind a control, bar or panel is covered, 0 to 1 (`cover`). Left out, each part has its own default.
+_Avoid_: opacity (which also fades the content), tint strength
 
 **Base material**:
-`glass` or `glass-clear`: the calibrated optical foundation, moved by the user's intensity (decision 0012). `glass` is
-drawn as the base material the user prefers.
+`glass` or `glass-clear`: the calibrated optical foundation, moved by the user's intensity (decision 0012).
+Only a `Panel` that names it uses `glass-clear`.
 _Avoid_: clarity, glass mode
 
 **Derived material**:
 A named material built on `glass` at 50% intensity, thinner and thicker with the user's intensity. The six are
-`mist`, `linen`, `frosted`, `pearl`, `acrylic` and `mica` (decisions 0013 and 0014).
-On `glass-clear`, when the user prefers it, it keeps its color and lets more through.
+`mist`, `linen`, `frost`, `pearl`, `acrylic` and `mica` (decisions 0013 and 0014).
 _Avoid_: fixed material, preset (for the tier), specialty material
 
-**Tinted glass**:
-`glass-tinted`: glass stained with the control's whole color, or gray and opposite to the page without one, for the button
-that has to stand out. Its text takes the color of the page (decision 0015). Never a layer's material.
-_Avoid_: contrast material, accent material
-
-**Glass style**:
-How tinted glass looks throughout an app: `crystal`, `lens` (default) or `glaze`. Set in `Preferences.material.style`.
-_Avoid_: glass variant, glass mode
-
-**Form**:
-Glass or Regular: whether the page shows through Shell UI's bars, overlays and controls, or everything is opaque. Regular is
-what turning transparency off gives.
-_Avoid_: theme, mode
+**Filled control**:
+A `primary` or `destructive` button, solid or on a material. On a material its color is solid under the label and thinner
+at the edge, and the label keeps the foreground of its variant (decision 0015).
+_Avoid_: tinted glass, contrast material, accent material
 
 **Glass**:
 The look of the two base materials and of everything derived from them. The system's own glass or
-material draws it first; where the system has none for that tone, ui's WGSL shader does, and then CSS blur. Shell UI uses it on bars, modals, overlays, and opt-in
-material controls (decision 0010).
+material draws it first; where the system has none for that tone, ui's WGSL shader does, and then CSS blur. Shell UI uses it on bars, modals, overlays and controls (decisions 0010 and 0015).
 _Avoid_: system glass (that is Apple's), frosted layer
 
 **Preferences**:
@@ -159,7 +160,7 @@ The set of control sizes chosen by input: pointer sizing for mouse and trackpad,
 _Avoid_: platform size
 
 **Density**:
-Standard or compact; compact is turned on per region (toolbars, menus, tables) and only under pointer sizing.
+Standard or compact, one choice for the whole app; compact tightens pointer sizing and leaves touch sizing alone.
 
 **Native feel**:
 Behaving by a platform's conventions and looking like its own visual language; what platform themes give by default.

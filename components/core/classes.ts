@@ -28,12 +28,22 @@ export function activeLabelClass(c: ResolvedControls): string {
   return c.dimLabelOnPress ? "group-active:opacity-70" : "";
 }
 
+/** Corners of an entry field; one of several lines has a radius of its own, since a capsule needs a single line. */
+export function fieldCornerClass(multiline = false): string {
+  return multiline ? "rounded-(--textarea-radius)" : "rounded-(--input-radius)";
+}
+
 /** Shared entry field border & surface geometry obeying `controls.fieldEdge`. */
-export function fieldEdgeClasses(c: ResolvedControls, opts: { invalid?: boolean; hover?: boolean } = {}): string {
+export function fieldEdgeClasses(
+  c: ResolvedControls,
+  opts: { invalid?: boolean; hover?: boolean; multiline?: boolean } = {},
+): string {
   const curve = cornerClass(c);
+  const corners = fieldCornerClass(opts.multiline);
   if (c.fieldEdge === "bevel-underline") {
     return cx(
-      "bg-card border-border rounded-(--input-radius) border-(length:--stroke-hairline)",
+      "bg-card border-border border-(length:--stroke-hairline)",
+      corners,
       opts.hover && "hover:bg-accent",
       "border-b-(length:--stroke-control)",
       opts.invalid ? "border-b-destructive" : "border-b-input",
@@ -47,11 +57,22 @@ export function fieldEdgeClasses(c: ResolvedControls, opts: { invalid?: boolean;
     );
   }
   return cx(
-    "bg-card rounded-(--input-radius) border-(length:--stroke-control)",
+    "bg-card border-(length:--stroke-control)",
+    corners,
     curve,
     opts.hover && "hover:bg-accent",
     opts.invalid ? "border-destructive" : "border-input",
   );
+}
+
+/** The token `fieldEdgeClasses` fills a field with. */
+export function fieldFill(c: ResolvedControls): "card" | "muted" {
+  return c.fieldEdge === "filled-underline" ? "muted" : "card";
+}
+
+/** The surface of an entry field on glass, whose line comes with the material (`resolveControlMaterial`). */
+export function fieldGlassClasses(c: ResolvedControls, multiline = false): string {
+  return cx("overflow-hidden bg-transparent", fieldCornerClass(multiline), cornerClass(c));
 }
 
 /**
