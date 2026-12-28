@@ -27,6 +27,7 @@ import {
   FieldContext,
   fieldFill,
   fieldFocusWithinStyle,
+  fieldHovers,
   fieldInputColors,
   fieldRadius,
   fieldRestRingStyle,
@@ -126,7 +127,7 @@ export function TextField(props: TextFieldProps) {
     tone: "field",
     invalid: invalid(),
     cornerRadius: radius(),
-    interactive: false,
+    interactive: !disabled(),
   }));
   const glass = () => material.render();
   const options = () => ({
@@ -148,7 +149,7 @@ export function TextField(props: TextFieldProps) {
   const fieldState = computed(() =>
     material.ownFill({
       fill: props.readOnly ? "muted" : fieldFill(currentControls()),
-      hover: !props.readOnly && currentControls().fieldEdge === "bevel-underline" ? "accent" : undefined,
+      interactive: !props.readOnly && fieldHovers(currentControls()),
       state: controlStateStyles("text-field", { invalid: invalid(), readOnly: props.readOnly }),
     }),
   );
@@ -159,6 +160,7 @@ export function TextField(props: TextFieldProps) {
       testID={props.testID === undefined ? undefined : props.testID + "-container"}
       class={cx(part("container"), props.class)}
       {...(glass()?.hostProps ?? {})}
+      hoverStyle={(glass() ?? fieldState()).hoverStyle}
       focusWithinStyle={fieldFocusWithinStyle(invalid(), Boolean(props.readOnly))}
       style={[
         {

@@ -1,7 +1,7 @@
 // ListRow's look: list row obeying `controls.listSelectedMark` (`tint`, `bar`, or `capsule`).
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
+import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED, STATE_DRAGGING } from "../core";
 
 export type ListRowPart =
   "dragWrap" | "container" | "indicator" | "leading" | "content" | "title" | "subtitle" | "trailing" | "accessory";
@@ -12,16 +12,19 @@ export function listRowLook(part: ListRowPart, _o: Record<string, never>, c: Res
   switch (part) {
     case "dragWrap":
       return cx(
-        capsuleRow ? "rounded-full" : cx("rounded-(--radius-control)", cornerClass(c)),
-        "data-drag-over:bg-selection data-dragging:opacity-40",
+        capsuleRow ? "rounded-full" : cx("rounded-(--radius)", cornerClass(c)),
+        "data-drag-over:bg-selection",
+        STATE_DRAGGING,
       );
     case "container":
       return cx(
-        "group mx-(--space-item-inset) flex-row items-center gap-(--space-control-gap) px-(--space-item-x) py-1",
-        capsuleRow ? "rounded-full px-(--space-container)" : cx("rounded-(--radius-control)", cornerClass(c)),
-        "hover:bg-accent active:bg-accent",
-        leadingBar ? "selected:bg-accent" : "selected:bg-selection",
-        focusClasses(c, "self"),
+        "group mx-(--space-item-inset) flex-row items-center gap-(--space-control-gap) px-(--space-item-x) py-(--space-part-gap)",
+        capsuleRow ? "rounded-full px-(--space-container)" : cx("rounded-(--radius)", cornerClass(c)),
+        POINTER_FILL,
+        leadingBar
+          ? "selected:bg-accent"
+          : "selected:bg-selection selected:hover:bg-selection selected:active:bg-selection",
+        focusClasses(c),
         STATE_DISABLED,
       );
     case "indicator":

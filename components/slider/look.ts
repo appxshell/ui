@@ -20,7 +20,7 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
         STATE_DISABLED,
       );
     case "slider":
-      return cx(vertical ? "items-center" : "flex-1", focusClasses(c, "self"));
+      return cx(vertical ? "items-center" : "flex-1", focusClasses(c));
     case "track":
       return vertical ? "items-center" : "w-full justify-center";
     case "indicator":
@@ -29,21 +29,18 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
       return "bg-primary";
     case "thumb":
       if (style === "ringed") {
-        return cx("bg-primary border-card rounded-full", focusClasses(c, "self"));
+        return cx("bg-primary border-card rounded-full", focusClasses(c));
       }
       if (style === "pill") {
         return cx(
           "bg-primary-foreground border-border rounded-full border-(length:--stroke-hairline)",
-          focusClasses(c, "self"),
+          focusClasses(c),
         );
       }
       if (style === "tonal") {
-        return cx("bg-primary rounded-full shadow-sm", focusClasses(c, "self"));
+        return cx("bg-primary rounded-full shadow-sm", focusClasses(c));
       }
-      return cx(
-        "bg-card border-input rounded-full border-(length:--stroke-control) shadow-sm",
-        focusClasses(c, "self"),
-      );
+      return cx("bg-card border-input rounded-full border-(length:--stroke-control) shadow-sm", focusClasses(c));
     case "value":
       return cx(
         vertical ? "text-center" : "min-w-(--control-lg) text-end",

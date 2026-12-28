@@ -34,16 +34,12 @@ export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: Reso
             : o.lit
               ? "border-primary bg-selection"
               : "border-border bg-card hover:bg-accent",
-          focusClasses(c, "self", o.invalid),
+          focusClasses(c, o.invalid),
           "motion-safe:active:scale-(--press-scale)",
           STATE_DISABLED,
         );
       }
-      return cx(
-        "group flex-row items-center gap-(--space-control-gap)",
-        focusClasses(c, "self", o.invalid),
-        STATE_DISABLED,
-      );
+      return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, o.invalid), STATE_DISABLED);
     case "box":
       return cx(
         "items-center justify-center border-(length:--stroke-control)",
@@ -58,7 +54,7 @@ export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: Reso
         "motion-safe:group-active:scale-(--press-scale)",
       );
     case "content":
-      return "flex-1 gap-0.5";
+      return "flex-1 gap-(--space-row-gap)";
     case "label":
       return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
     case "description":

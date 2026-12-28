@@ -79,9 +79,7 @@
   },
   "cssVars": {
     "theme": {
-      "radius": "8px",
-      "radius-container": "12px",
-      "radius-modal": "14px"
+      "radius": "8px"
     },
     "light": {
       "background": "oklch(1 0 0)",

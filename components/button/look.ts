@@ -1,7 +1,7 @@
 // Button's look: classes for Button and IconButton across 4 variants, expanded and busy states.
 
 import type { ResolvedControls } from "../../theme";
-import { activeLabelClass, cornerClass, cx, focusClasses, STATE_BUSY, STATE_DISABLED } from "../core";
+import { activeLabelClass, cornerClass, cx, focusClasses, POINTER_FILL, STATE_BUSY, STATE_DISABLED } from "../core";
 
 export type ButtonPart = "container" | "face" | "label" | "icon" | "spinnerOverlay";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
@@ -41,9 +41,9 @@ function fill(o: ButtonLookOptions): string {
     case "primary":
       return "bg-primary hover:bg-primary/90 active:bg-primary/80";
     case "secondary":
-      return o.expanded ? "bg-accent" : "bg-secondary hover:bg-accent active:bg-accent";
+      return o.expanded ? "bg-accent" : cx("bg-secondary", POINTER_FILL);
     case "ghost":
-      return o.expanded ? "bg-accent" : "hover:bg-accent active:bg-accent";
+      return o.expanded ? "bg-accent" : POINTER_FILL;
     case "destructive":
       return "bg-destructive hover:bg-destructive/90 active:bg-destructive/80";
   }
@@ -70,8 +70,8 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
         "rounded-(--button-radius)",
         cornerClass(c),
         fill(o),
-        focusClasses(c, "self"),
-        !o.busy && "motion-safe:active:scale-(--press-scale)",
+        focusClasses(c),
+        !o.busy && !o.translucent && "motion-safe:active:scale-(--press-scale)",
         o.busy && !o.disabled ? STATE_BUSY : STATE_DISABLED,
       );
     case "face":

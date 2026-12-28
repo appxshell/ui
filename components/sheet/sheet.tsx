@@ -18,7 +18,9 @@ import { type OpenChangeReason, Sheet as BaseSheet, type SheetProps as BaseSheet
 
 import { IconButton } from "../button";
 import {
+  besideHeading,
   bindPress,
+  containerPadding,
   cx,
   fontWeightFor,
   grabberMetrics,
@@ -89,33 +91,34 @@ export function Sheet(props: SheetProps) {
     const win = windowSize();
     const kb = keyboardFrame();
     const barInset = titleBarInset(s);
+    const pad = containerPadding();
     if (s === "bottom") {
       return {
         width: "100%",
         maxHeight: Math.max(0, win.height - (area.top + Math.max(0, kb.height - area.bottom) + barInset) - 24),
-        paddingLeft: area.left + 16,
-        paddingRight: area.right + 16,
-        paddingBottom: kb.height > 0 ? 16 : Math.max(16, area.bottom + 12),
+        paddingLeft: area.left + pad,
+        paddingRight: area.right + pad,
+        paddingBottom: kb.height > 0 ? pad : area.bottom + pad,
       };
     }
     if (s === "top") {
       return {
         width: "100%",
         maxHeight: Math.max(0, win.height - area.bottom - 24),
-        paddingTop: Math.max(16, area.top + 12) + barInset,
-        paddingLeft: area.left + 16,
-        paddingRight: area.right + 16,
+        paddingTop: area.top + pad + barInset,
+        paddingLeft: area.left + pad,
+        paddingRight: area.right + pad,
       };
     }
     return {
       ...(barInset > 0 ? { top: barInset } : {}),
       width: Math.min(props.width ?? 360, Math.max(240, win.width - 48)),
       maxWidth: "90%",
-      paddingTop: Math.max(16, area.top + 12),
-      paddingBottom: Math.max(16, area.bottom + 12),
+      paddingTop: area.top + pad,
+      paddingBottom: area.bottom + pad,
       ...(s === "right"
-        ? { paddingLeft: 16, paddingRight: Math.max(16, area.right + 16) }
-        : { paddingLeft: Math.max(16, area.left + 16), paddingRight: 16 }),
+        ? { paddingLeft: pad, paddingRight: area.right + pad }
+        : { paddingLeft: area.left + pad, paddingRight: pad }),
     };
   };
 
@@ -165,6 +168,7 @@ export function Sheet(props: SheetProps) {
               <IconButton
                 variant="ghost"
                 class={part("close")}
+                style={besideHeading("text-title")}
                 accessibilityLabel={uiString("close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
                 testID={props.testID === undefined ? undefined : props.testID + "-close"}

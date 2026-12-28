@@ -173,3 +173,23 @@ test("10. both pages open in every theme with its own accent, and the settings s
   await app.waitFor("id:page-hero");
   await everyTheme();
 });
+
+for (const theme of ["shellui", "apple", "winui", "material"])
+  test(`11. ${theme}: the block on a picture runs parallel to the corners around it`, async () => {
+    const app = await open("./App.tsx", DESKTOP);
+    const parallel = (id: string) => {
+      const [frame, block] = [app.layout(`id:${id}`), app.layout(`id:${id}-block`)];
+      const radius = (part: string) => app.viewStyle(`id:${part}`)?.cornerRadii?.[0] ?? 0;
+      if (!frame || !block) throw new Error(`${id} is not on the page`);
+      const edge = block.y - frame.y;
+      expect(frame.x + frame.width - block.x - block.width).toBe(edge);
+      expect(radius(`${id}-block`)).toBe(radius(id) - edge);
+    };
+    await app.press("id:bench-settings");
+    await app.press(`id:bench-theme-${theme}`);
+    await app.keyboard.press("escape");
+    parallel("focus");
+    await app.press("id:open-website");
+    await app.waitFor("id:page-focus-panel");
+    parallel("page-focus-panel");
+  });

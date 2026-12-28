@@ -174,7 +174,7 @@ export function ThemeMaterialsSection(props: {
                         <Text role="caption" mono tabular>
                           0123 · PROGRESSIVE
                         </Text>
-                        <View class="bg-warning size-8 rounded-(--radius-control)" />
+                        <View class="bg-warning size-8 rounded-(--radius)" />
                       </View>
                       <View class="flex-row items-center justify-between gap-2">
                         <View class="bg-destructive size-7 rounded-full" />
@@ -184,7 +184,7 @@ export function ThemeMaterialsSection(props: {
                         <View class="bg-success size-7 rounded-full" />
                       </View>
                       <View class="flex-row items-center justify-between">
-                        <View class="bg-info size-8 rounded-(--radius-control)" />
+                        <View class="bg-info size-8 rounded-(--radius)" />
                         <Text role="caption" mono tabular>
                           MASK · 5 BANDS · 20PT
                         </Text>

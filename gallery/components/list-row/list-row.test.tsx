@@ -67,7 +67,7 @@ test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {
 
 test("9. Shell UI and Apple change values only", async () => {
   const shell = await fixture("macos", "shellui");
-  expect(shell.viewStyle("id:inbox")?.cornerRadii?.[0]).toBe(6);
+  expect(shell.viewStyle("id:inbox")?.cornerRadii?.[0]).toBe(12);
   const apple = await fixture("macos", "apple");
   expect(apple.viewStyle("id:inbox")?.cornerRadii?.[0]).toBe(8);
 });

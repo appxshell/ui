@@ -3,7 +3,16 @@
 // cleanable clear button, mobile sheet backdrop, and empty state.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldEdgeClasses, fieldGlassClasses, focusClasses, STATE_DISABLED } from "../core";
+import {
+  cornerClass,
+  cx,
+  fieldEdgeClasses,
+  fieldGlassClasses,
+  fieldHintClass,
+  POINTER_FILL,
+  POPUP_HEADING,
+  STATE_DISABLED,
+} from "../core";
 
 export type SelectPart =
   | "trigger"
@@ -55,7 +64,6 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
         "min-h-(--control-md) w-full",
         o.shader ? "flex-row" : TRIGGER_LAYOUT,
         triggerEdge(o, c),
-        focusClasses(c, "self", o.invalid),
         STATE_DISABLED,
       );
     case "face":
@@ -67,18 +75,17 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
     case "placeholder":
       return cx(
         "flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
-        // Muted text is made for the page, not for a picture.
-        o.glass ? "text-foreground/75" : "text-muted-foreground",
+        fieldHintClass(o.glass),
       );
     case "chevronWrap":
       return "items-center justify-center";
     case "clearButton":
-      return "items-center justify-center rounded-full hover:bg-accent active:bg-accent disabled:opacity-50";
+      return cx("items-center justify-center rounded-full", POINTER_FILL, STATE_DISABLED);
     case "backdrop":
       return "absolute inset-0";
     case "popup":
       return cx(
-        "rounded-(--popover-radius) p-1",
+        "rounded-(--radius-container) p-(--space-popup)",
         o.translucent
           ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
           : "bg-popover border-border border-(length:--stroke-hairline)",
@@ -86,8 +93,9 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
       );
     case "search":
       return cx(
-        "mb-1 w-full px-(--space-field-x)",
-        "bg-muted/60 rounded-(--input-radius) border-(length:--stroke-hairline)",
+        // A row like the options below it, with their corners and, by `selectPopupMetrics`, their text inset.
+        "mb-(--space-popup) w-full rounded-(--radius)",
+        "bg-muted/60 border-(length:--stroke-hairline) text-(length:--text-body)",
         // A theme with a line around its fields draws one around this field too.
         c.glassFills?.light?.fieldLine ? "border-input/60" : "border-border/70",
         c.focusStyle === "halo"
@@ -97,27 +105,27 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
         "text-foreground placeholder:text-muted-foreground",
       );
     case "list":
-      return "gap-0.5";
+      return "gap-(--space-row-gap)";
     case "item":
       return cx(
-        "group rounded-(--radius-control)",
+        "group rounded-(--radius)",
         curve,
         primaryHighlight
           ? "focus:bg-primary"
           : selectionHighlight
             ? "selected:bg-selection/75 focus:bg-selection"
-            : "selected:bg-accent/55 focus:bg-accent",
+            : cx(pillMark && "selected:bg-accent/55", "focus:bg-accent"),
         STATE_DISABLED,
       );
     case "itemContent":
-      return cx("relative flex-row items-center gap-(--space-control-gap)", pillMark ? "ps-3 pe-2" : "px-2");
+      return "relative flex-row items-center gap-(--space-control-gap)";
     case "itemPill":
       return pillMark
         ? "hidden group-selected:flex absolute start-0.5 top-1.5 bottom-1.5 w-(--focus-ring-width) rounded-full bg-primary"
         : "";
     case "itemLabel":
       return cx(
-        "text-popover-foreground flex-1 leading-tight select-none",
+        "text-popover-foreground flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
         primaryHighlight && "group-focus:text-primary-foreground",
       );
     case "itemCheck":
@@ -127,8 +135,8 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
     case "itemCheckFocused":
       return primaryHighlight ? "hidden group-focus:flex" : "hidden";
     case "groupHeader":
-      return "px-2 pt-1.5 pb-0.5 text-(length:--text-caption) leading-(--text-caption--line-height) text-muted-foreground/80";
+      return POPUP_HEADING;
     case "empty":
-      return "px-2 py-3 text-center text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return "px-(--space-menu-x) py-(--space-container-gap) text-center text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
   }
 }

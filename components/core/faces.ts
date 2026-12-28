@@ -16,6 +16,7 @@ import {
 } from "nsh";
 
 import type { FaceRecipe, GlassFills, InteractiveFace } from "../../theme";
+import { fieldHovers } from "./classes";
 import { currentControls, isContrastHigh } from "./theme";
 
 /** In-app drag-and-drop props picked directly from NSH `ViewProps`. */
@@ -264,6 +265,14 @@ export function fieldFocusWithinStyle(invalid = false, readOnly = false): ViewSt
   };
 }
 
+/**
+ * The same focus for a control that opens a list or a calendar (`focusVisibleStyle`): it stands in the same column as
+ * text fields. Only a theme with a double frame gives it that of a button, as WinUI does.
+ */
+export function fieldTriggerFocusStyle(invalid = false): ViewStyle {
+  return currentControls().focusStyle === "double" ? focusRingStyle(invalid) : fieldFocusWithinStyle(invalid);
+}
+
 /** Native text input caret and selection highlight colors in the active theme's `primary-ink` accent. */
 export function fieldInputColors(): { caretColor: string; selectionColor: string } {
   const ink = readColor("primary-ink");
@@ -407,10 +416,15 @@ export function controlStateStyles(
   }
   if (kind === "text-field") {
     if (opts?.readOnly) return {};
-    const tf = recipeToStyle(faces?.textField?.[mode], invalid);
-    if (Object.keys(tf).length > 0) return { style: tf };
-    const well = recipeToStyle(faces?.well?.[mode]);
-    return Object.keys(well).length ? { style: well } : {};
+    const own = recipeToStyle(faces?.textField?.[mode], invalid);
+    const style = Object.keys(own).length > 0 ? own : recipeToStyle(faces?.well?.[mode]);
+    // It stands in the same column as triggers, so the pointer gives it their fill.
+    const { backgroundColor } = recipeToStyle(faces?.trigger?.[mode]?.hover);
+    const hovers = backgroundColor !== undefined && fieldHovers(currentControls());
+    return {
+      ...(Object.keys(style).length ? { style } : {}),
+      ...(hovers ? { hoverStyle: { backgroundColor } } : {}),
+    };
   }
   return { focusVisibleStyle };
 }

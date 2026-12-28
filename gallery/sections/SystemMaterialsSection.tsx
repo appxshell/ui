@@ -98,7 +98,7 @@ export function SystemMaterialsSection(props: { narrow: boolean; appearance: "li
             {(p) => (
               <View class={props.narrow ? "w-full" : "min-w-52 flex-1"}>
                 <View
-                  class="border-glass-rim overflow-hidden rounded-(--dialog-radius) border-(length:--stroke-hairline) p-3"
+                  class="border-glass-rim overflow-hidden rounded-(--radius-modal) border-(length:--stroke-hairline) p-3"
                   style={{
                     borderCurve: "continuous",
                     glassEffect: p().effect,
@@ -128,7 +128,7 @@ export function SystemMaterialsSection(props: { narrow: boolean; appearance: "li
                 <View class={props.narrow ? "w-full" : "min-w-44 flex-1"}>
                   <View
                     macos={{ backdrop: { material: m().key, blending: "withinWindow" } }}
-                    class="border-glass-rim overflow-hidden rounded-(--dialog-radius) border-(length:--stroke-hairline) p-3"
+                    class="border-glass-rim overflow-hidden rounded-(--radius-modal) border-(length:--stroke-hairline) p-3"
                     style={{ borderCurve: "continuous" }}
                   >
                     <View class="gap-0.5">
@@ -156,7 +156,7 @@ export function SystemMaterialsSection(props: { narrow: boolean; appearance: "li
                 <View class={props.narrow ? "w-full" : "min-w-44 flex-1"}>
                   <View
                     ios={{ backdropMaterial: m().key }}
-                    class="border-glass-rim overflow-hidden rounded-(--dialog-radius) border-(length:--stroke-hairline) p-3"
+                    class="border-glass-rim overflow-hidden rounded-(--radius-modal) border-(length:--stroke-hairline) p-3"
                     style={{
                       borderCurve: "continuous",
                       backdropFilter: "blur(30px)",
@@ -183,7 +183,7 @@ export function SystemMaterialsSection(props: { narrow: boolean; appearance: "li
             <View class={props.narrow ? "w-full" : "min-w-60 flex-1"}>
               <View
                 windows={{ backdrop: { material: "blur" } }}
-                class="border-glass-rim overflow-hidden rounded-(--dialog-radius) border-(length:--stroke-hairline) p-3"
+                class="border-glass-rim overflow-hidden rounded-(--radius-modal) border-(length:--stroke-hairline) p-3"
                 style={{ borderCurve: "continuous" }}
               >
                 <View class="gap-0.5">

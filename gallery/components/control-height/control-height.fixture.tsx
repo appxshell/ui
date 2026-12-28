@@ -62,7 +62,14 @@ function Fixture() {
         </View>
         <View class="w-60 gap-2">
           <TextField testID="text-field" accessibilityLabel="Name" />
-          <Select testID="select" accessibilityLabel="Region" items={ITEMS} value="a" />
+          <Select
+            testID="select"
+            accessibilityLabel="Region"
+            items={ITEMS}
+            value="a"
+            searchable
+            searchPlaceholder="Find"
+          />
           <DateTimeField testID="date" mode="date" accessibilityLabel="Day" value="2026-01-02" />
           <DateTimeField testID="time" mode="time" accessibilityLabel="Time" value="09:30" />
           <ShortcutInput testID="shortcut" accessibilityLabel="Shortcut" value="ctrl+k" />

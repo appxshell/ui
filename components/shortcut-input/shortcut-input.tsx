@@ -13,6 +13,7 @@ import {
   FieldContext,
   fieldFill,
   fieldFocusWithinStyle,
+  fieldHovers,
   fieldRadius,
   fieldRestRingStyle,
   haptic,
@@ -63,7 +64,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
     tone: "field",
     invalid: invalid(),
     cornerRadius: fieldRadius(),
-    interactive: false,
+    interactive: !disabled(),
   }));
   const glass = () => material.render();
   const part = (name: ShortcutInputPart) =>
@@ -74,7 +75,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
   const fieldState = computed(() =>
     material.ownFill({
       fill: fieldFill(currentControls()),
-      hover: "accent",
+      interactive: fieldHovers(currentControls()),
       state: controlStateStyles("text-field", { invalid: invalid() }),
     }),
   );
@@ -85,7 +86,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
       testID={props.testID === undefined ? undefined : props.testID + "-container"}
       class={cx(part("container"), props.class)}
       {...(glass()?.hostProps ?? {})}
-      hoverStyle={glass() ? undefined : fieldState().hoverStyle}
+      hoverStyle={(glass() ?? fieldState()).hoverStyle}
       focusWithinStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {

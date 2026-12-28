@@ -33,8 +33,11 @@ import {
   FieldContext,
   fieldFill,
   fieldFocusWithinStyle,
+  fieldHovers,
   fieldRadius,
   fieldRestRingStyle,
+  fieldTriggerFocusStyle,
+  fontWeightFor,
   iconSize,
   look,
   MaterialFace,
@@ -142,7 +145,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
     tone: "field",
     invalid: invalid(),
     cornerRadius: fieldRadius(),
-    interactive: mode() !== "time" && !disabled(),
+    interactive: !disabled(),
   }));
   const glass = () => material.render();
   const part = (name: DateTimeFieldPart) =>
@@ -210,6 +213,11 @@ export function DateTimeField(props: DateTimeFieldProps) {
           </Text>
         );
       case "day":
+        return (
+          <Text class={part("dayLabel")} style={{ fontWeight: item.today ? fontWeightFor("title") : undefined }}>
+            {String(item.value)}
+          </Text>
+        );
       case "year":
       case "yearToggle":
         return <Text class={part("dayLabel")}>{String(item.value)}</Text>;
@@ -219,12 +227,13 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const fieldState = () =>
     material.ownFill({
       fill: fieldFill(currentControls()),
+      interactive: fieldHovers(currentControls()),
       state: controlStateStyles("text-field", { invalid: invalid() }),
     });
   const triggerState = () =>
     material.ownFill({
       fill: fieldFill(currentControls()),
-      hover: "accent",
+      interactive: true,
       state: controlStateStyles("select-trigger", { invalid: invalid() }),
     });
 
@@ -236,9 +245,9 @@ export function DateTimeField(props: DateTimeFieldProps) {
       testID={props.testID}
       class={cx(part("trigger"), props.class)}
       {...(glass()?.hostProps ?? {})}
-      hoverStyle={glass() ? undefined : triggerState().hoverStyle}
-      activeStyle={glass() ? glass()?.activeStyle : triggerState().activeStyle}
-      focusVisibleStyle={triggerState().focusVisibleStyle}
+      hoverStyle={(glass() ?? triggerState()).hoverStyle}
+      activeStyle={(glass() ?? triggerState()).activeStyle}
+      focusVisibleStyle={fieldTriggerFocusStyle(invalid())}
       style={[
         {
           borderCurve: cornerCurve(fieldRadius()),
@@ -268,6 +277,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
       testID={props.testID === undefined ? undefined : props.testID + "-container"}
       class={cx(part("container"), props.class)}
       {...(glass()?.hostProps ?? {})}
+      hoverStyle={(glass() ?? fieldState()).hoverStyle}
       focusWithinStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {

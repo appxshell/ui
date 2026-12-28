@@ -13,13 +13,13 @@ export function tooltipLook(part: TooltipPart, o: TooltipLookOptions, c: Resolve
   switch (part) {
     case "bubble":
       return cx(
-        "flex-row items-center gap-(--space-control-gap)",
+        "flex-row items-center gap-(--space-control-gap) px-(--space-control-gap) py-(--space-part-gap)",
         inverse
           ? "bg-foreground border-(length:--stroke-hairline) border-transparent"
           : o.translucent
             ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
             : "bg-popover border-border border-(length:--stroke-hairline)",
-        "rounded-(--radius-control)",
+        "rounded-(--radius)",
         cornerClass(c),
       );
     case "label":

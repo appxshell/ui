@@ -17,6 +17,22 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
 /** Shared abnormal state classes (P1-6). */
 export const STATE_DISABLED = "disabled:opacity-50";
 export const STATE_BUSY = "aria-busy:opacity-70";
+export const STATE_DRAGGING = "data-dragging:opacity-40";
+
+/** The two fills of a quiet control under the pointer: `accent`, and deeper while it is pressed. */
+export const POINTER_FILL = "hover:bg-accent active:bg-accent-active";
+
+/** Heading of a group of rows in a menu or a list of options; the inset at the sides is that of the rows. */
+export const POPUP_HEADING =
+  "pt-(--space-control-gap) pb-(--space-part-gap) text-(length:--text-caption) leading-(--text-caption--line-height) text-muted-foreground";
+
+/** The bar a finger drags a bottom sheet by. Translucent, so that it shows on a solid sheet and on a material. */
+export const GRABBER_BAR = "rounded-full bg-muted-foreground/40";
+
+/** Secondary text in a field (a placeholder, a separator): muted text is made for the page, not for a picture. */
+export function fieldHintClass(glass: boolean): string {
+  return glass ? "text-foreground/75" : "text-muted-foreground";
+}
 
 /** Corner curve class driven explicitly by `controls.cornerCurve`. */
 export function cornerClass(c: ResolvedControls): string {
@@ -33,6 +49,14 @@ export function fieldCornerClass(multiline = false): string {
   return multiline ? "rounded-(--textarea-radius)" : "rounded-(--input-radius)";
 }
 
+/**
+ * Whether a field one types in answers the pointer: a glass one does, and WinUI's. Apple's and Material's keep still;
+ * only their triggers, which open a list or a calendar, change.
+ */
+export function fieldHovers(c: ResolvedControls): boolean {
+  return c.material !== "none" || c.fieldEdge === "bevel-underline";
+}
+
 /** Shared entry field border & surface geometry obeying `controls.fieldEdge`. */
 export function fieldEdgeClasses(
   c: ResolvedControls,
@@ -44,7 +68,7 @@ export function fieldEdgeClasses(
     return cx(
       "bg-card border-border border-(length:--stroke-hairline)",
       corners,
-      opts.hover && "hover:bg-accent",
+      opts.hover && POINTER_FILL,
       "border-b-(length:--stroke-control)",
       opts.invalid ? "border-b-destructive" : "border-b-input",
     );
@@ -52,7 +76,7 @@ export function fieldEdgeClasses(
   if (c.fieldEdge === "filled-underline") {
     return cx(
       "bg-muted rounded-t-(--input-radius) border-b-(length:--stroke-control)",
-      opts.hover && "hover:bg-accent",
+      opts.hover && POINTER_FILL,
       opts.invalid ? "border-b-destructive" : "border-b-input",
     );
   }
@@ -60,7 +84,7 @@ export function fieldEdgeClasses(
     "bg-card border-(length:--stroke-control)",
     corners,
     curve,
-    opts.hover && "hover:bg-accent",
+    opts.hover && POINTER_FILL,
     opts.invalid ? "border-destructive" : "border-input",
   );
 }
@@ -76,50 +100,21 @@ export function fieldGlassClasses(c: ResolvedControls, multiline = false): strin
 }
 
 /**
- * Shared keyboard focus indicator obeying `controls.focusStyle`:
+ * Shared keyboard focus indicator of a control that takes focus itself, obeying `controls.focusStyle`. A field shows it
+ * with `fieldFocusWithinStyle()` and `fieldTriggerFocusStyle()` in core/faces.ts instead.
  *
  * - `"halo"`: tight translucent halo directly around the control (no offset gap)
- * - `"double"`: fields lift to active card fill + accent bottom line; self-focused controls render their composite double
- *   high-contrast frame via `focusRingStyle()` in core/faces.ts
- * - `"underline"`: fields show bottom underline on focus-within; self-focused controls show offset ring
- * - `"ring"`: offset focus ring around the control
+ * - `"double"`: composite double high-contrast frame via `focusRingStyle()` in core/faces.ts
+ * - `"ring"`, `"underline"`: offset focus ring around the control
  */
-export function focusClasses(c: ResolvedControls, mode: "self" | "within" = "self", invalid = false): string {
-  const style = c.focusStyle;
-
-  if (mode === "within") {
-    if (style === "double") {
-      return cx(
-        "focus-within:bg-card focus-within:border-b-(length:--focus-ring-width)",
-        invalid ? "focus-within:border-b-destructive" : "focus-within:border-b-primary-ink",
-      );
-    }
-    if (style === "halo") {
-      return cx(
-        "focus-within:ring-(length:--focus-ring-width)",
-        invalid ? "focus-within:ring-destructive/50" : "focus-within:ring-primary-ink/50",
-      );
-    }
-    return style === "underline"
-      ? cx(
-          "focus-within:border-b-(length:--focus-ring-width)",
-          invalid ? "focus-within:border-b-destructive" : "focus-within:border-b-primary-ink",
-        )
-      : cx(
-          "focus-within:ring-(length:--focus-ring-width)",
-          invalid ? "focus-within:ring-destructive" : "focus-within:ring-primary-ink",
-        );
-  }
-
-  if (style === "halo") {
+export function focusClasses(c: ResolvedControls, invalid = false): string {
+  if (c.focusStyle === "halo") {
     return cx(
       "focus-visible:ring-(length:--focus-ring-width)",
       invalid ? "focus-visible:ring-destructive/50" : "focus-visible:ring-ring/50",
     );
   }
-  if (style === "double") {
-    return "focus-visible:outline-none";
-  }
+  if (c.focusStyle === "double") return "focus-visible:outline-none";
   return cx(
     "ring-offset-background focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-offset-2",
     invalid ? "focus-visible:ring-destructive" : "focus-visible:ring-ring",

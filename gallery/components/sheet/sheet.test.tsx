@@ -44,14 +44,14 @@ test("2. left and top sheets clear macOS hidden title-bar traffic lights while r
   // Right sheet: macOS traffic lights sit on the left, so right sheet stays at y = 0
   await app.press("id:open-sheet");
   await app.waitFor("id:sheet-body");
-  const rightY = app.layout("id:sheet-body")!.y;
+  const rightY = app.layout("text:Connection inspector")!.y;
   await app.press("id:sheet-close");
   await app.waitUntil(() => !app.shows("id:sheet-body"));
 
   // Left sheet: frame starts below hidden title bar (top: 44)
   await app.press("id:open-left-sheet");
   await app.waitFor("id:sheet-body");
-  const leftY = app.layout("id:sheet-body")!.y;
+  const leftY = app.layout("text:Connection inspector")!.y;
   expect(leftY - rightY).toBe(44);
   await app.press("id:sheet-close");
   await app.waitUntil(() => !app.shows("id:sheet-body"));
@@ -59,7 +59,7 @@ test("2. left and top sheets clear macOS hidden title-bar traffic lights while r
   // Top sheet: panel spans from top=0 while content pads below the 44pt hidden title bar
   await app.press("id:open-top-sheet");
   await app.waitFor("id:sheet-body");
-  const topY = app.layout("id:sheet-body")!.y;
+  const topY = app.layout("text:Connection inspector")!.y;
   expect(topY - rightY).toBe(44);
   await app.press("id:sheet-close");
   await app.waitUntil(() => !app.shows("id:sheet-body"));

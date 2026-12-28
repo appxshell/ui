@@ -54,10 +54,10 @@ export type LinkProps = Omit<BaseLinkProps, (typeof LINK_KEYS)[number]> & LinkOw
 
 export function Link(props: LinkProps) {
   const variant = () => props.variant ?? "default";
-  const options = () => ({ variant: variant(), disabled: Boolean(props.disabled) });
+  const options = () => ({ variant: variant() });
   const part = (name: LinkPart) => look(linkLook, name, options());
   const icon = computed(() => props.icon);
-  const iconTone = () => (props.disabled || variant() === "muted" ? "muted" : "accent");
+  const iconTone = () => (variant() === "muted" ? "muted" : "accent");
   const [, rest] = split(props as BaseLinkProps & LinkOwnProps, LINK_KEYS);
 
   return (

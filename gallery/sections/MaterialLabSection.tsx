@@ -101,7 +101,7 @@ function MaterialTargetCard(props: { children: JSX.Element }) {
           <Text role="caption" mono tabular numberOfLines={1}>
             EDGE 0123 · 顶部压边
           </Text>
-          <View class="bg-warning size-8 rounded-(--radius-control)" />
+          <View class="bg-warning size-8 rounded-(--radius)" />
         </View>
 
         {/* Middle high-contrast stripe + text crossing left & right borders */}
@@ -120,7 +120,7 @@ function MaterialTargetCard(props: { children: JSX.Element }) {
 
         {/* Bottom strip straddling the bottom edge & bottom corners */}
         <View class="flex-row items-center justify-between px-2 pb-1">
-          <View class="bg-info size-8 rounded-(--radius-control)" />
+          <View class="bg-info size-8 rounded-(--radius)" />
           <Text role="caption" mono tabular numberOfLines={1}>
             CAUSTIC · 底部压边
           </Text>
@@ -166,7 +166,7 @@ function MaterialSample(props: {
           onShaderRefused={() => shaderRefused.set(true)}
           look={(translucent) =>
             cx(
-              "h-20 justify-center rounded-(--dialog-radius) p-3",
+              "h-20 justify-center rounded-(--radius-modal) p-3",
               translucent
                 ? "relative overflow-hidden"
                 : "bg-layer-float-bg border-layer-float-border border-(length:--stroke-control)",

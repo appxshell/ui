@@ -82,7 +82,6 @@ export function Badge(props: BadgeProps) {
           class={part("label")}
           maxFontSizeMultiplier={1.35}
           style={{
-            fontSize: dims().fontSize,
             fontWeight: fontWeightFor("label"),
             fontVariant: (props.tabular ?? true) ? ["tabular-nums"] : undefined,
           }}

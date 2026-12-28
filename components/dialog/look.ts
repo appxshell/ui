@@ -22,13 +22,13 @@ export function dialogLook(part: DialogPart, o: DialogLookOptions, c: ResolvedCo
         o.translucent
           ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
           : "bg-layer-modal-bg border-layer-modal-border border-(length:--stroke-control)",
-        "rounded-(--dialog-radius)",
+        "rounded-(--radius-modal)",
         cornerClass(c),
       );
     case "header":
       return "flex-row items-start justify-between gap-(--space-control-gap)";
     case "headerText":
-      return "flex-1 gap-1";
+      return "flex-1 gap-(--space-part-gap)";
     case "title":
       return "text-(length:--text-title) leading-(--text-title--line-height) text-foreground";
     case "description":
@@ -38,6 +38,6 @@ export function dialogLook(part: DialogPart, o: DialogLookOptions, c: ResolvedCo
     case "body":
       return "gap-(--space-control-gap)";
     case "footer":
-      return "flex-row flex-wrap items-center justify-end gap-(--space-control-gap) pt-2";
+      return "flex-row flex-wrap items-center justify-end gap-(--space-control-gap) pt-(--space-control-gap)";
   }
 }

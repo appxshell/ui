@@ -20,6 +20,7 @@ import {
   type AppearanceValue,
   DERIVED_MATERIAL_RECIPES,
   type EdgeFadeOptions,
+  type EnterPreset,
   glassVeil,
   isBaseMaterial,
   type Layer,
@@ -59,7 +60,7 @@ import {
   scaleColorAlpha,
   setColorAlpha,
 } from "./faces";
-import { springMotion } from "./motion";
+import { calmTransition, glassSwell, springMotion } from "./motion";
 import {
   currentControls,
   currentLayers,
@@ -651,6 +652,8 @@ export type SurfaceRender = {
   path: MaterialPath;
   /** View style carrying corner curve, shadow, specular sheen and native glass / CSS backdrop filter. */
   style: ViewStyle;
+  /** A control under the pointer (`resolveControlMaterial`). */
+  hoverStyle?: ViewStyle;
   /** Optional press feedback style for interactive CSS surfaces (mirrors WGSL press glow). */
   activeStyle?: ViewStyle;
   /**
@@ -680,9 +683,9 @@ const readPx = (name: string, fallback: number): number => {
 /** Resolves a radius preset to its numeric corner radius in points for WGSL SDF alignment. */
 export function surfaceCornerRadius(radius: "none" | "control" | "container" | "modal"): number {
   if (radius === "none") return 0;
-  if (radius === "control") return readPx("radius-control", 8);
-  if (radius === "modal") return readPx("dialog-radius", 16);
-  return readPx("card-radius", 12);
+  if (radius === "control") return readPx("radius", 8);
+  if (radius === "modal") return readPx("radius-modal", 16);
+  return readPx("radius-container", 12);
 }
 
 function pickAppearance<T>(val: AppearanceValue<T> | undefined, mode: "light" | "dark"): T | undefined {
@@ -731,6 +734,22 @@ export type PopupChromeProps = {
 };
 
 /**
+ * What a popup grows from and what it leaves to. It leaves half as far as it came, so closing reads as the quicker of
+ * the two. With less motion it only fades, and with none it does neither.
+ */
+function enterStates(enter: EnterPreset): { starting?: ViewStyle; ending?: ViewStyle } {
+  const mode = effectiveMotionMode();
+  if (mode === "none") return {};
+  if (mode === "reduced") return { starting: { opacity: 0 }, ending: { opacity: 0 } };
+  const { scale = 1, y = 0 } = enter;
+  const away = (part: number): ViewStyle => ({
+    opacity: 0,
+    transform: [{ scale: 1 + (scale - 1) * part }, { translateY: y * part }],
+  });
+  return { starting: away(1), ending: away(0.5) };
+}
+
+/**
  * Native popup / flyout surface material, elevation shadow, and entrance/exit choreography driven by
  * `resolveSurface()`. Components get it from `createPopupChrome()`, which reads the settings around them.
  */
@@ -741,48 +760,18 @@ export function popupChromeProps(
   const mode = modeKey();
   const paint = layerPaint("float", mode);
   const surface = resolveSurface({ layer: "float", host: "popup", slot, ...options });
-  const line = surface.translucent ? resolvePaint(glassFills().fieldLine) : paint.border;
-  const mot = currentMotion();
-  const enter = mot.popupEnter;
-  const spring = mot[enter.spring ?? "smooth"];
-  const motionMode = effectiveMotionMode();
-  const transition: ViewStyle =
-    motionMode === "none"
-      ? { transitionProperty: "none", transitionDuration: 0 }
-      : motionMode === "reduced"
-        ? { transitionProperty: "opacity", transitionDuration: 120, transitionTimingFunction: "ease-out" }
-        : {
-            transitionProperty: "opacity, transform",
-            transitionTimingFunction: `spring(${spring[0]}, ${spring[1]})` as ViewStyle["transitionTimingFunction"],
-          };
-  const startTransform = [
-    ...(enter.scale !== undefined ? [{ scale: enter.scale }] : []),
-    ...(enter.y !== undefined ? [{ translateY: enter.y }] : []),
-  ];
-  const endTransform = [
-    ...(enter.scale !== undefined ? [{ scale: Math.min(1, enter.scale + 0.02) }] : []),
-    ...(enter.y !== undefined ? [{ translateY: Math.round(enter.y / 2) }] : []),
-  ];
+  const line = surface.translucent ? undefined : paint.border;
+  const { starting, ending } = enterStates(currentMotion().popupEnter);
   return {
     translucent: surface.translucent,
     scope: options.scope,
     popupStyle: {
       ...surface.style,
       ...(line === undefined ? {} : { borderColor: line }),
-      ...transition,
+      ...springMotion("smooth", "opacity, transform"),
     },
-    popupStartingStyle:
-      motionMode === "none"
-        ? undefined
-        : motionMode === "reduced"
-          ? { opacity: 0 }
-          : { opacity: 0, ...(startTransform.length ? { transform: startTransform } : {}) },
-    popupEndingStyle:
-      motionMode === "none"
-        ? undefined
-        : motionMode === "reduced"
-          ? { opacity: 0 }
-          : { opacity: 0, ...(endTransform.length ? { transform: endTransform } : {}) },
+    popupStartingStyle: starting,
+    popupEndingStyle: ending,
     scrimStyle: { backgroundColor: currentControls().scrimColor },
     popupMacos: surface.hostProps?.macos,
     popupWindows: surface.hostProps?.windows,
@@ -814,18 +803,14 @@ export function tooltipChromeProps(nested?: boolean): TooltipChromeProps {
     nested,
   });
   const shadow = ctl.tooltipShadow?.[mode] ?? paint.shadow;
-  const duration = currentMotion().tooltipDuration;
-  const motionMode = effectiveMotionMode();
-  const transition: ViewStyle =
-    motionMode === "none"
-      ? { transitionProperty: "none", transitionDuration: 0 }
-      : motionMode === "reduced"
-        ? { transitionProperty: "opacity", transitionDuration: 120, transitionTimingFunction: "ease-out" }
-        : {
-            transitionProperty: "opacity, transform",
-            transitionDuration: duration,
-            transitionTimingFunction: "ease-out",
-          };
+  const { popupEnter, tooltipDuration } = currentMotion();
+  // A tooltip opens on any side of its owner, so it grows in place.
+  const { starting, ending } = enterStates({ scale: popupEnter.scale });
+  const transition: ViewStyle = calmTransition("opacity") ?? {
+    transitionProperty: "opacity, transform",
+    transitionDuration: tooltipDuration,
+    transitionTimingFunction: "ease-out",
+  };
   const sheen = surface.translucent ? materialSheen(mode === "dark", surface.material) : undefined;
   return {
     translucent: surface.translucent,
@@ -839,18 +824,8 @@ export function tooltipChromeProps(nested?: boolean): TooltipChromeProps {
       ...(shadow || sheen ? { boxShadow: combineShadow(sheen, shadow) } : {}),
       ...transition,
     },
-    startingStyle:
-      motionMode === "none"
-        ? undefined
-        : motionMode === "reduced"
-          ? { opacity: 0 }
-          : { opacity: 0, transform: [{ scale: 0.95 }] },
-    endingStyle:
-      motionMode === "none"
-        ? undefined
-        : motionMode === "reduced"
-          ? { opacity: 0 }
-          : { opacity: 0, transform: [{ scale: 0.96 }] },
+    startingStyle: starting,
+    endingStyle: ending,
     hostProps: surface.hostProps,
   };
 }
@@ -860,7 +835,7 @@ type ModalChromeProps = {
   scrimStyle: ViewStyle;
   panelStyle: ViewStyle;
   hostProps?: SurfaceHostProps;
-  enterFrom: { scale: number; y: number; spring: "smooth" | "snappy" | "bouncy" };
+  enterFrom: Required<EnterPreset>;
 };
 
 /**
@@ -888,9 +863,8 @@ export function modalChromeProps(nested?: boolean): ModalChromeProps {
     },
     hostProps: surface.hostProps,
     enterFrom: {
-      scale: enter.scale ?? 0.96,
-      y: enter.y ?? 6,
-      spring: enter.spring ?? "smooth",
+      scale: enter.scale ?? 1,
+      y: enter.y ?? 0,
     },
   };
 }
@@ -917,7 +891,7 @@ export function titleBarInset(edge: "top" | "bottom" | "left" | "right"): number
   return height;
 }
 
-/** Edge-docked Sheet panel chrome driven by `resolveSurface()`, `controls.sheetRadius`, and `controls.scrimColor`. */
+/** Edge-docked Sheet panel chrome driven by `resolveSurface()`, the dialog radius, and `controls.scrimColor`. */
 export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nested?: boolean): SheetChromeProps {
   const mode = modeKey();
   const ctl = currentControls();
@@ -931,7 +905,7 @@ export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nest
     singleView: true,
     nested,
   });
-  const r = ctl.sheetRadius;
+  const r = surfaceCornerRadius("modal");
   const barInset = titleBarInset(side);
   const corners: ViewStyle =
     side === "bottom"
@@ -1159,7 +1133,6 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     ? "radial-gradient(circle at 50% 50%, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0.05) 58%, oklch(1 0 0 / 0))"
     : "radial-gradient(circle at 50% 50%, oklch(1 0 0 / 0.28), oklch(1 0 0 / 0.08) 58%, oklch(1 0 0 / 0))";
   const pressRimLift = dark ? "inset 0 0 0 1px oklch(1 0 0 / 0.22)" : "inset 0 0 0 1px oklch(1 0 0 / 0.38)";
-  const allowSwell = effectiveMotionMode() === "full";
 
   if (path === "native") {
     const usesLiquidGlass =
@@ -1199,7 +1172,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     const nativeShadow = combineShadow(sheen, dropShadow);
     const nativeActiveStyle: ViewStyle | undefined = interactive
       ? {
-          ...(allowSwell ? { transform: [{ scale: 1.03 }] } : {}),
+          ...glassSwell(),
           backgroundImage: filled ? `${pressGlowLayer}, ${filled.backgroundImage}` : pressGlowLayer,
           boxShadow: combineShadow(sheen ? `${pressRimLift}, ${sheen}` : pressRimLift, dropShadow),
         }
@@ -1419,7 +1392,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     : combineShadow(cssMaterial.rimShadow, cssElevationShadow);
   const activeStyle: ViewStyle | undefined = interactive
     ? {
-        ...(allowSwell ? { transform: [{ scale: 1.03 }] } : {}),
+        ...glassSwell(),
         backgroundImage: [pressGlowLayer, cssMaterial.backgroundImage, filled?.backgroundImage]
           .filter(Boolean)
           .join(", "),
@@ -1471,7 +1444,7 @@ export type ResolveControlMaterialOptions = {
   invalid?: boolean;
   /** Corner radius in points for WGSL SDF & Apple CSS clipping alignment. */
   cornerRadius?: number;
-  /** Enable press-reactive interactive glass response (default `true` for interactive controls). */
+  /** The control reacts to the pointer (default `true`): not when it is disabled, and not a track or a badge. */
   interactive?: boolean;
   /** Whether the control sits inside a translucent material, where it draws solid. */
   nested: boolean;
@@ -1479,22 +1452,19 @@ export type ResolveControlMaterialOptions = {
   allowShader?: boolean;
 };
 
-/** A translucent token made opaque over `card`, so that the picture behind cannot hide it. */
-function overCard(name: string): string {
-  const card = readColor("card");
-  const [top, bottom] = [parseColor(readColor(name)), parseColor(card)];
+/** `color` made opaque in the tone it has over the opaque `layer`, so that no picture behind can hide it. */
+function laidOver(color: string, layer: string): string {
+  const [top, bottom] = [parseColor(color), parseColor(layer)];
   // Mixed as the renderer lays one over the other, in sRGB.
-  return top && bottom ? formatOklch(toOklch(mix({ ...top, a: 1 }, bottom, top.a, "srgb"))) : card;
+  return top && bottom ? formatOklch(toOklch(mix({ ...top, a: 1 }, bottom, top.a, "srgb"))) : layer;
 }
+
+const overCard = (name: string) => laidOver(readColor(name), readColor("card"));
+
+/** A translucent color made opaque over the page (light) or over a card (dark). */
+const onPage = (color: string) => laidOver(color, readColor(modeKey() === "dark" ? "card" : "background"));
 
 const clampCover = (cover: number) => Math.min(1, Math.max(0, cover));
-
-/** A translucent color made opaque in the tone it has over the page (light) or over a card (dark). */
-function onPage(color: string): string {
-  const [top, layer] = [parseColor(color), parseColor(readColor(modeKey() === "dark" ? "card" : "background"))];
-  // Mixed as the renderer lays one over the other, in sRGB.
-  return top && layer ? formatOklch(toOklch(mix({ ...top, a: 1 }, layer, top.a, "srgb"))) : color;
-}
 
 /** What fills the glass of a control, at the opacity of `cover` where one is given. */
 function controlFill(tone: ControlTone, cover: number | undefined): string {
@@ -1511,7 +1481,8 @@ function controlFill(tone: ControlTone, cover: number | undefined): string {
     case "destructive":
       return cover === undefined ? readColor(tone) : setColorAlpha(readColor(tone), cover);
     case "selected":
-      return overCard("selection");
+      // On top of the gray it has when not selected, so that it always stands out further from the page.
+      return laidOver(readColor("selection"), onPage(resolvePaint(fills.neutral) ?? readColor("card")));
     case "accent":
       return setColorAlpha(overCard("selection"), status);
     case "error":
@@ -1527,6 +1498,29 @@ function controlFill(tone: ControlTone, cover: number | undefined): string {
 function fieldLine(invalid: boolean): ViewStyle {
   const color = invalid ? readColor("destructive") : resolvePaint(glassFills().fieldLine);
   return color ? { borderWidth: readPx("stroke-control", 1), borderColor: color } : {};
+}
+
+/**
+ * What the pointer does to a control on glass. Hover lays a thin veil of the label's color over the fill, which deepens
+ * a gray and lightens a dark one. Pressing makes the glass light up and swell (`activeStyle` of the surface), except on
+ * a field, which never scales: its veil gets denser. WGSL paints over the host view, so it draws no veil and only
+ * swells.
+ */
+function pointerStates(render: SurfaceRender, tone: ControlTone): Pick<SurfaceRender, "hoverStyle" | "activeStyle"> {
+  if (render.path === "shader") return tone === "field" ? {} : { activeStyle: glassSwell() };
+  if (tone === "selected") return {};
+  const role = tone === "primary" || tone === "destructive";
+  const label = readColor(role ? `${tone}-foreground` : "foreground");
+  const veiled = (alpha: number): ViewStyle => {
+    const veil = setColorAlpha(label, alpha);
+    const under = render.style.backgroundImage;
+    const image = `linear-gradient(to bottom, ${veil}, ${veil})`;
+    return { backgroundImage: typeof under === "string" ? `${image}, ${under}` : image };
+  };
+  return {
+    hoverStyle: veiled(role ? 0.12 : 0.05),
+    ...(tone === "field" ? { activeStyle: veiled(0.09) } : {}),
+  };
 }
 
 /**
@@ -1554,15 +1548,18 @@ export function resolveControlMaterial(options: ResolveControlMaterialOptions): 
     fill: controlFill(tone, cover),
     groove: tone === "track",
     cornerRadius,
-    interactive,
+    // A field never scales on press.
+    interactive: interactive && tone !== "field",
     elevation: false,
     nested,
     allowShader,
   });
   if (!render.translucent) return null;
-  if (tone === "field") return { ...render, filled: false, style: { ...render.style, ...fieldLine(invalid) } };
+  const states = interactive ? pointerStates(render, tone) : {};
+  const line = tone === "field" ? fieldLine(invalid) : {};
   // `filled` puts the label in the color that goes with the role; the others have none.
-  return tone === "primary" || tone === "destructive" ? render : { ...render, filled: false };
+  const filled = tone === "primary" || tone === "destructive" ? render.filled : false;
+  return { ...render, ...states, filled, style: { ...render.style, ...line } };
 }
 
 /** Tokens that fill a control without a material. */
@@ -1571,6 +1568,7 @@ export type QuietFillToken =
   | "muted"
   | "secondary"
   | "accent"
+  | "accent-active"
   | "selection"
   | "info-subtle"
   | "success-subtle"
@@ -1580,8 +1578,8 @@ export type QuietFillToken =
 export type OwnFillOptions = {
   /** What the control is filled with now; none for a bare control or one in the color of its role. */
   fill?: QuietFillToken;
-  /** What it is filled with under the pointer, where that changes. */
-  hover?: QuietFillToken;
+  /** Its fill changes under the pointer: `accent` on hover, `accent-active` when pressed. */
+  interactive?: boolean;
   /** The theme's own style for it, whose backgrounds go before the tokens. */
   state?: ControlInteractionProps;
 };
@@ -1626,9 +1624,9 @@ export function resolveOwnFill(
   const rest = frosted(state.style, options.fill);
   if (rest)
     out.style = { ...state.style, backgroundColor: rest, ...(blurs ? { backdropFilter: FROSTED_FILL_BLUR } : {}) };
-  if (options.hover) {
-    const over = frosted(state.hoverStyle, options.hover) ?? (rest ? readColor(options.hover) : undefined);
-    const pressed = frosted(state.activeStyle, options.hover) ?? over;
+  if (options.interactive) {
+    const over = frosted(state.hoverStyle, "accent") ?? (rest ? readColor("accent") : undefined);
+    const pressed = frosted(state.activeStyle, "accent-active") ?? (rest ? readColor("accent-active") : undefined);
     if (over) out.hoverStyle = { ...state.hoverStyle, backgroundColor: over };
     if (pressed) out.activeStyle = { ...state.activeStyle, backgroundColor: pressed };
   }

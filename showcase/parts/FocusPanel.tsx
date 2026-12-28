@@ -66,8 +66,8 @@ export function FocusPanel(props: {
   picture: AccentPicture;
   /** What the time is spent on. */
   subject: string;
-  /** Corner radius in points: 16 inside the app, larger as a picture on the home page. */
-  radius: number;
+  /** A card among others in the app, or a picture on the website, whose corners are larger. */
+  form: "card" | "picture";
   testID?: string;
 }) {
   const width = signal(0);
@@ -80,22 +80,28 @@ export function FocusPanel(props: {
   };
   const total = () => props.focus.minutes() * 60;
   const clock = () => `${two(Math.floor(props.focus.left() / 60))}:${two(props.focus.left() % 60)}`;
+  const picture = () => props.form === "picture";
+  // The block lies as far from the edge as its corners are smaller than the frame's, so that the two run parallel.
   return (
     <View
       testID={props.testID}
-      class="relative w-full overflow-hidden"
-      style={{ borderRadius: props.radius, ...props.picture.field }}
+      class={
+        picture()
+          ? "relative w-full overflow-hidden rounded-[calc(var(--radius-container)+8px)] p-2"
+          : "relative w-full overflow-hidden rounded-(--radius-container) p-(--space-popup)"
+      }
+      style={props.picture.field}
       onLayout={({ bounds }) => width.set(bounds.size.width)}
     >
       <View
         class="absolute rounded-full"
         style={{ right: -40, top: -70, width: large() ? 480 : 320, height: large() ? 480 : 320, ...props.picture.glow }}
       />
-      <View
-        class={stacked() ? "gap-5 p-4" : "flex-row items-center gap-6 p-6"}
-        style={large() ? { paddingVertical: 56, paddingHorizontal: 48 } : undefined}
-      >
-        <View class={stacked() ? "gap-3" : "min-w-0 flex-1 gap-3"}>
+      <View class={stacked() ? "gap-2" : "flex-row gap-2"}>
+        <View
+          class={stacked() ? "gap-3 p-4" : "min-w-0 flex-1 justify-center gap-3 p-5"}
+          style={large() ? { paddingVertical: 56, paddingHorizontal: 48 } : undefined}
+        >
           <Text role="label" numberOfLines={1} style={{ color: ON_FIELD_MUTED }}>
             {props.subject}
           </Text>
@@ -129,8 +135,13 @@ export function FocusPanel(props: {
             />
           </View>
         </View>
-        <Panel material="frost" style={stacked() ? undefined : { width: 248 }}>
-          <View class="gap-4 p-4">
+        <Panel
+          testID={props.testID === undefined ? undefined : `${props.testID}-block`}
+          material="frost"
+          radius={picture() ? "container" : "control"}
+          style={stacked() ? undefined : { width: 264 }}
+        >
+          <View class="flex-1 justify-center gap-4 p-4">
             <SegmentedControl
               testID="focus-kind"
               native={false}

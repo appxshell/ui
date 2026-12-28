@@ -114,6 +114,6 @@ test("14. required mark is not in the accessibility tree", async () => {
 test("15. a Shell UI field is a capsule, and one of several lines a rounded box", async () => {
   const [shell, apple] = await Promise.all([fixture("macos", "shellui"), fixture("macos", "apple")]);
   expect(shell.viewStyle(box("plain"))?.cornerRadii?.[0]).toBe(999);
-  expect(shell.viewStyle(box("several"))?.cornerRadii?.[0]).toBe(10);
+  expect(shell.viewStyle(box("several"))?.cornerRadii?.[0]).toBe(16);
   expect(apple.viewStyle(box("several"))?.cornerRadii?.[0]).toBe(apple.viewStyle(box("plain"))?.cornerRadii?.[0]);
 });

@@ -60,7 +60,7 @@ An nshm with native dependencies, such as nsh-system-controls, that an app insta
 ### Looks
 
 **Token**:
-A named value a look reads, named by role, such as `primary` or `radius-control`.
+A named value a look reads, named by role, such as `primary` or `radius-container`.
 _Avoid_: variable, design variable
 
 **Theme**:

@@ -41,7 +41,6 @@ export type Spring = [stiffness: number, damping: number];
 export type EnterPreset = {
   scale?: number;
   y?: number;
-  spring?: "smooth" | "snappy" | "bouncy";
 };
 
 export type Motion = {
@@ -192,7 +191,7 @@ export type GlassFills = {
   neutral?: string;
   /** Entry fields and select triggers. */
   field?: string;
-  /** The line around them and around popups. Without one the bright edge of the glass is the only edge. */
+  /** The line around them. Without one the bright edge of the glass is the only edge. */
   fieldLine?: string;
   /** The groove that segments, pill tabs and toggle groups sit in. */
   track?: string;
@@ -231,19 +230,12 @@ export type ControlsSettings = {
   tooltipShadow?: { light?: string; dark?: string };
   /** Badge corner shape: `"control"` or `"pill"`. */
   badgeShape?: "control" | "pill";
-  /** Sheet inward corner radius in points. */
-  sheetRadius?: number;
   /** Modal scrim backdrop color. */
   scrimColor?: string;
   /** Dim button label ink while pressed (`TextFillColorSecondary`). */
   dimLabelOnPress?: boolean;
   /** Where SegmentedControl and pill Tabs are capsules: `"never"`, `"touch"`, or `"always"`. */
   segmentedCapsule?: "never" | "touch" | "always";
-  /** Optional button corner radius override per input tier. */
-  buttonCorners?: {
-    pointer?: number;
-    touch?: number;
-  };
   /** Progress bar track thickness in points across pointer & touch. */
   progressHeight?: { pointer: number; touch: number };
   /** Desktop single-line list row min height in points. */
@@ -329,9 +321,6 @@ export const COMPONENT_OVERRIDES = [
   "button-radius",
   "input-radius",
   "textarea-radius",
-  "card-radius",
-  "popover-radius",
-  "dialog-radius",
   "focus-ring-width",
   "press-scale",
 ] as const;
@@ -381,7 +370,8 @@ export const CONTRAST_PAIRS: readonly { fg: string; bg: string; min: "body" | "l
   { fg: "foreground", bg: "muted", min: "body" },
   { fg: "primary-ink", bg: "background", min: "large" },
   { fg: "ring", bg: "background", min: "large" },
-  { fg: "destructive", bg: "background", min: "large" },
+  { fg: "destructive-ink", bg: "background", min: "large" },
+  { fg: "destructive-ink", bg: "popover", min: "large" },
 ];
 
 export const CONTRAST_MIN = { body: 4.5, large: 3, "body-high": 7 } as const;

@@ -23,12 +23,9 @@ export function fontWeightFor(role: "label" | "title"): number {
   return Number.isFinite(weight) && weight > 0 ? weight : role === "title" ? 600 : 500;
 }
 
-/** Optional theme-declared button corner radius override per input tier (padding and font size follow tokens). */
-export function buttonMetrics() {
-  const tier = isTouchSizing() ? "touch" : "pointer";
-  const borderRadius = currentControls().buttonCorners?.[tier];
-  const radius = borderRadius ?? Number.parseFloat(String(token("button-radius")));
-  return { borderRadius, radius: Number.isFinite(radius) && radius >= 0 ? radius : 8 };
+/** Corner radius of a button, as its `button-radius` class draws it. */
+export function buttonRadius(): number {
+  return read("button-radius");
 }
 
 /** Corner radius of an entry field, as `fieldCornerClass` draws it. */
@@ -107,18 +104,27 @@ export function listRowMetrics(hasSubtitle: boolean) {
   return { minHeight: currentControls().listRowHeight - (isCompactSizing() ? 4 : 0) };
 }
 
-/** Popup option row height, embedded search sizing, and clear button positioning. A compact row is one control tall. */
+/** Room in front of the text of every option for the bar that marks the chosen one. */
+const PILL_GUTTER = 5;
+
+/**
+ * Popup row height and text inset, shared by options, menu items and the search field, and clear button positioning. A
+ * compact row is one control tall.
+ */
 export function selectPopupMetrics() {
   const touch = isTouchSizing();
   const compact = isCompactSizing();
   const controlH = read("control-md") || (touch ? 44 : 28);
   const clearSide = touch ? 28 : 20;
-  const rowCfg = currentControls().menuRowHeight;
+  const { menuRowHeight: rowCfg, menuSelectedMark } = currentControls();
+  const end = read("space-menu-x");
+  const start = end + (menuSelectedMark === "pill" ? PILL_GUTTER : 0);
+  const line = read("stroke-hairline");
   return {
     rowMinHeight: touch ? rowCfg.touch : compact ? controlH : rowCfg.pointer,
-    rowFontSize: touch ? 15 : 13,
-    searchHeight: touch ? 36 : compact ? controlH : 26,
-    searchFontSize: touch ? 14 : 12,
+    rowInset: { paddingStart: start, paddingEnd: end },
+    /** The search field has a line around it, which is part of the same inset. */
+    searchInset: { paddingStart: start - line, paddingEnd: end - line },
     clearButton: {
       position: "absolute" as const,
       top: Math.max(0, Math.round((controlH - clearSide) / 2)),
@@ -173,19 +179,20 @@ export function iconSize(tier: "sm" | "md" = "md"): number {
 
 export type SemanticTone = "neutral" | "muted" | "accent" | "inverse" | "destructive" | "success" | "warning" | "info";
 
+const TONE_TOKEN: Record<SemanticTone, string> = {
+  neutral: "foreground",
+  muted: "muted-foreground",
+  accent: "primary-ink",
+  inverse: "primary-foreground",
+  destructive: "destructive-ink",
+  success: "success",
+  warning: "warning",
+  info: "info",
+};
+
 /** Resolves a semantic tone to the active theme's color string (for Canvas-drawn icons). */
 export function toneColorFor(tone: SemanticTone): string {
-  const key =
-    tone === "neutral"
-      ? "foreground"
-      : tone === "muted"
-        ? "muted-foreground"
-        : tone === "accent"
-          ? "primary-ink"
-          : tone === "inverse"
-            ? "primary-foreground"
-            : tone;
-  return String(token(key as Parameters<typeof token>[0]));
+  return String(token(TONE_TOKEN[tone] as Parameters<typeof token>[0]));
 }
 
 /** Radio ring and inner dot geometry from `controls.choice.radioOuter`. */
@@ -360,12 +367,22 @@ export function skeletonLineHeight(): number {
 
 /** Corner radius of a Badge: a capsule or the control radius. */
 export function badgeRadius(): number {
-  return currentControls().badgeShape === "pill" ? 999 : read("radius-control");
+  return currentControls().badgeShape === "pill" ? 999 : read("radius");
 }
 
-/** Default padding and text size for Badge. */
+/** Distance of a sheet's content, or of a toast, from the edges of the window: the padding of any container. */
+export function containerPadding(): number {
+  return read("space-container");
+}
+
+/** Default padding for Badge. */
 export function badgeMetrics() {
-  return { paddingHorizontal: 8, paddingVertical: 2, fontSize: 11 };
+  return { paddingHorizontal: 8, paddingVertical: 2 };
+}
+
+/** Keeps a button at the end of a heading centered on the heading's first line, however tall the button is. */
+export function besideHeading(text: "text-title" | "text-label"): ViewStyle {
+  return { marginVertical: Math.min(0, (read(`${text}--line-height`) - iconButtonSize()) / 2) };
 }
 
 /** Drag grabber pill dimensions for bottom sheets and mobile action menus. */
@@ -395,7 +412,7 @@ function trackEdge(): number {
  */
 export function trackMetrics(o: { bordered: boolean; tall?: boolean }) {
   const capsule = segmentedIsCapsule() && !o.tall;
-  const radius = capsule ? 999 : read("radius-control") + 2;
+  const radius = capsule ? 999 : read("radius") + 2;
   return {
     padding: TRACK_INSET - (o.bordered ? trackEdge() : 0),
     radius,
@@ -403,14 +420,13 @@ export function trackMetrics(o: { bordered: boolean; tall?: boolean }) {
   };
 }
 
-/** SegmentedControl height, segment padding and font size per tier. */
+/** SegmentedControl height and segment padding per tier. */
 export function segmentedMetrics() {
   const touch = isTouchSizing();
   const height = read("control-md") || (touch ? 44 : 28);
   return {
     height,
-    padX: touch ? 14 : 10,
-    fontSize: touch ? 14 : 13,
+    padX: read("space-control-x"),
     plateHeight: Math.max(16, height - TRACK_INSET * 2),
   };
 }

@@ -1,7 +1,15 @@
 // TextField's look: a well obeying `controls.fieldEdge`, or a flat muted one when it is read-only.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldCornerClass, fieldEdgeClasses, fieldGlassClasses, STATE_DISABLED } from "../core";
+import {
+  cornerClass,
+  cx,
+  fieldCornerClass,
+  fieldEdgeClasses,
+  fieldGlassClasses,
+  fieldHovers,
+  STATE_DISABLED,
+} from "../core";
 
 export type TextFieldPart = "container" | "face" | "input" | "placeholder" | "leading" | "trailing";
 export type TextFieldLookOptions = {
@@ -23,7 +31,7 @@ function surfaceAndEdge(o: TextFieldLookOptions, c: ResolvedControls): string {
   }
   return fieldEdgeClasses(c, {
     invalid: o.invalid,
-    hover: c.fieldEdge === "bevel-underline",
+    hover: fieldHovers(c),
     multiline: o.multiline,
   });
 }
@@ -31,7 +39,9 @@ function surfaceAndEdge(o: TextFieldLookOptions, c: ResolvedControls): string {
 function contentLayout(o: TextFieldLookOptions): string {
   return cx(
     "flex-row gap-(--space-control-gap)",
-    o.multiline ? "items-start px-(--space-control-x) py-1" : "items-center px-(--space-field-x) py-px",
+    o.multiline
+      ? "items-start px-(--space-control-x) py-(--space-part-gap)"
+      : "items-center px-(--space-field-x) py-px",
   );
 }
 

@@ -74,6 +74,18 @@ describe("gate", () => {
     expect(checks(root)).toContain("tokens");
   });
 
+  test("a spacing written as a number in a look is blocked", () => {
+    for (const spacing of ["gap-1", "px-2", "-mt-0.5", "p-3"]) {
+      const root = copy();
+      component(root, "badge", "export function Badge() { return 1; }\n", `export const look = () => "${spacing}";\n`);
+      expect(checks(root)).toContain("tokens");
+    }
+    const root = copy();
+    const look = 'export const look = () => "gap-(--space-row-gap) p-0 py-px";\n';
+    component(root, "badge", "export function Badge() { return 1; }\n", look);
+    expect(checks(root)).not.toContain("tokens");
+  });
+
   test("motion without motion-safe is blocked", () => {
     const root = copy();
     component(
@@ -219,7 +231,7 @@ describe("gate", () => {
       root,
       "badge",
       "export function Badge() { return 1; }\n",
-      'export const look = () => "rounded-(--radius-control) corner-squircle";\n',
+      'export const look = () => "rounded-(--radius) corner-squircle";\n',
     );
     expect(checks(root)).toContain("tokens");
   });

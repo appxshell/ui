@@ -22,9 +22,9 @@ test("2. semantic tones draw distinct subtle fills", async () => {
   expect(new Set(fills).size).toBe(5);
 });
 
-test("3. follows theme corner radii (Shell UI 6px, Apple pill, WinUI 4px)", async () => {
+test("3. follows theme corner radii (Shell UI 12px, Apple pill, WinUI 4px)", async () => {
   const shell = await fixture("shellui");
-  expect(shell.viewStyle("id:neutral")?.cornerRadii?.[0]).toBe(6);
+  expect(shell.viewStyle("id:neutral")?.cornerRadii?.[0]).toBe(12);
   const apple = await fixture("apple");
   expect(apple.viewStyle("id:neutral")?.cornerRadii?.[0] ?? 0).toBeGreaterThanOrEqual(999);
   const winui = await fixture("winui");

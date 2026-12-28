@@ -2,7 +2,17 @@
 // calendar cells and time row; all obeying `controls.fieldEdge` and surface tokens.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldEdgeClasses, fieldGlassClasses, focusClasses, STATE_DISABLED } from "../core";
+import {
+  cornerClass,
+  cx,
+  fieldEdgeClasses,
+  fieldGlassClasses,
+  fieldHintClass,
+  fieldHovers,
+  focusClasses,
+  POINTER_FILL,
+  STATE_DISABLED,
+} from "../core";
 
 export type DateTimeFieldPart =
   | "container"
@@ -45,7 +55,7 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
       return cx(
         "min-h-(--control-md) self-start",
         o.shader ? "flex-row" : FIELD_LAYOUT,
-        o.glass ? fieldGlassClasses(c) : fieldEdgeClasses(c, { invalid: o.invalid }),
+        o.glass ? fieldGlassClasses(c) : fieldEdgeClasses(c, { invalid: o.invalid, hover: fieldHovers(c) }),
         STATE_DISABLED,
       );
     case "trigger":
@@ -53,20 +63,18 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
         "min-h-(--control-md) self-start",
         o.shader ? "flex-row" : FIELD_LAYOUT,
         o.glass ? fieldGlassClasses(c) : fieldEdgeClasses(c, { invalid: o.invalid, hover: true }),
-        focusClasses(c, "self", o.invalid),
         STATE_DISABLED,
       );
     case "face":
       return cx("grow self-stretch", FIELD_LAYOUT);
     case "segment":
       return cx(
-        "rounded-(--radius-control) px-1 font-mono tabular-nums",
+        "rounded-(--radius) px-(--space-part-gap) font-mono tabular-nums",
         "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
         "focus:bg-primary focus:text-primary-foreground",
       );
     case "separator":
-      // Muted text is made for the page, not for a picture.
-      return o.glass ? "text-foreground/75" : "text-muted-foreground";
+      return fieldHintClass(o.glass);
     case "popupSeparator":
       return "text-muted-foreground";
     case "leading":
@@ -76,11 +84,11 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
     case "placeholder":
       return cx(
         "flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
-        o.glass ? "text-foreground/75" : "text-muted-foreground",
+        fieldHintClass(o.glass),
       );
     case "popup":
       return cx(
-        "rounded-(--popover-radius) p-2",
+        "rounded-(--radius-container) p-(--space-popup)",
         o.translucent
           ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
           : "bg-popover border-border border-(length:--stroke-hairline)",
@@ -89,17 +97,16 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
     case "backdrop":
       return "absolute inset-0";
     case "calendar":
-      return "gap-2";
+      return "gap-(--space-control-gap)";
     case "calendarHeader":
-      return "flex-row items-center justify-between gap-2";
+      return "flex-row items-center justify-between gap-(--space-control-gap)";
     case "calendarBody":
-      return "gap-1";
     case "calendarMonth":
-      return "gap-1";
+      return "gap-(--space-part-gap)";
     case "calendarRow":
       return "justify-between";
     case "timeRow":
-      return "flex-row items-center justify-between gap-2 px-1 pt-2";
+      return "flex-row items-center justify-between gap-(--space-control-gap) px-(--space-menu-x) pt-(--space-control-gap) pb-(--space-part-gap)";
     case "timeField":
       return "flex-row items-center";
     case "timeLabel":
@@ -111,23 +118,24 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
       );
     case "day":
       return cx(
-        "group h-(--control-md) min-w-(--control-md) shrink-0 items-center justify-center rounded-(--radius-control) select-none",
+        "group h-(--control-md) min-w-(--control-md) shrink-0 items-center justify-center rounded-(--radius) select-none",
         "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
-        "hover:bg-accent",
-        "focus-visible:ring-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:outline-none",
-        "selected:bg-primary selected:text-primary-foreground",
-        "data-today:border-primary data-today:border-(length:--stroke-hairline) data-today:font-semibold",
+        POINTER_FILL,
+        // `DatePicker` takes no focus style for a day, so the double frame, which is one, becomes a plain ring here.
+        c.focusStyle === "double"
+          ? "focus-visible:ring-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:outline-none"
+          : focusClasses(c),
+        "selected:bg-primary selected:hover:bg-primary selected:active:bg-primary selected:text-primary-foreground",
+        "data-today:border-primary data-today:border-(length:--stroke-hairline)",
         "data-outside:text-muted-foreground/60",
-        "disabled:text-muted-foreground disabled:opacity-40",
+        STATE_DISABLED,
       );
     case "dayLabel":
       return cx(
         "select-none",
         "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
         "group-selected:text-primary-foreground",
-        "group-data-today:font-semibold",
         "group-data-outside:text-muted-foreground/60",
-        "group-disabled:text-muted-foreground",
       );
   }
 }

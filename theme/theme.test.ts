@@ -83,9 +83,44 @@ describe("built-in themes", () => {
     expect([s.tabIndicator, a.tabIndicator, w.tabIndicator, m.tabIndicator]).toEqual(["line", "pill", "line", "fill"]);
     expect(s.segmentedCapsule).toBe("always");
   });
-  test("Shell UI takes the brand radii", () => {
-    const { theme } = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).cssVars;
-    expect([theme.radius, theme["radius-container"], theme["radius-modal"]]).toEqual(["6px", "10px", "16px"]);
+  test("a theme writes one radius and its panels follow, from the control height where buttons are capsules", () => {
+    const half = "calc(var(--control-md) / 2 - var(--space-popup))";
+    const radii = (file: ThemeFile, touch: boolean) => {
+      const { theme } = resolveTheme(file, { builtins: BUILT_INS, touch }).cssVars;
+      return [theme.radius, theme["radius-container"], theme["radius-modal"]];
+    };
+    const panel = "calc(var(--radius) + var(--space-popup))";
+    const same = "var(--radius-container)";
+    for (const touch of [false, true]) {
+      expect(radii(SHELL_UI, touch)).toEqual([half, panel, same]);
+      expect(radii(WINUI, touch)).toEqual(["4px", panel, same]);
+      expect(radii(MATERIAL, touch)).toEqual([half, panel, "28px"]);
+    }
+    expect(radii(APPLE, false)).toEqual(["8px", panel, "16px"]);
+    expect(radii(APPLE, true)).toEqual([half, panel, same]);
+  });
+  test("a built-in theme writes a size only where it differs from what it would get without it", () => {
+    const sizings = [{}, { touch: true }, { compact: true }];
+    const sizes = (file: ThemeFile) =>
+      JSON.stringify(sizings.map((s) => resolveTheme(file, { builtins: BUILT_INS, ...s }).cssVars.theme));
+    const repeated = BUILT_INS.flatMap((theme) => {
+      const sections = (file: ThemeFile) => [
+        file.cssVars.theme,
+        file.ui.modes?.["input-touch"]?.theme,
+        file.ui.modes?.["density-compact"]?.theme,
+      ];
+      return sections(theme).flatMap((section, i) =>
+        Object.keys(section ?? {})
+          .filter((name) => name !== "radius")
+          .filter((name) => {
+            const without = structuredClone(theme);
+            delete sections(without)[i]![name];
+            return sizes(without) === sizes(theme);
+          })
+          .map((name) => `${theme.ui.id}: ${name}`),
+      );
+    });
+    expect(repeated).toEqual([]);
   });
   test("Shell UI defines 5 distinct dark-mode elevation steps and its own precision motion", () => {
     const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
@@ -154,6 +189,36 @@ describe("built-in themes", () => {
     const dark = evaluateColors(r.cssVars.theme, r.cssVars.dark);
     expect(contrast(dark.get("destructive-foreground")!, dark.get("destructive")!)).toBeGreaterThanOrEqual(3);
     expect(r.cssVars.dark["destructive-foreground"]).not.toBe(r.cssVars.dark["primary-foreground"]);
+  });
+  test("Shell UI's status colors read as body text on every layer, in both appearances", () => {
+    const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
+    for (const mode of ["light", "dark"] as const) {
+      const c = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
+      for (const status of ["destructive-ink", "info", "success", "warning"]) {
+        for (const layer of ["background", "card", "popover"]) {
+          expect([mode, status, layer, contrast(c.get(status)!, c.get(layer)!) >= 4.5]).toEqual([
+            mode,
+            status,
+            layer,
+            true,
+          ]);
+        }
+        // A soft badge: the status over its own subtle fill, laid on a card as the renderer does, in sRGB.
+        const subtle = c.get(`${status.replace("-ink", "")}-subtle`)!;
+        const soft = mix({ ...subtle, a: 1 }, c.get("card")!, subtle.a, "srgb");
+        expect([mode, status, "soft", contrast(c.get(status)!, soft) >= 4.5]).toEqual([mode, status, "soft", true]);
+      }
+    }
+  });
+  test("a neutral solid badge is no accent one, and its label reads", () => {
+    for (const theme of BUILT_INS) {
+      const r = resolveTheme(theme, { builtins: BUILT_INS });
+      for (const mode of ["light", "dark"] as const) {
+        const c = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
+        expect(c.get("muted-foreground")).not.toEqual(c.get("primary"));
+        expect(contrast(c.get("background")!, c.get("muted-foreground")!)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
   test("all built-in themes pass every solid foreground/background contrast pair with zero adjustments", () => {
     const pairs: readonly [string, string][] = [
@@ -273,7 +338,6 @@ describe("resolution", () => {
     expect(m3Touch.cssVars.theme["space-button-icon-x"]).toBe("16px");
     expect(winuiTouch.cssVars.theme["space-button-x"]).toBe("16px");
     expect(winuiTouch.cssVars.theme["space-button-icon-x"]).toBe("12px");
-    expect(m3Desktop.cssVars.theme["radius-container"]).toBe("16px");
     expect(m3Desktop.cssVars.theme["duration-instant"]).toBe(100);
     expect(m3Desktop.cssVars.theme["duration-fast"]).toBe(150);
     expect(m3Desktop.cssVars.theme["duration-base"]).toBe(250);
@@ -442,7 +506,15 @@ describe("no material", () => {
       const { cssVars } = resolveTheme(file, { builtins: BUILT_INS, contrastHigh: true });
       for (const mode of ["light", "dark"] as const) {
         const colors = evaluateColors(cssVars.theme, cssVars[mode]);
-        for (const name of ["muted", "secondary", "accent", "selection", "success-subtle", "destructive-subtle"])
+        for (const name of [
+          "muted",
+          "secondary",
+          "accent",
+          "accent-active",
+          "selection",
+          "success-subtle",
+          "destructive-subtle",
+        ])
           expect([file.ui.id, mode, name, colors.get(name)?.a]).toEqual([file.ui.id, mode, name, 1]);
       }
     }

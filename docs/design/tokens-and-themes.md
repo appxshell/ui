@@ -63,7 +63,7 @@ a value.
 
 - A token name is the CSS variable in cssVars without the leading `--`, lowercase with hyphens, matching shadcn and NSH:
   `muted-foreground`, `radius`, `chart-1`. This lets shadcn and tweakcn themes be read directly, and NSH class names
-  (`bg-primary`, `rounded-(--radius-control)`) and `token("x")` work as is.
+  (`bg-primary`, `rounded-(--radius-container)`) and `token("x")` work as is.
 - Names that shadcn already has are used as is, even when the literal meaning is unclear: shadcn's `accent` is the light
   background under the pointer, not the accent color; the accent color is `primary`. ui adds its own names only where
   shadcn has no equivalent.
@@ -74,59 +74,59 @@ a value.
 
 To tune one kind of component, the spec opens one fixed list. Each item on the
 list has a default, which is a role token; a theme may set it or leave it out. Any other component name is not
-recognized: import warns and ignores it. Only this page can add to the list, and adding to it is not a breaking change.
+recognized: import warns and ignores it. Card, Popover, menus and Dialog have none: they are panels, and take
+`radius-container` or `radius-modal` so that all panels match. Only this page can add to the list, and adding to it is not a breaking change.
 
-| Token              | What it controls                                                       | Default                   |
-| ------------------ | ---------------------------------------------------------------------- | ------------------------- |
-| `button-radius`    | Corner radius of buttons                                               | `var(--radius-control)`   |
-| `input-radius`     | Corner radius of text fields, select boxes and date entry              | `var(--radius-control)`   |
-| `textarea-radius`  | Corner radius of a text field of several lines                         | `var(--input-radius)`     |
-| `card-radius`      | Corner radius of Card and of a floating Bar                            | `var(--radius-container)` |
-| `popover-radius`   | Corner radius shared by Popover, Menu, the Select dropdown and Tooltip | `var(--radius-container)` |
-| `dialog-radius`    | Corner radius of Dialog and Sheet                                      | `var(--radius-modal)`     |
-| `focus-ring-width` | Focus ring width                                                       | `2`                       |
-| `press-scale`      | Scale when pressed                                                     | `0.97`                    |
+| Token              | What it controls                                          | Default               |
+| ------------------ | --------------------------------------------------------- | --------------------- |
+| `button-radius`    | Corner radius of buttons                                  | `var(--radius)`       |
+| `input-radius`     | Corner radius of text fields, select boxes and date entry | `var(--radius)`       |
+| `textarea-radius`  | Corner radius of a text field of several lines            | `var(--input-radius)` |
+| `focus-ring-width` | Focus ring width                                          | `2`                   |
+| `press-scale`      | Scale when pressed                                        | `0.97`                |
 
 The whole list lives in cssVars. How the selected item in Tabs is marked is structure, so it is not on this list; it is
 `ui.controls.tabIndicator`.
 
 ## Semantic colors
 
-There are 37 semantic colors (including `glass-rim`, `destructive-foreground`, 4 subtle status backgrounds and 5 chart
+There are 38 semantic colors (including `glass-rim`, `destructive-foreground`, 4 subtle status backgrounds and 5 chart
 colors). 13 are required, and shadcn
 themes already have those 13. Every other color, when not written, is derived from other colors by the CSS expression in
 the table. These expressions are the defaults in ui's base theme, so a theme's own value wins when written, and the
 derived value follows automatically when not.
 
-| Token                                                                   | Use                                                                                                                  | When not written                                           |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `background`                                                            | Window and page background                                                                                           | Required                                                   |
-| `card`                                                                  | Cards, grouped lists, sidebar content area                                                                           | Required                                                   |
-| `popover`                                                               | Menus, Popover, dropdown lists                                                                                       | Required                                                   |
-| `muted`                                                                 | Recessed surfaces: text field fill, tracks, code blocks                                                              | Required                                                   |
-| `chrome`                                                                | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                              |
-| `glass-tint`                                                            | What glass lays over the blurred backdrop, translucent (decision 0008)                                               | `var(--background)` at 72% light, 84% dark                 |
-| `glass-rim`                                                             | Specular hairline edge drawn around optical glass surfaces (decision 0008)                                           | `oklch(1 0 0 / 60%)` light, `oklch(1 0 0 / 14%)` dark      |
-| `scrim`                                                                 | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                       |
-| `foreground`                                                            | Body text, headings, icons                                                                                           | Required                                                   |
-| `muted-foreground`                                                      | Secondary text, placeholders, descriptions                                                                           | Required                                                   |
-| `card-foreground`, `popover-foreground`                                 | Text on cards and overlays                                                                                           | `var(--foreground)`                                        |
-| `primary`                                                               | Fill of primary buttons, switches that are on, selection indicators; platform themes write `var(--system-accent, …)` | Required                                                   |
-| `primary-foreground`                                                    | Text on a `primary` fill                                                                                             | Required                                                   |
-| `primary-ink`                                                           | The accent color used as text, icons or edge lines                                                                   | `var(--primary)`                                           |
-| `secondary`                                                             | Neutral fills such as secondary buttons and tags                                                                     | Required                                                   |
-| `secondary-foreground`, `accent-foreground`                             | Text on the two fills above                                                                                          | `var(--foreground)`                                        |
-| `accent`                                                                | Background of list rows and menu items under the pointer                                                             | Required                                                   |
-| `selection`                                                             | Background of the selected row                                                                                       | `color-mix(in oklch, var(--primary) 12%, transparent)`     |
-| `border`                                                                | Outer edge of containers and controls                                                                                | Required                                                   |
-| `line`                                                                  | Divider lines, table lines                                                                                           | `var(--border)`                                            |
-| `input`                                                                 | Text field edge                                                                                                      | Required                                                   |
-| `ring`                                                                  | Focus ring                                                                                                           | `var(--primary-ink)`                                       |
-| `destructive`                                                           | Errors, dangerous actions                                                                                            | Required                                                   |
-| `destructive-foreground`                                                | Text on a `destructive` fill                                                                                         | `oklch(1 0 0)`                                             |
-| `info`, `success`, `warning`                                            | Info, success, warning                                                                                               | The Ink theme's values                                     |
-| `info-subtle`, `success-subtle`, `warning-subtle`, `destructive-subtle` | Subtle backgrounds of the four statuses, for banners and badges                                                      | `color-mix` of the status color, 12% in light, 20% in dark |
-| `chart-1` to `chart-5`                                                  | Chart series colors                                                                                                  | `primary` and the four status colors, in order             |
+| Token                                                                   | Use                                                                                                                  | When not written                                            |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `background`                                                            | Window and page background                                                                                           | Required                                                    |
+| `card`                                                                  | Cards, grouped lists, sidebar content area                                                                           | Required                                                    |
+| `popover`                                                               | Menus, Popover, dropdown lists                                                                                       | Required                                                    |
+| `muted`                                                                 | Recessed surfaces: text field fill, tracks, code blocks                                                              | Required                                                    |
+| `chrome`                                                                | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                               |
+| `glass-tint`                                                            | What glass lays over the blurred backdrop, translucent (decision 0008)                                               | `var(--background)` at 72% light, 84% dark                  |
+| `glass-rim`                                                             | Specular hairline edge drawn around optical glass surfaces (decision 0008)                                           | `oklch(1 0 0 / 60%)` light, `oklch(1 0 0 / 14%)` dark       |
+| `scrim`                                                                 | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                        |
+| `foreground`                                                            | Body text, headings, icons                                                                                           | Required                                                    |
+| `muted-foreground`                                                      | Secondary text, placeholders, descriptions                                                                           | Required                                                    |
+| `card-foreground`, `popover-foreground`                                 | Text on cards and overlays                                                                                           | `var(--foreground)`                                         |
+| `primary`                                                               | Fill of primary buttons, switches that are on, selection indicators; platform themes write `var(--system-accent, …)` | Required                                                    |
+| `primary-foreground`                                                    | Text on a `primary` fill                                                                                             | Required                                                    |
+| `primary-ink`                                                           | The accent color used as text, icons or edge lines                                                                   | `var(--primary)`                                            |
+| `secondary`                                                             | Neutral fills such as secondary buttons and tags                                                                     | Required                                                    |
+| `secondary-foreground`, `accent-foreground`                             | Text on the two fills above                                                                                          | `var(--foreground)`                                         |
+| `accent`                                                                | Background of rows, menu items and quiet controls under the pointer                                                  | Required                                                    |
+| `accent-active`                                                         | The same while pressed, one step deeper                                                                              | `color-mix(in oklch, var(--accent) 94%, var(--foreground))` |
+| `selection`                                                             | Background of the selected row                                                                                       | `color-mix(in oklch, var(--primary) 12%, transparent)`      |
+| `border`                                                                | Outer edge of containers and controls                                                                                | Required                                                    |
+| `line`                                                                  | Divider lines, table lines                                                                                           | `var(--border)`                                             |
+| `input`                                                                 | Text field edge                                                                                                      | Required                                                    |
+| `ring`                                                                  | Focus ring                                                                                                           | `var(--primary-ink)`                                        |
+| `destructive`                                                           | Fill and edge of errors and dangerous actions                                                                        | Required                                                    |
+| `destructive-ink`                                                       | The same red as text or an icon: a deep fill for white labels is too dark to read on a dark page                     | `var(--destructive)`                                        |
+| `destructive-foreground`                                                | Text on a `destructive` fill                                                                                         | `oklch(1 0 0)`                                              |
+| `info`, `success`, `warning`                                            | Info, success, warning                                                                                               | The Ink theme's values                                      |
+| `info-subtle`, `success-subtle`, `warning-subtle`, `destructive-subtle` | Subtle backgrounds of the four statuses, for banners and badges                                                      | `color-mix` of the status color, 12% in light, 20% in dark  |
+| `chart-1` to `chart-5`                                                  | Chart series colors                                                                                                  | `primary` and the four status colors, in order              |
 
 The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH components directly; ui components read
 `chrome`.
@@ -153,18 +153,25 @@ theme file's `input-touch` mode. Lengths are in points, as in NSH.
 
 ### Size and spacing
 
-| Token                                      | Use                                                                               | Pointer initial value    | Touch initial value         |
-| ------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------ | --------------------------- |
-| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                      | 24 / 28 / 32             | 36 / 44 / 48                |
-| `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                  | 12 / 16 / 20             | 16 / 20 / 24                |
-| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller   | No limit                 | 44, the same in every theme |
-| `space-control-x` / `space-control-gap`    | Input/ghost control horizontal padding, spacing between elements inside a control | 10 / 8                   | 12 / 8                      |
-| `space-field-x`                            | Text field, select box, date and shortcut entry horizontal padding                | `var(--space-control-x)` | `var(--space-control-x)`    |
-| `space-button-x` / `space-button-icon-x`   | Filled button horizontal padding (pure label / optical start with icon)           | 12 / 10                  | 18 / 14                     |
-| `space-item-inset` / `space-item-x`        | List row: background to list edge, background to text                             | 4 / 8                    | 8 / 8                       |
-| `space-container` / `space-container-gap`  | Padding of cards and groups, spacing between children                             | 12 / 12                  | 12 / 12                     |
+| Token                                      | Use                                                                                                           | Pointer initial value                             | Touch initial value                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- |
+| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                                                  | 24 / 28 / 32                                      | 36 / 44 / 48                                      |
+| `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                                              | 12 / 16 / 20                                      | 16 / 20 / 24                                      |
+| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller                               | No limit                                          | 44, the same in every theme                       |
+| `space-row-gap`                            | Between lines or rows that read as one: a label and its description, the rows of a menu, the parts of a track | 2                                                 | 2                                                 |
+| `space-part-gap`                           | Between the parts of one thing: a label and its control, a heading and its text, separate toggles             | 4                                                 | 4                                                 |
+| `space-control-gap`                        | Between things side by side: an icon and its label, the buttons of a footer                                   | 8                                                 | 8                                                 |
+| `space-control-x`                          | Input, ghost control, tab and segment horizontal padding                                                      | 10                                                | 12                                                |
+| `space-field-x`                            | Text field, select box, date and shortcut entry horizontal padding                                            | `var(--space-control-x)`                          | `var(--space-control-x)`                          |
+| `space-button-x` / `space-button-icon-x`   | Filled button horizontal padding (pure label / optical start with icon)                                       | 12 / 10                                           | 18 / 14                                           |
+| `space-item-inset` / `space-item-x`        | List row: background to list edge, background to text                                                         | 4 / 8                                             | 8 / 8                                             |
+| `space-popup`                              | Edge of a menu, option list or calendar to its rows                                                           | 4                                                 | 4                                                 |
+| `space-menu-x`                             | Row of a menu or Select popup: background to text                                                             | `calc(var(--space-field-x) - var(--space-popup))` | `calc(var(--space-field-x) - var(--space-popup))` |
+| `space-container` / `space-container-gap`  | Padding of cards and groups, spacing between children                                                         | 12 / 12                                           | 12 / 12                                           |
 
-All other spacing uses NSH's spacing steps (`gap-2`, `p-3`, 4 points per step), with no extra tokens.
+A look file writes no spacing as a number: it takes one of these tokens, by the relation between the two parts, and the
+gate blocks anything else. The four gaps are the same in every theme and sizing, but for `space-container-gap`, which
+compact density and WinUI tighten. Pages use NSH's spacing steps (`gap-2`, `p-3`, 4 points per step) for their own layout.
 
 A control height is the outer height: the border is part of it, so a control with an edge is exactly as tall as one
 without. A group that draws a track (SegmentedControl, ToggleGroup, pill Tabs) is itself `control-md` tall, and the
@@ -181,14 +188,31 @@ tablet keeps touch sizing under it.
 
 ### Corner radius and stroke
 
-| Token              | Use                                                                                    | Initial value               |
-| ------------------ | -------------------------------------------------------------------------------------- | --------------------------- |
-| `radius`           | Base radius, equal to the control radius; NSH's `rounded-*` steps are computed from it | 8                           |
-| `radius-control`   | Buttons, fields, list rows, badges                                                     | `var(--radius)`             |
-| `radius-container` | Cards, groups, Popover                                                                 | `calc(var(--radius) + 4px)` |
-| `radius-modal`     | Dialog, Sheet                                                                          | `calc(var(--radius) + 6px)` |
-| `stroke-hairline`  | Divider lines                                                                          | 1; Apple theme 0.5          |
-| `stroke-control`   | Control edges                                                                          | 1                           |
+| Token              | Use                                                                                                                                                                                                | Initial value                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `radius`           | The one radius a theme writes, for what lies in a panel: menu rows, list rows, days, Tooltip, square badges; buttons and fields that are no capsules. NSH's `rounded-*` steps are computed from it | 8                                          |
+| `radius-container` | Panels: Card, Panel, floating Bar, Popover, menus, Toast                                                                                                                                           | `calc(var(--radius) + var(--space-popup))` |
+| `radius-modal`     | Dialog, Sheet                                                                                                                                                                                      | `var(--radius-container)`                  |
+| `stroke-hairline`  | Divider lines                                                                                                                                                                                      | 1; Apple theme 0.5                         |
+| `stroke-control`   | Control edges                                                                                                                                                                                      | 1                                          |
+
+A theme writes `radius` and the rest follows, so that parts that touch or hold each other have corners that match:
+
+- **A panel is `space-popup` rounder than its rows,** because that is the padding between them.
+- **Where buttons are capsules, `radius` is `calc(var(--control-md) / 2 - var(--space-popup))`.** The panel then has the corner of the
+  button that opens it, half its height, and keeps it when touch or compact sizing changes that height. Shell UI and
+  Material do this everywhere, and Apple under touch.
+- **Where they are not, `radius` is the number of the system,** the same in every sizing: WinUI, and Apple under pointer.
+- **`radius-modal` is written only where a system has a larger one:** Material, and Apple under pointer.
+
+A built-in theme writes a size only where it differs from the initial value, so a number in a theme file is always a
+difference of that system. `radius` alone is always written.
+
+The text of a popup is aligned the same way: `space-menu-x` is the padding of the field less `space-popup`, so the
+options of a Select, and the text of the search field above them, start where its value does. A theme whose fields have
+no line at the sides writes 1 less, for the line of the panel (Material). WinUI indents options by 5 more, as the
+system does, for the bar beside the chosen one. The search field of a Select is a row like the options, with their height
+and corners. The calendar has the same padding around its days.
 
 A stroke under 1 point is drawn as exactly 1 device pixel. Nested corner radii follow the concentric rule: inner radius
 equals outer radius minus the spacing, with a minimum of 0. Capsules and circles use no token; their radius is half the
@@ -255,8 +279,8 @@ NSH cssVars cannot hold shadows and materials, so they go in the theme file's `u
   and dark ones in dark appearance, seldom under one name. An appearance a theme leaves out keeps the parent theme's
   material. Import rejects a material on `base` or `content`. A theme
   can tune a named material in `ui.controls.materials`; the backend that draws it is ui's choice per host (decision 0010).
-- `border`: the edge line of the layer where it is solid, in place of `layer-<layer>-border`. High contrast ignores it. On a
-  translucent popup the line is `glassFills.fieldLine`, the one around fields, and without it the bright edge of the glass.
+- `border`: the edge line of the layer where it is solid, in place of `layer-<layer>-border`. High contrast ignores it. A
+  translucent popup has the bright edge of the glass and no line: a line with that edge inside it looks like two panes.
 
 Whether controls are glass too is one value, `ui.controls.material`: `glass`, or `none` for the theme's own fill, which is
 what a theme gets when it writes nothing.
@@ -325,7 +349,7 @@ Material have the fill their system gives them. Bars and overlays have a materia
 | Fields and select triggers                                                                        | Glass with a gray of its own and a thin line                       | The theme's own field                                                          |
 | Chosen segment, pressed toggle                                                                    | Solid                                                              | Solid                                                                          |
 | `Bar`, `Panel`                                                                                    | The theme's material, or the one a `Panel` names                   | The same                                                                       |
-| Overlays: popups, Dialog, Sheet, Toast, Tooltip                                                   | The theme's material, popups with the line of the fields           | The theme's material                                                           |
+| Overlays: popups, Dialog, Sheet, Toast, Tooltip                                                   | The theme's material, edged by its glass                           | The theme's material                                                           |
 | `Card`, page, `ListRow`, `Switch`, `Checkbox`, `Radio`, `Slider`, `Progress`, line `Tabs`, `Link` | Opaque or bare                                                     | Opaque or bare                                                                 |
 
 - **The theme decides with values, not with code.** `ui.controls.material` says whether controls are glass, and
@@ -385,7 +409,7 @@ chooses its color (decision 0015):
   triggers, `neutral` for buttons, toggles and neutral badges, `track` for the groove under segments, pill tabs and
   toggle groups. In light all three come close to an opaque gray on a plain page, so a field or button never
   fades into it. Shell UI's `field` is lighter than that and has a line instead, `fieldLine`, so that a field does not look like a quiet button; in dark the groove is darker than the page and the others lighter.
-  A pressed toggle is `selection` made opaque, and a badge with a status keeps its subtle color at `status` opacity.
+  A pressed toggle is `selection` over the gray it has at rest, made opaque, so it always stands out further from the page, and a badge with a status keeps its subtle color at `status` opacity.
 - **What is small, a row or a plain line takes none:** `Switch`, `Checkbox`, `Radio`, `Slider`, `Progress`, `ListRow`, line
   `Tabs` and `Link`.
 - **A track is a groove, not a pane.** It is the `track` gray over a blur, flat up to its edge, on every backend. The system's glass and the shader light their edge from above and below,
@@ -452,13 +476,13 @@ bars and overlays and keeps content opaque.
 
 Durations use the five steps of the NSH design guide. They are values, written in cssVars:
 
-| Token              | Use                                                | Initial value (ms) |
-| ------------------ | -------------------------------------------------- | ------------------ |
-| `duration-instant` | Press, immediate color and opacity feedback        | 120                |
-| `duration-fast`    | Hover, check, switch, state changes                | 180                |
-| `duration-base`    | Popover, menu, Tooltip, Select dropdown in and out | 240                |
-| `duration-slow`    | Dialog, Sheet, expand and collapse                 | 360                |
-| `duration-slower`  | Large-area changes, theme switch                   | 500                |
+| Token              | Use                                               | Initial value (ms) |
+| ------------------ | ------------------------------------------------- | ------------------ |
+| `duration-instant` | Every change under Reduce Motion, drawing a check | 120                |
+| `duration-fast`    | Hover, press, focus, state changes; press glow in | 180                |
+| `duration-base`    | Movement of an app's own that a curve times       | 240                |
+| `duration-slow`    | Press glow out; expand and collapse in an app     | 360                |
+| `duration-slower`  | Large-area changes, theme switch                  | 500                |
 
 NSH cssVars cannot hold curves and springs, so they go in the theme file's `ui.motion`, and a theme can tune them:
 
@@ -469,11 +493,12 @@ NSH cssVars cannot hold curves and springs, so they go in the theme file's `ui.m
 
 When to use which:
 
-- Overlays (Popover, Menu, Tooltip, Select dropdown) and Dialog enter and leave with curves: they grow from the trigger,
-  with opacity plus a scale from 0.97 to 1; leaving is slightly faster than entering.
-- Press uses `press-scale` (0.95 to 0.97) and the `press` curve; color and opacity always use curves.
-- Springs are only for structural movement: dragging, settling after a fling, and Sheets and drawers following the
-  finger and being released. A spring can be interrupted: when the finger changes direction midway, motion continues
+- Color and opacity of a control always use curves. A press uses the `press` curve: a solid control goes to `press-scale`
+  (0.95 to 0.97), and glass swells to 1.03, the same in every theme.
+- Springs are for whatever moves: overlays opening and closing, a plate or thumb that travels, dragging, settling after a
+  fling. A Popover, Menu, Select dropdown and Dialog use `smooth`. How far they come is the theme's: `popupEnter` and
+  `dialogEnter` give a scale and an offset, and a popup leaves half as far. A Tooltip is too small and brief for a spring
+  and has `tooltipDuration`. A spring can be interrupted: when the finger changes direction midway, motion continues
   from the current velocity, which is why springs feel more connected to the hand than curves.
 - `bouncy` is only for small confirmations, such as a switch snapping into place or a favorite lighting up; never for
   overlays or large surfaces.
@@ -622,7 +647,7 @@ needs a second file.
     }
   },
   "cssVars": {
-    "theme": { "radius": "8px", "button-radius": "var(--radius-control)" },
+    "theme": { "radius": "8px", "button-radius": "999px" },
     "light": {
       "background": "oklch(1 0 0)",
       "foreground": "oklch(0.145 0 0)",
@@ -744,13 +769,13 @@ values carried over from the matching shadcn-nsh themes. Platform themes borrow 
 follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44, and motion by NSH's five
 durations and usage. Feeling right to use comes before copying platform specs literally.
 
-| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                             | Material                                                                                                              |
-| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Apple                                 | macOS, iOS                 | System accent color                                                                | Control 8, container 12, modal 16; 0.5-point dividers                                                                                                                                            | `mist` bars, `frost` modals, `glass` overlays; system glass from macOS 26 and iOS 26                                  |
-| WinUI                                 | Windows                    | System accent color                                                                | Control 4, container and modal 8                                                                                                                                                                 | Window backdrop behind the app; `acrylic` overlays; bars and modals as in Shell UI                                    |
-| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Control 4, modal 28; Material curve and spring parameters                                                                                                                                        | As in Shell UI                                                                                                        |
-| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 14                                                                                                                                                   | The base materials every theme starts from (`BASE_LAYERS`)                                                            |
-| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); radii and spacing from the brand's `radius-*` and `space-*` tokens; system type | Bars `mist` in light and `pearl` in dark; modals and overlays `pearl` in light and `linen` in dark, on every platform |
+| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                                         | Material                                                                                                              |
+| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                                                                             | `mist` bars, `frost` modals, `glass` overlays; system glass from macOS 26 and iOS 26                                  |
+| WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                                                                                 | Window backdrop behind the app; `acrylic` overlays; bars and modals as in Shell UI                                    |
+| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                                                                           | As in Shell UI                                                                                                        |
+| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                                                                               | The base materials every theme starts from (`BASE_LAYERS`)                                                            |
+| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | Bars `mist` in light and `pearl` in dark; modals and overlays `pearl` in light and `linen` in dark, on every platform |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme meets the same completeness
 bar and is registered in this table.
@@ -763,9 +788,9 @@ bar and is registered in this table.
   (decision 0009). Both are data in the theme file, so a user theme can set them too.
 - **Shadows, motion curves, springs and material switches live in the `ui` section of the theme file**, because cssVars
   cannot hold these values.
-- **Motion follows NSH:** durations 120 / 180 / 240 / 360 / 500 ms; overlays and Dialog use curves with a 0.97 scale,
-  growing from the trigger; springs only for dragging, flinging, Sheets and drawers, and the bouncy spring only for
-  small confirmations.
+- **Motion follows NSH:** durations 120 / 180 / 240 / 360 / 500 ms; curves time
+  color, opacity and presses, springs time whatever moves, overlays included, and the bouncy spring is only for small
+  confirmations.
 - **Apps pick components, not layers or materials.** The theme gives each layer its material (decision 0011). Only `Panel`,
   which lies on a picture, names one (decision 0016).
 - **Density is one setting for the whole app.** The user picks standard or compact. Regions do not pick their own, or

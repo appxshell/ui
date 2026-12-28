@@ -111,7 +111,7 @@ export function OverlaysSection(props: {
 
             <ContextMenu
               trigger={
-                <View class="border-border bg-muted rounded-(--radius-control) border-(length:--stroke-hairline) px-3 py-1.5">
+                <View class="border-border bg-muted rounded-(--radius) border-(length:--stroke-hairline) px-3 py-1.5">
                   <Text role="detail" tone="muted">
                     Right-click / Long-press ContextMenu
                   </Text>

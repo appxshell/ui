@@ -256,6 +256,10 @@ const LITERALS: [RegExp, string][] = [
   [/\[[^\]]*\d(px|pt|ms|s|%|rem|em)\b[^\]]*\]/, "a literal size or time"],
   [/\b(duration|delay)-\d/, "a literal duration"],
   [/\b(h|w|size|min-h|min-w|max-h|max-w)-\d/, "a literal size; sizes come from tokens"],
+  [
+    /(?<![\w-])-?(?:gap|gap-[xy]|space-[xy]|[pm][xytblrse]?)-(?:0\.5|[1-9][\d.]*)(?![\w-])/,
+    "a literal spacing; use the spacing tokens",
+  ],
   [/\btext-(xs|sm|base|lg|[2-9]?xl)\b/, "a literal type size; use the type scale tokens"],
   [/\brounded-(none|xs|sm|md|lg|[2-4]?xl|\d)\b/, "a literal radius; use the radius tokens"],
   [/\bcorner-squircle\b/, "hardcoded corner-squircle; use cornerClass(s) so themes control cornerCurve"],

@@ -183,7 +183,6 @@ function mergeControls(base: ControlsSettings | undefined, override: ControlsSet
           ]),
         )
       : base?.materials,
-    buttonCorners: override.buttonCorners ? { ...base?.buttonCorners, ...override.buttonCorners } : base?.buttonCorners,
     progressHeight: override.progressHeight
       ? { ...base?.progressHeight, ...override.progressHeight }
       : base?.progressHeight,

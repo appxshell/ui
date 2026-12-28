@@ -32,7 +32,7 @@ test("2. a solid docked bar draws its divider on the content side only", async (
 
 test("3. a floating bar is rounded with the card radius; a docked bar is square", async () => {
   const app = await fixture("shellui", "light", true);
-  expect(app.viewStyle("id:floating")?.cornerRadii?.[0]).toBe(10);
+  expect(app.viewStyle("id:floating")?.cornerRadii?.[0]).toBe(16);
   expect(app.viewStyle("id:floating")?.borderWidths?.every((w) => w > 0)).toBe(true);
   expect(app.viewStyle("id:top")?.cornerRadii?.[0] ?? 0).toBe(0);
 });

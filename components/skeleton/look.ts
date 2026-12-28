@@ -18,7 +18,7 @@ export function skeletonLook(part: SkeletonPart, o: SkeletonLookOptions, c: Reso
           ? "rounded-full"
           : o.shape === "rect"
             ? cx("rounded-(--radius-container)", cornerClass(c))
-            : cx("rounded-(--radius-control)", cornerClass(c)),
+            : cx("rounded-(--radius)", cornerClass(c)),
       );
   }
 }

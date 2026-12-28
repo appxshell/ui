@@ -5,7 +5,7 @@ import { cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
 
 export type LinkPart = "container" | "label" | "underline" | "hoverline" | "icon";
 export type LinkVariant = "default" | "muted";
-export type LinkLookOptions = { variant: LinkVariant; disabled: boolean };
+export type LinkLookOptions = { variant: LinkVariant };
 
 const TONE: Record<LinkVariant, string> = {
   default: "text-primary-ink",
@@ -21,17 +21,14 @@ export function linkLook(part: LinkPart, o: LinkLookOptions, c: ResolvedControls
   switch (part) {
     case "container":
       return cx(
-        "group flex-row items-center gap-1 self-start rounded-(--radius-control)",
+        "group flex-row items-center gap-(--space-part-gap) self-start rounded-(--radius)",
         cornerClass(c),
-        "active:opacity-85",
-        focusClasses(c, "self"),
+        "active:opacity-70",
+        focusClasses(c),
         STATE_DISABLED,
       );
     case "label":
-      return cx(
-        "text-(length:--text-body) leading-(--text-body--line-height) select-none",
-        o.disabled ? "text-muted-foreground" : TONE[o.variant],
-      );
+      return cx("text-(length:--text-body) leading-(--text-body--line-height) select-none", TONE[o.variant]);
     case "underline":
       return cx("absolute right-0 bottom-0 left-0 h-(--stroke-hairline) opacity-35", LINE_BG[o.variant]);
     case "hoverline":

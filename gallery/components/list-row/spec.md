@@ -34,8 +34,8 @@ nsh/base `Button`. ListRow is the only atom that holds a selected state: the cur
 ## Looks
 
 - Least height is `control-lg`; the row grows with its text and never truncates it.
-- The background is inset `space-item-inset` from the list's edge, `space-item-x` from the text, with `radius-control`.
-- Hover and press draw `accent`; selected draws `selection`; focus follows the `focus` switch.
+- The background is inset `space-item-inset` from the list's edge, `space-item-x` from the text, with `radius`.
+- Hover draws `accent` and press `accent-active`; selected draws `selection` and keeps it under the pointer; focus follows the `focus` switch.
 - Title is the `text-body` step in `foreground`; subtitle the `text-detail` step in `muted-foreground`.
 - Disabled is drawn at 50% opacity.
 

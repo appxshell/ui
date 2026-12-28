@@ -48,7 +48,7 @@ decision 0007 the label on a product color could sit at 3:1 to 4.5:1, which leav
    base theme gives bars, modals and overlays their materials, and a theme only names others.
 9. **Under Shell UI controls are glass without a prop.** `ghost` controls and read-only fields have no surface and stay bare.
    Glass controls have no outline besides the edge of the glass, and a track has not even that; only a theme's
-   `glassFills.fieldLine` draws one, around fields, select triggers and popups. Fields have no variants: on glass `soft` looked
+   `glassFills.fieldLine` draws one, around fields and select triggers. Fields have no variants: on glass `soft` looked
    like the default one; `ghost` did not show that its text can be edited.
 10. **Under Apple, WinUI and Material controls have the theme's own fill,** edge and shadow, as their system draws them. A
     translucent fill gets denser over a blur, so its label reads on a picture.

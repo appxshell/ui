@@ -26,7 +26,9 @@ import {
 
 import { Button, IconButton } from "../button";
 import {
+  besideHeading,
   bindPress,
+  containerPadding,
   cx,
   fontWeightFor,
   haptic,
@@ -119,7 +121,7 @@ export function Toast(props: ToastProps) {
             <Text class={part("description")}>{props.description}</Text>
           </If>
         </View>
-        <View class={part("actions")}>
+        <View class={part("actions")} style={besideHeading("text-label")}>
           <If when={props.action}>
             <Button
               variant="ghost"
@@ -271,6 +273,7 @@ export function ToastViewport(props: ToastViewportProps) {
     const p = placement();
     const area = insets();
     const kb = keyboardFrame();
+    const pad = containerPadding();
     const top = p.startsWith("top");
     const alignItems = p.endsWith("Left") ? "flex-start" : p.endsWith("Right") ? "flex-end" : "center";
     return {
@@ -278,13 +281,13 @@ export function ToastViewport(props: ToastViewportProps) {
       left: 0,
       right: 0,
       ...(top
-        ? { top: 0, paddingTop: Math.max(16, area.top + 12) + titleBarInset("top") }
+        ? { top: 0, paddingTop: area.top + pad + titleBarInset("top") }
         : {
             bottom: 0,
-            paddingBottom: kb.height > 0 ? 16 : Math.max(16, area.bottom + 12),
+            paddingBottom: kb.height > 0 ? pad : area.bottom + pad,
             marginBottom: "env(keyboard-inset-height)",
           }),
-      paddingHorizontal: 16,
+      paddingHorizontal: pad,
       alignItems,
     };
   };

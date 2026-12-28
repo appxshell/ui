@@ -7,6 +7,7 @@ import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/b
 import {
   controlStateStyles,
   cornerCurve,
+  currentControls,
   cx,
   type DragDropProps,
   listRowMetrics,
@@ -72,6 +73,8 @@ export function ListRow(props: ListRowProps) {
   const part = (name: ListRowPart) => look(listRowLook, name, {});
   const baseMinH = () => listRowMetrics(Boolean(props.subtitle)).minHeight;
   const state = computed(() => controlStateStyles("list-row"));
+  // A selected row keeps its fill under the pointer; one that a bar marks is as quiet as the others.
+  const holdsFill = () => Boolean(props.selected) && currentControls().listSelectedMark !== "bar";
   const hasDnd = () =>
     (props.dragValue !== undefined && props.dragValue !== null) ||
     props.canDrop !== undefined ||
@@ -90,8 +93,8 @@ export function ListRow(props: ListRowProps) {
       accessibilityLabel={props.accessibilityLabel}
       testID={props.testID}
       class={cx(part("container"), props.class)}
-      hoverStyle={state().hoverStyle}
-      activeStyle={state().activeStyle}
+      hoverStyle={holdsFill() ? undefined : state().hoverStyle}
+      activeStyle={holdsFill() ? undefined : state().activeStyle}
       focusVisibleStyle={state().focusVisibleStyle}
       style={[
         {

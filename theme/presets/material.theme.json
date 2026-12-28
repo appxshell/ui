@@ -31,9 +31,7 @@
           "space-control-x": "16px",
           "space-button-x": "24px",
           "space-button-icon-x": "16px",
-          "space-container": "16px",
           "space-item-inset": "0px",
-          "space-item-x": "12px",
           "hit-min": "48px"
         }
       },
@@ -81,13 +79,11 @@
       "segmentStretch": 1,
       "popupEnter": {
         "scale": 0.96,
-        "y": -4,
-        "spring": "smooth"
+        "y": -4
       },
       "dialogEnter": {
         "scale": 0.96,
-        "y": 8,
-        "spring": "smooth"
+        "y": 8
       }
     },
     "controls": {
@@ -104,14 +100,13 @@
         "dark": "0 2px 6px oklch(0 0 0 / 0.4)"
       },
       "badgeShape": "pill",
-      "sheetRadius": 28,
       "scrimColor": "oklch(0 0 0 / 0.36)",
       "dimLabelOnPress": false,
       "segmentedCapsule": "always",
       "menuHighlight": "selection",
       "menuSelectedMark": "check",
       "menuRowHeight": {
-        "pointer": 34,
+        "pointer": 32,
         "touch": 44
       },
       "progressHeight": {
@@ -305,29 +300,25 @@
   },
   "cssVars": {
     "theme": {
-      "radius": "4px",
+      "radius": "calc(var(--control-md) / 2 - var(--space-popup))",
+      "space-menu-x": "calc(var(--space-field-x) - 5px)",
       "button-radius": "999px",
       "input-radius": "4px",
-      "radius-container": "16px",
       "radius-modal": "28px",
-      "control-sm": "24px",
       "control-md": "32px",
       "control-lg": "40px",
       "space-control-x": "12px",
       "space-button-x": "16px",
       "space-button-icon-x": "12px",
-      "space-control-gap": "8px",
       "space-item-inset": "0px",
       "space-item-x": "12px",
       "space-container": "16px",
-      "space-container-gap": "12px",
       "font-weight-title": 500,
       "press-scale": 1,
       "duration-instant": 100,
       "duration-fast": 150,
       "duration-base": 250,
-      "duration-slow": 400,
-      "duration-slower": 500
+      "duration-slow": 400
     },
     "light": {
       "background": "oklch(0.986 0.006 293.7)",

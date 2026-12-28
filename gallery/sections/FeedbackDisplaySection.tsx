@@ -123,7 +123,7 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
             <View class="flex-row flex-wrap items-center gap-3">
               <Each of={ALL_ICON_NAMES} key={(name) => name}>
                 {(name) => (
-                  <View class="bg-muted items-center justify-center rounded-(--radius-control) p-2">
+                  <View class="bg-muted items-center justify-center rounded-(--radius) p-2">
                     <Icon name={name()} tone={name() === "sparkles" ? "accent" : "neutral"} />
                   </View>
                 )}

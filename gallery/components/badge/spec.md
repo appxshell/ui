@@ -11,7 +11,7 @@ NSH primitive `View` and `Text`. Non-focusable static indicator for short status
 
 | Part        | What it is                               |
 | ----------- | ---------------------------------------- |
-| `container` | Subtle pill/box with hairline border     |
+| `container` | Subtle pill or box without a border      |
 | `label`     | Caption-step text with label font weight |
 
 ## Props
@@ -28,12 +28,14 @@ NSH primitive `View` and `Text`. Non-focusable static indicator for short status
 
 ## Looks
 
-- Neutral uses `secondary` with `border`; semantic tones use `*-subtle` backgrounds (`selection` for `accent`) with
+- Neutral uses `secondary`; semantic tones use `*-subtle` backgrounds (`selection` for `accent`) with
   matching semantic text.
-- Uses `radius-control` continuous corners and `text-caption` at `font-weight-label`.
+- Solid neutral fills with `muted-foreground`, so it is told apart from `accent` where the accent is the ink itself.
+- Soft and solid have the same height.
+- Uses `radius` continuous corners and `text-caption` at `font-weight-label`.
 
 ## Acceptance
 
 1. Displays its label text.
 2. Semantic tones draw distinct subtle fills.
-3. Follows theme corner radii (6 under Shell UI, 8 under Apple).
+3. Follows theme corner radii (12 under Shell UI, a capsule under Apple, 4 under WinUI).

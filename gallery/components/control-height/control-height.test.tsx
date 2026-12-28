@@ -53,10 +53,10 @@ for (const [theme, sizes] of Object.entries(HEIGHTS)) {
 
 /** Height of a single-line list row and of a menu row. */
 const ROWS: Record<string, Record<string, readonly number[]>> = {
-  shellui: { comfortable: [32, 34], compact: [28, 24] },
+  shellui: { comfortable: [32, 32], compact: [28, 24] },
   apple: { comfortable: [32, 24], compact: [28, 24] },
   winui: { comfortable: [36, 32], compact: [32, 24] },
-  material: { comfortable: [32, 34], compact: [28, 24] },
+  material: { comfortable: [32, 32], compact: [28, 24] },
 };
 
 for (const [theme, sizes] of Object.entries(ROWS)) {
@@ -66,6 +66,74 @@ for (const [theme, sizes] of Object.entries(ROWS)) {
       await app.press("id:menu-trigger");
       await app.waitFor("id:menu-row");
       expect([app.layout("id:list-row")?.height, app.layout("id:menu-row")?.height]).toEqual(rows);
+    });
+  }
+}
+
+/** Themes whose buttons are capsules, in the sizings where they are. */
+const CAPSULES: Record<string, readonly (keyof (typeof HEIGHTS)["shellui"])[]> = {
+  shellui: ["comfortable", "compact", "touch"],
+  apple: ["touch"],
+  material: ["comfortable", "compact", "touch"],
+};
+
+for (const [theme, densities] of Object.entries(CAPSULES)) {
+  for (const density of densities) {
+    test(`${theme}, ${density} density: a menu has the corners of the capsule that opens it`, async () => {
+      const app = await fixture(theme, density);
+      const half = (app.layout("id:menu-trigger")?.height ?? 0) / 2;
+      await app.press("id:menu-trigger");
+      await app.waitFor("id:menu-row");
+      expect(app.viewStyle("role:menu")?.cornerRadii?.[0]).toBe(half);
+      expect(app.viewStyle("id:menu-row")?.cornerRadii?.[0]).toBe(half - 4);
+    });
+  }
+}
+
+type Node = ReturnType<Awaited<ReturnType<typeof fixture>>["layoutTree"]>[number];
+
+/** Every view under `node`, itself included, outermost first. */
+const flat = (node: Node): Node[] => [node, ...node.children.flatMap(flat)];
+
+/** The views of the popup that is open: the last thing the window holds. */
+function popup(app: Awaited<ReturnType<typeof fixture>>): Node[] {
+  const root = app.layoutTree().at(-1);
+  const panel = root?.children.at(-1);
+  if (!panel) throw new Error("no popup is open");
+  return flat(panel);
+}
+
+/** How far options start to the right of the value: the bar WinUI draws beside the chosen one takes that room. */
+const OPTION_INDENT: Record<string, number> = { winui: 5 };
+
+for (const theme of Object.keys(HEIGHTS)) {
+  for (const density of ["comfortable", "compact", "touch"]) {
+    test(`${theme}, ${density} density: what a field opens lines up with it`, async () => {
+      const app = await fixture(theme, density);
+      const value = app
+        .layoutTree()
+        .flatMap(flat)
+        .find((n) => n.testID === "select");
+      const valueX = value && flat(value).find((n) => n.type === "text")?.frame.x;
+
+      await app.press("id:select");
+      await app.waitFor("role:option[Beta]");
+      const select = popup(app);
+      const search = select.find((n) => n.type === "input")?.frame;
+      const option = app.layout("role:option[Beta]");
+      expect((select.find((n) => n.type === "text")?.frame.x ?? 0) - (valueX ?? 0)).toBe(OPTION_INDENT[theme] ?? 0);
+      expect([search?.x, search?.width, search?.height]).toEqual([option?.x, option?.width, option?.height]);
+      const inset = (option?.x ?? 0) - (select[0]?.frame.x ?? 0);
+      const corner = app.viewStyle("role:option[Beta]")?.cornerRadii;
+      await app.keyboard.press("escape");
+      await app.waitFor("role:option[Beta]", { state: "gone" });
+
+      await app.press("id:date");
+      await app.waitFor("role:button[2026-01-20]");
+      const calendar = popup(app)[0]?.frame.x ?? 0;
+      // The first day of a row lies against the padding of the panel, with the corners of an option.
+      expect((app.layout("role:button[2026-01-04]")?.x ?? 0) - calendar).toBe(inset);
+      expect(app.viewStyle("role:button[2026-01-20]")?.cornerRadii).toEqual(corner);
     });
   }
 }

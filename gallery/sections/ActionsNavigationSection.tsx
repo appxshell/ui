@@ -68,9 +68,9 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
   return (
     <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-4"}>
       <Scene picture="meadow" class={props.narrow ? "" : "self-start"}>
-        <Bar placement="floating" class="p-(--space-control-x)">
-          <View class={props.narrow ? "w-full gap-2" : "w-64 gap-2"}>
-            <View class="flex-row items-center justify-between px-2 pt-1">
+        <Bar placement="floating" class="py-(--space-popup)">
+          <View class={props.narrow ? "w-full gap-2" : "w-72 gap-2"}>
+            <View class="flex-row items-center justify-between px-3 pt-1">
               <Text role="caption" tone="muted">
                 LISTROW · CHROME
               </Text>
@@ -102,7 +102,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               </Each>
               <ListRow title="Disabled row" subtitle="Locked by policy" disabled />
             </View>
-            <View class="gap-1.5 px-1">
+            <View class="gap-1.5">
               <ListRow
                 class="border-border bg-card border-(length:--stroke-hairline)"
                 title="Bordered row"
@@ -111,7 +111,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <ListRow class="bg-muted" title="Muted row" trailing={<Badge label="bg-muted" />} />
             </View>
             <Separator />
-            <View class="gap-2 px-2 pb-1">
+            <View class="gap-2 px-3 pb-2">
               <View class="flex-row items-center justify-between">
                 <Text role="caption" tone="muted">
                   Tunnel sync

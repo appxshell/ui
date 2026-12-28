@@ -10,9 +10,15 @@ export {
   fieldEdgeClasses,
   fieldFill,
   fieldGlassClasses,
+  fieldHintClass,
+  fieldHovers,
   focusClasses,
+  GRABBER_BAR,
+  POINTER_FILL,
+  POPUP_HEADING,
   STATE_BUSY,
   STATE_DISABLED,
+  STATE_DRAGGING,
 } from "./classes";
 export {
   controlElevation,
@@ -23,6 +29,7 @@ export {
   fieldFocusWithinStyle,
   fieldInputColors,
   fieldRestRingStyle,
+  fieldTriggerFocusStyle,
   type FileDropProps,
   filledFinish,
   focusRingStyle,
@@ -91,8 +98,9 @@ export {
 } from "./material-view";
 export {
   badgeMetrics,
+  besideHeading,
   badgeRadius,
-  buttonMetrics,
+  buttonRadius,
   checkboxMetrics,
   fieldRadius,
   fontWeightFor,
@@ -106,6 +114,7 @@ export {
   progressTrackHeight,
   radioDotInteraction,
   radioMetrics,
+  containerPadding,
   segmentedMetrics,
   trackMetrics,
   segmentedStretchScale,

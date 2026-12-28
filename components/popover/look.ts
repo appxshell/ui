@@ -17,11 +17,11 @@ export function popoverLook(part: PopoverPart, o: PopoverLookOptions, c: Resolve
         o.translucent
           ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
           : "bg-popover border-border border-(length:--stroke-hairline)",
-        "rounded-(--popover-radius)",
+        "rounded-(--radius-container)",
         cornerClass(c),
       );
     case "header":
-      return "gap-0.5";
+      return "gap-(--space-row-gap)";
     case "title":
       return "text-(length:--text-label) leading-(--text-label--line-height) text-popover-foreground";
     case "description":

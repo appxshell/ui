@@ -61,7 +61,7 @@ test("5. a panel inside a translucent panel draws solid and ignores its cover", 
 
 test("6. is rounded with the card radius unless told otherwise", async () => {
   const app = await fixture();
-  expect(app.viewStyle("id:default")?.cornerRadii?.[0]).toBe(10);
+  expect(app.viewStyle("id:default")?.cornerRadii?.[0]).toBe(16);
   expect(app.viewStyle("id:square")?.cornerRadii?.[0] ?? 0).toBe(0);
 });
 

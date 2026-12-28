@@ -22,7 +22,7 @@ const TONE_CLASS: Record<TextTone, string> = {
   neutral: "text-foreground",
   muted: "text-muted-foreground",
   accent: "text-primary-ink",
-  destructive: "text-destructive",
+  destructive: "text-destructive-ink",
   info: "text-info",
   success: "text-success",
   warning: "text-warning",
