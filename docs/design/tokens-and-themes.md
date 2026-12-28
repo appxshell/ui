@@ -298,8 +298,7 @@ Tone is the sRGB gray of the face over a plain page at 50% intensity, from 0 to 
 | `mica`    | 0.97        | 0.13       | Windows Mica: nearly opaque, trace of color | macOS `headerView` + fill     | macOS `headerView` + fill   |
 
 - **Where the platform has no system material for a face,** iOS and Android draw tinted glass, and so does a popup on macOS
-  that has no fill either. In a macOS window such a face is drawn with WGSL, or with CSS where a shader cannot run
-  (decision 0014).
+  that has no fill either. In a macOS window such a face is drawn with CSS (decisions 0014 and 0018).
 - **The tones hold over the page, not over every backdrop:** each material lets a different share of the backdrop
   through, so over a black or a vivid picture two of them can swap.
 - **They are close in light appearance:** the page itself is at 0.93, so they differ mostly in how much they let
@@ -358,7 +357,7 @@ Material have the fill their system gives them. Bars and overlays have a materia
 - **What is chosen or pressed ignores `cover`,** so a state never depends on the page. So does anything inside a translucent
   part.
 - **`blur` belongs to surfaces only.** The system's materials have no such setting, so ui draws a bar or panel with a blur of
-  its own itself, in WGSL or CSS. Optical values such as refraction stay in the material's definition.
+  its own itself, in CSS, or in WGSL where CSS cannot blur. Optical values such as refraction stay in the material's definition.
 
 ui's base theme gives the layers their materials: `chrome` is `mist` in light and `pearl` in dark, `modal` and `float` are
 `pearl` in light and `linen` in dark. A theme names others where its system has its own: WinUI's `float` is `acrylic`, and
@@ -405,20 +404,23 @@ chooses its color (decision 0015):
   intensity of every material, and what draws it. Controls, `Bar` and `Card` name no material, so an app cannot step around the theme.
   `Panel` does, because it is no layer of the window: what it lies on is a picture, and its caller knows which one.
 - **Backend:** each material takes the first that works: native (the system's material, or NSH's `glassEffect` on iOS 26,
-  macOS 26 and Android 13 and later), then ui's WGSL shader, then a `backdropFilter` blur, then solid. The system comes
-  first for every material but one kind: in a macOS window a derived material without a system material goes to WGSL
-  (decision 0014). A theme that wants ui's own glass everywhere sets `preferShader: true` on a material.
-- **System materials first:** on native a derived material draws the system material named in its face (`system`), and
-  WGSL and CSS copy that material's measured color. Where the platform has none for that tone, it is `glassEffect` under a tint; in a macOS window it is WGSL instead, because `regular` glass on macOS
+  macOS 26 and Android 13 and later), then a `backdropFilter` blur, then ui's WGSL shader, then solid. The system comes
+  first for every material but one kind: in a macOS window a derived material without a system material goes to CSS
+  (decision 0014). WGSL comes last because it reads what is behind it: while something moves there, the page is pictured again
+  for every frame, at about twenty times the CPU of the other two (decision 0018). A theme that wants ui's own glass everywhere
+  sets `preferShader: true` on a material, which suits a page shown for its looks with little moving behind the glass.
+- **Where glass goes:** on the few surfaces that stay in place, and on controls. List rows and `Card` have none, because they
+  are many and scroll.- **System materials first:** on native a derived material draws the system material named in its face (`system`), and
+  WGSL and CSS copy that material's measured color. Where the platform has none for that tone, it is `glassEffect` under a tint; in a macOS window it is CSS instead, because `regular` glass on macOS
   drops the color of the tint and keeps only its opacity. `glass` and `glass-clear`
   take no tint. A filled control takes a fill instead. The system keeps a tint with a hue from getting brighter than about 0.97.
 - **One view, one blur:** Dialog, Toast, Sheet and popups are a single view with no room for the extra layers CSS and WGSL
   stack inside. Their CSS material blurs on that view itself, without the sharp core and the additive sheen.
 - **Windows draws its own Mica and Acrylic where NSH offers them:** behind a whole window with `windowProps("mica")` or
   `windowProps("acrylic")`, and behind a popup with `acrylic`, which is the blur of a system flyout under the material's
-  own fill. Inside a window it has neither, so there WGSL and CSS draw both from WinUI's published values. Other systems
+  own fill. Inside a window it has neither, so there CSS or WGSL draws both from WinUI's published values. Other systems
   draw them as the table above says.
-- A shader reads only its own window, so popup windows never use it. The shader pictures the backdrop each frame it
+- A shader reads only its own window, so popup windows never use it. Until it has drawn its first frame, its view shows the material's plain fill. The shader pictures the backdrop each frame it
   changes, and on Windows, Linux and Android each glass view takes its own picture, so a control that
   repeats in a long list is `ghost`.
 - No material on material: any layer that appears inside a material layer is solid.
@@ -784,4 +786,4 @@ bar and is registered in this table.
   colors, radii and spacing, uses the shell's product color as its accent; it meets the
   same completeness and contrast bar as every built-in theme. Ink is only its base.
 - **Shell UI's bars, modals and overlays keep one material family on every platform** (decision 0010): the system's glass
-  where NSH draws it, ui's glass shader elsewhere, a blur or solid only where neither draws.
+  where NSH draws it, a CSS blur elsewhere, ui's glass shader where CSS cannot blur, solid only where none of them draws.

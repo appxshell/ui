@@ -253,11 +253,6 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
           (typeof spec.rimShine !== "number" || spec.rimShine < 0 || spec.rimShine > 1.5)
         )
           errors.push({ check: "format", message: `ui.controls.materials.${preset}.rimShine must be in [0, 1.5]` });
-        if (
-          spec.innerShade !== undefined &&
-          (typeof spec.innerShade !== "number" || spec.innerShade < 0 || spec.innerShade > 1)
-        )
-          errors.push({ check: "format", message: `ui.controls.materials.${preset}.innerShade must be in [0, 1]` });
         if (spec.noise !== undefined && (typeof spec.noise !== "number" || spec.noise < 0 || spec.noise > 0.2))
           errors.push({ check: "format", message: `ui.controls.materials.${preset}.noise must be in [0, 0.2]` });
         if (

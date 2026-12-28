@@ -93,8 +93,8 @@ maps the two base materials (`glass`, `glass-clear`) and the ones derived from `
 `DERIVED_MATERIAL_RECIPES`), all moved by intensity, the theme's material per layer (`Bar`, overlays) or the one a `Panel` names, the `cover` of the
 controls that are glass where the theme says so (`controls.material`; `Button` to `Badge`, resolved by `createControlMaterial()` and drawn by `MaterialFace`), the nearest `MaterialScope`, global `Preferences.material`, and host (`view` vs `popup`) to the best available
 backend. `resolveSurface()` decides; the internal `MaterialView` draws
-_Adapters_: native `glassEffect` / window `backdrop`, unified WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`), platform CSS
-`backdropFilter` (`ios`, `macos`, `windows` popups), opaque solid fallback
+_Adapters_, in the order they are tried: native `glassEffect` / window `backdrop`, CSS `backdropFilter`, unified WGSL
+Uber-Shader (`SURFACE_MATERIAL_WGSL`), opaque solid fallback
 
 **Native controls** (`components/core/faces.ts`): allows an atom to delegate to an OS-native mobile control behind the
 same props while keeping `xshell-ui` free of native dependencies

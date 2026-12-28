@@ -120,6 +120,11 @@ function materialSettings(scope: ScopedMaterial | undefined): MaterialPreference
   };
 }
 
+/** What draws a blur radius of its own, which native glass does not take: CSS, or WGSL where CSS cannot blur. */
+function ownBlurBackend(backend: MaterialPreferences["backend"]): MaterialPreferences["backend"] {
+  return backend === "css" || backend === "shader" ? backend : supportsCssBlur(platform) ? "css" : "shader";
+}
+
 /** Options bag accepted by `resolveSurface()`. */
 type ResolveSurfaceOptions = {
   /** Which stacking layer this surface belongs to. */
@@ -189,7 +194,6 @@ type ResolveSurfaceOptions = {
  * - Adaptive Golden-Angle Vogel disk Gaussian blur with per-pixel Interleaved Gradient Noise rotation (zero ringing)
  * - Fluent-style luminosity flattening (`luminosity`), saturation lift (`saturate`), HUD dimming (`dim`), and fine
  *   film-grain noise (`noise`) for Acrylic & view-level Mica over in-app wallpapers
- * - Volumetric inner bevel shading, 3D Fresnel grazing lift, and warm bottom caustic (`inner_shade`)
  * - IOS 26 45-degree diagonal dual-edge specular rim (`rim_shine`, softened 0.55x + subtle outer anchor in dark mode)
  * - Hue-preserving interactive press glow (`L' = L^(1/(1+glow))`) radiating from the pointer contact point
  */
@@ -208,14 +212,12 @@ struct Uniforms {
   fill_edge: f32,
   blur: f32,
   saturate: f32,
-  tint_scale: f32,
   bevel: f32,
   refract: f32,
   dispersion: f32,
   rim_mode: f32,
   rim_shine: f32,
   glint_direction: f32,
-  inner_shade: f32,
   noise: f32,
   luminosity: f32,
   gain: f32,
@@ -503,7 +505,7 @@ fn shade(uv: vec2f) -> vec4f {
       color = clamp(color + vec3f(blended_luma - luma), vec3f(0.0), vec3f(1.0));
     }
     let backdrop = color * coverage;
-    let base_tint_a = clamp(uniforms.tint.a * uniforms.tint_scale, 0.0, 0.94);
+    let base_tint_a = clamp(uniforms.tint.a, 0.0, 0.94);
     let dark_tint = mix(uniforms.tint.rgb, vec3f(0.23, 0.23, 0.23), 0.45);
     let eff_tint = select(uniforms.tint.rgb, dark_tint, uniforms.dark_mode > 0.5);
     transmission = 1.0 - base_tint_a;
@@ -666,8 +668,8 @@ export type SurfaceRender = {
   hostProps?: SurfaceHostProps;
   /** Uniforms for `<Shader>` when `path === "shader"` (Pass 2 vertical Gaussian + refraction + face transfer + glint). */
   shaderUniforms?: Record<string, ShaderUniform>;
-  /** Render resolution scale for `<Shader>` (`0.5` for soft large-blur materials without fine refraction/grain). */
-  shaderRenderScale?: number;
+  /** The fill to show until the shader has drawn its first frame, which can take seconds on some Windows drivers. */
+  shaderPlaceholder?: string;
 };
 
 const readPx = (name: string, fallback: number): number => {
@@ -1070,8 +1072,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const drawsSystemMaterial =
     (platform.os === "macos" && systemMaterial?.macos !== undefined) ||
     (platform.os === "ios" && systemMaterial?.ios !== undefined);
-  // Where macOS has no such material, a fill over the blur of another one holds the tone that tinted glass loses. WGSL
-  // stays first in a window (decision 0014), so this draws popups and an explicit `"native"`.
+  // Where macOS has no such material, a fill over the blur of another one holds the tone that tinted glass loses. CSS
+  // stays first in a window (decision 0018), so this draws popups and an explicit `"native"`.
   const macosFill =
     platform.os !== "macos" || drawsSystemMaterial || fill !== undefined || options.styleOnly
       ? undefined
@@ -1087,7 +1089,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     },
     {
       // Native glass and WGSL always draw their edge, and native glass has no blur radius to set.
-      backend: options.groove ? "css" : options.blur === undefined || backend === "css" ? backend : "shader",
+      backend: options.groove ? "css" : options.blur === undefined ? backend : ownBlurBackend(backend),
       allowShader,
       hostKind: host,
       spec,
@@ -1233,65 +1235,6 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
     };
   }
 
-  if (path === "shader") {
-    const softLowRes = spec.blur >= 24 && spec.refract === 0 && spec.noise === 0;
-    const kernel = resolveBlurKernel(preset, spec.blur, intensity);
-    const gaussian = kernel.sharpWeight > 0 || spec.blur >= 3.5;
-    // Under a wash lies bare glass instead of the material's own face, so that a low cover lets more through.
-    const face = wash ? resolveGlassTransfer("glass", dark, intensity) : transfer;
-    const shaderTint = fill ?? wash;
-    // No shadow on iOS: `sample_backdrop` there pictures the whole window on the CPU each time anything moves, and every
-    // `boxShadow` on screen is blurred again in each picture, which drops a scroll past a few cards to a few frames/s.
-    const shaderShadow =
-      platform.os === "ios"
-        ? undefined
-        : (glassFloatShadow ??
-          (elevation
-            ? dark
-              ? "0 8px 24px oklch(0 0 0 / 0.34)"
-              : "0 6px 18px oklch(0 0 0 / 0.085), 0 1.5px 4px oklch(0 0 0 / 0.055)"
-            : undefined));
-    const [emR, emG, emB] = face.emissionRgb;
-    return {
-      translucent: true,
-      material: preset,
-      filled: filled !== undefined,
-      path: "shader",
-      style: { ...baseStyle, boxShadow: shaderShadow },
-      shaderRenderScale: softLowRes ? 0.5 : 1,
-      shaderUniforms: {
-        tint: shaderTint ?? tunedTint,
-        rim: readColor("glass-rim"),
-        emission: [emR, emG, emB, face.enabled ? 1 : 0],
-        transfer: [face.transmittance, face.lumaLift, face.chromaGain, shaderTint ? 1 : 0],
-        glint_params: [face.glintLuminance, face.glintFaceGain, face.glintVibrancy, face.contourStrength],
-        contour_cfg: [face.contourDirectionality, face.bevelShadowStrength],
-        kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, gaussian ? 1 : 0],
-        dense: face.dense,
-        fold: face.fold,
-        fill_edge: filled ? filledEdgeOpacity() : wash ? 1 : 0,
-        blur: spec.blur,
-        saturate: sat,
-        tint_scale: 1,
-        bevel: spec.bevel,
-        refract: spec.refract,
-        dispersion: spec.dispersion,
-        rim_mode: spec.rimMode === "along" ? 1 : 0,
-        rim_shine: spec.rimShine,
-        glint_direction: face.glintDirection,
-        inner_shade: spec.innerShade,
-        noise: spec.noise,
-        luminosity: spec.luminosity,
-        gain: effectiveGain,
-        corner_r: cornerRadius,
-        dark_mode: dark ? 1 : 0,
-        glow: 0,
-        glow_x: -1,
-        glow_y: -1,
-      },
-    };
-  }
-
   // Pure cross-platform CSS backdrop backend: never attaches `macos.backdrop` / `ios.backdropMaterial` so NSH runs the
   // exact `backdropFilter` (+ isolated rounded solid-alpha `maskImage` on iOS/macOS to strip Apple vibrancy tint).
   const canAdditiveOverlay = platform.os !== "windows" && platform.idiom !== "terminal" && !isContrastHigh();
@@ -1346,6 +1289,62 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
         : dark
           ? `oklch(0.3 0 0 / ${Math.round(Math.min(0.72, 0.24 + spec.tintScale * 0.48) * 1000) / 1000})`
           : tunedTint);
+
+  if (path === "shader") {
+    const kernel = resolveBlurKernel(preset, spec.blur, intensity);
+    const gaussian = kernel.sharpWeight > 0 || spec.blur >= 3.5;
+    // Under a wash lies bare glass instead of the material's own face, so that a low cover lets more through.
+    const face = wash ? resolveGlassTransfer("glass", dark, intensity) : transfer;
+    const shaderTint = fill ?? wash;
+    // No shadow on iOS: `sample_backdrop` there pictures the whole window on the CPU each time anything moves, and every
+    // `boxShadow` on screen is blurred again in each picture, which drops a scroll past a few cards to a few frames/s.
+    const shaderShadow =
+      platform.os === "ios"
+        ? undefined
+        : (glassFloatShadow ??
+          (elevation
+            ? dark
+              ? "0 8px 24px oklch(0 0 0 / 0.34)"
+              : "0 6px 18px oklch(0 0 0 / 0.085), 0 1.5px 4px oklch(0 0 0 / 0.055)"
+            : undefined));
+    const [emR, emG, emB] = face.emissionRgb;
+    return {
+      translucent: true,
+      material: preset,
+      filled: filled !== undefined,
+      path: "shader",
+      style: { ...baseStyle, boxShadow: shaderShadow },
+      ...(cssBaseTint ? { shaderPlaceholder: cssBaseTint } : {}),
+      shaderUniforms: {
+        tint: shaderTint ?? tunedTint,
+        rim: readColor("glass-rim"),
+        emission: [emR, emG, emB, face.enabled ? 1 : 0],
+        transfer: [face.transmittance, face.lumaLift, face.chromaGain, shaderTint ? 1 : 0],
+        glint_params: [face.glintLuminance, face.glintFaceGain, face.glintVibrancy, face.contourStrength],
+        contour_cfg: [face.contourDirectionality, face.bevelShadowStrength],
+        kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, gaussian ? 1 : 0],
+        dense: face.dense,
+        fold: face.fold,
+        fill_edge: filled ? filledEdgeOpacity() : wash ? 1 : 0,
+        blur: spec.blur,
+        saturate: sat,
+        bevel: spec.bevel,
+        refract: spec.refract,
+        dispersion: spec.dispersion,
+        rim_mode: spec.rimMode === "along" ? 1 : 0,
+        rim_shine: spec.rimShine,
+        glint_direction: face.glintDirection,
+        noise: spec.noise,
+        luminosity: spec.luminosity,
+        gain: effectiveGain,
+        corner_r: cornerRadius,
+        dark_mode: dark ? 1 : 0,
+        glow: 0,
+        glow_x: -1,
+        glow_y: -1,
+      },
+    };
+  }
 
   const cornerStyle: ViewStyle = {
     ...(cornerRadius > 0 ? { borderRadius: cornerRadius } : {}),

@@ -101,6 +101,16 @@ function MaterialBackdrop(props: { render: SurfaceRender | null }) {
   );
 }
 
+/** Shows the material's plain fill until the shader has drawn, so that text never lies on the bare page meanwhile. */
+function createShaderPlaceholder() {
+  const drawn = signal(false);
+  return {
+    onReady: () => drawn.set(true),
+    style: (render: SurfaceRender): ViewStyle =>
+      drawn() || !render.shaderPlaceholder ? {} : { backgroundColor: render.shaderPlaceholder },
+  };
+}
+
 export type ControlMaterial = {
   /** The material behind the control, or null where it draws the theme's own fill. */
   render: () => SurfaceRender | null;
@@ -159,6 +169,7 @@ type MaterialFaceProps = {
 export function MaterialFace(props: MaterialFaceProps) {
   const nested = InsideTranslucent();
   const render = () => props.material.render();
+  const placeholder = createShaderPlaceholder();
   return (
     <InsideTranslucent.Provider value={() => Boolean(render()?.translucent) || nested()}>
       <If
@@ -174,12 +185,12 @@ export function MaterialFace(props: MaterialFaceProps) {
           <Shader
             source={SURFACE_MATERIAL_WGSL}
             uniforms={mat().shaderUniforms}
-            renderScale={mat().shaderRenderScale}
-            paused
+            onReady={placeholder.onReady}
             onError={() => props.material.refuseShader()}
             class={props.class}
             style={{
               ...(props.pressable ? {} : { pointerEvents: "none" }),
+              ...placeholder.style(mat()),
               ...props.style,
               borderRadius: props.radius(),
               borderCurve: cornerCurve(props.radius()),
@@ -208,6 +219,7 @@ export function MaterialView(props: MaterialViewProps) {
   const scope = MaterialScopeContext();
   const pressGlow = createPressGlow(() => Boolean(props.interactive));
   const shaderRefused = signal(false);
+  const placeholder = createShaderPlaceholder();
   const render = computed(() =>
     props.resolve({ nested: insideTranslucent(), allowShader: !shaderRefused(), scope: scope() }),
   );
@@ -255,8 +267,7 @@ export function MaterialView(props: MaterialViewProps) {
             ? { ...render().shaderUniforms, glow: pressGlow.amount, glow_x: pressGlow.x, glow_y: pressGlow.y }
             : undefined
         }
-        renderScale={render().shaderRenderScale}
-        paused
+        onReady={placeholder.onReady}
         onError={() => {
           props.onShaderRefused?.();
           shaderRefused.set(true);
@@ -264,7 +275,7 @@ export function MaterialView(props: MaterialViewProps) {
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
         class={props.look(true)}
-        style={[{ position: "relative" }, viewStyle()]}
+        style={[{ position: "relative" }, placeholder.style(render()), viewStyle()]}
       >
         <InsideTranslucent.Provider value={ALWAYS_TRANSLUCENT}>{props.children}</InsideTranslucent.Provider>
       </Shader>

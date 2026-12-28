@@ -120,7 +120,7 @@ A pane of material on a picture or video that holds text and controls. The one c
 _Avoid_: glass card, card (which is opaque), surface
 
 **Material**:
-How a layer's or control's translucent backdrop is drawn: a base or derived material, routed across Native, WGSL, CSS,
+How a layer's or control's translucent backdrop is drawn: a base or derived material, routed across Native, CSS, WGSL,
 or solid fallback. The theme picks it for the chrome, modal and float layers, and the caller for a `Panel`; controls name none:
 the theme draws them in `glass` or with its own fill (`controls.material`, decision 0015). Distinct from desktop OS window-level `Window.backdrop`.
 
@@ -148,7 +148,7 @@ _Avoid_: tinted glass, contrast material, accent material
 
 **Glass**:
 The look of the two base materials and of everything derived from them. The system's own glass or
-material draws it first; where the system has none for that tone, ui's WGSL shader does, and then CSS blur. Shell UI uses it on bars, modals, overlays and controls (decisions 0010 and 0015).
+material draws it first; where the system has none for that tone, a CSS blur does, and ui's WGSL shader where CSS cannot blur (decision 0018). Shell UI uses it on bars, modals, overlays and controls (decisions 0010 and 0015).
 _Avoid_: system glass (that is Apple's), frosted layer
 
 **Preferences**:

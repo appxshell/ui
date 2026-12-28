@@ -84,7 +84,7 @@ or the Material 3 theme on a desktop, as in shadcn-nsh:
   icons, padding, hit targets). At runtime the tier is chosen by whether the device uses a pointer or touch. Touch
   sizing is never smaller than pointer sizing, and hit targets are at least 44.
 - **Material follows the theme, not the platform.** Shell UI's controls are glass, and the other themes' have the fill of
-  their own system (decision 0015). The system draws a material where it can, and ui's shader or a blur draws it elsewhere;
+  their own system (decision 0015). The system draws a material where it can, and a blur or ui's shader draws it elsewhere;
   only a host that can do none of these is opaque.
 - **The theme handles only looks.** Color, corner radius, shadow and motion curves are set by the theme and are the
   same on every device.
@@ -176,8 +176,9 @@ the platform.
 - **Window materials need both sides:** the macOS sidebar material and Windows' Mica are enabled only when the app
   declares them in `nsh.json` and the current theme requests the same one; if either side does not, the window is
   opaque.
-- **System glass is used wherever the platform offers it:** iOS 26, macOS 26 and Android 13 and later. Elsewhere ui's
-  shader draws the same glass family, so Shell UI looks alike on every platform (decision 0010).
+- **System glass is used wherever the platform offers it:** iOS 26, macOS 26 and Android 13 and later. Elsewhere a
+  CSS blur, or ui's shader where CSS cannot blur, draws the same glass family, so Shell UI looks alike on every platform
+  (decisions 0010 and 0018).
 - **Material is drawn once:** a material nested inside a material is opaque; there is no second layer of blur.
 - **Legibility is checked against the solid fill:** text reaches 4.5:1 against the layer's solid fill. Text on system
   materials uses the platform's own label colors; the fill is not thickened automatically at runtime.

@@ -313,8 +313,7 @@ export function MaterialLabSection(props: { narrow: boolean; appearance: "light"
             </Text>
             <Text role="caption" tone="muted">
               Each is built on the preferred base glass and follows the intensity. Native is the system material it
-              copies, a fill over one, or tinted glass; bars and overlays use WGSL on macOS where the system has no
-              copy.
+              copies, a fill over one, or tinted glass; a macOS window uses CSS where the system has no copy.
             </Text>
           </View>
           <MaterialMatrix materials={DERIVED_ROWS} interactive={interactive()} narrow={props.narrow} />

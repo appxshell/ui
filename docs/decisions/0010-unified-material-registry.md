@@ -5,6 +5,7 @@
 Amended by [0012](0012-base-and-fixed-materials.md): `clarity` is gone. Amended by [0013](0013-derived-material-scale.md):
 the other named materials are built on `glass` and follow `intensity` with it. Amended by
 [0017](0017-solid-end-of-intensity.md): `glass` ends nearly solid at 100%.
+Amended by [0018](0018-css-before-wgsl.md): CSS comes before WGSL everywhere.
 
 ## Context
 
