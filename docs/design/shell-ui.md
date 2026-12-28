@@ -98,6 +98,10 @@ and cool indigo-ink while passing every contrast bar (4.5:1 body, 3:1 large/fill
 - **`destructive-foreground`** is always an explicit semantic token separate from `primary-foreground`, guaranteeing
   legible labels on destructive buttons regardless of whether the shell's primary accent is light paper, dark ink, or a
   vivid product color.
+- **`destructive-ink`** is the red of text and icons. In dark it is lighter (`L=0.72`) than the fill of a destructive
+  button (`L=0.56`), whose white label needs a deep red; in light both are one color.
+- **Statuses as text** (`destructive-ink`, `info`, `success`, `warning`) reach 4.5:1 on page, card and popover, and on the subtle
+  fill of a soft badge.
 - **`*-subtle`** backgrounds stay quiet (12% OKLCH mix in light, 20% in dark) so status badges, banners and approval
   callouts never overpower the primary seal color.
 
@@ -164,15 +168,18 @@ Shell UI follows a strict concentric corner equation:
 r_inner = max(0, r_outer - padding)
 ```
 
-| Token              | Value | Typical pairing                                              |
-| ------------------ | ----- | ------------------------------------------------------------ |
-| `radius` / control | 6 pt  | ListRows, Badges inside a 10 pt container                    |
-| `radius-container` | 10 pt | Cards, Popovers, Menus, grouped list boxes (`inset = 4 pt`)  |
-| `radius-modal`     | 16 pt | Dialogs, Sheets (`padding = 12–16 pt` around inner controls) |
-| `button-radius`    | 999   | Buttons and Toggles are capsules; an icon button is a circle |
-| `input-radius`     | 999   | Text fields, Select, date and shortcut entry are capsules    |
-| `textarea-radius`  | 10 pt | A text field of several lines, which no capsule fits         |
-| `segmentedCapsule` | 999   | SegmentedControl, ToggleGroup: track and plate, 3 pt apart   |
+| Token              | Pointer | Touch | Compact | Used by                                                      |
+| ------------------ | ------- | ----- | ------- | ------------------------------------------------------------ |
+| `button-radius`    | 999     | 999   | 999     | Buttons and Toggles are capsules; an icon button is a circle |
+| `input-radius`     | 999     | 999   | 999     | Text fields, Select, date and shortcut entry are capsules    |
+| `segmentedCapsule` | 999     | 999   | 999     | SegmentedControl, ToggleGroup: track and plate, 3 pt apart   |
+| `radius-container` | 16 pt   | 22 pt | 12 pt   | Cards, Popovers, Menus, Toasts, floating bars                |
+| `radius-modal`     | 16 pt   | 22 pt | 12 pt   | Dialogs, Sheets                                              |
+| `textarea-radius`  | 16 pt   | 22 pt | 12 pt   | A text field of several lines, which no capsule fits         |
+| `radius`           | 12 pt   | 18 pt | 8 pt    | Menu rows, ListRows, days, Tooltips (`inset = 4 pt`)         |
+
+A capsule of `control-md` has a corner of half its height, and a panel takes the same one. Only `radius` is written, as
+`calc(var(--control-md) / 2 - var(--space-popup))`; the others follow from it, so a panel matches the button beside it in every sizing.
 
 A capsule's round ends take room from its label, so a button's side padding is about half its height: 16 pt pointer,
 22 pt touch, 12 pt compact. A field keeps a little less (`space-field-x`): 14, 18 and 10 pt.
@@ -195,7 +202,7 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
 ### Dual density
 
 - **Standard (default)**: comfortable reading, forms, conversation panes, settings (`control-md: 32 pt` pointer,
-  `44 pt` touch). Pointer sizes of controls (24 / 32 / 40), menu rows (34) and the checkbox (18) are the ones the
+  `44 pt` touch). Pointer sizes of controls (24 / 32 / 40), menu rows (32) and the checkbox (18) are the ones the
   Material theme uses. The radio is 18 as well and the switch 32 × 18, so all three share one height and sit quietly beside a
   line of text. Touch sizes are Shell UI's own.
 - **Compact (the user's choice, pointer only)**: the whole app tightens (`control-md: 24 pt`, `space-control-x: 8 pt`,
@@ -209,10 +216,10 @@ Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing
 | State           | Visual treatment                                                                                                                                                              | Accessibility               |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Rest            | Semantic fill or transparent on quiet surface; a field and a select trigger have a thin line in every look; other controls have no outline, only the bright edge of the glass | Default role & name         |
-| Hover           | Subtle neutral shift (`accent`) or 90% primary; lighter shift when resting on glass                                                                                           | —                           |
-| Active / Press  | Deepened fill + `scale(press-scale)` (`0.97`) behind `motion-safe:` over `duration-instant`                                                                                   | —                           |
+| Hover           | `accent` on a quiet control; on glass a veil of the label's color, 5%, or 12% on a primary or destructive button                                                              | —                           |
+| Active / Press  | `accent-active`; a button or toggle on glass lights up and swells to 1.03, and a solid one sinks to `press-scale` (`0.97`); a field gets a denser veil and never scales       | —                           |
 | Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                                                   | Keyboard focus              |
-| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark); never loud solid blocks                                                                                        | `selected: true`            |
+| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark), which hover and press leave alone; never loud solid blocks                                                     | `selected: true`            |
 | Invalid         | `destructive` border + `destructive` focus ring                                                                                                                               | `invalid: true` + described |
 | Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                                                      | `readonly`                  |
 | Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                                                                                                       | `disabled` / `busy`         |
@@ -226,5 +233,5 @@ jelly:
 - `exit`: `cubic-bezier(0.4, 0, 1, 1)` (clean departure, faster than enter)
 - `standard`: `cubic-bezier(0.23, 1, 0.32, 1)`
 - `press`: `cubic-bezier(0.22, 1, 0.36, 1)`
-- Springs (`smooth [494, 40]`, `snappy [578, 42]`, `bouncy [625, 37]`): reserved strictly for drag, fling, Sheet,
-  drawer, and tiny toggle confirmations. Under Reduce Motion, movement becomes a `duration-instant` fade.
+- Springs (`smooth [494, 40]`, `snappy [578, 42]`, `bouncy [625, 37]`): the first for overlays, the second for
+  plates and thumbs that travel, the last only for tiny confirmations such as a check. Under Reduce Motion, movement becomes a `duration-instant` fade.

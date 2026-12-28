@@ -21,7 +21,7 @@ const TONE_FILL: Record<ProgressTone, string> = {
 export function progressLook(part: ProgressPart, o: ProgressLookOptions, _c: ResolvedControls): string {
   switch (part) {
     case "root":
-      return "w-full gap-1";
+      return "w-full gap-(--space-part-gap)";
     case "header":
       return "w-full flex-row items-center justify-between gap-(--space-control-gap)";
     case "label":
@@ -33,7 +33,7 @@ export function progressLook(part: ProgressPart, o: ProgressLookOptions, _c: Res
     case "dualOverlay":
       return "pointer-events-none absolute inset-x-0 top-0 overflow-hidden rounded-full";
     case "container":
-      return "w-full gap-1";
+      return "w-full gap-(--space-part-gap)";
     case "track":
       return "w-full overflow-hidden rounded-full bg-muted";
     case "fill":

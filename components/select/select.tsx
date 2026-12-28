@@ -27,6 +27,8 @@ import {
   fieldFill,
   fieldInputColors,
   fieldRadius,
+  fieldRestRingStyle,
+  fieldTriggerFocusStyle,
   fontWeightFor,
   haptic,
   iconSize,
@@ -120,7 +122,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const triggerState = computed(() =>
     material.ownFill({
       fill: fieldFill(currentControls()),
-      hover: "accent",
+      interactive: true,
       state: controlStateStyles("select-trigger", { invalid: invalid() }),
     }),
   );
@@ -173,8 +175,8 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       backdropStyle={chrome().scrimStyle}
       searchClass={part("search")}
       searchStyle={{
-        height: popupDims().searchHeight,
-        fontSize: popupDims().searchFontSize,
+        height: popupDims().rowMinHeight,
+        ...popupDims().searchInset,
         ...fieldInputColors(),
       }}
       listClass={part("list")}
@@ -182,11 +184,11 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       itemStyle={{ borderCurve: cornerCurve() }}
       renderItem={(item) => (
         <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
-          <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight }}>
+          <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight, ...popupDims().rowInset }}>
             <If when={usePillMark()}>
               <View class={part("itemPill")} />
             </If>
-            <Text class={part("itemLabel")} style={{ fontSize: popupDims().rowFontSize, numberOfLines: 1 }}>
+            <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
               {item.title}
             </Text>
             <If when={!usePillMark()}>
@@ -203,7 +205,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
         </OverlayMaterial>
       )}
       renderGroup={(group) => (
-        <Text class={part("groupHeader")} style={{ fontWeight: fontWeightFor("label") }}>
+        <Text class={part("groupHeader")} style={{ ...popupDims().rowInset, fontWeight: fontWeightFor("label") }}>
           {group.title}
         </Text>
       )}
@@ -220,13 +222,14 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
           accessibilityState={{ invalid: invalid(), disabled: disabled() }}
           class={cx(part("trigger"), props.class)}
           {...(glass()?.hostProps ?? {})}
-          hoverStyle={glass() ? undefined : triggerState().hoverStyle}
-          activeStyle={glass() ? glass()?.activeStyle : triggerState().activeStyle}
-          focusVisibleStyle={triggerState().focusVisibleStyle}
+          hoverStyle={(glass() ?? triggerState()).hoverStyle}
+          activeStyle={(glass() ?? triggerState()).activeStyle}
+          focusVisibleStyle={fieldTriggerFocusStyle(invalid())}
           style={[
             {
               borderCurve: cornerCurve(fieldRadius()),
               ...(glass() ?? triggerState()).style,
+              ...fieldRestRingStyle(invalid()),
               ...surfaceMotion(),
             },
             props.style ?? null,

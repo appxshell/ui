@@ -25,22 +25,13 @@ export type SpringRole = "smooth" | "snappy" | "bouncy";
 
 export type SpringSpec = { readonly stiffness: number; readonly damping: number };
 
-const FALLBACK_SPRINGS: Record<SpringRole, SpringSpec> = {
-  smooth: { stiffness: 300, damping: 30 },
-  snappy: { stiffness: 500, damping: 32 },
-  bouncy: { stiffness: 400, damping: 20 },
-};
-
 const DEFAULT_PROPERTIES = "background-color, border-color, color, opacity, transform";
 const SURFACE_PROPERTIES = "background-color, border-color, color, opacity";
 
 /** Reads the active theme's `[stiffness, damping]` pair for a named spring role. */
 export function springSpec(role: SpringRole): SpringSpec {
-  const pair = currentMotion()[role];
-  if (Array.isArray(pair) && pair.length === 2) {
-    return { stiffness: pair[0], damping: pair[1] };
-  }
-  return FALLBACK_SPRINGS[role];
+  const [stiffness, damping] = currentMotion()[role];
+  return { stiffness, damping };
 }
 
 const stripTransform = (properties: string) =>
@@ -50,27 +41,35 @@ const stripTransform = (properties: string) =>
     .filter((p) => p && p !== "transform")
     .join(", ") || "opacity";
 
+/** Milliseconds of a duration token. Typed against the app's theme, which need not list ui's tokens. */
+const durationOf = (duration: Duration) => Number(token(`duration-${duration}` as Parameters<typeof token>[0]));
+
+/**
+ * What a transition is when the user asks for less motion: none at all under `"none"`, a short fade without movement
+ * under `"reduced"`. Nothing under `"full"`, where the caller's own transition runs.
+ */
+export function calmTransition(properties: string): ViewStyle | undefined {
+  const mode = effectiveMotionMode();
+  if (mode === "none") return { transitionProperty: "none", transitionDuration: 0 };
+  if (mode === "full") return undefined;
+  return {
+    transitionProperty: stripTransform(properties),
+    transitionDuration: durationOf("instant"),
+    transitionTimingFunction: "ease-out",
+  };
+}
+
 /**
  * Timed CSS transition from the active theme's duration token and curve. Honors `preferences.motion` and OS Reduce
- * Motion (`"none"` disables transitions, `"reduced"` drops transform bounce and uses a gentle 120ms ease-out).
+ * Motion (`"none"` disables transitions, `"reduced"` drops transform bounce and eases out over `duration-instant`).
  */
 export function motion(duration: Duration, curve: Curve, properties: string = DEFAULT_PROPERTIES): ViewStyle {
-  const mode = effectiveMotionMode();
-  if (mode === "none") {
-    return { transitionProperty: "none", transitionDuration: 0 };
-  }
-  if (mode === "reduced") {
-    return {
-      transitionProperty: stripTransform(properties),
-      transitionDuration: 120,
-      transitionTimingFunction: "ease-out",
-    };
-  }
+  const calm = calmTransition(properties);
+  if (calm) return calm;
   const mot = currentMotion();
   return {
     transitionProperty: properties,
-    // Typed against the app's theme, which need not list ui's tokens.
-    transitionDuration: Number(token(`duration-${duration}` as Parameters<typeof token>[0])),
+    transitionDuration: durationOf(duration),
     transitionTimingFunction: (mot[curve] ?? "ease-out") as ViewStyle["transitionTimingFunction"],
   };
 }
@@ -93,20 +92,12 @@ export function pressMotion(properties: string = DEFAULT_PROPERTIES): ViewStyle 
 
 /**
  * Physics-timed CSS spring transition using NSH's native `spring(stiffness, damping)` timing function, driven by the
- * active theme's `ui.motion[role]`. Degrades to a calm 120ms fade under `"reduced"` and 0ms under `"none"`.
+ * active theme's `ui.motion[role]`. Degrades to a calm `duration-instant` fade under `"reduced"` and 0ms under
+ * `"none"`.
  */
 export function springMotion(role: SpringRole, properties: string = DEFAULT_PROPERTIES): ViewStyle {
-  const mode = effectiveMotionMode();
-  if (mode === "none") {
-    return { transitionProperty: "none", transitionDuration: 0 };
-  }
-  if (mode === "reduced") {
-    return {
-      transitionProperty: stripTransform(properties),
-      transitionDuration: 120,
-      transitionTimingFunction: "ease-out",
-    };
-  }
+  const calm = calmTransition(properties);
+  if (calm) return calm;
   const { stiffness, damping } = springSpec(role);
   return {
     transitionProperty: properties,
@@ -115,8 +106,8 @@ export function springMotion(role: SpringRole, properties: string = DEFAULT_PROP
 }
 
 /**
- * Drives an NSH `AnimatedValue` to `target` with the active theme's named spring. Uses a damped 120ms timing under
- * `"reduced"` and lands immediately under `"none"`.
+ * Drives an NSH `AnimatedValue` to `target` with the active theme's named spring. Uses a damped `duration-instant`
+ * timing under `"reduced"` and lands immediately under `"none"`.
  */
 export function animateSpring(value: AnimatedValue, target: number, role: SpringRole = "snappy"): Promise<unknown> {
   const mode = effectiveMotionMode();
@@ -125,7 +116,7 @@ export function animateSpring(value: AnimatedValue, target: number, role: Spring
     return Promise.resolve({ finished: true });
   }
   if (mode === "reduced") {
-    return value.timing(target, { duration: 120, easing: Easing.out(Easing.cubic) });
+    return value.timing(target, { duration: durationOf("instant"), easing: Easing.out(Easing.cubic) });
   }
   return value.spring(target, springSpec(role));
 }
@@ -193,7 +184,7 @@ export function createStrokeDraw(visible: () => boolean): AnimatedValue {
       progress.set(1);
       return;
     }
-    const duration = token("duration-instant") || 120;
+    const duration = durationOf("instant");
     progress.set(0);
     void progress.timing(1, { duration, easing: Easing.out(Easing.cubic) });
   });
@@ -307,7 +298,13 @@ export function bindPress(fn: (() => void) | undefined): { onPress: () => void }
   };
 }
 
-const INTERACTIVE_GLASS_SWELL = 1.03;
+/** How far glass swells under a press, as the system's own interactive glass does. A solid control sinks instead. */
+const GLASS_SWELL = 1.03;
+
+/** The pressed size of glass, for every backend that ui draws itself. Nothing when the user asks for less motion. */
+export function glassSwell(): ViewStyle {
+  return effectiveMotionMode() === "full" ? { transform: [{ scale: GLASS_SWELL }] } : {};
+}
 
 /**
  * Drives interactive liquid press response on WGSL surfaces using native `AnimatedValue`s: hue-preserving internal
@@ -327,9 +324,9 @@ export function createPressGlow(enabled: () => boolean) {
     holding = true;
     x.set(e.position.x);
     y.set(e.position.y);
-    void amount.timing(1.35, { duration: 180, easing: Easing.out(Easing.cubic) });
+    void amount.timing(1.35, { duration: durationOf("fast"), easing: Easing.out(Easing.cubic) });
     if (mode === "full") {
-      void animateSpring(scale, INTERACTIVE_GLASS_SWELL, "snappy");
+      void animateSpring(scale, GLASS_SWELL, "snappy");
     }
   };
 
@@ -342,7 +339,7 @@ export function createPressGlow(enabled: () => boolean) {
       scale.set(1);
       return;
     }
-    void amount.timing(0, { duration: 360, easing: Easing.out(Easing.cubic) });
+    void amount.timing(0, { duration: durationOf("slow"), easing: Easing.out(Easing.cubic) });
     if (mode === "full") {
       void animateSpring(scale, 1, "snappy");
     }

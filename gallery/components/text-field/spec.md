@@ -42,7 +42,9 @@ are the platform's own. The label, description and error are Field's (a later at
   a thin line. Elsewhere `fieldEdge: "box"` draws four edges in `input`, or in the theme's own `faces.textField`, with `input-radius`
   (`textarea-radius` for several lines);
   `bevel-underline` makes the bottom one stronger, and `filled-underline` draws only that one.
-- Focus follows `focusStyle` on the container (`focus-within:`): a `ring` or a thicker underline in `ring`.
+- Hover, where the theme's fields answer the pointer, is that of a select trigger.
+- Focus follows `focusStyle` on the container (`focus-within:`), in `primary-ink`: a halo, a ring or a thicker underline. A
+  select trigger and a date field show the same.
 - Invalid draws the edge and the focus in `destructive` and reports `invalid`.
 - Read-only lies on `muted` with no edge; disabled is drawn at 50% opacity.
 - The caret is `primary-ink`, the selection `selection`, the placeholder `muted-foreground`.

@@ -354,7 +354,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
             focus={focus}
             picture={props.picture}
             subject={t("写完季度总结", "Finish the quarterly review")}
-            radius={24}
+            form="picture"
           />
         </Section>
 

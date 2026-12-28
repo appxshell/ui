@@ -1,7 +1,7 @@
 // Toggle & ToggleGroup's look: `soft` (filled) and `ghost` (bare toolbar button).
 
 import type { ResolvedControls } from "../../theme";
-import { activeLabelClass, cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
+import { activeLabelClass, cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED } from "../core";
 
 export type TogglePart = "group" | "container" | "face" | "label" | "icon";
 export type ToggleVariant = "soft" | "ghost";
@@ -39,9 +39,11 @@ function contentLayout(o: ToggleLookOptions): string {
 
 function surface(o: ToggleLookOptions): string {
   if (o.glass) return "overflow-hidden bg-transparent";
-  return o.variant === "ghost"
-    ? "hover:bg-accent aria-pressed:bg-selection bg-transparent"
-    : "bg-secondary hover:bg-accent aria-pressed:bg-selection";
+  return cx(
+    o.variant === "ghost" ? "bg-transparent" : "bg-secondary",
+    POINTER_FILL,
+    "aria-pressed:bg-selection aria-pressed:hover:bg-selection aria-pressed:active:bg-selection",
+  );
 }
 
 function restColor(o: ToggleLookOptions): string {
@@ -51,9 +53,9 @@ function restColor(o: ToggleLookOptions): string {
 export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "group":
-      if (o.variant !== "ghost") return cx("flex-row items-center gap-1 self-start", STATE_DISABLED);
+      if (o.variant !== "ghost") return cx("flex-row items-center gap-(--space-part-gap) self-start", STATE_DISABLED);
       return cx(
-        "min-h-(--control-md) flex-row items-center gap-0.5 self-start",
+        "min-h-(--control-md) flex-row items-center gap-(--space-row-gap) self-start",
         // A soft toggle carries its own fill, so only the bare ones share a track.
         o.glass ? "overflow-hidden bg-transparent" : "bg-muted border-border border-(length:--stroke-hairline)",
         cornerClass(c),
@@ -66,8 +68,8 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
         height(o),
         cornerClass(c),
         surface(o),
-        focusClasses(c, "self"),
-        "motion-safe:active:scale-(--press-scale)",
+        focusClasses(c),
+        !o.glass && "motion-safe:active:scale-(--press-scale)",
         STATE_DISABLED,
       );
     case "face":

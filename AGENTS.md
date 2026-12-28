@@ -41,7 +41,7 @@ no `Switch`/`Checkbox.invalid`, no control `size` enum variants, and reference s
   direction is always `orientation`.
 - Micro-animations follow one contract: color/surface feedback uses `surfaceMotion()` (popup menu/select rows highlight
   instantaneously), tactile controls with `--press-scale` use `pressMotion()` (fields, select triggers, list rows, tabs,
-  menu items, segments and links never scale on press), and geometric/overlay motion uses `springMotion()` /
+  menu items, segments and links never scale on press; glass swells where a solid control sinks), and geometric/overlay motion uses `springMotion()` /
   `animateSpring()`, always honoring `reduceMotion()`.
 - All colors across themes, tokens, shadows and core styles use OKLCH (`oklch(...)`, `color-mix(in oklch, ...)`, or
   relative `oklch(from {token} ...)`).

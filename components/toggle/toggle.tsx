@@ -5,7 +5,7 @@ import { computed, context, type JSX, split, type StyleProp, Text, View, type Vi
 import { Toggle as BaseToggle, ToggleGroup as BaseToggleGroup, type ToggleProps as BaseToggleProps } from "nsh/base";
 
 import {
-  buttonMetrics,
+  buttonRadius,
   controlStateStyles,
   cornerCurve,
   createControlMaterial,
@@ -19,7 +19,6 @@ import {
   MaterialGroove,
   type OwnFillOptions,
   pressMotion,
-  quietEdge,
   trackMetrics,
 } from "../core";
 import { toggleLook, type TogglePart, type ToggleVariant } from "./look";
@@ -91,7 +90,7 @@ export function Toggle(props: ToggleProps) {
   const icon = computed(() => props.icon);
   const iconOnly = () => Boolean(icon() && !props.label);
   const inTrack = () => group?.variant() === "ghost";
-  const radius = () => (inTrack() ? trackMetrics({ bordered: false }).plateRadius : buttonMetrics().radius);
+  const radius = () => (inTrack() ? trackMetrics({ bordered: false }).plateRadius : buttonRadius());
   const material = createControlMaterial(() => ({
     cover: props.cover ?? group?.cover(),
     bare: variant() === "ghost",
@@ -111,13 +110,16 @@ export function Toggle(props: ToggleProps) {
   const part = (name: TogglePart) => look(toggleLook, name, options());
   const side = () => iconButtonSize();
   const ownFill = (): OwnFillOptions => {
-    const state = controlStateStyles("button-ghost");
-    // In a track the toggle lies on the track's own fill, which already blurs.
-    if (inTrack()) return { state: pressed() ? { ...state, style: {} } : state };
-    if (pressed()) return { fill: "selection", state: { ...state, style: {} } };
-    return variant() === "soft"
-      ? { fill: "secondary", hover: "accent", state: { ...state, style: quietEdge() } }
-      : { state };
+    // A soft toggle is a secondary button that stays down, so it has that button's face.
+    const state = controlStateStyles(variant() === "soft" ? "button-secondary" : "button-ghost");
+    if (pressed()) {
+      // Its fill is the selection's, whatever the pointer does; the edge stays, so that nothing moves.
+      const { backgroundColor: _, ...edge } = state.style ?? {};
+      const held = { style: edge, focusVisibleStyle: state.focusVisibleStyle };
+      // In a track the toggle lies on the track's own fill, which already blurs.
+      return inTrack() ? { state: held } : { fill: "selection", state: held };
+    }
+    return variant() === "soft" ? { fill: "secondary", interactive: true, state } : { state };
   };
   const state = computed(() => material.ownFill(ownFill()));
   const [, rest] = split(props as BaseToggleProps & ToggleOwnProps, TOGGLE_KEYS);
@@ -139,8 +141,8 @@ export function Toggle(props: ToggleProps) {
       hitSlop={hitSlopFor()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
-      hoverStyle={pressed() || mat() ? undefined : state().hoverStyle}
-      activeStyle={mat() ? mat()?.activeStyle : state().activeStyle}
+      hoverStyle={(mat() ?? state()).hoverStyle}
+      activeStyle={(mat() ?? state()).activeStyle}
       focusVisibleStyle={state().focusVisibleStyle}
       {...(mat()?.hostProps ?? {})}
       style={[

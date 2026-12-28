@@ -98,7 +98,7 @@ function Row(props: { id: string }) {
 function FieldRow(props: { field: (typeof FIELDS)[number] }) {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <View class="bg-card w-24 items-center rounded-(--radius-control) px-1.5 py-0.5">
+      <View class="bg-card w-24 items-center rounded-(--radius) px-1.5 py-0.5">
         <Text role="caption" mono>
           {props.field.key}
         </Text>
@@ -158,7 +158,7 @@ function ToolbarControls() {
 function CoverRow(props: { cover: number | undefined }) {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <View class="bg-card w-24 items-center rounded-(--radius-control) px-1.5 py-0.5">
+      <View class="bg-card w-24 items-center rounded-(--radius) px-1.5 py-0.5">
         <Text role="caption" mono>
           {props.cover === undefined ? "no cover" : "cover " + props.cover}
         </Text>

@@ -30,7 +30,7 @@ export function barLook(part: BarPart, o: BarLookOptions, c: ResolvedControls): 
         // A material draws its own rim, so the edge line belongs to the solid fill only.
         o.translucent ? "relative overflow-hidden" : "bg-layer-chrome-bg",
         o.bordered && !o.translucent && EDGE[o.placement],
-        o.placement === "floating" && cx("rounded-(--card-radius)", cornerClass(c)),
+        o.placement === "floating" && cx("rounded-(--radius-container)", cornerClass(c)),
       );
   }
 }

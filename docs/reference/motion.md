@@ -22,7 +22,7 @@ Search terms: motion, pressMotion, surfaceMotion, springMotion, springSpec, anim
 | Name            | Type                                                                           | Default                           | Description                                                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `motion`        | `(duration?: Duration, curve?: Curve, property?: string) => ViewStyle`         | `"fast"`, `"standard"`, `"all"`   | Returns a timed transition style from active theme tokens; degrades to `{ transitionProperty: "none", transitionDuration: 0 }` under Reduce Motion. |
-| `pressMotion`   | `() => ViewStyle`                                                              | —                                 | Timed color/border/opacity/transform transition for tactile pressable controls (`duration-instant`, `press` curve).                                 |
+| `pressMotion`   | `() => ViewStyle`                                                              | —                                 | Timed color/border/opacity/transform transition for tactile pressable controls (`duration-fast`, `press` curve).                                    |
 | `surfaceMotion` | `() => ViewStyle`                                                              | —                                 | Timed color/border/opacity transition without transform scaling (fields, rows, tabs, links).                                                        |
 | `springMotion`  | `(role?: SpringRole, property?: string) => ViewStyle`                          | `"snappy"`, `"transform"`         | Native physics spring transition (`smooth`, `snappy`, or `bouncy`) respecting Reduce Motion.                                                        |
 | `springSpec`    | `(role?: SpringRole) => { stiffness: number; damping: number }`                | `"snappy"`                        | Reads the active theme's numeric spring parameters.                                                                                                 |
@@ -39,7 +39,7 @@ import { haptic, springMotion, surfaceMotion } from "xshell-ui";
 export function AnimatedCard(props: { active: boolean }) {
   return (
     <View
-      class="bg-card rounded-(--card-radius) p-4"
+      class="bg-card rounded-(--radius-container) p-4"
       style={{
         ...surfaceMotion(),
         ...springMotion("snappy", "transform"),

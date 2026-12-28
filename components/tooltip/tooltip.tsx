@@ -45,7 +45,7 @@ export function Tooltip(props: TooltipProps) {
       disabled={props.disabled}
       testID={props.testID}
       class={cx(part("bubble"), props.class)}
-      style={[{ paddingHorizontal: 8, paddingVertical: 4, maxWidth: 260, ...chrome().style }, props.style ?? null]}
+      style={[{ maxWidth: 260, ...chrome().style }, props.style ?? null]}
       startingStyle={chrome().startingStyle}
       endingStyle={chrome().endingStyle}
       {...chrome().hostProps}

@@ -26,16 +26,16 @@
       "input-touch": {
         "theme": {
           "control-sm": "32px",
-          "control-md": "44px",
           "control-lg": "56px",
+          "radius": "calc(var(--control-md) / 2 - var(--space-popup))",
+          "radius-modal": "var(--radius-container)",
           "button-radius": "999px",
           "space-control-x": "14px",
           "space-button-x": "20px",
           "space-button-icon-x": "16px",
           "space-container": "16px",
           "space-item-inset": "0px",
-          "space-item-x": "16px",
-          "hit-min": "44px"
+          "space-item-x": "16px"
         }
       }
     },
@@ -68,8 +68,8 @@
       "sweepDuration": 900,
       "tooltipDuration": 120,
       "segmentStretch": 1.045,
-      "popupEnter": { "scale": 0.94, "y": -4, "spring": "smooth" },
-      "dialogEnter": { "scale": 0.94, "y": 8, "spring": "bouncy" }
+      "popupEnter": { "scale": 0.94, "y": -4 },
+      "dialogEnter": { "scale": 0.94, "y": 8 }
     },
     "controls": {
       "cornerCurve": "continuous",
@@ -85,17 +85,12 @@
         "dark": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 4px 14px oklch(0 0 0 / 0.38)"
       },
       "badgeShape": "pill",
-      "sheetRadius": 16,
       "scrimColor": "oklch(0 0 0 / 0.4)",
       "dimLabelOnPress": false,
       "segmentedCapsule": "touch",
       "menuHighlight": "primary",
       "menuSelectedMark": "check",
       "menuRowHeight": { "pointer": 24, "touch": 40 },
-      "buttonCorners": {
-        "pointer": 6,
-        "touch": 999
-      },
       "progressHeight": { "pointer": 6, "touch": 8 },
       "listRowHeight": 32,
       "switch": {
@@ -233,11 +228,7 @@
     "theme": {
       "radius": "8px",
       "button-radius": "6px",
-      "radius-container": "12px",
       "radius-modal": "16px",
-      "space-control-x": "10px",
-      "space-button-x": "12px",
-      "space-button-icon-x": "10px",
       "stroke-hairline": "0.5px",
       "focus-ring-width": 3,
       "press-scale": 0.98,

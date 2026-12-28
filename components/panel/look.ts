@@ -12,9 +12,9 @@ export type PanelLookOptions = {
 
 const RADIUS: Record<PanelRadius, string> = {
   none: "",
-  control: "rounded-(--radius-control)",
-  container: "rounded-(--card-radius)",
-  modal: "rounded-(--dialog-radius)",
+  control: "rounded-(--radius)",
+  container: "rounded-(--radius-container)",
+  modal: "rounded-(--radius-modal)",
 };
 
 export function panelLook(_part: PanelPart, o: PanelLookOptions, c: ResolvedControls): string {

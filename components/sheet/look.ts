@@ -1,7 +1,7 @@
 // Sheet's look: edge-docked modal drawer panel, top grabber handle, header, scrollable body and footer.
 
 import type { ResolvedControls } from "../../theme";
-import { cx } from "../core";
+import { cx, GRABBER_BAR } from "../core";
 
 export type SheetPart =
   | "backdrop"
@@ -32,22 +32,22 @@ export function sheetLook(part: SheetPart, o: SheetLookOptions, _c: ResolvedCont
           : "bg-layer-modal-bg border-layer-modal-border border-(length:--stroke-control)",
       );
     case "grabber":
-      return "items-center justify-center pb-1";
+      return "items-center justify-center pb-(--space-part-gap)";
     case "grabberBar":
-      return "rounded-full bg-border";
+      return GRABBER_BAR;
     case "header":
       return "flex-row items-start justify-between gap-(--space-control-gap)";
     case "headerText":
-      return "flex-1 gap-0.5";
+      return "flex-1 gap-(--space-part-gap)";
     case "title":
       return "text-(length:--text-title) leading-(--text-title--line-height) text-foreground";
     case "description":
-      return "text-pretty text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return "text-pretty text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
     case "close":
       return "rounded-full";
     case "body":
       return "flex-1 gap-(--space-control-gap)";
     case "footer":
-      return "flex-row flex-wrap items-center justify-end gap-(--space-control-gap) pt-2 border-t-(length:--stroke-hairline) border-line";
+      return "flex-row flex-wrap items-center justify-end gap-(--space-control-gap) pt-(--space-control-gap) border-t-(length:--stroke-hairline) border-line";
   }
 }

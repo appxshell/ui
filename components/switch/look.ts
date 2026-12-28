@@ -12,11 +12,7 @@ export function switchLook(part: SwitchPart, o: SwitchLookOptions, c: ResolvedCo
   const style = c.switch?.style ?? "default";
   switch (part) {
     case "container":
-      return cx(
-        "group flex-row items-center gap-(--space-control-gap)",
-        focusClasses(c, "self", o.invalid),
-        STATE_DISABLED,
-      );
+      return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, o.invalid), STATE_DISABLED);
     case "track":
       return cx(
         "relative rounded-full",

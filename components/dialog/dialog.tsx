@@ -21,6 +21,7 @@ import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/b
 import { IconButton } from "../button";
 import {
   animateSpring,
+  besideHeading,
   bindPress,
   cx,
   fontWeightFor,
@@ -77,7 +78,7 @@ export function Dialog(props: DialogProps) {
     if (next && !lastOpen) {
       lastOpen = true;
       enter.set(0);
-      void animateSpring(enter, 1, chrome().enterFrom.spring);
+      void animateSpring(enter, 1, "smooth");
     } else if (!next && lastOpen) {
       lastOpen = false;
     }
@@ -149,6 +150,7 @@ export function Dialog(props: DialogProps) {
               <IconButton
                 variant="ghost"
                 class={part("close")}
+                style={besideHeading("text-title")}
                 accessibilityLabel={uiString("close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
                 testID={props.testID === undefined ? undefined : props.testID + "-close"}

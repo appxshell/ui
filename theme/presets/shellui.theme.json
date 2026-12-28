@@ -31,17 +31,11 @@
       },
       "input-touch": {
         "theme": {
-          "control-sm": "36px",
-          "control-md": "44px",
-          "control-lg": "48px",
           "space-control-x": "14px",
           "space-field-x": "18px",
           "space-button-x": "22px",
           "space-button-icon-x": "18px",
-          "space-container": "16px",
-          "space-item-inset": "8px",
-          "space-item-x": "12px",
-          "hit-min": "44px"
+          "space-item-x": "12px"
         }
       },
       "density-compact": {
@@ -98,7 +92,7 @@
       },
       "focusStyle": "halo",
       "menuRowHeight": {
-        "pointer": 34,
+        "pointer": 32,
         "touch": 44
       },
       "switch": {
@@ -192,25 +186,18 @@
   },
   "cssVars": {
     "theme": {
-      "radius": "6px",
-      "radius-container": "10px",
-      "radius-modal": "16px",
+      "radius": "calc(var(--control-md) / 2 - var(--space-popup))",
       "button-radius": "999px",
       "input-radius": "999px",
       "textarea-radius": "var(--radius-container)",
       "focus-ring-width": 3,
-      "control-sm": "24px",
       "control-md": "32px",
       "control-lg": "40px",
       "space-control-x": "12px",
       "space-field-x": "14px",
       "space-button-x": "16px",
       "space-button-icon-x": "12px",
-      "space-control-gap": "8px",
-      "space-item-inset": "4px",
-      "space-item-x": "8px",
-      "space-container": "16px",
-      "space-container-gap": "12px"
+      "space-container": "16px"
     },
     "light": {
       "background": "oklch(0.9735 0.0028 106)",
@@ -227,17 +214,17 @@
       "secondary": "oklch(0.215 0.004 106 / 0.065)",
       "accent": "oklch(0.215 0.004 106 / 0.1)",
       "border": "oklch(0.922 0.005 106)",
-      "line": "oklch(0.922 0.005 106)",
+      "line": "oklch(0.215 0.004 106 / 0.11)",
       "input": "oklch(0.665 0.008 98)",
-      "destructive": "oklch(0.555 0.205 24)",
+      "destructive": "oklch(0.545 0.205 24)",
       "destructive-foreground": "oklch(1 0 0)",
       "info": "oklch(0.505 0.145 252)",
-      "success": "oklch(0.525 0.115 166)",
-      "warning": "oklch(0.605 0.145 68)",
+      "success": "oklch(0.51 0.112 166)",
+      "warning": "oklch(0.53 0.12 66)",
       "terminal-black": "oklch(0.215 0.004 106)",
-      "terminal-red": "oklch(0.555 0.205 24)",
-      "terminal-green": "oklch(0.525 0.115 166)",
-      "terminal-yellow": "oklch(0.605 0.145 68)",
+      "terminal-red": "oklch(0.545 0.205 24)",
+      "terminal-green": "oklch(0.51 0.112 166)",
+      "terminal-yellow": "oklch(0.53 0.12 66)",
       "terminal-blue": "oklch(0.505 0.145 252)",
       "terminal-magenta": "oklch(0.52 0.175 280)",
       "terminal-cyan": "oklch(0.53 0.105 210)",
@@ -251,16 +238,16 @@
           "color": "oklch(0.52 0.175 280)"
         },
         "string": {
-          "color": "oklch(0.525 0.115 166)"
+          "color": "oklch(0.51 0.112 166)"
         },
         "number": {
-          "color": "oklch(0.605 0.145 68)"
+          "color": "oklch(0.53 0.12 66)"
         },
         "title": {
           "color": "oklch(0.505 0.145 252)"
         },
         "attribute": {
-          "color": "oklch(0.605 0.145 68)"
+          "color": "oklch(0.53 0.12 66)"
         },
         "type": {
           "color": "oklch(0.53 0.105 210)"
@@ -284,9 +271,10 @@
       "secondary": "oklch(0.953 0.004 106 / 0.1)",
       "accent": "oklch(0.953 0.004 106 / 0.15)",
       "border": "oklch(0.31 0.004 106)",
-      "line": "oklch(0.31 0.004 106)",
+      "line": "oklch(0.953 0.004 106 / 0.14)",
       "input": "oklch(0.46 0.006 106)",
       "destructive": "oklch(0.56 0.195 24)",
+      "destructive-ink": "oklch(0.72 0.16 22)",
       "destructive-foreground": "oklch(1 0 0)",
       "info": "oklch(0.74 0.135 248)",
       "info-foreground": "oklch(0.155 0.002 106)",

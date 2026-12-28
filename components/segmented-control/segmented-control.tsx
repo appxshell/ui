@@ -247,7 +247,6 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
                         class={part("label")}
                         maxFontSizeMultiplier={1.35}
                         style={{
-                          fontSize: metrics().fontSize,
                           fontWeight: fontWeightFor("label"),
                           numberOfLines: 1,
                         }}

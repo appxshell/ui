@@ -2,7 +2,7 @@
 // `controls.tabIndicator`, with optional fill spread. The corners and insets of `pill` come from core/metrics.ts.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
+import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED } from "../core";
 
 export type TabsPart = "root" | "list" | "tab" | "indicator" | "label" | "panel";
 export type TabsOrientation = "horizontal" | "vertical";
@@ -32,7 +32,7 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
               ? "min-h-(--control-md) w-full flex-row items-stretch"
               : "min-h-(--control-md) flex-row items-stretch self-start",
           o.glass ? "overflow-hidden bg-transparent" : "bg-muted border-border border-(length:--stroke-hairline)",
-          "gap-0.5",
+          "gap-(--space-row-gap)",
           cornerClass(c),
         );
       }
@@ -43,12 +43,15 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
             : o.fill
               ? "w-full flex-row items-center"
               : "flex-row items-center self-start",
-          "gap-1 p-0.5",
+          "gap-(--space-part-gap) p-(--space-row-gap)",
         );
       }
       return vertical
-        ? "self-start flex-col items-stretch gap-1 border-s-(length:--stroke-hairline) border-line/60 ps-1"
-        : cx(o.fill ? "w-full" : "", "border-line/60 flex-row items-center gap-1 border-b-(length:--stroke-hairline)");
+        ? "self-start flex-col items-stretch gap-(--space-part-gap) border-s-(length:--stroke-hairline) border-line/60 ps-(--space-part-gap)"
+        : cx(
+            o.fill ? "w-full" : "",
+            "border-line/60 flex-row items-center gap-(--space-part-gap) border-b-(length:--stroke-hairline)",
+          );
     case "indicator":
       if (kind === "pill") {
         return cx("bg-card border-border border-(length:--stroke-hairline)", cornerClass(c));
@@ -64,11 +67,15 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
         "group flex-row items-center gap-(--space-control-gap) px-(--space-control-x)",
         vertical ? "justify-start" : "justify-center",
         !vertical && o.fill && "flex-1",
-        kind !== "pill" ? "min-h-(--control-md) py-1" : vertical && "min-h-(--control-sm) py-0.5",
+        kind !== "pill"
+          ? "min-h-(--control-md) py-(--space-part-gap)"
+          : vertical && "min-h-(--control-sm) py-(--space-row-gap)",
         kind === "pill" && cornerClass(c),
         kind === "fill" && "rounded-full px-(--space-container)",
-        kind === "line" && cx("hover:bg-accent/50 rounded-(--radius-control)", cornerClass(c)),
-        focusClasses(c, "self"),
+        kind === "line" && cx("rounded-(--radius)", cornerClass(c)),
+        POINTER_FILL,
+        "selected:hover:bg-transparent selected:active:bg-transparent",
+        focusClasses(c),
         STATE_DISABLED,
       );
     case "label":

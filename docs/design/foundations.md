@@ -10,7 +10,7 @@ All concrete token names live in [Tokens and themes](tokens-and-themes.md); App 
 ## 1. Color system and usage discipline
 
 - **Semantic roles only.** Component looks read semantic role tokens (`foreground`, `muted-foreground`, `primary`,
-  `primary-ink`, `destructive`, `info`, `success`, `warning`, `*-subtle`), never hue names or literal hex/OKLCH values.
+  `primary-ink`, `destructive`, `destructive-ink`, `info`, `success`, `warning`, `*-subtle`), never hue names or literal hex/OKLCH values.
 - **90 / 10 visual hierarchy.** At least 90% of a screen stays neutral (paper, ink, raised surface, hairline border).
   Color is reserved for the primary action, current selection, focus ring, and genuine status signals.
 - **One accent per view.** Platform themes follow `--system-accent`. Under Shell UI, each shell uses its one solid
@@ -28,18 +28,21 @@ All concrete token names live in [Tokens and themes](tokens-and-themes.md); App 
 Every theme shares the exact same 7-step size and line-height scale so switching themes never reflows layouts. Themes
 may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`), and tracking (`tracking-title`).
 
-| Role       | Pointer (pt / lh) | Touch (pt / lh) | Weight token        | Typical use                                  |
-| ---------- | ----------------- | --------------- | ------------------- | -------------------------------------------- |
-| `caption`  | 11 / 16           | 12 / 16         | 400 (or 500 badge)  | Badges, timestamps, metadata tags            |
-| `detail`   | 12 / 16           | 13 / 20         | 400                 | Subtitles, field descriptions, table details |
-| `body`     | 13 / 20           | 15 / 20         | 400                 | Paragraphs, list titles, inputs, messages    |
-| `label`    | 14 / 20           | 15 / 20         | `font-weight-label` | Buttons, form labels, menu items, tabs       |
-| `title`    | 16 / 24           | 16 / 24         | `font-weight-title` | Card headings, dialog titles, section titles |
-| `headline` | 20 / 28           | 22 / 28         | `font-weight-title` | Screen headers, page titles                  |
-| `display`  | 26 / 32           | 28 / 36         | `font-weight-title` | Empty states, hero readouts                  |
+| Role       | Pointer (pt / lh) | Touch (pt / lh) | Weight token        | Typical use                                         |
+| ---------- | ----------------- | --------------- | ------------------- | --------------------------------------------------- |
+| `caption`  | 11 / 16           | 12 / 16         | 400 (or 500 badge)  | Badges, timestamps, metadata tags                   |
+| `detail`   | 12 / 16           | 13 / 20         | 400                 | Subtitles, field descriptions, table details        |
+| `body`     | 13 / 20           | 15 / 20         | 400                 | Paragraphs, rows, menu items, options, field values |
+| `label`    | 14 / 20           | 15 / 20         | `font-weight-label` | Buttons, form labels, tabs, segments                |
+| `title`    | 16 / 24           | 16 / 24         | `font-weight-title` | Card headings, dialog titles, section titles        |
+| `headline` | 20 / 28           | 22 / 28         | `font-weight-title` | Screen headers, page titles                         |
+| `display`  | 26 / 32           | 28 / 36         | `font-weight-title` | Empty states, hero readouts                         |
 
 ### Rules
 
+- **A row to read is `body`, a control to press is `label`.** Menu items, options and list rows are lists of text;
+  buttons, tabs and segments are controls. The heading of a group in a menu or a list of options is `caption` in
+  `muted-foreground`, in every popup.
 - **CJK fallback table (fixed across themes):** macOS/iOS → `PingFang SC`, `Hiragino Sans GB`; Windows →
   `Microsoft YaHei UI`; Android/Linux/Web → `Noto Sans CJK SC`, `Source Han Sans SC`.
 - **Monospace and tabular numbers:** code, hashes, peer IDs and terminal snippets use `font-mono`. Live metrics
@@ -50,6 +53,17 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 ## 3. Layout, 4-point grid, sizing and density
 
 - **Base grid:** 4-point spatial grid (`gap-1` = 4 pt, `gap-2` = 8 pt, `gap-3` = 12 pt, `gap-4` = 16 pt).
+- **Four gaps, by what the two parts are to each other.** The closer they belong together, the smaller the gap:
+
+  | Token                 | Gap | Between                                                                                  |
+  | --------------------- | --- | ---------------------------------------------------------------------------------------- |
+  | `space-row-gap`       | 2   | Lines or rows that read as one: a label and its description, menu rows, parts of a track |
+  | `space-part-gap`      | 4   | Parts of one thing: a label and its control, a dialog's title and its text               |
+  | `space-control-gap`   | 8   | Things side by side: an icon and its label, the buttons of a footer                      |
+  | `space-container-gap` | 12  | Groups: header, body and footer of a panel, the fields of a form                         |
+
+- **A panel of rows has `space-popup` (4 pt) around them;** a panel of content has `space-container`, and so has a sheet
+  or a toast toward the edge of the window, past the safe area.
 - **Sizing follows input, not OS:**
   - Pointer sizing (`control-sm/md/lg` = 24 / 28 / 32 pt by default and 24 / 32 / 40 pt under Shell UI,
     `icon-sm/md/lg` = 12 / 16 / 20 pt).
@@ -61,12 +75,16 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 ## 4. Concentric corners and hairlines
 
 - **Concentric formula:** whenever a rounded element sits inside a rounded container with padding `p`,
-  `r_inner = max(0, r_outer - p)`. Under Shell UI: `radius-container` (10) − `space-item-inset` (4) = `radius-control`
-  (6).
+  `r_inner = max(0, r_outer - p)`. Where the inner radius is given, the padding follows from it: a list in a floating bar,
+  or a panel on a picture, lies `space-popup` from the edge. Under Shell UI with a pointer: `radius-container` (16) − the panel's padding (4) =
+  `radius` (12).
 - **Corner curve:** continuous curvature (`corner-squircle` / `borderCurve: "continuous"`) on all rectangular boxes;
   circular on capsules, dots and spinners.
 - **Hairlines:** dividers (`Separator`, `chrome` edges) use `stroke-hairline` (1 pt, or 0.5 pt under Apple). Controls and
-  cards use `stroke-control` (1 pt).
+  cards use `stroke-control` (1 pt). A theme with materials makes `line` translucent, so that it shows on glass too, and
+  opaque under high contrast.
+- **What stands beside a heading is level with its first line.** The close button of a dialog, a sheet or a toast is
+  centered on the title, however many lines the title has.
 
 ## 5. Elevation and 5-layer stacking
 

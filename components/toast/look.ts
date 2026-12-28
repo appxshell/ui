@@ -16,8 +16,8 @@ export function toastLook(part: ToastPart, o: ToastLookOptions, c: ResolvedContr
         "flex-row items-start gap-(--space-control-gap) p-(--space-container)",
         o.translucent
           ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
-          : "bg-popover border-border border-(length:--stroke-control)",
-        "rounded-(--popover-radius)",
+          : "bg-popover border-border border-(length:--stroke-hairline)",
+        "rounded-(--radius-container)",
         cornerClass(c),
       );
     case "starting":
@@ -27,15 +27,15 @@ export function toastLook(part: ToastPart, o: ToastLookOptions, c: ResolvedContr
     case "swiping":
       return "motion-safe:transition-none";
     case "icon":
-      return "items-center justify-center pt-0.5";
+      return "items-center justify-center pt-(--space-row-gap)";
     case "content":
-      return "flex-1 gap-0.5";
+      return "flex-1 gap-(--space-row-gap)";
     case "title":
       return "text-(length:--text-label) leading-(--text-label--line-height) text-popover-foreground";
     case "description":
       return "text-pretty text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
     case "actions":
-      return "flex-row items-center gap-1";
+      return "flex-row items-center gap-(--space-part-gap)";
     case "close":
       return "rounded-full";
   }

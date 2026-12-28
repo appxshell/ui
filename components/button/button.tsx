@@ -5,7 +5,7 @@ import { computed, type JSX, split, type StyleProp, Text, View, type ViewStyle }
 import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/base";
 
 import {
-  buttonMetrics,
+  buttonRadius,
   type ControlInteractionKind,
   type ControlMaterial,
   controlStateStyles,
@@ -99,7 +99,7 @@ function controlTone(variant: ButtonVariant): "neutral" | "primary" | "destructi
 /** The theme's own fill of each variant. Only the quiet ones may be translucent; the others have the color of a role. */
 function ownFill(variant: ButtonVariant, expanded: boolean): OwnFillOptions {
   const state = controlStateStyles(`button-${variant}` as ControlInteractionKind);
-  if (variant === "secondary") return { fill: expanded ? "accent" : "secondary", hover: "accent", state };
+  if (variant === "secondary") return { fill: expanded ? "accent" : "secondary", interactive: true, state };
   return variant === "ghost" && expanded ? { fill: "accent", state } : { state };
 }
 
@@ -110,7 +110,7 @@ function ButtonBody(p: { props: ButtonProps; variant: () => ButtonVariant; mater
     () => p.props.onPress,
     () => Boolean(p.props.busy),
   );
-  const radius = () => buttonMetrics().radius;
+  const radius = buttonRadius;
   const translucent = () => Boolean(mat());
   const options = () => ({
     variant: p.variant(),
@@ -138,19 +138,16 @@ function ButtonBody(p: { props: ButtonProps; variant: () => ButtonVariant; mater
       hitSlop={hitSlopFor()}
       testID={p.props.testID}
       class={cx(part("container"), p.props.class)}
-      hoverStyle={pending.active() || translucent() ? undefined : state().hoverStyle}
-      activeStyle={
-        pending.active() ? undefined : (mat()?.activeStyle ?? (translucent() ? undefined : state().activeStyle))
-      }
+      hoverStyle={pending.active() ? undefined : (mat() ?? state()).hoverStyle}
+      activeStyle={pending.active() ? undefined : (mat() ?? state()).activeStyle}
       focusVisibleStyle={state().focusVisibleStyle}
       disabledStyle={p.props.disabled ? state().disabledStyle : undefined}
       {...(mat()?.hostProps ?? {})}
       style={[
         {
-          borderCurve: cornerCurve(buttonMetrics().radius),
+          borderCurve: cornerCurve(buttonRadius()),
           ...(translucent() ? mat()?.style : state().style),
           ...pressMotion(),
-          ...(buttonMetrics().borderRadius !== undefined ? { borderRadius: buttonMetrics().borderRadius } : {}),
         },
         p.props.style ?? null,
       ]}
@@ -188,7 +185,7 @@ export function Button(props: ButtonProps) {
     cover: props.cover,
     bare: variant() === "ghost",
     tone: controlTone(variant()),
-    cornerRadius: buttonMetrics().radius,
+    cornerRadius: buttonRadius(),
     interactive: !props.disabled && !props.busy,
   }));
   const fgToken = () => foregroundToken(variant(), material.render());
@@ -251,7 +248,7 @@ export function IconButton(props: IconButtonProps) {
     () => props.onPress,
     () => Boolean(props.busy),
   );
-  const radius = () => buttonMetrics().radius;
+  const radius = buttonRadius;
   const material = createControlMaterial(() => ({
     cover: props.cover,
     tone: controlTone(variant()),
@@ -288,16 +285,14 @@ export function IconButton(props: IconButtonProps) {
       hitSlop={hitSlopFor()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
-      hoverStyle={pending.active() || translucent() ? undefined : state().hoverStyle}
-      activeStyle={
-        pending.active() ? undefined : (mat()?.activeStyle ?? (translucent() ? undefined : state().activeStyle))
-      }
+      hoverStyle={pending.active() ? undefined : (mat() ?? state()).hoverStyle}
+      activeStyle={pending.active() ? undefined : (mat() ?? state()).activeStyle}
       focusVisibleStyle={state().focusVisibleStyle}
       disabledStyle={props.disabled ? state().disabledStyle : undefined}
       {...(mat()?.hostProps ?? {})}
       style={[
         {
-          borderCurve: cornerCurve(buttonMetrics().radius),
+          borderCurve: cornerCurve(buttonRadius()),
           width: side(),
           height: side(),
           ...(translucent() ? mat()?.style : state().style),

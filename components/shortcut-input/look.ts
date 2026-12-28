@@ -1,7 +1,7 @@
 // ShortcutInput's look: a shortcut recorder drawn as a field, on glass or with the theme's `controls.fieldEdge`, with recording focus state and muted empty placeholder.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, fieldEdgeClasses, fieldGlassClasses, STATE_DISABLED } from "../core";
+import { cx, fieldEdgeClasses, fieldGlassClasses, fieldHovers, STATE_DISABLED } from "../core";
 
 export type ShortcutInputPart = "container" | "face" | "input";
 export type ShortcutInputLookOptions = {
@@ -12,7 +12,7 @@ export type ShortcutInputLookOptions = {
 
 function edge(o: ShortcutInputLookOptions, c: ResolvedControls): string {
   if (o.glass) return fieldGlassClasses(c);
-  return fieldEdgeClasses(c, { invalid: o.invalid, hover: true });
+  return fieldEdgeClasses(c, { invalid: o.invalid, hover: fieldHovers(c) });
 }
 
 export function shortcutInputLook(part: ShortcutInputPart, o: ShortcutInputLookOptions, c: ResolvedControls): string {

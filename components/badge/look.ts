@@ -13,21 +13,21 @@ export type BadgeLookOptions = {
 };
 
 const SOFT_BG: Record<BadgeTone, string> = {
-  neutral: "bg-secondary border-transparent",
-  accent: "bg-selection border-transparent",
-  info: "bg-info-subtle border-transparent",
-  success: "bg-success-subtle border-transparent",
-  warning: "bg-warning-subtle border-transparent",
-  destructive: "bg-destructive-subtle border-transparent",
+  neutral: "bg-secondary",
+  accent: "bg-selection",
+  info: "bg-info-subtle",
+  success: "bg-success-subtle",
+  warning: "bg-warning-subtle",
+  destructive: "bg-destructive-subtle",
 };
 
 const SOLID_BG: Record<BadgeTone, string> = {
-  neutral: "bg-foreground border-transparent",
-  accent: "bg-primary border-transparent",
-  info: "bg-info border-transparent",
-  success: "bg-success border-transparent",
-  warning: "bg-warning border-transparent",
-  destructive: "bg-destructive border-transparent",
+  neutral: "bg-muted-foreground",
+  accent: "bg-primary",
+  info: "bg-info",
+  success: "bg-success",
+  warning: "bg-warning",
+  destructive: "bg-destructive",
 };
 
 const TINTED_TEXT: Record<BadgeTone, string> = {
@@ -36,7 +36,7 @@ const TINTED_TEXT: Record<BadgeTone, string> = {
   info: "text-info",
   success: "text-success",
   warning: "text-warning",
-  destructive: "text-destructive",
+  destructive: "text-destructive-ink",
 };
 
 const SOLID_TEXT: Record<BadgeTone, string> = {
@@ -54,8 +54,8 @@ export function badgeLook(part: BadgePart, o: BadgeLookOptions, c: ResolvedContr
     case "container":
       return cx(
         "flex-row items-center self-start",
-        o.glass ? "overflow-hidden bg-transparent" : "border-(length:--stroke-hairline)",
-        pill ? "rounded-full" : cx("rounded-(--radius-control)", cornerClass(c)),
+        o.glass && "overflow-hidden bg-transparent",
+        pill ? "rounded-full" : cx("rounded-(--radius)", cornerClass(c)),
         !o.glass && (o.variant === "solid" ? SOLID_BG[o.tone] : SOFT_BG[o.tone]),
       );
     case "face":

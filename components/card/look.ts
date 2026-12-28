@@ -1,7 +1,7 @@
 // Card's look: the content layer's opaque fill, or a recessed muted well, with edge and concentric radius.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx } from "../core";
+import { cornerClass, cx, STATE_DRAGGING } from "../core";
 
 export type CardPart = "container";
 export type CardVariant = "default" | "inset";
@@ -24,9 +24,9 @@ const EDGE: Record<CardVariant, string> = {
 
 const RADIUS: Record<CardRadius, string> = {
   none: "",
-  control: "rounded-(--radius-control)",
-  container: "rounded-(--card-radius)",
-  modal: "rounded-(--dialog-radius)",
+  control: "rounded-(--radius)",
+  container: "rounded-(--radius-container)",
+  modal: "rounded-(--radius-modal)",
 };
 
 export function cardLook(_part: CardPart, o: CardLookOptions, c: ResolvedControls): string {
@@ -35,6 +35,7 @@ export function cardLook(_part: CardPart, o: CardLookOptions, c: ResolvedControl
     o.bordered && EDGE[o.variant],
     RADIUS[o.radius],
     o.radius !== "none" && cornerClass(c),
-    "data-drag-over:border-primary-ink data-dragging:opacity-40",
+    "data-drag-over:border-primary-ink",
+    STATE_DRAGGING,
   );
 }

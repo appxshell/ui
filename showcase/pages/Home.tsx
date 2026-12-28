@@ -147,7 +147,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
     />
   );
   const Timer = () => (
-    <FocusPanel testID="focus" focus={focus} picture={props.picture} subject={subject()} radius={16} />
+    <FocusPanel testID="focus" focus={focus} picture={props.picture} subject={subject()} form="card" />
   );
   const Reminders = () => <RemindersCard shortcut={shortcut()} onShortcut={(keys) => shortcut.set(keys)} />;
 

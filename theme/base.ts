@@ -9,12 +9,14 @@ const derivedColors = (subtle: string, glass: string, rim: string, selection: st
   "card-foreground": "var(--foreground)",
   "popover-foreground": "var(--foreground)",
   "primary-ink": "var(--primary)",
+  "destructive-ink": "var(--destructive)",
   "destructive-foreground": "oklch(1 0 0)",
   "info-foreground": "oklch(1 0 0)",
   "success-foreground": "oklch(1 0 0)",
   "warning-foreground": "oklch(1 0 0)",
   "secondary-foreground": "var(--foreground)",
   "accent-foreground": "var(--foreground)",
+  "accent-active": "color-mix(in oklch, var(--accent) 94%, var(--foreground))",
   selection: `color-mix(in oklch, var(--primary) ${selection}, transparent)`,
   line: "var(--border)",
   ring: "var(--primary-ink)",
@@ -54,17 +56,13 @@ export const BASE_CSS_VARS: CssVars = {
     "font-mono": 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang SC", monospace',
     scrim: "oklch(0 0 0 / 40%)",
     radius: "8px",
-    "radius-control": "var(--radius)",
-    "radius-container": "calc(var(--radius) + 4px)",
-    "radius-modal": "calc(var(--radius) + 6px)",
+    "radius-container": "calc(var(--radius) + var(--space-popup))",
+    "radius-modal": "var(--radius-container)",
     "stroke-hairline": "1px",
     "stroke-control": "1px",
-    "button-radius": "var(--radius-control)",
-    "input-radius": "var(--radius-control)",
+    "button-radius": "var(--radius)",
+    "input-radius": "var(--radius)",
     "textarea-radius": "var(--input-radius)",
-    "card-radius": "var(--radius-container)",
-    "popover-radius": "var(--radius-container)",
-    "dialog-radius": "var(--radius-modal)",
     "focus-ring-width": 2,
     "press-scale": 0.97,
     "control-sm": "24px",
@@ -78,9 +76,13 @@ export const BASE_CSS_VARS: CssVars = {
     "space-field-x": "var(--space-control-x)",
     "space-button-x": "12px",
     "space-button-icon-x": "10px",
+    "space-row-gap": "2px",
+    "space-part-gap": "4px",
     "space-control-gap": "8px",
     "space-item-inset": "4px",
     "space-item-x": "8px",
+    "space-popup": "4px",
+    "space-menu-x": "calc(var(--space-field-x) - var(--space-popup))",
     "space-container": "12px",
     "space-container-gap": "12px",
     "text-caption": "11px",
@@ -161,8 +163,8 @@ export const BASE_MOTION: Required<Motion> = {
   sweepDuration: 1350,
   tooltipDuration: 120,
   segmentStretch: 1,
-  popupEnter: { scale: 0.96, y: -4, spring: "smooth" },
-  dialogEnter: { scale: 0.96, y: 6, spring: "smooth" },
+  popupEnter: { scale: 0.96, y: -4 },
+  dialogEnter: { scale: 0.96, y: 6 },
 };
 
 export const BASE_LAYERS: NonNullable<UiSection["layers"]> = {
@@ -198,7 +200,6 @@ export type ResolvedControls = Required<
     | "focusStyle"
     | "tooltipSurface"
     | "badgeShape"
-    | "sheetRadius"
     | "scrimColor"
     | "dimLabelOnPress"
     | "segmentedCapsule"
@@ -226,7 +227,6 @@ export const BASE_CONTROLS: ResolvedControls = {
     dark: "0 4px 16px oklch(0 0 0 / 0.38)",
   },
   badgeShape: "control",
-  sheetRadius: 16,
   scrimColor: "oklch(0 0 0 / 0.42)",
   dimLabelOnPress: false,
   segmentedCapsule: "never",
