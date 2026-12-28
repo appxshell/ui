@@ -1,4 +1,4 @@
-// ListRow: nsh/base Button as a row of a list obeying theme selected-mark switches,
+// ListRow: nsh/base Button as a row of a list marked by the theme's `listSelectedMark`,
 // with zero-overhead opt-in drag-and-drop wrapper for list reordering and group drops.
 
 import { computed, type JSX, split, type StyleProp, Text, View, type ViewStyle } from "nsh";

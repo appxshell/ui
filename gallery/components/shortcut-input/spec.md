@@ -4,7 +4,7 @@ Wraps `nsh/base` `ShortcutInput` for recording keyboard shortcuts with theme fie
 
 ## Parts
 
-`input`.
+`container`, `face`, `input`.
 
 ## Acceptance
 

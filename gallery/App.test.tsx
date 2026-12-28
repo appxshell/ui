@@ -1,22 +1,25 @@
-// The gallery opens and switches across Theme, Appearance, Product line, Desktop/Mobile sizing and contrast,
+// The gallery opens and switches across Theme, Appearance, Product line, density and contrast,
 // and adapts its shell cleanly for phone viewports.
 
 import { expect, open, test } from "nsh/test";
-import { MATERIAL_PRESETS } from "xshell-ui";
-import { DERIVED_MATERIALS } from "xshell-ui/theme";
+import { BASE_MATERIALS, DERIVED_MATERIALS } from "xshell-ui/theme";
 
-test("1. desktop gallery renders all 24 atoms and switches across all axes", async () => {
+/** The rows of the material lab. */
+const MATERIAL_ROWS = [...BASE_MATERIALS, ...DERIVED_MATERIALS];
+
+test("1. desktop gallery renders all 25 atoms and switches across all axes", async () => {
   const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
   await app.waitFor("text:Save");
   const desktopHeight = app.layout("id:demo-primary")?.height ?? 0;
-  expect(desktopHeight).toBe(28);
+  expect(desktopHeight).toBe(32);
 
-  await app.press("id:nav-density-mobile");
-  await app.waitUntil(() => app.layout("id:demo-primary")?.height !== desktopHeight);
-  const mobileHeight = app.layout("id:demo-primary")?.height ?? 0;
-  expect(mobileHeight).toBe(44);
+  await app.press("id:nav-density-compact");
+  await app.waitUntil(() => app.layout("id:demo-primary")?.height === 24);
 
-  await app.press("id:nav-density-desktop");
+  await app.press("id:nav-density-touch");
+  await app.waitUntil(() => app.layout("id:demo-primary")?.height === 44);
+
+  await app.press("id:nav-density-comfortable");
   await app.waitUntil(() => app.layout("id:demo-primary")?.height === desktopHeight);
 
   await app.press("id:nav-theme-winui");
@@ -24,13 +27,16 @@ test("1. desktop gallery renders all 24 atoms and switches across all axes", asy
   await app.press("id:nav-theme-apple");
   await app.press("id:nav-theme-shellui");
   await app.press("id:nav-product-dsh");
-  const drawnOn = () => DERIVED_MATERIALS.map((name) => app.texts(`id:material-row-${name}`).join());
-  const onGlass = drawnOn();
-  await app.press("id:nav-base-glass-clear");
-  await app.waitUntil(() => drawnOn()[0] !== onGlass[0]);
-  for (const [i, row] of drawnOn().entries()) expect(row).not.toBe(onGlass[i]);
+  // A primary button of glass takes the product's color
+  const fill = () => app.viewStyle("id:filled-save-css")?.backgroundColor;
+  const onDsh = fill();
+  expect(onDsh).toBeDefined();
+  await app.press("id:nav-product-notes");
+  await app.waitUntil(() => fill() !== onDsh);
+  await app.press("id:nav-product-dsh");
+  await app.waitUntil(() => fill() === onDsh);
   // One slider in the preferences bar moves every material on the page
-  const parameters = () => MATERIAL_PRESETS.map((name) => app.texts(`id:material-row-${name}`).join());
+  const parameters = () => MATERIAL_ROWS.map((name) => app.texts(`id:material-row-${name}`).join());
   const regular = parameters();
   await app.press("id:nav-appearance-light");
   // The bar comes last in focus order, so go backwards until the slider has the focus and takes the key
@@ -43,16 +49,14 @@ test("1. desktop gallery renders all 24 atoms and switches across all axes", asy
   for (const [i, row] of parameters().entries()) expect(row).not.toBe(regular[i]);
   await app.press("id:nav-motion-reduced");
   await app.press("id:nav-locale-zh-CN");
-  await app.press("id:nav-transparency");
-  await app.press("id:nav-transparency");
   await app.press("id:nav-appearance-dark");
   await app.press("id:nav-contrast");
-  expect(app.shows("id:demo-glass-btn")).toBe(true);
+  expect(app.shows("id:button-on-picture")).toBe(true);
   expect(app.shows("id:demo-shortcut")).toBe(true);
   expect(app.shows("text:3 unread")).toBe(true);
   expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
   expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);
-  for (const name of MATERIAL_PRESETS) expect(app.shows(`id:material-row-${name}`)).toBe(true);
+  for (const name of MATERIAL_ROWS) expect(app.shows(`id:material-row-${name}`)).toBe(true);
   expect(app.shows("text:11 · System Materials: Liquid Glass · Backdrops")).toBe(true);
 });
 

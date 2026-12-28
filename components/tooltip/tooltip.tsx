@@ -4,7 +4,7 @@
 import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Tooltip as BaseTooltip, type TooltipProps as BaseTooltipProps } from "nsh/base";
 
-import { cx, InsideTranslucent, look, tooltipChromeProps } from "../core";
+import { cx, InsideTranslucent, look, OverlayMaterial, tooltipChromeProps } from "../core";
 import { tooltipLook, type TooltipPart } from "./look";
 
 export type TooltipProps = {
@@ -50,7 +50,7 @@ export function Tooltip(props: TooltipProps) {
       endingStyle={chrome().endingStyle}
       {...chrome().hostProps}
     >
-      <InsideTranslucent.Provider value={() => chrome().translucent}>
+      <OverlayMaterial translucent={chrome().translucent}>
         <If
           when={props.children}
           else={
@@ -64,7 +64,7 @@ export function Tooltip(props: TooltipProps) {
         >
           {(body) => <>{body()}</>}
         </If>
-      </InsideTranslucent.Provider>
+      </OverlayMaterial>
     </BaseTooltip>
   );
 }

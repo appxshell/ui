@@ -17,10 +17,28 @@ import {
   Spinner,
   springSpec,
   Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
   Text,
   Toggle,
   ToggleGroup,
 } from "xshell-ui";
+
+import { Scene } from "./Scene";
+
+/** The buttons as they stand on a picture. */
+function PictureButtons() {
+  return (
+    <View class="relative flex-row flex-wrap items-center gap-2">
+      <Button testID="button-on-picture" label="Neutral" />
+      <Button label="Save" variant="primary" icon={<Icon name="check" size={14} />} />
+      <Button label="Delete" variant="destructive" />
+      <Button label="Disabled" variant="primary" disabled />
+      <IconButton variant="secondary" accessibilityLabel="Sparkles" icon={<Icon name="sparkles" size={14} />} />
+    </View>
+  );
+}
 
 export function ActionsNavigationSection(props: { narrow: boolean }) {
   const folder = signal("Inbox");
@@ -32,12 +50,13 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
   const toggleStyles = signal<string[]>(["tls", "gzip"]);
   const toolbarIcons = signal<string[]>(["prompt", "shield"]);
 
-  const tabTheme = signal<"overview" | "controls" | "tokens">("overview");
-  const tabLine = signal<"a" | "b" | "c">("a");
-  const tabPill = signal<"a" | "b" | "c">("a");
+  const tabText = signal<"general" | "security" | "keys">("general");
+  const tabIcons = signal<"overview" | "controls" | "tokens">("overview");
   const tabVert = signal<"net" | "keys" | "logs">("net");
-  const segDefault = signal<"auto" | "fast" | "safe">("auto");
-  const segIcons = signal<"desktop" | "mobile">("desktop");
+  const tabFill = signal<"open" | "done">("open");
+  const segText = signal<"auto" | "fast" | "safe">("auto");
+  const segDevice = signal<"desktop" | "mobile">("desktop");
+  const segIcons = signal<"light" | "dark">("light");
 
   const springSummary = () => {
     const snappy = springSpec("snappy");
@@ -48,79 +67,81 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
 
   return (
     <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-4"}>
-      <Bar placement="floating" class="p-(--space-control-x)">
-        <View class={props.narrow ? "w-full gap-2" : "w-64 gap-2"}>
-          <View class="flex-row items-center justify-between px-2 pt-1">
-            <Text role="caption" tone="muted">
-              LISTROW · CHROME
-            </Text>
-            <Badge tone="success" label="Direct · 12 ms" />
-          </View>
-          <View>
-            <Each of={["Inbox", "Sent", "Archive"]} key={(name) => name}>
-              {(f) => (
-                <ListRow
-                  title={f()}
-                  subtitle={f() === "Inbox" ? "3 unread" : undefined}
-                  leading={
-                    <Icon
-                      name={f() === "Inbox" ? "prompt" : f() === "Sent" ? "sparkles" : "shield"}
-                      size={14}
-                      tone={folder() === f() ? "accent" : "muted"}
-                    />
-                  }
-                  trailing={
-                    <If when={f() === "Inbox"}>
-                      <Badge tone="accent" label="3" />
-                    </If>
-                  }
-                  accessory={<Icon name="chevron-right" size={14} tone="muted" />}
-                  selected={folder() === f()}
-                  onPress={() => folder.set(f())}
-                />
-              )}
-            </Each>
-            <ListRow title="Disabled row" subtitle="Locked by policy" disabled />
-          </View>
-          <View class="gap-1.5 px-1">
-            <ListRow
-              class="border-border bg-card border-(length:--stroke-hairline)"
-              title="Bordered row"
-              trailing={<Badge tone="info" label="custom class" />}
-            />
-            <ListRow class="bg-muted" title="Muted row" trailing={<Badge label="bg-muted" />} />
-          </View>
-          <Separator />
-          <View class="gap-2 px-2 pb-1">
-            <View class="flex-row items-center justify-between">
+      <Scene picture="meadow" class={props.narrow ? "" : "self-start"}>
+        <Bar placement="floating" class="p-(--space-control-x)">
+          <View class={props.narrow ? "w-full gap-2" : "w-64 gap-2"}>
+            <View class="flex-row items-center justify-between px-2 pt-1">
               <Text role="caption" tone="muted">
-                Tunnel sync
+                LISTROW · CHROME
               </Text>
-              <Text role="caption" mono tabular tone="muted">
-                {sweeping() ? "Sweeping" : `${progressVal()}%`}
-              </Text>
+              <Badge tone="success" label="Direct · 12 ms" />
             </View>
-            <Progress value={progressVal()} indeterminate={sweeping()} accessibilityLabel="Tunnel sync" />
-            <View class="flex-row items-center gap-1.5 pt-0.5">
-              <Button
-                label="-20"
-                onPress={() => {
-                  sweeping.set(false);
-                  progressVal.set(Math.max(0, progressVal() - 20));
-                }}
+            <View>
+              <Each of={["Inbox", "Sent", "Archive"]} key={(name) => name}>
+                {(f) => (
+                  <ListRow
+                    title={f()}
+                    subtitle={f() === "Inbox" ? "3 unread" : undefined}
+                    leading={
+                      <Icon
+                        name={f() === "Inbox" ? "prompt" : f() === "Sent" ? "sparkles" : "shield"}
+                        size={14}
+                        tone={folder() === f() ? "accent" : "muted"}
+                      />
+                    }
+                    trailing={
+                      <If when={f() === "Inbox"}>
+                        <Badge tone="accent" label="3" />
+                      </If>
+                    }
+                    accessory={<Icon name="chevron-right" size={14} tone="muted" />}
+                    selected={folder() === f()}
+                    onPress={() => folder.set(f())}
+                  />
+                )}
+              </Each>
+              <ListRow title="Disabled row" subtitle="Locked by policy" disabled />
+            </View>
+            <View class="gap-1.5 px-1">
+              <ListRow
+                class="border-border bg-card border-(length:--stroke-hairline)"
+                title="Bordered row"
+                trailing={<Badge tone="info" label="custom class" />}
               />
-              <Button
-                label="+20"
-                onPress={() => {
-                  sweeping.set(false);
-                  progressVal.set(Math.min(100, progressVal() + 20));
-                }}
-              />
-              <Toggle label="Sweep" pressed={sweeping()} onChange={({ pressed: v }) => sweeping.set(v)} />
+              <ListRow class="bg-muted" title="Muted row" trailing={<Badge label="bg-muted" />} />
+            </View>
+            <Separator />
+            <View class="gap-2 px-2 pb-1">
+              <View class="flex-row items-center justify-between">
+                <Text role="caption" tone="muted">
+                  Tunnel sync
+                </Text>
+                <Text role="caption" mono tabular tone="muted">
+                  {sweeping() ? "Sweeping" : `${progressVal()}%`}
+                </Text>
+              </View>
+              <Progress value={progressVal()} indeterminate={sweeping()} accessibilityLabel="Tunnel sync" />
+              <View class="flex-row items-center gap-1.5 pt-0.5">
+                <Button
+                  label="-20"
+                  onPress={() => {
+                    sweeping.set(false);
+                    progressVal.set(Math.max(0, progressVal() - 20));
+                  }}
+                />
+                <Button
+                  label="+20"
+                  onPress={() => {
+                    sweeping.set(false);
+                    progressVal.set(Math.min(100, progressVal() + 20));
+                  }}
+                />
+                <Toggle label="Sweep" pressed={sweeping()} onChange={({ pressed: v }) => sweeping.set(v)} />
+              </View>
             </View>
           </View>
-        </View>
-      </Bar>
+        </Bar>
+      </Scene>
 
       <View class={props.narrow ? "w-full gap-4" : "min-w-80 flex-1 gap-4"}>
         {/* 02 · ACTIONS: BUTTON · TOGGLE · LINK */}
@@ -137,21 +158,19 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               </View>
               <View class="shrink-0 flex-row items-center gap-2">
                 <Spinner size={14} accessibilityLabel="Connecting" />
-                <Badge tone="warning" label="5 Button Looks" />
+                <Badge tone="warning" label="4 Variants" />
               </View>
             </View>
 
             <View class="flex-row flex-wrap items-center gap-2">
               <Button testID="demo-primary" label="Save" variant="primary" />
               <Button label="Secondary" variant="secondary" />
-              <Button label="Outline" variant="outline" />
               <Button label="Ghost" variant="ghost" />
               <Button label="Delete" variant="destructive" />
               <Button label="Saving" busy />
               <Button
                 testID="demo-async-btn"
                 label="Async Sync"
-                variant="outline"
                 onPress={() => new Promise((resolve) => setTimeout(resolve, 1200))}
               />
               <Button label="Disabled" disabled />
@@ -164,60 +183,22 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <IconButton variant="primary" accessibilityLabel="Add" icon={<Icon name="plus" size={14} />} />
               <IconButton variant="secondary" accessibilityLabel="Search" icon={<Icon name="search" size={14} />} />
               <IconButton
-                variant="outline"
-                class="rounded-full"
-                accessibilityLabel="Settings"
-                icon={<Icon name="settings" size={14} />}
-              />
-              <IconButton
                 variant="ghost"
-                class="rounded-full"
                 accessibilityLabel="Sparkles"
                 icon={<Icon name="sparkles" size={14} tone="accent" />}
               />
-              <IconButton
-                variant="destructive"
-                class="rounded-full"
-                accessibilityLabel="Close"
-                icon={<Icon name="x" size={14} />}
-              />
+              <IconButton variant="destructive" accessibilityLabel="Close" icon={<Icon name="x" size={14} />} />
               <Button label="New" variant="primary" icon={<Icon name="plus" size={14} />} />
               <Button label="Settings" variant="secondary" icon={<Icon name="settings" />} />
             </View>
 
             <View class="gap-1.5">
               <Text role="caption" tone="muted">
-                MATERIAL BUTTONS (ORTHOGONAL variant × material)
+                ON A PICTURE
               </Text>
-              <Card variant="inset" class="relative overflow-hidden p-3">
-                <View class="pointer-events-none absolute inset-0 flex-row items-center justify-around opacity-85">
-                  <View class="bg-primary size-12 rounded-full" />
-                  <View class="bg-info size-10 rounded-(--radius-control)" />
-                  <View class="bg-success size-12 rounded-full" />
-                  <View class="bg-warning size-10 rounded-(--radius-control)" />
-                  <View class="bg-destructive size-12 rounded-full" />
-                </View>
-                <View class="relative flex-row flex-wrap items-center gap-2">
-                  <Button testID="demo-glass-btn" label="Glass" material />
-                  <Button label="Glass Clear" material="glass-clear" />
-                  <Button label="Primary Glass" variant="primary" material />
-                  <Button label="Destructive" variant="destructive" material />
-                  <Button label="Custom Lens" material={{ kind: "glass-clear", blur: 2, refract: 10 }} />
-                  <IconButton
-                    accessibilityLabel="Glass Sparkles"
-                    material="glass-clear"
-                    class="rounded-full"
-                    icon={<Icon name="sparkles" size={14} />}
-                  />
-                  <IconButton
-                    variant="primary"
-                    accessibilityLabel="Glass Add"
-                    material
-                    class="rounded-full"
-                    icon={<Icon name="plus" size={14} />}
-                  />
-                </View>
-              </Card>
+              <Scene picture="sunset">
+                <PictureButtons />
+              </Scene>
             </View>
 
             <View class="flex-row flex-wrap items-center gap-2">
@@ -288,7 +269,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               <ToggleGroup
                 testID="demo-toggle-group"
                 multiple
-                variant="outline"
+                variant="soft"
                 value={toggleStyles()}
                 onChange={({ value: v }) => toggleStyles.set(v)}
                 items={[
@@ -317,123 +298,197 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
         <Card class="p-(--space-container)">
           <View class="gap-3">
             <Text role="title" headingLevel={2}>
-              03 · Tabs (Default · Line · Pill) & SegmentedControl
+              03 · Tabs & SegmentedControl
             </Text>
 
             <View class="gap-2.5">
-              <View class="flex-row flex-wrap items-center gap-3">
+              <View class="gap-0.5">
+                <Text role="label">Tabs</Text>
                 <Text role="caption" tone="muted">
-                  DEFAULT
+                  Switches the content of a page. The theme decides how the chosen tab is marked.
                 </Text>
-                <Tabs
-                  testID="demo-tabs"
-                  accessibilityLabel="Theme default tabs"
-                  items={[
-                    { value: "overview", label: "Overview", icon: <Icon name="sparkles" size={14} tone="muted" /> },
-                    { value: "controls", label: "Controls", icon: <Icon name="settings" size={14} tone="muted" /> },
-                    { value: "tokens", label: "Tokens", icon: <Icon name="shield" size={14} tone="muted" /> },
-                  ]}
-                  value={tabTheme()}
-                  onChange={({ value: v }) => tabTheme.set(v)}
-                />
               </View>
-
               <View class="flex-row flex-wrap items-start gap-6">
                 <View class="gap-1">
                   <Text role="caption" tone="muted">
-                    LINE
+                    TEXT
                   </Text>
-                  <Tabs
-                    variant="line"
-                    items={[
-                      { value: "a", label: "General" },
-                      { value: "b", label: "Security" },
-                      { value: "c", label: "Keys" },
-                    ]}
-                    value={tabLine()}
-                    onChange={({ value: v }) => tabLine.set(v)}
-                  />
+                  <Tabs value={tabText()} onChange={({ value: v }) => tabText.set(v)}>
+                    <TabsList accessibilityLabel="Settings">
+                      <TabsTab value="general" label="General" />
+                      <TabsTab value="security" label="Security" />
+                      <TabsTab value="keys" label="Keys" />
+                    </TabsList>
+                    <TabsPanel value="general">
+                      <Text role="caption" tone="muted">
+                        Name, language and startup.
+                      </Text>
+                    </TabsPanel>
+                    <TabsPanel value="security">
+                      <Text role="caption" tone="muted">
+                        Passwords and sign-in.
+                      </Text>
+                    </TabsPanel>
+                    <TabsPanel value="keys">
+                      <Text role="caption" tone="muted">
+                        Keys on this device.
+                      </Text>
+                    </TabsPanel>
+                  </Tabs>
                 </View>
                 <View class="gap-1">
                   <Text role="caption" tone="muted">
-                    PILL
+                    ICON AND TEXT
                   </Text>
-                  <Tabs
-                    variant="pill"
-                    items={[
-                      { value: "a", label: "General" },
-                      { value: "b", label: "Security" },
-                      { value: "c", label: "Keys" },
-                    ]}
-                    value={tabPill()}
-                    onChange={({ value: v }) => tabPill.set(v)}
-                  />
+                  <Tabs value={tabIcons()} onChange={({ value: v }) => tabIcons.set(v)}>
+                    <TabsList testID="demo-tabs" accessibilityLabel="Library">
+                      <TabsTab
+                        value="overview"
+                        label="Overview"
+                        icon={<Icon name="sparkles" size={14} tone="muted" />}
+                      />
+                      <TabsTab
+                        value="controls"
+                        label="Controls"
+                        icon={<Icon name="settings" size={14} tone="muted" />}
+                      />
+                      <TabsTab value="tokens" label="Tokens" icon={<Icon name="shield" size={14} tone="muted" />} />
+                    </TabsList>
+                    <TabsPanel value="overview">
+                      <Text role="caption" tone="muted">
+                        What the library holds.
+                      </Text>
+                    </TabsPanel>
+                    <TabsPanel value="controls">
+                      <Text role="caption" tone="muted">
+                        Buttons, fields and lists.
+                      </Text>
+                    </TabsPanel>
+                    <TabsPanel value="tokens">
+                      <Text role="caption" tone="muted">
+                        Colors, spacing and type.
+                      </Text>
+                    </TabsPanel>
+                  </Tabs>
                 </View>
                 <View class="gap-1">
                   <Text role="caption" tone="muted">
                     VERTICAL
                   </Text>
-                  <Tabs
-                    orientation="vertical"
-                    variant="line"
-                    items={[
-                      { value: "net", label: "Network" },
-                      { value: "keys", label: "SSH Keys" },
-                      { value: "logs", label: "Audit Logs" },
-                    ]}
-                    value={tabVert()}
-                    onChange={({ value: v }) => tabVert.set(v)}
-                  />
+                  <Tabs orientation="vertical" value={tabVert()} onChange={({ value: v }) => tabVert.set(v)}>
+                    <TabsList accessibilityLabel="Server">
+                      <TabsTab value="net" label="Network" />
+                      <TabsTab value="keys" label="SSH Keys" />
+                      <TabsTab value="logs" label="Audit Logs" />
+                    </TabsList>
+                    <TabsPanel value="net">
+                      <Text role="caption" tone="muted">
+                        Address, port and proxy.
+                      </Text>
+                    </TabsPanel>
+                    <TabsPanel value="keys">
+                      <Text role="caption" tone="muted">
+                        Keys on this device.
+                      </Text>
+                    </TabsPanel>
+                    <TabsPanel value="logs">
+                      <Text role="caption" tone="muted">
+                        Who signed in, and when.
+                      </Text>
+                    </TabsPanel>
+                  </Tabs>
                 </View>
               </View>
-
-              <Separator />
-
-              <View class="gap-2.5">
+              <View class="gap-1">
                 <Text role="caption" tone="muted">
-                  SEGMENTED CONTROL (GLIDING PLATE · TEXT · ICONS)
+                  FILL
                 </Text>
-                <View class="flex-row flex-wrap items-center gap-4">
+                <Tabs value={tabFill()} onChange={({ value: v }) => tabFill.set(v)}>
+                  <TabsList fill accessibilityLabel="Tasks">
+                    <TabsTab value="open" label="Open" />
+                    <TabsTab value="done" label="Done" />
+                  </TabsList>
+                  <TabsPanel value="open">
+                    <Text role="caption" tone="muted">
+                      Tasks still to do.
+                    </Text>
+                  </TabsPanel>
+                  <TabsPanel value="done">
+                    <Text role="caption" tone="muted">
+                      Tasks you finished.
+                    </Text>
+                  </TabsPanel>
+                </Tabs>
+              </View>
+            </View>
+
+            <Separator />
+
+            <View class="gap-2.5">
+              <View class="gap-0.5">
+                <Text role="label">SegmentedControl</Text>
+                <Text role="caption" tone="muted">
+                  Picks one of a few options: a plate sliding in a track, in every theme.
+                </Text>
+              </View>
+              <View class="flex-row flex-wrap items-start gap-6">
+                <View class="gap-1">
+                  <Text role="caption" tone="muted">
+                    TEXT
+                  </Text>
                   <SegmentedControl
+                    accessibilityLabel="Mode"
                     items={[
                       { value: "auto", label: "Auto" },
                       { value: "fast", label: "Fast" },
                       { value: "safe", label: "Safe" },
                     ]}
-                    value={segDefault()}
-                    onChange={({ value: v }) => segDefault.set(v)}
+                    value={segText()}
+                    onChange={({ value: v }) => segText.set(v)}
                   />
+                </View>
+                <View class="gap-1">
+                  <Text role="caption" tone="muted">
+                    ICON AND TEXT
+                  </Text>
                   <SegmentedControl
+                    accessibilityLabel="Device"
                     items={[
                       {
                         value: "desktop",
                         label: "Desktop",
                         symbol: "desktopcomputer",
-                        icon: <Icon name="monitor" size={14} tone={segIcons() === "desktop" ? "neutral" : "muted"} />,
+                        icon: () => <Icon name="monitor" size={14} />,
                       },
                       {
                         value: "mobile",
                         label: "Mobile",
                         symbol: "iphone",
-                        icon: <Icon name="smartphone" size={14} tone={segIcons() === "mobile" ? "neutral" : "muted"} />,
+                        icon: () => <Icon name="smartphone" size={14} />,
                       },
                     ]}
-                    value={segIcons()}
-                    onChange={({ value: v }) => segIcons.set(v)}
+                    value={segDevice()}
+                    onChange={({ value: v }) => segDevice.set(v)}
                   />
+                </View>
+                <View class="gap-1">
+                  <Text role="caption" tone="muted">
+                    ICON
+                  </Text>
                   <SegmentedControl
+                    accessibilityLabel="Appearance"
                     items={[
                       {
-                        value: "desktop",
+                        value: "light",
                         accessibilityLabel: "Light",
                         symbol: "sun.max",
-                        icon: <Icon name="sun" size={14} tone={segIcons() === "desktop" ? "accent" : "muted"} />,
+                        icon: () => <Icon name="sun" size={14} />,
                       },
                       {
-                        value: "mobile",
+                        value: "dark",
                         accessibilityLabel: "Dark",
                         symbol: "moon",
-                        icon: <Icon name="moon" size={14} tone={segIcons() === "mobile" ? "accent" : "muted"} />,
+                        icon: () => <Icon name="moon" size={14} />,
                       },
                     ]}
                     value={segIcons()}

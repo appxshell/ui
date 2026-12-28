@@ -25,6 +25,7 @@ import {
   iconSize,
   InsideTranslucent,
   look,
+  OverlayMaterial,
   sheetChromeProps,
   titleBarInset,
   uiString,
@@ -142,7 +143,7 @@ export function Sheet(props: SheetProps) {
       footer={props.footer}
       footerClass={part("footer")}
     >
-      <InsideTranslucent.Provider value={() => chrome().translucent}>
+      <OverlayMaterial translucent={chrome().translucent}>
         <If when={Boolean(props.title) || Boolean(props.description) || (props.closeButton ?? true)}>
           <View class={part("header")}>
             <View class={part("headerText")}>
@@ -179,7 +180,7 @@ export function Sheet(props: SheetProps) {
             </View>
           )}
         </If>
-      </InsideTranslucent.Provider>
+      </OverlayMaterial>
     </BaseSheet>
   );
 }

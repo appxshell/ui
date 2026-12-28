@@ -26,6 +26,8 @@ import {
   TooltipTrigger,
 } from "xshell-ui";
 
+import { Scene } from "./Scene";
+
 export type OverlayControllers = {
   openDialog: () => void;
   openAlert: () => void;
@@ -52,85 +54,87 @@ export function OverlaysSection(props: {
           <Badge tone="accent" label="6 / 6 Overlays" />
         </View>
 
-        <View class="flex-row flex-wrap items-center gap-2.5">
-          <TooltipTrigger label="Copy SSH command" shortcut="⌘C">
-            <Button variant="outline" label="Hover for Tooltip" />
-          </TooltipTrigger>
+        <Scene picture="meadow" class="min-h-48">
+          <View class="flex-row flex-wrap items-center gap-2.5">
+            <TooltipTrigger label="Copy SSH command" shortcut="⌘C">
+              <Button label="Hover for Tooltip" />
+            </TooltipTrigger>
 
-          <Popover
-            title="Tunnel diagnostics"
-            description="Direct WireGuard handshake · 12 ms RTT"
-            trigger={<Button variant="secondary" label="Open Popover" />}
-          >
-            <View class="gap-2">
-              <Progress label="Encryption" tone="success" value={100} valueVisible />
-              <Text role="detail" tone="muted">
-                Press Escape or outside to close.
-              </Text>
-            </View>
-          </Popover>
-
-          <Menu trigger={<Button variant="secondary" label={`Menu (${lastMenuCmd()})`} />}>
-            <MenuLabel label="Session commands" />
-            <MenuItem
-              label="New terminal"
-              shortcut="⌘T"
-              icon={<Icon name="prompt" size={14} tone="muted" />}
-              onSelect={() => lastMenuCmd.set("New terminal")}
-            />
-            <MenuItem
-              label="Auto-reconnect"
-              checked={menuAutoReconnect()}
-              onSelect={() => menuAutoReconnect.update((v) => !v)}
-            />
-            <Submenu label="Switch transport" icon={<Icon name="shield" size={14} tone="muted" />}>
-              <MenuItem
-                label="Direct P2P"
-                role="menuitemradio"
-                checked={props.transport === "direct"}
-                onSelect={() => props.onTransportChange("direct")}
-              />
-              <MenuItem
-                label="Encrypted Relay"
-                role="menuitemradio"
-                checked={props.transport === "relay"}
-                onSelect={() => props.onTransportChange("relay")}
-              />
-            </Submenu>
-            <MenuSeparator />
-            <MenuItem
-              label="Disconnect session"
-              destructive
-              icon={<Icon name="x" size={14} tone="destructive" />}
-              onSelect={() => lastMenuCmd.set("Disconnected")}
-            />
-          </Menu>
-
-          <ContextMenu
-            trigger={
-              <View class="border-border bg-muted rounded-(--radius-control) border-(length:--stroke-hairline) px-3 py-1.5">
+            <Popover
+              title="Tunnel diagnostics"
+              description="Direct WireGuard handshake · 12 ms RTT"
+              trigger={<Button label="Open Popover" />}
+            >
+              <View class="gap-2">
+                <Progress label="Encryption" tone="success" value={100} valueVisible />
                 <Text role="detail" tone="muted">
-                  Right-click / Long-press ContextMenu
+                  Press Escape or outside to close.
                 </Text>
               </View>
-            }
-          >
-            <MenuItem label="Copy fingerprint" shortcut="⌘C" onSelect={() => toast.info("Fingerprint copied")} />
-            <MenuItem label="Reconnect peer" onSelect={() => toast.success("Peer reconnected")} />
-            <MenuSeparator />
-            <MenuItem label="Revoke trust" destructive onSelect={() => props.controllers.openAlert()} />
-          </ContextMenu>
-        </View>
+            </Popover>
+
+            <Menu trigger={<Button label={`Menu (${lastMenuCmd()})`} />}>
+              <MenuLabel label="Session commands" />
+              <MenuItem
+                label="New terminal"
+                shortcut="⌘T"
+                icon={<Icon name="prompt" size={14} tone="muted" />}
+                onSelect={() => lastMenuCmd.set("New terminal")}
+              />
+              <MenuItem
+                label="Auto-reconnect"
+                checked={menuAutoReconnect()}
+                onSelect={() => menuAutoReconnect.update((v) => !v)}
+              />
+              <Submenu label="Switch transport" icon={<Icon name="shield" size={14} tone="muted" />}>
+                <MenuItem
+                  label="Direct P2P"
+                  role="menuitemradio"
+                  checked={props.transport === "direct"}
+                  onSelect={() => props.onTransportChange("direct")}
+                />
+                <MenuItem
+                  label="Encrypted Relay"
+                  role="menuitemradio"
+                  checked={props.transport === "relay"}
+                  onSelect={() => props.onTransportChange("relay")}
+                />
+              </Submenu>
+              <MenuSeparator />
+              <MenuItem
+                label="Disconnect session"
+                destructive
+                icon={<Icon name="x" size={14} tone="destructive" />}
+                onSelect={() => lastMenuCmd.set("Disconnected")}
+              />
+            </Menu>
+
+            <ContextMenu
+              trigger={
+                <View class="border-border bg-muted rounded-(--radius-control) border-(length:--stroke-hairline) px-3 py-1.5">
+                  <Text role="detail" tone="muted">
+                    Right-click / Long-press ContextMenu
+                  </Text>
+                </View>
+              }
+            >
+              <MenuItem label="Copy fingerprint" shortcut="⌘C" onSelect={() => toast.info("Fingerprint copied")} />
+              <MenuItem label="Reconnect peer" onSelect={() => toast.success("Peer reconnected")} />
+              <MenuSeparator />
+              <MenuItem label="Revoke trust" destructive onSelect={() => props.controllers.openAlert()} />
+            </ContextMenu>
+          </View>
+        </Scene>
 
         <Separator />
 
         <View class="flex-row flex-wrap items-center gap-2.5">
           <Button variant="primary" label="Open Dialog" onPress={() => props.controllers.openDialog()} />
           <Button variant="destructive" label="Alert Dialog" onPress={() => props.controllers.openAlert()} />
-          <Button variant="outline" label="Left Sheet" onPress={() => props.controllers.openSheet("left")} />
-          <Button variant="outline" label="Right Sheet" onPress={() => props.controllers.openSheet("right")} />
-          <Button variant="outline" label="Top Sheet" onPress={() => props.controllers.openSheet("top")} />
-          <Button variant="outline" label="Bottom Sheet" onPress={() => props.controllers.openSheet("bottom")} />
+          <Button label="Left Sheet" onPress={() => props.controllers.openSheet("left")} />
+          <Button label="Right Sheet" onPress={() => props.controllers.openSheet("right")} />
+          <Button label="Top Sheet" onPress={() => props.controllers.openSheet("top")} />
+          <Button label="Bottom Sheet" onPress={() => props.controllers.openSheet("bottom")} />
           <Button
             variant="secondary"
             label="Toast: Success"
@@ -142,7 +146,6 @@ export function OverlaysSection(props: {
             }
           />
           <Button
-            variant="outline"
             label="Toast: Error"
             onPress={() => toast.error("Relay unreachable", "Retrying via fallback endpoint…")}
           />

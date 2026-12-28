@@ -51,13 +51,13 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 
 ### Surface hierarchy
 
-| Layer     | Role                                  | Light appearance (value & cue)                         | Dark appearance (value & cue)                                             | Material in Shell UI |
-| --------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------- |
-| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                  | Deep ink `L=0.155`                                                        | `none` (solid)       |
-| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist`               |
-| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border             | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`)                | `none` (solid)       |
-| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `frosted`            |
-| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`               | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `glass`              |
+| Layer     | Role                                  | Light appearance (value & cue)                         | Dark appearance (value & cue)                                             | Material in Shell UI        |
+| --------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- | --------------------------- |
+| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                  | Deep ink `L=0.155`                                                        | `none` (solid)              |
+| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist` light, `pearl` dark  |
+| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border             | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`)                | `none` (solid)              |
+| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `pearl` light, `linen` dark |
+| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`               | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `pearl` light, `linen` dark |
 
 ### Dark neutral ramp & control elevation principle
 
@@ -85,7 +85,7 @@ lighter** than its sunken track, never mapped blindly to `card`:
   (`L=1.00` light / `L=0.92` dark). Checked state switches cleanly to `primary` + `primary-foreground`.
 - **Slider:** declared via `controls.slider.thumbFill` (`L=1.00` light / `L=0.92` dark) and `thumbBorder` (`L=0.64`
   light / `L=0.46` dark), keeping a solid bright knob against dark grooves.
-- **SegmentedControl & Tabs (Pill):** declared via `controls.faces.segmentedTrack` (recessed `L=0.160` in dark) and
+- **SegmentedControl:** declared via `controls.faces.segmentedTrack` (recessed `L=0.160` in dark) and
   `controls.faces.segmentedPlate` (lifted `L=0.305` in dark), ensuring active selection plates read as elevated pills in
   both appearances.
 
@@ -107,18 +107,18 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
 
 1. **`native`** (first wherever the system has it: iOS 26+, macOS 26+, Android 13+): NSH `glassEffect: "regular"` (or `"clear"`), untinted for `glass` /
    `glass-clear`, plus a subtle `glass-rim` edge where appropriate. A derived material draws the system material it copies
-   (`macos.backdrop` or `ios.backdropMaterial`) and, where the platform has none or the user prefers `glass-clear`, `glassEffect` under its `nativeTint`.
+   (`macos.backdrop` or `ios.backdropMaterial`) and, where the platform has none, `glassEffect` under its `nativeTint` (in a macOS window: path 2 or 3, decision 0014).
    Interactive press response (`"regular interactive"` / `"clear interactive"`) activates on iOS 26+, **macOS 27+**, and
    Android 13+. One view never gets both `macos.backdrop` and `glassEffect`, because AppKit would drop the glass.
    On Windows a popup is the system's flyout blur under the material's fill.
-2. **`shader`** (in a window on a host with GPU shaders whose system has no glass, such as Windows and the web, or a theme
-   with `preferShader: true`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
+2. **`shader`** (in a window on a host with GPU shaders whose system has no glass, such as Windows and the web, a derived
+   material without a system material in a macOS window, or a theme with `preferShader: true`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
    - Dual-layer blur on `glass` / `glass-clear`: a sharp core keeps shapes readable while a wide layer diffuses color.
      On `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it
-     gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains, so
-     shapes dissolve into soft color. Thin strokes behind `glass` fuse into thicker, softer marks that pick up the
-     surrounding color. Derived materials on `glass` use a single Gaussian from 50%
-     up, with a sharp core below it; on `glass-clear` the core stays until 100%.
+     gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains
+     under a nearly solid face, so shapes dissolve into a trace of color (decision 0017). Thin strokes behind `glass` fuse into thicker, softer marks that pick up the
+     surrounding color. Derived materials use a single Gaussian from 50%
+     up, with a sharp core below it; `glass-clear` keeps its core until 100%.
    - `glass` mutes backdrop luminance and keeps its color, so shapes behind it read as tints of the same hue (blue never
      drifts to cyan); `glass-clear` stays bright and transmissive on both the shader and CSS paths.
    - Quarter-circle edge lens: the perimeter samples inward along the rounded-box normal, up to `refract` points at the
@@ -140,18 +140,19 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
      `titlebar`) use `blending: "behindWindow", state: "active"`, while in-window panels use `withinWindow`.
    - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts when the preset enables `windowsBlur`; in-window
      panels rely on window-level Mica or the WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`).
-4. **`solid`** (in-app high contrast, transparency turned off, terminal, or software-only hosts): opaque `layer-<layer>-bg` +
-   `layer-<layer>-border`.
+4. **`solid`** (in-app high contrast, the terminal, or a host that cannot even blur; never a look to choose): opaque `layer-<layer>-bg` +
+   `layer-<layer>-border`, and under high contrast quiet fills made opaque so nothing behind shows through.
 
 **Two tiers of material** (decisions 0012 and 0013, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
-base materials. The derived ones are ten tones built on `glass` at 50%, from bright `pearl` to dark `obsidian`. All of them thin and thicken with the user's intensity, and the derived ones turn clearer when the user prefers `glass-clear`. Shell UI gives bars `mist`, modals `frosted` and overlays `glass`.
+base materials. The derived ones are six backgrounds built on `glass` at 50%, `mist` to `mica`. A `primary` or `destructive` button on any of them is filled with its color, solid under the label and thinner at the edge (decision 0015). Base and derived materials thin and thicken with the user's intensity. Shell UI picks one per appearance (decision 0014), each a system material on macOS: bars are `mist` in light and `pearl` in dark appearance, modals and overlays `pearl` in light and `linen` in dark. In light appearance a bar is a step darker than the page and what floats is brighter than it; in dark appearance each step up is lighter: card, bar, then modal and overlay. Shell UI's controls are `glass`, its fields with a thin line, and a popup is a pane of its material with the same line. This is the one look of the theme (decision 0015): there is no flat or clearer form to switch to.
 
-**Nesting rule (material is drawn once):** any `Bar` or material button rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
+**Nesting rule (material is drawn once):** any `Bar`, `Panel` or glass control rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 
 **Who draws which layer:**
 
 - **Built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `Tooltip`, `Toast`)** own their `modal` / `float` material internally via the unified `resolveSurface()` pipeline; apps never wrap them in a `<Card>` or `<Bar>`.
-- **Page regions** use `<Bar>` for window chrome and `<Card>` for content groups, with `<Card variant="inset">` for recessed wells (never adding a 6th `layer`). The root view takes `bg-layer-base-bg`. Neither component takes a material: the theme decides (decision 0011).
+- **Page regions** use `<Bar>` for window chrome and `<Card>` for content groups, with `<Card variant="inset">` for recessed wells (never adding a 6th `layer`). The root view takes `bg-layer-base-bg`. Neither component names a material: the theme decides (decision 0011).
+- **On pictures and video** use `<Panel>`, the one component that takes a `material` by name, with `cover` for how much of the picture it hides (decision 0016).
 - **Interactive atoms (`Button`, `TextField`, `Switch`, `ListRow`, …)** sit on them and draw no layer of their own.
 
 ## 5. Geometry, typography and density
@@ -164,11 +165,18 @@ Shell UI follows a strict concentric corner equation:
 r_inner = max(0, r_outer - padding)
 ```
 
-| Token              | Value | Typical pairing                                                |
-| ------------------ | ----- | -------------------------------------------------------------- |
-| `radius` / control | 6 pt  | Buttons, TextFields, ListRows, Badges inside a 10 pt container |
-| `radius-container` | 10 pt | Cards, Popovers, Menus, grouped list boxes (`inset = 4 pt`)    |
-| `radius-modal`     | 16 pt | Dialogs, Sheets (`padding = 12–16 pt` around inner controls)   |
+| Token              | Value | Typical pairing                                              |
+| ------------------ | ----- | ------------------------------------------------------------ |
+| `radius` / control | 6 pt  | ListRows, Badges inside a 10 pt container                    |
+| `radius-container` | 10 pt | Cards, Popovers, Menus, grouped list boxes (`inset = 4 pt`)  |
+| `radius-modal`     | 16 pt | Dialogs, Sheets (`padding = 12–16 pt` around inner controls) |
+| `button-radius`    | 999   | Buttons and Toggles are capsules; an icon button is a circle |
+| `input-radius`     | 999   | Text fields, Select, date and shortcut entry are capsules    |
+| `textarea-radius`  | 10 pt | A text field of several lines, which no capsule fits         |
+| `segmentedCapsule` | 999   | SegmentedControl, ToggleGroup: track and plate, 3 pt apart   |
+
+A capsule's round ends take room from its label, so a button's side padding is about half its height: 16 pt pointer,
+22 pt touch, 12 pt compact. A field keeps a little less (`space-field-x`): 14, 18 and 10 pt.
 
 All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pills and circular indicators use
 `"circular"` (`rounded-full`).
@@ -187,26 +195,28 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
 
 ### Dual density
 
-- **Standard (default)**: comfortable reading, forms, conversation panes, settings (`control-md: 28 pt` pointer,
-  `44 pt` touch).
-- **Compact (regional, pointer only)**: toolbars, sidebars, menus, data tables (`control-md: 24 pt`,
-  `space-control-x: 4 pt`, `space-button-x: 8 pt`). Touch devices always stay Standard to honor the 44 pt hit-target
-  floor.
+- **Standard (default)**: comfortable reading, forms, conversation panes, settings (`control-md: 32 pt` pointer,
+  `44 pt` touch). Pointer sizes of controls (24 / 32 / 40), menu rows (34) and the checkbox (18) are the ones the
+  Material theme uses. The radio is 18 as well and the switch 32 × 18, so all three share one height and sit quietly beside a
+  line of text. Touch sizes are Shell UI's own.
+- **Compact (the user's choice, pointer only)**: the whole app tightens (`control-md: 24 pt`, `space-control-x: 8 pt`,
+  `space-field-x: 10 pt`, `space-button-x: 12 pt`, menu rows 24, list rows 28). Touch devices keep touch sizing to honor
+  the 44 pt hit-target floor.
 
 ## 6. Interaction state matrix and precision motion
 
 Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing"):
 
-| State           | Visual treatment                                                                            | Accessibility               |
-| --------------- | ------------------------------------------------------------------------------------------- | --------------------------- |
-| Rest            | Semantic fill or transparent on quiet surface; crisp 1 pt edge where bordered               | Default role & name         |
-| Hover           | Subtle neutral shift (`accent`) or 90% primary; lighter shift when resting on glass         | —                           |
-| Active / Press  | Deepened fill + `scale(press-scale)` (`0.97`) behind `motion-safe:` over `duration-instant` | —                           |
-| Focus-visible   | 2 pt `ring` (`primary-ink`) with `ring-offset-2` (or underline under underline switch)      | Keyboard focus              |
-| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark); never loud solid blocks      | `selected: true`            |
-| Invalid         | `destructive` border + `destructive` focus ring                                             | `invalid: true` + described |
-| Read-only       | Recessed `muted` fill, transparent border, no focus ring                                    | `readonly`                  |
-| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                     | `disabled` / `busy`         |
+| State           | Visual treatment                                                                                                                                                              | Accessibility               |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Rest            | Semantic fill or transparent on quiet surface; a field and a select trigger have a thin line in every look; other controls have no outline, only the bright edge of the glass | Default role & name         |
+| Hover           | Subtle neutral shift (`accent`) or 90% primary; lighter shift when resting on glass                                                                                           | —                           |
+| Active / Press  | Deepened fill + `scale(press-scale)` (`0.97`) behind `motion-safe:` over `duration-instant`                                                                                   | —                           |
+| Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                                                   | Keyboard focus              |
+| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark); never loud solid blocks                                                                                        | `selected: true`            |
+| Invalid         | `destructive` border + `destructive` focus ring                                                                                                                               | `invalid: true` + described |
+| Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                                                      | `readonly`                  |
+| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                                                                                                       | `disabled` / `busy`         |
 
 ### Shell UI motion signature
 

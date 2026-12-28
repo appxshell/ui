@@ -1,6 +1,6 @@
 # Select
 
-Wraps `nsh/base` `Select` with `default` and `soft` trigger looks obeying `field-edge` and `field-trigger` switches.
+Wraps `nsh/base` `Select` with a trigger drawn as a field: glass where the theme's controls are, else with the theme's field edge.
 
 ## Parts
 
@@ -10,4 +10,4 @@ Wraps `nsh/base` `Select` with `default` and `soft` trigger looks obeying `field
 
 1. Renders selected item label (controlled and uncontrolled `defaultValue`) or placeholder text.
 2. Opens popup and selects another item.
-3. Supports `default` and `soft` trigger variants and disabled state.
+3. Supports the disabled state.

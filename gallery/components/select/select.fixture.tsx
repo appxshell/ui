@@ -26,7 +26,7 @@ function Fixture() {
         onPosition={(e) => placed.set(e.placement)}
         ref={refNode}
       />
-      <Select testID="soft" variant="soft" items={REGIONS} placeholder="Pick fallback" />
+      <Select testID="placeholder" items={REGIONS} placeholder="Pick fallback" />
       <Select testID="unset" items={REGIONS} accessibilityLabel="Unset region" />
       <Button testID="locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
       <Select testID="uncontrolled" items={REGIONS} defaultValue="singapore" />

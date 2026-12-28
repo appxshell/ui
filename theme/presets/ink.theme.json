@@ -21,8 +21,12 @@
       }
     },
     "layers": {
-      "modal": { "material": "none", "shadow": "0 8px 32px oklch(0 0 0 / 0.16)" },
-      "float": { "material": "none", "shadow": "0 4px 16px oklch(0 0 0 / 0.12)" }
+      "modal": {
+        "shadow": "0 8px 32px oklch(0 0 0 / 0.16)"
+      },
+      "float": {
+        "shadow": "0 4px 16px oklch(0 0 0 / 0.12)"
+      }
     },
     "controls": {
       "switch": {
@@ -106,13 +110,28 @@
       "terminal-cyan": "oklch(0.52 0.1 205)",
       "terminal-white": "oklch(0.97 0 0)",
       "syntax": {
-        "comment": { "color": "oklch(0.52 0 0)", "font_style": "italic" },
-        "keyword": { "color": "oklch(0.5 0.2 300)" },
-        "string": { "color": "oklch(0.508 0.118 165.612)" },
-        "number": { "color": "oklch(0.555 0.163 48.998)" },
-        "title": { "color": "oklch(0.546 0.245 262.881)" },
-        "attribute": { "color": "oklch(0.555 0.163 48.998)" },
-        "type": { "color": "oklch(0.52 0.1 205)" }
+        "comment": {
+          "color": "oklch(0.52 0 0)",
+          "font_style": "italic"
+        },
+        "keyword": {
+          "color": "oklch(0.5 0.2 300)"
+        },
+        "string": {
+          "color": "oklch(0.508 0.118 165.612)"
+        },
+        "number": {
+          "color": "oklch(0.555 0.163 48.998)"
+        },
+        "title": {
+          "color": "oklch(0.546 0.245 262.881)"
+        },
+        "attribute": {
+          "color": "oklch(0.555 0.163 48.998)"
+        },
+        "type": {
+          "color": "oklch(0.52 0.1 205)"
+        }
       }
     },
     "dark": {
@@ -149,13 +168,28 @@
       "terminal-cyan": "oklch(0.78 0.12 205)",
       "terminal-white": "oklch(0.985 0 0)",
       "syntax": {
-        "comment": { "color": "oklch(0.708 0 0)", "font_style": "italic" },
-        "keyword": { "color": "oklch(0.75 0.15 300)" },
-        "string": { "color": "oklch(0.765 0.177 163.223)" },
-        "number": { "color": "oklch(0.828 0.189 84.429)" },
-        "title": { "color": "oklch(0.707 0.165 254.624)" },
-        "attribute": { "color": "oklch(0.828 0.189 84.429)" },
-        "type": { "color": "oklch(0.78 0.12 205)" }
+        "comment": {
+          "color": "oklch(0.708 0 0)",
+          "font_style": "italic"
+        },
+        "keyword": {
+          "color": "oklch(0.75 0.15 300)"
+        },
+        "string": {
+          "color": "oklch(0.765 0.177 163.223)"
+        },
+        "number": {
+          "color": "oklch(0.828 0.189 84.429)"
+        },
+        "title": {
+          "color": "oklch(0.707 0.165 254.624)"
+        },
+        "attribute": {
+          "color": "oklch(0.828 0.189 84.429)"
+        },
+        "type": {
+          "color": "oklch(0.78 0.12 205)"
+        }
       }
     }
   }

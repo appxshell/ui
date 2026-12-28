@@ -1,6 +1,6 @@
 # ui.xshell Architecture
 
-ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 24 atoms and 6 overlays that present
+ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 25 atoms and 6 overlays that present
 Shell UI on Linux/Web and native platform feel under Apple, WinUI and Material themes. Domain terms are defined in
 [GLOSSARY.md](GLOSSARY.md); cross-platform interface rules live upstream in `docs/design/`.
 
@@ -36,11 +36,12 @@ flowchart LR
   nsh -. used by .-> kit
 ```
 
-- A module imports only modules to its left; nothing imports `gallery/`, `tools/`, or `skills/`.
+- A module imports only modules to its left; nothing imports `gallery/`, `showcase/`, `tools/`, or `skills/`.
 - `theme/` is pure TypeScript with zero NSH imports.
-- `kit/` and `gallery/` import ui only through the export names declared in `nsh.json`, never by relative internal path.
-  The one exception is the gallery's material lab and the `MaterialView` fixture, which import `components/core` to show
-  and test the internal renderer (decision 0011).
+- `kit/`, `gallery/` and `showcase/` import ui only through the export names declared in `nsh.json`, never by relative
+  internal path. The exceptions import `components/core` for the internal renderer (decision 0011): the gallery's material
+  lab and the `MaterialView` fixture, which show and test it, and the showcase's `lib/drawn-by.ts`, which
+  names the backend that draws a material.
 - Within `components/`, atoms and overlays compose one another only through public props.
 - `components/` and `theme/` never import native capability packages (such as `nsh-system-controls`); host apps register
   them through `registerNativeControls()`.
@@ -55,18 +56,22 @@ theme/                      pure theme module: format, resolution, validation, g
   presets/<id>.theme.json   built-in theme definitions (`ink` base; `shellui`, `apple`, `winui`, `material`)
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
-components/                 main entry (`xshell-ui`): 24 atoms, 6 overlays, core helpers
+components/                 main entry (`xshell-ui`): 25 atoms, 6 overlays, core helpers
   core/                     fixed helper list enforced by the gate (classes, faces, look, material, material-view, metrics, motion, strings, theme, index)
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
     look.ts                 pure function `(part, options, controls: ResolvedControls) => string`
     index.ts                public export of the component and its prop types
-kit/<component>/            app-level compositions following the same shape as `components/<component>/`
+kit/<component>/            app-level compositions, same shape as `components/<component>/`; added with the first one
 gallery/                    NSH workbench app consuming `xshell-ui` by public export names
   App.tsx                   workbench shell and 4-axis live switcher
   sections/                 modular showcase sections
   COMPARISON.md             size and dependency comparison table against shadcn-nsh
   components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`
+showcase/                   NSH app of whole pages that check the design language, by public export names
+  App.tsx                   the window: which page fills it, and the system material behind it
+  pages/                    the sample product's home (working intensity) and its website (display intensity)
+  parts/, lib/              what both pages share: window frame, look settings, timer, tasks and day cards, sample data, trial theme, name of the backend in use, two languages
 skills/                     agent skills shipped with this repository (`npx skills add appxshell/ui`)
   appxshell-ui/             hand-written `SKILL.md` + generated `references/` synced from `docs/reference/`
 tools/                      gate (`gate.ts`), theme generator (`theme-build.ts`), reference/skill generator (`docs-build.ts`)
@@ -85,8 +90,8 @@ _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
 **Layer & control material** (`theme/material.ts` + `components/core/material.ts` + `components/core/material-view.tsx`):
 maps the two base materials (`glass`, `glass-clear`) and the ones derived from `glass` (one entry each in
-`DERIVED_MATERIAL_RECIPES`), all moved by intensity and the preferred base, the theme's material per layer (`Bar`, overlays), the `MaterialProp` of `Button` and
-`IconButton`, global `Preferences.material`, and host (`view` vs `popup`) to the best available
+`DERIVED_MATERIAL_RECIPES`), all moved by intensity, the theme's material per layer (`Bar`, overlays) or the one a `Panel` names, the `cover` of the
+controls that are glass where the theme says so (`controls.material`; `Button` to `Badge`, resolved by `createControlMaterial()` and drawn by `MaterialFace`), the nearest `MaterialScope`, global `Preferences.material`, and host (`view` vs `popup`) to the best available
 backend. `resolveSurface()` decides; the internal `MaterialView` draws
 _Adapters_: native `glassEffect` / window `backdrop`, unified WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`), platform CSS
 `backdropFilter` (`ios`, `macos`, `windows` popups), opaque solid fallback
@@ -102,7 +107,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 2. **A real need.** Add a component only when a named screen of an App X Shell app requires it.
 3. **Reference, spec and tests first.** Update `docs/reference/`, `gallery/components/<component>/spec.md`, and acceptance
    tests with the implementation.
-4. **Caps.** `components/` holds at most 24 atoms and 6 overlays. App-level compositions belong in `kit/`.
+4. **Caps.** `components/` holds at most 25 atoms and 6 overlays. App-level compositions belong in `kit/`.
 5. **Compared with shadcn-nsh.** Record line count, file count, and shared modules in `gallery/COMPARISON.md`.
 
 ## Gate
@@ -110,10 +115,10 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 `tools/gate.ts` enforces these conventions on every `bun run check` and PR:
 
 - **Layout**: rejects unlisted top-level folders or unknown root files.
-- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/` and `gallery/` (the material lab and the
-  `MaterialView` fixture may import `components/core`), and forbids
+- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/`, `gallery/` and `showcase/` (the material lab, the
+  `MaterialView` fixture and the showcase's `lib/drawn-by.ts` may import `components/core`), and forbids
   importing `nsh-system-controls` inside `theme/` or `components/`.
-- **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`. A component's own prop list (`const <NAME>_KEYS = [...] as const`) is exempt, since `"material"` there is a prop.
+- **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.
 - **Behavior**: forbids custom key, focus, or raw press handlers outside `nsh/base`. The one exception is `field`: `nsh/base`
   has no field label, so `Field` handles the press on its label and moves focus to its control.
@@ -124,5 +129,5 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
   unions (`"sm" | "md" | "lg"`) on controls.
 - **Exports & Admission**: verifies `nsh.json` exports, `components/index.ts` coverage, `docs/reference/` public API
   coverage, and per-component spec/test/comparison files.
-- **Caps & Themes**: enforces 24-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
+- **Caps & Themes**: enforces 25-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
   and full `validateTheme()` contrast/format checks.

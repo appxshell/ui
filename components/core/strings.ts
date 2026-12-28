@@ -2,7 +2,7 @@
 
 import { activeLocale } from "./theme";
 
-export type UiStringKey =
+type UiStringKey =
   | "close"
   | "dismiss"
   | "notifications"

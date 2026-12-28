@@ -1,14 +1,20 @@
-// Toggle & ToggleGroup's look: `outline` (bordered) and `ghost` (bare toolbar button).
+// Toggle & ToggleGroup's look: `soft` (filled) and `ghost` (bare toolbar button).
 
 import type { ResolvedControls } from "../../theme";
 import { activeLabelClass, cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
 
-export type TogglePart = "group" | "container" | "label" | "icon";
-export type ToggleVariant = "outline" | "ghost";
+export type TogglePart = "group" | "container" | "face" | "label" | "icon";
+export type ToggleVariant = "soft" | "ghost";
 export type ToggleLookOptions = {
   variant: ToggleVariant;
   iconOnly?: boolean;
   hasIcon?: boolean;
+  /** True inside a group that draws a track: the track sets the height and the toggle fills it. */
+  inTrack?: boolean;
+  /** True when a material draws the surface, of the toggle or of the group's track. */
+  glass?: boolean;
+  /** True when the WGSL shader draws it: its view holds the content, so the padding moves to `face`. */
+  shader?: boolean;
 };
 
 function horizontalPadding(o: ToggleLookOptions): string {
@@ -18,38 +24,67 @@ function horizontalPadding(o: ToggleLookOptions): string {
   return "px-(--space-button-x)";
 }
 
+function height(o: ToggleLookOptions): string {
+  if (o.inTrack) return "self-stretch";
+  return o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md)";
+}
+
+function contentLayout(o: ToggleLookOptions): string {
+  return cx(
+    "flex-row items-center justify-center gap-(--space-control-gap)",
+    horizontalPadding(o),
+    !o.iconOnly && !o.inTrack && "py-px",
+  );
+}
+
+function surface(o: ToggleLookOptions): string {
+  if (o.glass) return "overflow-hidden bg-transparent";
+  return o.variant === "ghost"
+    ? "hover:bg-accent aria-pressed:bg-selection bg-transparent"
+    : "bg-secondary hover:bg-accent aria-pressed:bg-selection";
+}
+
+function restColor(o: ToggleLookOptions): string {
+  return o.glass ? "text-foreground" : "text-secondary-foreground";
+}
+
 export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "group":
+      if (o.variant !== "ghost") return cx("flex-row items-center gap-1 self-start", STATE_DISABLED);
       return cx(
-        "flex-row items-center gap-0.5 self-start p-0.5",
-        "bg-muted border-border rounded-(--radius-control) border-(length:--stroke-hairline)",
+        "min-h-(--control-md) flex-row items-center gap-0.5 self-start",
+        // A soft toggle carries its own fill, so only the bare ones share a track.
+        o.glass ? "overflow-hidden bg-transparent" : "bg-muted border-border border-(length:--stroke-hairline)",
         cornerClass(c),
         STATE_DISABLED,
       );
     case "container":
       return cx(
-        "group flex-row items-center justify-center gap-(--space-control-gap)",
-        horizontalPadding(o),
-        o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md) py-1",
-        "rounded-(--button-radius)",
+        "group",
+        o.shader ? "flex-row" : contentLayout(o),
+        height(o),
         cornerClass(c),
-        o.variant === "ghost"
-          ? "hover:bg-accent aria-pressed:bg-selection border-(length:--stroke-hairline) border-transparent bg-transparent aria-pressed:border-transparent"
-          : "bg-secondary hover:bg-accent border-border aria-pressed:bg-selection aria-pressed:border-primary-ink/40 border-(length:--stroke-hairline)",
+        surface(o),
         focusClasses(c, "self"),
         "motion-safe:active:scale-(--press-scale)",
         STATE_DISABLED,
       );
+    case "face":
+      return cx("grow self-stretch", contentLayout(o));
     case "label":
       return cx(
-        "text-secondary-foreground text-(length:--text-label) leading-(--text-label--line-height) select-none",
+        restColor(o),
+        "text-(length:--text-label) select-none",
+        // A compact track is lower than the label's own line
+        o.inTrack ? "leading-tight" : "leading-(--text-label--line-height)",
         "group-aria-pressed:text-primary-ink",
         activeLabelClass(c),
       );
     case "icon":
       return cx(
-        "text-secondary-foreground size-(--icon-md) items-center justify-center",
+        restColor(o),
+        "size-(--icon-md) items-center justify-center",
         "group-aria-pressed:text-primary-ink",
         activeLabelClass(c),
       );

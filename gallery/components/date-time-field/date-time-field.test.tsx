@@ -154,3 +154,13 @@ test("11. dateTime display follows a 24-hour clock", async () => {
   await app.waitFor("text:Dec 24, 2026, 14:30");
   expect(app.shows("text:Dec 24, 2026, 02:30 PM")).toBe(false);
 });
+
+test("12. the date trigger has the edge of a select, and time entry that of a text field", async () => {
+  const app = await openFixture();
+  await app.press("id:winui-default");
+  await app.wait(300);
+  const edge = (query: string) => app.viewStyle(query)?.borderColors?.[2];
+  expect(edge("id:date-empty")).toBeDefined();
+  expect(edge("id:date-empty")).toEqual(edge("role:combobox[Plain select]"));
+  expect(edge("id:date-empty")).not.toEqual(edge("id:main-container"));
+});

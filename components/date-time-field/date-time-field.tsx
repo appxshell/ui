@@ -1,6 +1,6 @@
 // DateTimeField: segmented time entry wrapping nsh/base TimeField, and date / dateTime entry
 // wrapping nsh/base DatePicker's trigger and popup, with FieldContext inheritance,
-// `field-edge` styling, native mobile pickers and a localised display value.
+// `fieldEdge` styling, native mobile pickers and a localised display value.
 
 import {
   cleanup,
@@ -26,15 +26,20 @@ import {
   activeLocale,
   controlStateStyles,
   cornerCurve,
+  createControlMaterial,
+  createPopupChrome,
+  currentControls,
   cx,
   FieldContext,
+  fieldFill,
   fieldFocusWithinStyle,
+  fieldRadius,
   fieldRestRingStyle,
   iconSize,
-  InsideTranslucent,
   look,
+  MaterialFace,
   nativeControlsModule,
-  popupChromeProps,
+  OverlayMaterial,
   primaryAccentColor,
   surfaceMotion,
   uiString,
@@ -74,6 +79,8 @@ export type DateTimeFieldProps = {
   icon?: boolean;
   /** Override whether to render the OS-native mobile picker on supporting hosts. */
   native?: boolean;
+  /** How much of what lies behind the control is covered, `0..1` (default: what its color needs to be read). */
+  cover?: number;
   invalid?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -113,7 +120,6 @@ function today(): string {
 
 export function DateTimeField(props: DateTimeFieldProps) {
   const field = FieldContext();
-  const insideTranslucent = InsideTranslucent();
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
@@ -130,9 +136,22 @@ export function DateTimeField(props: DateTimeFieldProps) {
     const sys = localeSettings().hourCycle;
     return sys === "h11" || sys === "h12" ? "h12" : "h23";
   };
-  const chrome = computed(() => popupChromeProps("popover", insideTranslucent()));
+  const chrome = createPopupChrome("popover");
+  const material = createControlMaterial(() => ({
+    cover: props.cover,
+    tone: "field",
+    invalid: invalid(),
+    cornerRadius: fieldRadius(),
+    interactive: mode() !== "time" && !disabled(),
+  }));
+  const glass = () => material.render();
   const part = (name: DateTimeFieldPart) =>
-    look(dateTimeFieldLook, name, { invalid: invalid(), translucent: chrome().translucent });
+    look(dateTimeFieldLook, name, {
+      invalid: invalid(),
+      translucent: chrome().translucent,
+      glass: Boolean(glass()),
+      shader: glass()?.path === "shader",
+    });
 
   const firstDayOfWeek = (): number => (localeSettings().firstDayOfWeek ?? 1) % 7;
 
@@ -197,8 +216,17 @@ export function DateTimeField(props: DateTimeFieldProps) {
     }
   };
 
-  const fieldState = () => controlStateStyles("text-field", { invalid: invalid() });
-  const triggerState = () => controlStateStyles("select-trigger", { invalid: invalid() });
+  const fieldState = () =>
+    material.ownFill({
+      fill: fieldFill(currentControls()),
+      state: controlStateStyles("text-field", { invalid: invalid() }),
+    });
+  const triggerState = () =>
+    material.ownFill({
+      fill: fieldFill(currentControls()),
+      hover: "accent",
+      state: controlStateStyles("select-trigger", { invalid: invalid() }),
+    });
 
   const renderTrigger = () => (
     <View
@@ -207,27 +235,30 @@ export function DateTimeField(props: DateTimeFieldProps) {
       accessibilityState={{ invalid: invalid(), disabled: disabled() }}
       testID={props.testID}
       class={cx(part("trigger"), props.class)}
-      hoverStyle={triggerState().hoverStyle}
-      activeStyle={triggerState().activeStyle}
+      {...(glass()?.hostProps ?? {})}
+      hoverStyle={glass() ? undefined : triggerState().hoverStyle}
+      activeStyle={glass() ? glass()?.activeStyle : triggerState().activeStyle}
       focusVisibleStyle={triggerState().focusVisibleStyle}
       style={[
         {
-          borderCurve: cornerCurve(),
-          ...fieldState().style,
+          borderCurve: cornerCurve(fieldRadius()),
+          ...(glass() ?? triggerState()).style,
           ...fieldRestRingStyle(invalid()),
           ...surfaceMotion(),
         },
         props.style ?? null,
       ]}
     >
-      <If when={props.icon ?? true}>
-        <View class={part("leading")}>
-          <Icon name="calendar" size={iconSize("sm")} tone="muted" />
-        </View>
-      </If>
-      <Text class={part(dateValue() ? "value" : "placeholder")} style={{ numberOfLines: 1 }}>
-        {displayText()}
-      </Text>
+      <MaterialFace material={material} radius={() => fieldRadius()} class={part("face")}>
+        <If when={props.icon ?? true}>
+          <View class={part("leading")}>
+            <Icon name="calendar" size={iconSize("sm")} tone={glass() ? "neutral" : "muted"} />
+          </View>
+        </If>
+        <Text class={part(dateValue() ? "value" : "placeholder")} style={{ numberOfLines: 1 }}>
+          {displayText()}
+        </Text>
+      </MaterialFace>
     </View>
   );
 
@@ -236,43 +267,46 @@ export function DateTimeField(props: DateTimeFieldProps) {
       disabled={disabled()}
       testID={props.testID === undefined ? undefined : props.testID + "-container"}
       class={cx(part("container"), props.class)}
+      {...(glass()?.hostProps ?? {})}
       focusWithinStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {
-          borderCurve: cornerCurve(),
-          ...fieldState().style,
+          borderCurve: cornerCurve(fieldRadius()),
+          ...(glass() ?? fieldState()).style,
           ...fieldRestRingStyle(invalid()),
           ...surfaceMotion(),
         },
         props.style ?? null,
       ]}
     >
-      <If when={props.icon ?? true}>
-        <View class={part("leading")}>
-          <Icon name="clock" size={iconSize("sm")} tone="muted" />
-        </View>
-      </If>
-      <BaseTimeField
-        value={props.value}
-        defaultValue={props.defaultValue ?? "09:30"}
-        min={props.min ?? null}
-        max={props.max ?? null}
-        precision={props.precision}
-        hourCycle={hourCycle()}
-        onChange={(event) => commit(event.value)}
-        disabled={disabled()}
-        accessibilityLabel={accessibleLabel()}
-        accessibilityDescribedBy={describedBy()}
-        accessibilityState={{ invalid: invalid(), disabled: disabled() }}
-        testID={props.testID}
-        segmentClass={part("segment")}
-        separatorClass={part("separator")}
-      />
+      <MaterialFace material={material} radius={() => fieldRadius()} class={part("face")} pressable>
+        <If when={props.icon ?? true}>
+          <View class={part("leading")}>
+            <Icon name="clock" size={iconSize("sm")} tone={glass() ? "neutral" : "muted"} />
+          </View>
+        </If>
+        <BaseTimeField
+          value={props.value}
+          defaultValue={props.defaultValue ?? "09:30"}
+          min={props.min ?? null}
+          max={props.max ?? null}
+          precision={props.precision}
+          hourCycle={hourCycle()}
+          onChange={(event) => commit(event.value)}
+          disabled={disabled()}
+          accessibilityLabel={accessibleLabel()}
+          accessibilityDescribedBy={describedBy()}
+          accessibilityState={{ invalid: invalid(), disabled: disabled() }}
+          testID={props.testID}
+          segmentClass={part("segment")}
+          separatorClass={part("separator")}
+        />
+      </MaterialFace>
     </View>
   );
 
   const renderDateField = () => (
-    <InsideTranslucent.Provider value={() => chrome().translucent}>
+    <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
       <BaseDatePicker
         value={dateValue()}
         disabled={disabled()}
@@ -308,14 +342,14 @@ export function DateTimeField(props: DateTimeFieldProps) {
         timeFieldClass={part("timeField")}
         timeLabel={<Text class={part("timeLabel")}>{uiString("time")}</Text>}
         segmentClass={part("segment")}
-        separatorClass={part("separator")}
+        separatorClass={part("popupSeparator")}
         trigger={renderTrigger()}
         onChange={(event: { value: DatePickerValue }) => {
           if (typeof event.value !== "string") return;
           pick(event.value);
         }}
       />
-    </InsideTranslucent.Provider>
+    </OverlayMaterial>
   );
 
   return (

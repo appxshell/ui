@@ -1,10 +1,10 @@
 # DateTimeField
 
-Time entry wraps `nsh/base` `TimeField`; date and dateTime entry wrap `nsh/base` `DatePicker`'s trigger and popup (a sheet on touch), obeying `field-edge` and Pointer/Touch control heights. Native mobile delegation uses the system picker.
+Time entry wraps `nsh/base` `TimeField`; date and dateTime entry wrap `nsh/base` `DatePicker`'s trigger and popup (a sheet on touch), obeying `fieldEdge` and Pointer/Touch control heights. Native mobile delegation uses the system picker.
 
 ## Parts
 
-`container`, `trigger`, `segment`, `separator`, `leading`, `value`, `placeholder`, `popup`, `calendar`, `calendarHeader`, `calendarBody`, `calendarMonth`, `calendarRow`, `timeRow`, `timeField`, `timeLabel`, `weekday`, `day`.
+`container`, `trigger`, `face`, `segment`, `separator`, `popupSeparator`, `leading`, `value`, `placeholder`, `popup`, `calendar`, `calendarHeader`, `calendarBody`, `calendarMonth`, `calendarRow`, `timeRow`, `timeField`, `timeLabel`, `weekday`, `day`.
 
 ## Acceptance
 

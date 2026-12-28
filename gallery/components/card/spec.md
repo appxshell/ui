@@ -27,7 +27,7 @@ NSH primitive `View`.
 ## Looks
 
 - `default` takes the content layer's background, edge line and shadow value; `inset` takes `muted` and `border`.
-- There is no `material` prop: reading content is opaque in every theme.
+- There is no `material` or `look` prop: reading content is opaque in every theme. A pane of glass on a picture is a `Panel`.
 
 ## Acceptance
 

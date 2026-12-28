@@ -24,6 +24,7 @@ import {
   createStrokeDraw,
   cx,
   FieldContext,
+  filledFinish,
   focusRingStyle,
   fontWeightFor,
   haptic,
@@ -131,6 +132,7 @@ export function Checkbox(props: CheckboxProps) {
         borderCurve: cornerCurve(),
         ...pressMotion(),
         ...metrics().box,
+        ...(visible() ? filledFinish() : {}),
       }}
       indicator={
         <If when={visible()}>

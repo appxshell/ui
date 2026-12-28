@@ -2,7 +2,7 @@
 // wraps nsh/base command menus with platform-calibrated popup/sheet chrome, keyboard navigation,
 // check/radio/destructive items, shortcuts, and theme-aware selection marks.
 
-import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
   type ContextMenuProps as BaseContextMenuProps,
@@ -16,14 +16,14 @@ import {
 } from "nsh/base";
 
 import {
+  createPopupChrome,
   cx,
   fontWeightFor,
   grabberMetrics,
   haptic,
   iconSize,
-  InsideTranslucent,
   look,
-  popupChromeProps,
+  OverlayMaterial,
   selectPopupMetrics,
 } from "../core";
 import { Icon } from "../icon";
@@ -55,8 +55,7 @@ export type MenuProps = {
 };
 
 export function Menu(props: MenuProps) {
-  const insideTranslucent = InsideTranslucent();
-  const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
+  const chrome = createPopupChrome("menu");
   const part = (name: MenuPart) => look(menuLook, name, { translucent: chrome().translucent });
 
   return (
@@ -88,7 +87,9 @@ export function Menu(props: MenuProps) {
       grabberClass={part("grabber")}
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      <InsideTranslucent.Provider value={() => chrome().translucent}>{props.children}</InsideTranslucent.Provider>
+      <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
+        {props.children}
+      </OverlayMaterial>
     </BaseMenu>
   );
 }
@@ -117,8 +118,7 @@ export type ContextMenuProps = {
 };
 
 export function ContextMenu(props: ContextMenuProps) {
-  const insideTranslucent = InsideTranslucent();
-  const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
+  const chrome = createPopupChrome("menu");
   const part = (name: MenuPart) => look(menuLook, name, { translucent: chrome().translucent });
 
   return (
@@ -148,7 +148,9 @@ export function ContextMenu(props: ContextMenuProps) {
       grabberClass={part("grabber")}
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      <InsideTranslucent.Provider value={() => chrome().translucent}>{props.children}</InsideTranslucent.Provider>
+      <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
+        {props.children}
+      </OverlayMaterial>
     </BaseContextMenu>
   );
 }

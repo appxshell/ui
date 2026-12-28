@@ -8,6 +8,8 @@ Single-selection gliding-plate control wrapping `nsh/base` `ToggleGroup` with op
 
 Switch between 2–5 compact mutually exclusive modes, views, or filter states inside toolbars and inspectors.
 
+In every theme the chosen segment is a plate sliding in a track. An `Icon` takes the color of its segment's label when `icon` is a function, as in `icon: () => <Icon name="sun" />`, and the `Icon` has no `tone`.
+
 Search terms: segmented bar, mode switcher, pill switcher.
 
 ## When not to use
@@ -21,15 +23,16 @@ Search terms: segmented bar, mode switcher, pill switcher.
 
 ### `SegmentedControlProps<T extends string = string>`
 
-| Name                                             | Type                            | Default            | Description                                                                     |
-| ------------------------------------------------ | ------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
-| `items`                                          | `readonly SegmentedItem<T>[]`   | required           | Segments (`{ value, label?, icon?, symbol?, accessibilityLabel?, disabled? }`). |
-| `value`                                          | `T`                             | required           | Active segment value.                                                           |
-| `onChange`                                       | `(event: { value: T }) => void` | —                  | Runs when another segment is chosen.                                            |
-| `fill`                                           | `boolean`                       | `false`            | Stretches segments evenly across container width.                               |
-| `native`                                         | `boolean`                       | theme/host default | Overrides native iOS `UISegmentedControl` delegation when registered.           |
-| `disabled`                                       | `boolean`                       | `false`            | Disables all segments.                                                          |
-| `accessibilityLabel`, `class`, `style`, `testID` | —                               | —                  | Accessibility and styling props.                                                |
+| Name                                             | Type                            | Default            | Description                                                                                                         |
+| ------------------------------------------------ | ------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `items`                                          | `readonly SegmentedItem<T>[]`   | required           | Segments (`{ value, label?, icon?, symbol?, accessibilityLabel?, disabled? }`).                                     |
+| `value`                                          | `T`                             | required           | Active segment value.                                                                                               |
+| `onChange`                                       | `(event: { value: T }) => void` | —                  | Runs when another segment is chosen.                                                                                |
+| `fill`                                           | `boolean`                       | `false`            | Stretches segments evenly across container width.                                                                   |
+| `cover`                                          | `number`                        | —                  | How much of what lies behind is covered, `0..1`. Left out, the default of its kind. The chosen segment stays solid. |
+| `native`                                         | `boolean`                       | theme/host default | Overrides native iOS `UISegmentedControl` delegation when registered.                                               |
+| `disabled`                                       | `boolean`                       | `false`            | Disables all segments.                                                                                              |
+| `accessibilityLabel`, `class`, `style`, `testID` | —                               | —                  | Accessibility and styling props.                                                                                    |
 
 ## Examples
 

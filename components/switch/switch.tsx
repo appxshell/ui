@@ -8,6 +8,7 @@ import {
   cx,
   FieldContext,
   focusRingStyle,
+  fontWeightFor,
   haptic,
   hitSlopFor,
   look,
@@ -115,7 +116,9 @@ export function Switch(props: SwitchProps) {
           }
         >
           <If when={props.label}>
-            <Text class={part("label")}>{props.label}</Text>
+            <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
+              {props.label}
+            </Text>
           </If>
         </BaseSwitch>
       }
@@ -136,7 +139,9 @@ export function Switch(props: SwitchProps) {
               onChange={(event) => toggle(event.checked)}
             />
             <If when={props.label}>
-              <Text class={part("label")}>{props.label}</Text>
+              <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
+                {props.label}
+              </Text>
             </If>
           </View>
         );

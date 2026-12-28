@@ -17,6 +17,7 @@ import {
   look,
   sliderMetrics,
   sliderThumbInteraction,
+  sliderTrackFill,
   springMotion,
 } from "../core";
 import { sliderLook, type SliderOrientation, type SliderPart } from "./look";
@@ -147,7 +148,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
         trackClass={part("track")}
         trackStyle={trackStyle()}
         indicatorClass={part("indicator")}
-        indicatorStyle={grooveStyle()}
+        indicatorStyle={{ ...grooveStyle(), ...sliderTrackFill() }}
         rangeClass={part("range")}
         rangeStyle={grooveStyle()}
         thumbClass={cx(part("thumb"), thumbFx().className)}

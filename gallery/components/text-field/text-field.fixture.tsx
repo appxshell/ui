@@ -1,8 +1,8 @@
-// Text fields under the theme the test names in storage ("apple", else Shell UI).
+// Text fields under the theme ("apple", else Shell UI) in storage. CSS paints a glass whose fill the tests can read.
 
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Field, TextField } from "xshell-ui";
+import { applyPreferences, applyTheme, Field, TextField } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 
@@ -11,6 +11,7 @@ function Fixture() {
   const name = signal("");
   const submitted = signal("");
   void Storage.getItem("theme").then((theme) => {
+    applyPreferences({ material: { backend: "css" } });
     applyTheme(theme === "apple" ? apple : shellUi);
     ready.set(true);
   });
@@ -26,6 +27,7 @@ function Fixture() {
           onSubmit={({ value: v }) => submitted.set(v)}
         />
         <TextField testID="plain" accessibilityLabel="Plain" />
+        <TextField testID="several" accessibilityLabel="Several lines" multiline />
         <TextField testID="disabled" accessibilityLabel="Disabled" disabled defaultValue="Off" />
         <TextField testID="readonly" accessibilityLabel="Read only" readOnly defaultValue="Kept" />
         <TextField testID="invalid" accessibilityLabel="Invalid" invalid defaultValue="Wrong" />

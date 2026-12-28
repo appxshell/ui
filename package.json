@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "check": "nsh check gallery && bun tools/gate.ts && bun tools/theme-build.ts --check && bun tools/docs-build.ts --check && bun fmt --check && bun lint --max-warnings 0",
+    "check": "nsh check gallery && nsh check showcase && bun tools/gate.ts && bun tools/theme-build.ts --check && bun tools/docs-build.ts --check && bun fmt --check && bun lint --max-warnings 0",
     "fix": "bun tools/theme-build.ts && bun tools/docs-build.ts && bun lint --fix && bun fmt",
-    "test": "bun test theme tools && nsh test gallery"
+    "test": "bun test theme tools && nsh test gallery && nsh test showcase"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

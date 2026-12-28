@@ -3,7 +3,8 @@
 2026-12-23. Accepted. Supersedes [0008](0008-shell-ui-glass.md). Amended by
 [0011](0011-card-and-bar-replace-surface.md): `<Surface>` is gone, and only `<Button>` and `<IconButton>` take `material`.
 Amended by [0012](0012-base-and-fixed-materials.md): `clarity` is gone. Amended by [0013](0013-derived-material-scale.md):
-the other named materials are built on `glass` and follow `intensity` with it.
+the other named materials are built on `glass` and follow `intensity` with it. Amended by
+[0017](0017-solid-end-of-intensity.md): `glass` ends nearly solid at 100%.
 
 ## Context
 
@@ -27,7 +28,7 @@ with a hardcoded 16pt corner radius. That split left two problems:
      accepting `boolean | Material | MaterialOptions` (`kind`, `clarity`, `intensity`, `tint`, `backend`, plus
      fine-grained optical overrides `blur`, `saturate`, `tintScale`, `bevel`, `refract`, `dispersion`, `rimShine`,
      `noise`, `dim`), replacing `<Surface>`'s separate `backdrop` / `backend` / `tint` / `intensity` / `solid` props.
-     On interactive controls, `variant` stays strictly semantic (`primary | secondary | outline | ghost | destructive`)
+     On interactive controls, `variant` stays strictly semantic (`primary | secondary | ghost | destructive`)
      while `material` adds optical translucency orthogonally.
    - Desktop window-level OS vibrancy keeps the distinct `Window.backdrop` (`windowBackdrop()`) vocabulary so
      OS-window chrome never collides with component-level `material`.
@@ -82,7 +83,7 @@ with a hardcoded 16pt corner radius. That split left two problems:
      stay more transmissive; dark clear at 50% uses about `0.126` emission + `T = 0.954`, slightly lighter over black
      toward 0%. Each value runs through its fits at 0%, 50% and 100% (`captured`) and the structure stays: `glass` goes
      from light `0.385` / `0.5` and dark `0.44` / `0.55` at 0% to light `0.14` / `0.367` and dark `0.413` / `0.661` at
-     100%.
+     100%. Decision 0017 replaces the 100% values of `glass`.
    - The directional corner glint fades to 20% from 50% to 100% (`glintDirection`), where native keeps only an even 1 pt
      hairline.
    - Light `glass` replaces the dark contour with a crisp 1 pt white hairline along its top and bottom edges.

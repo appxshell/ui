@@ -37,10 +37,11 @@ export const ATOMS = [
   "skeleton",
   "card",
   "bar",
+  "panel",
   "tabs",
 ] as const;
 export const OVERLAYS = ["popover", "menu", "tooltip", "toast", "dialog", "sheet"] as const;
-const CAPS = { atoms: 24, overlays: 6 };
+const CAPS = { atoms: 25, overlays: 6 };
 
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
@@ -59,10 +60,14 @@ const CORE_FILES = new Set([
 /** Components allowed to handle keys, focus or presses themselves: behavior is nsh/base's, which has no field label. */
 const BEHAVIOR_ALLOW = new Set<string>(["field"]);
 
-/** Gallery files that show or test the internal renderer, so they may import components/core by path. */
-const CORE_GALLERY_FILES = new Set([
+/** Apps in this repository that use ui as any app does: by its export names, imported by nothing. */
+const APPS = ["gallery", "showcase"];
+
+/** App files that draw with the internal renderer, so they may import components/core by path. */
+const CORE_APP_FILES = new Set([
   join("gallery", "sections", "MaterialLabSection.tsx"),
   join("gallery", "components", "material-view", "material-view.fixture.tsx"),
+  join("showcase", "lib", "drawn-by.ts"),
 ]);
 
 /** Files at the root besides the folders `## Layout` lists. */
@@ -85,12 +90,10 @@ const ROOT_FILES = new Set([
 const IGNORED = new Set([".git", ".githooks", ".github", "node_modules", ".nsh", ".DS_Store"]);
 
 // Whole words only: a token such as `primary-ink` or `terminal-bg` is a role, not a theme's name.
-// `material` as a prop name (`material?: MaterialProp`, `props.material`) is the optical material API, so only
-// Material theme references (`"material"`, `MATERIAL`, `material3`/`material-3`, or `themes/material`) are blocked.
+// `material` as a prop name (`Panel`) or a field is the material API, so only references to the Material theme
+// (`"material"`, `MATERIAL`, `material3`/`material-3`, or `themes/material`) are blocked.
 const NAME_WORDS =
   /(?<![\w-])(ink|shell-?ui|apple|winui|material-?3|terminal|ios|android|macos|windows|linux|web)(?![\w-])|["']material["']|platform\.(os|idiom)|currentTheme/i;
-/** A component's list of its own prop names (`BUTTON_KEYS`), where `"material"` is a prop and not the theme. */
-const PROP_KEYS = /const [A-Z_]+_KEYS = \[[^\]]*\] as const;/g;
 const MATERIAL_THEME_CONST = /(?<![\w-])MATERIAL(?![\w-])/;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -172,14 +175,14 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
         const path = resolve(dirname(file), spec);
         const target = moduleOf(root, path);
         if (target === from) continue;
-        if (CORE_GALLERY_FILES.has(rel) && relative(root, path) === join("components", "core")) continue;
-        if (target === "gallery" || target === "tools") {
+        if (CORE_APP_FILES.has(rel) && relative(root, path) === join("components", "core")) continue;
+        if (APPS.includes(target) || target === "tools") {
           out.push({
             check: "dependencies",
             file: rel,
             message: `imports ${spec}: nothing imports ${target}/`,
           });
-        } else if (from === "kit" || from === "gallery") {
+        } else if (from === "kit" || APPS.includes(from)) {
           out.push({
             check: "dependencies",
             file: rel,
@@ -199,7 +202,7 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
           message: `imports ${spec}: ui keeps no native dependency (M0); apps register adapters via registerNativeControls()`,
         });
       } else if (spec === "xshell-ui" || spec.startsWith("xshell-ui/")) {
-        if (from !== "kit" && from !== "gallery") {
+        if (from !== "kit" && !APPS.includes(from)) {
           out.push({
             check: "dependencies",
             file: rel,
@@ -228,7 +231,7 @@ function componentFiles(root: string): string[] {
 export function checkUnaware(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   for (const file of componentFiles(root)) {
-    const src = stripComments(read(file)).replace(PROP_KEYS, (list) => list.replaceAll(/[^\n]/g, ""));
+    const src = stripComments(read(file));
     src.split("\n").forEach((line, i) => {
       if (/^\s*import\b/.test(line) && !/themes?\//.test(line)) return;
       const m = NAME_WORDS.exec(line) ?? MATERIAL_THEME_CONST.exec(line) ?? /from\s+["'][^"']*theme[s]?\//.exec(line);
@@ -278,6 +281,7 @@ export function checkTokens(root: string): GateFinding[] {
   return out;
 }
 
+/** A press may only be passed on: to the caller's `onPress` or `onChange`, or to the `onSelect` of the parent part. */
 export function checkBehavior(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   for (const file of componentFiles(root).filter((f) => f.endsWith(".tsx"))) {
@@ -288,7 +292,7 @@ export function checkBehavior(root: string): GateFinding[] {
       .forEach((line, i) => {
         const m =
           /\b(onKey\w*|keymap|onFocus|onBlur|onPressDown|onPressUp|PanResponder)\b|\.focus\(/.exec(line) ??
-          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*props\.onChange\?\.\()/.exec(line);
+          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*(?:props\.onChange\?\.|\w+\.onSelect)\()/.exec(line);
         if (m)
           out.push({
             check: "behavior",
@@ -302,7 +306,7 @@ export function checkBehavior(root: string): GateFinding[] {
 
 export function checkConventions(root: string): GateFinding[] {
   const out: GateFinding[] = [];
-  const files = code([...walk(join(root, "components")), ...walk(join(root, "kit")), ...walk(join(root, "gallery"))]);
+  const files = code(["components", "kit", ...APPS].flatMap((dir) => walk(join(root, dir))));
   for (const file of files) {
     const rel = relative(root, file);
     const src = stripComments(read(file));

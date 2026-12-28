@@ -28,7 +28,7 @@ export function Card(props: CardProps) {
       bordered: props.bordered ?? true,
     });
   const layerStyle = () =>
-    resolveSurface({ layer: "content", material: false, nested: false, elevation: props.variant !== "inset" }).style;
+    resolveSurface({ layer: "content", material: "none", nested: false, elevation: props.variant !== "inset" }).style;
   return (
     <View
       accessibilityLabel={props.accessibilityLabel}

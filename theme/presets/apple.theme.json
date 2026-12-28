@@ -43,7 +43,7 @@
     "layers": {
       "chrome": { "material": "mist" },
       "modal": {
-        "material": "frosted",
+        "material": "frost",
         "border": "transparent",
         "shadow": {
           "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)",
@@ -51,7 +51,6 @@
         }
       },
       "float": {
-        "material": "glass",
         "border": "transparent",
         "shadow": {
           "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
@@ -90,7 +89,6 @@
       "scrimColor": "oklch(0 0 0 / 0.4)",
       "dimLabelOnPress": false,
       "segmentedCapsule": "touch",
-      "outlineRaised": false,
       "menuHighlight": "primary",
       "menuSelectedMark": "check",
       "menuRowHeight": { "pointer": 24, "touch": 40 },
@@ -168,20 +166,20 @@
             "active": { "background": "oklch(1 0 0 / 0.22)", "shadow": "none" }
           }
         },
-        "outline": {
+        "trigger": {
           "light": {
             "rest": {
               "border": "oklch(0 0 0 / 0.16)"
             },
-            "hover": { "background": "oklch(0 0 0 / 0.05)" },
-            "active": { "background": "oklch(0 0 0 / 0.12)" }
+            "hover": { "background": "oklch(0.96 0 0)" },
+            "active": { "background": "oklch(0.91 0 0)" }
           },
           "dark": {
             "rest": {
               "border": "oklch(1 0 0 / 0.22)"
             },
-            "hover": { "background": "oklch(1 0 0 / 0.1)" },
-            "active": { "background": "oklch(1 0 0 / 0.18)" }
+            "hover": { "background": "oklch(0.305 0.004 286)" },
+            "active": { "background": "oklch(0.37 0.004 286)" }
           }
         },
         "ghost": {
@@ -227,10 +225,6 @@
         "textField": {
           "light": { "border": "oklch(0 0 0 / 0.12)" },
           "dark": { "border": "oklch(1 0 0 / 0.14)" }
-        },
-        "textFieldSoft": {
-          "light": { "background": "oklch(0 0 0 / 0.05)" },
-          "dark": { "background": "oklch(1 0 0 / 0.1)" }
         }
       }
     }

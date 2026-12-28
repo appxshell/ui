@@ -3,8 +3,9 @@
 // file in theme/presets/). Pure, with no NSH import.
 
 import { BASE_CSS_VARS, BASE_MODES, SIZE_FLOORS } from "./base";
-import { contrast, cssFunction, parseColor } from "./color";
+import { contrast, cssFunction, mix, parseColor } from "./color";
 import {
+  type ColorFinish,
   COMPONENT_OVERRIDES,
   CONTRAST_MIN,
   CONTRAST_PAIRS,
@@ -12,6 +13,7 @@ import {
   type FaceRecipe,
   MATERIALS,
   NSH_KEPT,
+  type PartFinish,
   REQUIRED_COLORS,
   SPEC_VERSION,
   SYNTAX_KEYS,
@@ -173,6 +175,7 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         });
       }
     };
+    checkEnum("material", ctl.material, ["glass", "none"]);
     checkEnum("cornerCurve", ctl.cornerCurve, ["continuous", "circular"]);
     checkEnum("fieldEdge", ctl.fieldEdge, ["box", "bevel-underline", "filled-underline"]);
     checkEnum("listSelectedMark", ctl.listSelectedMark, ["tint", "bar", "capsule"]);
@@ -204,6 +207,7 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
       checkPaint(`ui.controls.switch.trackOff.${mode}`, ctl.switch?.trackOff?.[mode]);
       checkPaint(`ui.controls.switch.thumbOff.${mode}`, ctl.switch?.thumbOff?.[mode]);
       checkShadow(`ui.controls.switch.thumbShadow.${mode}`, ctl.switch?.thumbShadow?.[mode]);
+      checkPaint(`ui.controls.slider.trackFill.${mode}`, ctl.slider?.trackFill?.[mode]);
       checkPaint(`ui.controls.slider.thumbFill.${mode}`, ctl.slider?.thumbFill?.[mode]);
       checkPaint(`ui.controls.slider.thumbBorder.${mode}`, ctl.slider?.thumbBorder?.[mode]);
       checkShadow(`ui.controls.slider.thumbShadow.${mode}`, ctl.slider?.thumbShadow?.[mode]);
@@ -273,14 +277,44 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         checkEnum(`materials.${preset}.macosMaterial`, spec.macosMaterial, MACOS_BACKDROP_MATERIALS);
       }
     }
+    for (const [name, finish] of Object.entries(ctl.finishes ?? {})) {
+      if (!["filled", "track", "knob"].includes(name)) {
+        errors.push({
+          check: "format",
+          message: `ui.controls.finishes.${name}: not one of filled, track, knob`,
+        });
+        continue;
+      }
+      for (const mode of ["light", "dark"] as const) {
+        const recipe: ColorFinish & PartFinish = finish?.[mode] ?? {};
+        const where = `ui.controls.finishes.${name}.${mode}`;
+        checkPaint(`${where}.background`, recipe.background);
+        checkPaint(`${where}.small`, recipe.small);
+        checkPaint(`${where}.border`, recipe.border);
+        checkShadow(`${where}.shadow`, recipe.shadow);
+        const glass: unknown = recipe.glass;
+        if (glass !== undefined && (typeof glass !== "number" || !(glass > 0 && glass <= 1)))
+          errors.push({ check: "format", message: `${where}.glass must be in (0, 1]` });
+      }
+    }
+    for (const mode of ["light", "dark"] as const) {
+      for (const [name, value] of Object.entries(ctl.glassFills?.[mode] ?? {})) {
+        const where = `ui.controls.glassFills.${mode}.${name}`;
+        if (name === "status") {
+          if (typeof value !== "number" || !(value > 0 && value <= 1))
+            errors.push({ check: "format", message: `${where} must be in (0, 1]` });
+        } else if (["neutral", "field", "fieldLine", "track"].includes(name)) checkPaint(where, value);
+        else errors.push({ check: "format", message: `${where}: not one of neutral, field, fieldLine, track, status` });
+      }
+    }
     if (ctl.faces) {
-      for (const slot of ["well", "card", "segmentedTrack", "segmentedPlate", "textField", "textFieldSoft"] as const) {
+      for (const slot of ["well", "card", "segmentedTrack", "segmentedPlate", "textField"] as const) {
         const entry = ctl.faces[slot];
         if (!entry) continue;
         checkRecipe(`ui.controls.faces.${slot}.light`, entry.light);
         checkRecipe(`ui.controls.faces.${slot}.dark`, entry.dark);
       }
-      for (const slot of ["primary", "destructive", "secondary", "outline", "ghost", "listRow"] as const) {
+      for (const slot of ["primary", "destructive", "secondary", "trigger", "ghost", "listRow"] as const) {
         const entry = ctl.faces[slot];
         if (!entry) continue;
         for (const mode of ["light", "dark"] as const) {
@@ -310,17 +344,26 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
   }
   for (const [layer, settings] of Object.entries(file.ui.layers ?? {})) {
     const material = settings?.material;
-    if (material !== undefined && !(MATERIALS as readonly string[]).includes(material)) {
-      errors.push({
-        check: "format",
-        message: `ui.layers.${layer}.material: ${JSON.stringify(material)} is not one of ${MATERIALS.join(", ")}`,
-      });
-    }
-    if ((layer === "base" || layer === "content") && material !== undefined && material !== "none") {
-      errors.push({
-        check: "format",
-        message: `ui.layers.${layer}.material: ${layer} is always opaque; only chrome, modal and float take a material`,
-      });
+    const named: [string, string | undefined][] =
+      typeof material === "object" && material !== null
+        ? [
+            ["material.light", material.light],
+            ["material.dark", material.dark],
+          ]
+        : [["material", material]];
+    for (const [key, name] of named) {
+      if (name !== undefined && !(MATERIALS as readonly string[]).includes(name)) {
+        errors.push({
+          check: "format",
+          message: `ui.layers.${layer}.${key}: ${JSON.stringify(name)} is not one of ${MATERIALS.join(", ")}`,
+        });
+      }
+      if ((layer === "base" || layer === "content") && name !== undefined && name !== "none") {
+        errors.push({
+          check: "format",
+          message: `ui.layers.${layer}.${key}: ${layer} is always opaque; only chrome, modal and float take a material`,
+        });
+      }
     }
     const border = settings?.border;
     if (typeof border === "string") checkPaint(`ui.layers.${layer}.border`, border);
@@ -354,11 +397,15 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     }
   }
   const touch = file.ui.modes?.["input-touch"]?.theme ?? {};
+  const compact = file.ui.modes?.["density-compact"]?.theme ?? {};
   for (const size of ["control-sm", "control-md", "control-lg"]) {
     const p = px(file.cssVars.theme?.[size]);
+    const c = px(compact[size]);
     const t = px(touch[size]);
     if (p !== null && p < SIZE_FLOORS.pointer)
       errors.push({ check: "format", message: `${size} is under ${SIZE_FLOORS.pointer} points` });
+    if (c !== null && c < SIZE_FLOORS.pointer)
+      errors.push({ check: "format", message: `compact ${size} is under ${SIZE_FLOORS.pointer} points` });
     if (t !== null && t < SIZE_FLOORS.touch)
       errors.push({ check: "format", message: `touch ${size} is under ${SIZE_FLOORS.touch} points` });
   }
@@ -442,8 +489,11 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
       const tag = `${appearance}${contrastHigh ? " high contrast" : ""}`;
       for (const pair of CONTRAST_PAIRS) {
         const fg = colors.get(pair.fg);
-        const bg = colors.get(pair.bg);
-        if (!fg || !bg) continue;
+        const fill = colors.get(pair.bg);
+        if (!fg || !fill) continue;
+        // A translucent fill reads over the page it sits on.
+        const page = colors.get("background");
+        const bg = fill.a < 1 && page ? mix({ ...fill, a: 1 }, page, fill.a, "srgb") : fill;
         const min = pair.min === "body" && contrastHigh ? CONTRAST_MIN["body-high"] : CONTRAST_MIN[pair.min];
         const ratio = contrast(fg, bg);
         if (ratio < min) {

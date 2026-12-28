@@ -17,8 +17,8 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 | 4        | Invalid       | `invalid` prop                     | `border-destructive` + `ring-destructive` when focused                               | `invalid: true`        |
 | 5        | Active        | `active:`                          | Deepened fill + `scale(press-scale)` behind `motion-safe:` over `duration-instant`   | —                      |
 | 6        | Hover         | `hover:`                           | Subtle neutral shift (`accent`) or 90% primary fill                                  | —                      |
-| 7        | Focus-visible | `focus-visible:` / `focus-within:` | `focus-ring-width` ring in `ring` (`ring-offset-2`), or underline per `focus` switch | Focused                |
-| 8        | Selected      | `selected:` / `checked:`           | Quiet `selection` fill or semantic mark per `selected-mark` switch                   | `selected` / `checked` |
+| 7        | Focus-visible | `focus-visible:` / `focus-within:` | `focus-ring-width` ring in `ring` (`ring-offset-2`), or underline per `focusStyle`   | Focused                |
+| 8        | Selected      | `selected:` / `checked:`           | Quiet `selection` fill or semantic mark per `listSelectedMark` or `menuSelectedMark` | `selected` / `checked` |
 
 ## 2. Keyboard, focus and IME rules
 
@@ -90,6 +90,5 @@ Every release verifies five preferences across built-in themes:
 2. **High contrast (`contrast-high`, in-app `contrast: "high"`; NSH reports no Increase Contrast):** body text ≥ 7:1, heavier borders (`border`, `line`, `input`), all glass
    surfaces automatically drawn solid.
 3. **Reduce Motion:** all transitions behind `motion-safe:`; static `Spinner` / `Skeleton` fallback.
-4. **Transparency off (in-app `material.enabled: false`; NSH reports no Reduce Transparency):** every material draws
-   solid.
+4. **Reduce Transparency:** NSH does not report it. An app offers high contrast instead, which draws every material solid.
 5. **Dynamic Type / Text Scale:** containers expand cleanly up to 200% with no clipped labels.

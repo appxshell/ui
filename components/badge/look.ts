@@ -1,29 +1,24 @@
-// Badge's look: soft, outline and solid semantic pills for statuses, counts and categories.
+// Badge's look: soft and solid semantic pills for statuses, counts and categories.
 
 import type { ResolvedControls } from "../../theme";
 import { cornerClass, cx } from "../core";
 
-export type BadgePart = "container" | "label";
+export type BadgePart = "container" | "face" | "label";
 export type BadgeTone = "neutral" | "accent" | "info" | "success" | "warning" | "destructive";
-export type BadgeVariant = "soft" | "outline" | "solid";
-export type BadgeLookOptions = { tone: BadgeTone; variant: BadgeVariant };
-
-const SOFT_BG: Record<BadgeTone, string> = {
-  neutral: "bg-secondary border-border",
-  accent: "bg-selection border-primary-ink/25",
-  info: "bg-info-subtle border-info/25",
-  success: "bg-success-subtle border-success/25",
-  warning: "bg-warning-subtle border-warning/25",
-  destructive: "bg-destructive-subtle border-destructive/25",
+export type BadgeVariant = "soft" | "solid";
+export type BadgeLookOptions = {
+  tone: BadgeTone;
+  variant: BadgeVariant;
+  /** A material draws the surface. */ glass: boolean;
 };
 
-const OUTLINE_BG: Record<BadgeTone, string> = {
-  neutral: "bg-transparent border-border",
-  accent: "bg-transparent border-primary-ink",
-  info: "bg-transparent border-info",
-  success: "bg-transparent border-success",
-  warning: "bg-transparent border-warning",
-  destructive: "bg-transparent border-destructive",
+const SOFT_BG: Record<BadgeTone, string> = {
+  neutral: "bg-secondary border-transparent",
+  accent: "bg-selection border-transparent",
+  info: "bg-info-subtle border-transparent",
+  success: "bg-success-subtle border-transparent",
+  warning: "bg-warning-subtle border-transparent",
+  destructive: "bg-destructive-subtle border-transparent",
 };
 
 const SOLID_BG: Record<BadgeTone, string> = {
@@ -59,10 +54,12 @@ export function badgeLook(part: BadgePart, o: BadgeLookOptions, c: ResolvedContr
     case "container":
       return cx(
         "flex-row items-center self-start",
-        o.variant === "outline" ? "border-(length:--stroke-control)" : "border-(length:--stroke-hairline)",
+        o.glass ? "overflow-hidden bg-transparent" : "border-(length:--stroke-hairline)",
         pill ? "rounded-full" : cx("rounded-(--radius-control)", cornerClass(c)),
-        o.variant === "solid" ? SOLID_BG[o.tone] : o.variant === "outline" ? OUTLINE_BG[o.tone] : SOFT_BG[o.tone],
+        !o.glass && (o.variant === "solid" ? SOLID_BG[o.tone] : SOFT_BG[o.tone]),
       );
+    case "face":
+      return "grow flex-row items-center self-stretch";
     case "label":
       return cx(
         "text-(length:--text-caption) leading-(--text-caption--line-height) select-none",

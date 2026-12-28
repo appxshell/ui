@@ -1,19 +1,26 @@
-// Toggle & ToggleGroup: two-state toggle buttons supporting `outline` and `ghost` variants,
+// Toggle & ToggleGroup: two-state toggle buttons supporting `soft` and `ghost` variants,
 // icon-only mode, and single/multiple ToggleGroup selection.
 
 import { computed, context, type JSX, split, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Toggle as BaseToggle, ToggleGroup as BaseToggleGroup, type ToggleProps as BaseToggleProps } from "nsh/base";
 
 import {
+  buttonMetrics,
   controlStateStyles,
   cornerCurve,
+  createControlMaterial,
   cx,
   fontWeightFor,
   haptic,
   hitSlopFor,
   iconButtonSize,
   look,
+  MaterialFace,
+  MaterialGroove,
+  type OwnFillOptions,
   pressMotion,
+  quietEdge,
+  trackMetrics,
 } from "../core";
 import { toggleLook, type TogglePart, type ToggleVariant } from "./look";
 
@@ -21,6 +28,8 @@ type ToggleGroupCtx = {
   values: () => readonly string[];
   toggle: (value: string, pressed: boolean) => void;
   variant: () => ToggleVariant;
+  /** Cover of each toggle; a group with a track puts it on the track instead. */
+  cover: () => number | undefined;
   disabled: () => boolean;
 };
 
@@ -34,8 +43,10 @@ type ToggleOwnProps = {
   pressed?: boolean;
   /** Runs when the user toggles the pressed state. */
   onChange?: (event: { pressed: boolean }) => void;
-  /** Visual variant: `"outline"` (default) or `"ghost"` (bare toolbar). */
+  /** Visual variant: `"soft"` (default) or `"ghost"` (bare toolbar). */
   variant?: ToggleVariant;
+  /** How much of what lies behind is covered, `0..1`. A pressed toggle stays solid. */
+  cover?: number;
   icon?: JSX.Element;
   disabled?: boolean;
   class?: string;
@@ -50,6 +61,7 @@ const TOGGLE_KEYS = [
   "pressed",
   "onChange",
   "variant",
+  "cover",
   "icon",
   "disabled",
   "class",
@@ -72,20 +84,42 @@ export type ToggleProps = Omit<BaseToggleProps, (typeof TOGGLE_KEYS)[number]> & 
 
 export function Toggle(props: ToggleProps) {
   const group = GroupContext();
-  const variant = () => props.variant ?? group?.variant() ?? "outline";
+  const variant = () => props.variant ?? group?.variant() ?? "soft";
   const disabled = () => Boolean(props.disabled || group?.disabled());
   const pressed = () =>
     group && props.value !== undefined ? group.values().includes(props.value) : Boolean(props.pressed);
   const icon = computed(() => props.icon);
   const iconOnly = () => Boolean(icon() && !props.label);
+  const inTrack = () => group?.variant() === "ghost";
+  const radius = () => (inTrack() ? trackMetrics({ bordered: false }).plateRadius : buttonMetrics().radius);
+  const material = createControlMaterial(() => ({
+    cover: props.cover ?? group?.cover(),
+    bare: variant() === "ghost",
+    tone: pressed() ? "selected" : "neutral",
+    cornerRadius: radius(),
+    interactive: !disabled(),
+  }));
+  const mat = () => material.render();
   const options = () => ({
     variant: variant(),
     iconOnly: iconOnly(),
     hasIcon: Boolean(icon()),
+    inTrack: inTrack(),
+    glass: Boolean(mat()),
+    shader: mat()?.path === "shader",
   });
   const part = (name: TogglePart) => look(toggleLook, name, options());
   const side = () => iconButtonSize();
-  const state = computed(() => controlStateStyles("button-ghost"));
+  const ownFill = (): OwnFillOptions => {
+    const state = controlStateStyles("button-ghost");
+    // In a track the toggle lies on the track's own fill, which already blurs.
+    if (inTrack()) return { state: pressed() ? { ...state, style: {} } : state };
+    if (pressed()) return { fill: "selection", state: { ...state, style: {} } };
+    return variant() === "soft"
+      ? { fill: "secondary", hover: "accent", state: { ...state, style: quietEdge() } }
+      : { state };
+  };
+  const state = computed(() => material.ownFill(ownFill()));
   const [, rest] = split(props as BaseToggleProps & ToggleOwnProps, TOGGLE_KEYS);
 
   return (
@@ -105,30 +139,34 @@ export function Toggle(props: ToggleProps) {
       hitSlop={hitSlopFor()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
-      hoverStyle={pressed() ? undefined : state().hoverStyle}
-      activeStyle={state().activeStyle}
+      hoverStyle={pressed() || mat() ? undefined : state().hoverStyle}
+      activeStyle={mat() ? mat()?.activeStyle : state().activeStyle}
       focusVisibleStyle={state().focusVisibleStyle}
+      {...(mat()?.hostProps ?? {})}
       style={[
         {
-          borderCurve: cornerCurve(),
-          ...(pressed() ? {} : state().style),
+          borderRadius: radius(),
+          borderCurve: cornerCurve(radius()),
+          ...(mat() ?? state()).style,
           ...pressMotion(),
           ...(iconOnly() ? { width: side(), paddingHorizontal: 0 } : {}),
         },
         props.style ?? null,
       ]}
     >
-      <If when={icon()}>{(el) => <View class={part("icon")}>{el()}</View>}</If>
-      <If when={props.label}>
-        <Text
-          class={part("label")}
-          style={{
-            fontWeight: fontWeightFor("label"),
-          }}
-        >
-          {props.label}
-        </Text>
-      </If>
+      <MaterialFace material={material} radius={radius} class={part("face")}>
+        <If when={icon()}>{(el) => <View class={part("icon")}>{el()}</View>}</If>
+        <If when={props.label}>
+          <Text
+            class={part("label")}
+            style={{
+              fontWeight: fontWeightFor("label"),
+            }}
+          >
+            {props.label}
+          </Text>
+        </If>
+      </MaterialFace>
     </BaseToggle>
   );
 }
@@ -153,6 +191,8 @@ export type ToggleGroupProps<T extends string = string> = {
   /** Allow deselecting the last active item (default `true`). */
   deselectable?: boolean;
   variant?: ToggleVariant;
+  /** Cover of the shared track (`ghost`) or of each toggle (`soft`), `0..1`. */
+  cover?: number;
   disabled?: boolean;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -165,6 +205,22 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
   const variant = () => props.variant ?? "ghost";
   const multiple = () => Boolean(props.multiple);
   const deselectable = () => props.deselectable ?? true;
+
+  const tracked = () => variant() === "ghost";
+  const trackRadius = () => trackMetrics({ bordered: false }).radius;
+  const track = createControlMaterial(() => ({
+    cover: props.cover,
+    bare: !tracked(),
+    tone: "track",
+    cornerRadius: trackRadius(),
+    interactive: false,
+  }));
+  const padding = () => trackMetrics({ bordered: !track.render() }).padding;
+  const part = (name: TogglePart) =>
+    look(toggleLook, name, {
+      variant: variant(),
+      glass: Boolean(track.render()),
+    });
 
   const toggle = (val: string, nextPressed: boolean) => {
     const current = [...props.value] as string[];
@@ -189,6 +245,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         values: () => props.value,
         toggle,
         variant,
+        cover: () => (tracked() ? undefined : props.cover),
         disabled: () => Boolean(props.disabled),
       }}
     >
@@ -197,23 +254,41 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         disabled={props.disabled}
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
-        class={cx(look(toggleLook, "group", { variant: variant() }), props.class)}
-        style={[{ borderCurve: cornerCurve() }, props.style ?? null]}
+        class={cx(part("group"), props.class)}
+        style={[
+          {
+            ...(tracked()
+              ? {
+                  borderRadius: trackRadius(),
+                  borderCurve: cornerCurve(trackRadius()),
+                  padding: padding(),
+                }
+              : {}),
+            ...(track.render()
+              ? track.render()?.style
+              : tracked()
+                ? track.ownFill({ fill: "muted", state: controlStateStyles("segmented-track") }).style
+                : {}),
+          },
+          props.style ?? null,
+        ]}
       >
-        <If when={props.items} else={props.children}>
-          <Each of={props.items ?? []} key={(item) => item.value}>
-            {(item) => (
-              <Toggle
-                value={item().value}
-                label={item().label}
-                icon={item().icon}
-                accessibilityLabel={item().accessibilityLabel}
-                disabled={item().disabled}
-                testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
-              />
-            )}
-          </Each>
-        </If>
+        <MaterialGroove material={track}>
+          <If when={props.items} else={props.children}>
+            <Each of={props.items ?? []} key={(item) => item.value}>
+              {(item) => (
+                <Toggle
+                  value={item().value}
+                  label={item().label}
+                  icon={item().icon}
+                  accessibilityLabel={item().accessibilityLabel}
+                  disabled={item().disabled}
+                  testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
+                />
+              )}
+            </Each>
+          </If>
+        </MaterialGroove>
       </BaseToggleGroup>
     </GroupContext.Provider>
   );

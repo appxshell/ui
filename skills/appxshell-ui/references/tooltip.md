@@ -38,6 +38,6 @@ Search terms: hint, hover label, shortcut hint, tooltip.
 import { Button, TooltipTrigger } from "xshell-ui";
 
 <TooltipTrigger label="Copy SSH command" shortcut="⌘C">
-  <Button variant="outline" label="Copy" onPress={copy} />
+  <Button label="Copy" onPress={copy} />
 </TooltipTrigger>;
 ```

@@ -1,6 +1,7 @@
 # 0011 Card and Bar replace the public Surface
 
-2026-12-24. Accepted. Amends [0010](0010-unified-material-registry.md).
+2026-12-24. Accepted. Amends [0010](0010-unified-material-registry.md). Amended by [0016](0016-cover-scope-and-panel.md):
+`Panel` names a material, and controls take `cover` instead of `material`.
 
 ## Context
 
@@ -25,6 +26,7 @@ The gallery's material lab was the one real user of those props, and a lab is no
 6. **`MaterialView`** (`components/core/material-view.tsx`) is the internal renderer: it draws a resolved material and
    knows no layer, edge or shape. The package entry does not export it. The gate lets two gallery files import
    `components/core`: the material lab, which compares every material on every backend, and the `MaterialView` fixture.
+   The showcase's `MaterialPanel` may too, for the blocks of one material that whole pages need.
 7. **Import rejects a material on `base` or `content`**, since nothing would draw it.
 8. **`contrast` is `"normal" | "high"`.** NSH reports neither Increase Contrast nor Reduce Transparency, so `"system"`
    promised something it could not do.

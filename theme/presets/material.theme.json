@@ -36,15 +36,23 @@
           "space-item-x": "12px",
           "hit-min": "48px"
         }
+      },
+      "density-compact": {
+        "theme": {
+          "space-button-x": "12px",
+          "space-button-icon-x": "9px"
+        }
       }
     },
-    "window": { "backdrop": "none" },
+    "window": {
+      "backdrop": "none"
+    },
     "dynamicSurface": true,
     "layers": {
-      "base": { "material": "none" },
-      "chrome": { "material": "none" },
+      "base": {
+        "material": "none"
+      },
       "modal": {
-        "material": "none",
         "border": "transparent",
         "shadow": {
           "light": "0 1px 3px oklch(0 0 0 / 0.26), 0 4px 8px 3px oklch(0 0 0 / 0.14)",
@@ -52,7 +60,6 @@
         }
       },
       "float": {
-        "material": "none",
         "border": "transparent",
         "shadow": {
           "light": "0 1px 2px oklch(0 0 0 / 0.22), 0 2px 6px 2px oklch(0 0 0 / 0.12)",
@@ -72,8 +79,16 @@
       "sweepDuration": 1000,
       "tooltipDuration": 150,
       "segmentStretch": 1,
-      "popupEnter": { "scale": 0.96, "y": -4, "spring": "smooth" },
-      "dialogEnter": { "scale": 0.96, "y": 8, "spring": "smooth" }
+      "popupEnter": {
+        "scale": 0.96,
+        "y": -4,
+        "spring": "smooth"
+      },
+      "dialogEnter": {
+        "scale": 0.96,
+        "y": 8,
+        "spring": "smooth"
+      }
     },
     "controls": {
       "cornerCurve": "circular",
@@ -93,17 +108,29 @@
       "scrimColor": "oklch(0 0 0 / 0.36)",
       "dimLabelOnPress": false,
       "segmentedCapsule": "always",
-      "outlineRaised": false,
       "menuHighlight": "selection",
       "menuSelectedMark": "check",
-      "menuRowHeight": { "pointer": 34, "touch": 44 },
-      "progressHeight": { "pointer": 4, "touch": 6 },
+      "menuRowHeight": {
+        "pointer": 34,
+        "touch": 44
+      },
+      "progressHeight": {
+        "pointer": 4,
+        "touch": 6
+      },
       "listRowHeight": 32,
       "switch": {
         "style": "tonal",
         "thumbInteraction": "subtle",
-        "edge": { "off": 2, "on": 0 },
-        "thumbScale": { "off": 0.65, "on": 1, "press": 1.12 },
+        "edge": {
+          "off": 2,
+          "on": 0
+        },
+        "thumbScale": {
+          "off": 0.65,
+          "on": 1,
+          "press": 1.12
+        },
         "sizes": {
           "pointer": [40, 24, 20, 20],
           "touch": [52, 32, 24, 24]
@@ -113,78 +140,166 @@
         "style": "tonal",
         "thumbInteraction": "scale",
         "sizes": {
-          "pointer": { "track": 4, "thumbW": 16, "thumbH": 16 },
-          "touch": { "track": 6, "thumbW": 22, "thumbH": 22 }
+          "pointer": {
+            "track": 4,
+            "thumbW": 16,
+            "thumbH": 16
+          },
+          "touch": {
+            "track": 6,
+            "thumbW": 22,
+            "thumbH": 22
+          }
         }
       },
       "choice": {
         "borderlessUnchecked": false,
         "radioFilledChecked": false,
         "radioDotInteraction": "none",
-        "checkboxBox": { "pointer": 18, "touch": 22, "radiusPointer": 4, "radiusTouch": 5 },
-        "radioOuter": { "pointer": 20, "touch": 24, "dotPointer": 10, "dotTouch": 12 }
+        "checkboxBox": {
+          "pointer": 18,
+          "touch": 22,
+          "radiusPointer": 4,
+          "radiusTouch": 5
+        },
+        "radioOuter": {
+          "pointer": 20,
+          "touch": 24,
+          "dotPointer": 10,
+          "dotTouch": 12
+        }
       },
       "faces": {
-        "well": { "light": {}, "dark": {} },
+        "well": {
+          "light": {},
+          "dark": {}
+        },
         "primary": {
           "light": {
-            "hover": { "opacity": 0.92, "shadow": "0 1px 2px oklch(0 0 0 / 0.22), 0 1px 3px 1px oklch(0 0 0 / 0.12)" },
-            "active": { "opacity": 0.84, "shadow": "none" }
+            "hover": {
+              "opacity": 0.92,
+              "shadow": "0 1px 2px oklch(0 0 0 / 0.22), 0 1px 3px 1px oklch(0 0 0 / 0.12)"
+            },
+            "active": {
+              "opacity": 0.84,
+              "shadow": "none"
+            }
           },
           "dark": {
-            "hover": { "opacity": 0.92, "shadow": "0 1px 3px oklch(0 0 0 / 0.36)" },
-            "active": { "opacity": 0.84, "shadow": "none" }
+            "hover": {
+              "opacity": 0.92,
+              "shadow": "0 1px 3px oklch(0 0 0 / 0.36)"
+            },
+            "active": {
+              "opacity": 0.84,
+              "shadow": "none"
+            }
           }
         },
         "destructive": {
           "light": {
-            "rest": { "borderWidth": 0, "border": "transparent" },
-            "hover": { "opacity": 0.92 },
-            "active": { "opacity": 0.84 }
+            "rest": {
+              "borderWidth": 0,
+              "border": "transparent"
+            },
+            "hover": {
+              "opacity": 0.92
+            },
+            "active": {
+              "opacity": 0.84
+            }
           },
           "dark": {
-            "rest": { "borderWidth": 0, "border": "transparent" },
-            "hover": { "opacity": 0.92 },
-            "active": { "opacity": 0.84 }
+            "rest": {
+              "borderWidth": 0,
+              "border": "transparent"
+            },
+            "hover": {
+              "opacity": 0.92
+            },
+            "active": {
+              "opacity": 0.84
+            }
           }
         },
         "secondary": {
           "light": {
-            "rest": { "borderWidth": 0, "border": "transparent" },
-            "hover": { "shadow": "0 1px 2px oklch(0 0 0 / 0.12)" },
-            "active": { "shadow": "none" }
+            "rest": {
+              "borderWidth": 0,
+              "border": "transparent"
+            },
+            "hover": {
+              "shadow": "0 1px 2px oklch(0 0 0 / 0.12)"
+            },
+            "active": {
+              "shadow": "none"
+            }
           },
           "dark": {
-            "rest": { "borderWidth": 0, "border": "transparent" },
-            "hover": { "shadow": "0 1px 2px oklch(0 0 0 / 0.32)" },
-            "active": { "shadow": "none" }
+            "rest": {
+              "borderWidth": 0,
+              "border": "transparent"
+            },
+            "hover": {
+              "shadow": "0 1px 2px oklch(0 0 0 / 0.32)"
+            },
+            "active": {
+              "shadow": "none"
+            }
           }
         },
-        "outline": {
-          "light": { "active": { "shadow": "none" } },
-          "dark": { "active": { "shadow": "none" } }
+        "trigger": {
+          "light": {
+            "active": {
+              "shadow": "none"
+            }
+          },
+          "dark": {
+            "active": {
+              "shadow": "none"
+            }
+          }
         },
         "ghost": {
           "light": {
-            "hover": { "background": "oklch(0 0 0 / 0.06)" },
-            "active": { "background": "oklch(0 0 0 / 0.1)" }
+            "hover": {
+              "background": "oklch(0 0 0 / 0.06)"
+            },
+            "active": {
+              "background": "oklch(0 0 0 / 0.1)"
+            }
           },
           "dark": {
-            "hover": { "background": "oklch(1 0 0 / 0.08)" },
-            "active": { "background": "oklch(1 0 0 / 0.12)" }
+            "hover": {
+              "background": "oklch(1 0 0 / 0.08)"
+            },
+            "active": {
+              "background": "oklch(1 0 0 / 0.12)"
+            }
           }
         },
         "listRow": {
           "light": {
-            "hover": { "background": "oklch(0 0 0 / 0.05)" },
-            "active": { "background": "oklch(0 0 0 / 0.09)" }
+            "hover": {
+              "background": "oklch(0 0 0 / 0.05)"
+            },
+            "active": {
+              "background": "oklch(0 0 0 / 0.09)"
+            }
           },
           "dark": {
-            "hover": { "background": "oklch(1 0 0 / 0.07)" },
-            "active": { "background": "oklch(1 0 0 / 0.11)" }
+            "hover": {
+              "background": "oklch(1 0 0 / 0.07)"
+            },
+            "active": {
+              "background": "oklch(1 0 0 / 0.11)"
+            }
           }
         },
-        "card": { "light": {}, "dark": {} }
+        "card": {
+          "light": {},
+          "dark": {}
+        }
       }
     }
   },

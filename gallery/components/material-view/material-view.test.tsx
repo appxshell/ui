@@ -25,10 +25,7 @@ test("2. a material inside a material draws solid, on a surface and on a button"
   expect(solid).toBeDefined();
   expect(app.viewStyle("id:nested")?.backgroundColor).toEqual(solid);
   expect(app.viewStyle("id:css")?.backgroundColor).not.toEqual(solid);
-  const plain = app.viewStyle("id:plain-button")?.backgroundColor;
-  expect(plain).toBeDefined();
-  expect(app.viewStyle("id:nested-button")?.backgroundColor).toEqual(plain);
-  expect(app.viewStyle("id:button")?.backgroundColor).not.toEqual(plain);
+  expect(app.viewStyle("id:nested-button")?.backgroundColor).not.toEqual(app.viewStyle("id:button")?.backgroundColor);
 });
 
 test("3. high contrast draws every backend solid", async () => {
@@ -38,28 +35,38 @@ test("3. high contrast draws every backend solid", async () => {
   for (const id of ["native", "css", "shader"]) expect(app.viewStyle(`id:${id}`)?.backgroundColor).toEqual(solid);
 });
 
-test("4. intensity moves every material, and so does the preferred base", async () => {
+test("4. intensity moves every material", async () => {
   const regular = await fixture();
-  const clear = await fixture({ material: { base: "glass-clear" } });
   const thick = await fixture({ material: { intensity: "thick" } });
   const drawn = (app: typeof regular, id: string) => JSON.stringify(app.viewStyle(`id:${id}`));
-  for (const app of [clear, thick]) expect(drawn(app, "css-glass")).not.toBe(drawn(regular, "css-glass"));
-  expect(drawn(clear, "css-frosted")).not.toBe(drawn(regular, "css-frosted"));
-  expect(drawn(thick, "css-frosted")).not.toBe(drawn(regular, "css-frosted"));
+  expect(drawn(thick, "css-glass")).not.toBe(drawn(regular, "css-glass"));
+  expect(drawn(thick, "css-frost")).not.toBe(drawn(regular, "css-frost"));
 });
 
-test("5. turning transparency off draws every material solid and drops the edge blur", async () => {
-  const app = await fixture({ material: { enabled: false } });
+test("5. a system theme blurs its layers and leaves controls in its own fill", async () => {
+  const app = await fixture({ theme: "apple", material: { backend: "css" } });
   const solid = app.viewStyle("id:solid")?.backgroundColor;
-  for (const id of ["native", "css-glass", "css-frosted", "shader"])
-    expect(app.viewStyle(`id:${id}`)?.backgroundColor).toEqual(solid);
-  expect(app.viewStyle("id:button")?.backgroundColor).toEqual(app.viewStyle("id:plain-button")?.backgroundColor);
-  expect(app.shows("text:Edge bands 0")).toBe(true);
-  expect((await fixture()).shows("text:Edge bands 0")).toBe(false);
+  expect(app.viewStyle("id:theme-layer")?.backgroundColor).toBeDefined();
+  expect(app.viewStyle("id:theme-layer")?.backgroundColor).not.toEqual(solid);
+  expect(app.viewStyle("id:theme-layer")).toEqual(app.viewStyle("id:css-pearl"));
+  // Glass would differ here: one button is in a scope drawn by CSS, the other is drawn by the system.
+  const system = await fixture({ theme: "apple" });
+  expect(system.viewStyle("id:button")?.backgroundColor).toBeDefined();
+  expect(system.viewStyle("id:button")).toEqual(system.viewStyle("id:theme-button"));
+  expect(app.shows("text:Edge bands 0")).toBe(false);
 });
 
-test("6. a window takes the system's own mica and acrylic, and none under high contrast or without transparency", async () => {
+test("6. a window takes the system's own mica and acrylic, and none under high contrast", async () => {
   expect((await fixture()).shows("text:Windows window popover")).toBe(true);
   expect((await fixture({ contrast: "high" })).shows("text:Windows none none")).toBe(true);
-  expect((await fixture({ material: { enabled: false } })).shows("text:Windows none none")).toBe(true);
+});
+
+test("7. macOS fills over a system material where none has the tone", async () => {
+  expect((await fixture()).viewStyle("id:native-fill")?.backgroundColor).toBeDefined();
+});
+
+test("8. a blur radius of its own takes a surface from the system's material to a renderer that has one", async () => {
+  const [own, blurred] = (await fixture()).texts("id:paths").join().split(" ");
+  expect(own).toBe("native");
+  expect(["shader", "css"]).toContain(blurred);
 });

@@ -1,5 +1,5 @@
 // Gallery Section 09 · Materials in use: the real components over one busy backdrop, in whatever material the active
-// theme and preferences give them. Nothing here picks a material, except the button that offers it as an option.
+// theme and preferences give them, then the controls on pictures.
 
 import { platform, shadersAvailable, View } from "nsh";
 import {
@@ -17,6 +17,7 @@ import {
   windowBackdrop,
 } from "xshell-ui";
 
+import { GlassControls } from "./GlassControls";
 import { MaterialStage } from "./MaterialStage";
 import type { OverlayControllers } from "./OverlaysSection";
 
@@ -52,7 +53,7 @@ const PROGRESSIVE_DEMO_EDGES: readonly {
   },
 ];
 
-/** Section 09: what an app gets from the active theme, with no material chosen by the app. */
+/** Section 09: what an app gets from the active theme, on its layers and on its controls. */
 export function ThemeMaterialsSection(props: {
   narrow: boolean;
   appearance: "light" | "dark";
@@ -63,7 +64,7 @@ export function ThemeMaterialsSection(props: {
       <View class="gap-4">
         <View class="gap-0.5">
           <Text role="title" headingLevel={2}>
-            09 · Materials in Use: Bar · Card · Overlays
+            09 · Materials in Use: Bar · Card · Overlays · Controls
           </Text>
           <Text role="caption" mono tabular tone="muted">
             Host: {platform.os} {platform.version} · Shader: {shadersAvailable() ? "GPU WGSL" : "Off"} · Window
@@ -121,7 +122,7 @@ export function ThemeMaterialsSection(props: {
                   <Bar placement="floating" class="px-3 py-2">
                     <Text role="label">Bar · floating</Text>
                   </Bar>
-                  <Button material label="Button · material" />
+                  <Button label="Button" />
                 </View>
                 <View class="flex-row flex-wrap items-center justify-center gap-2.5">
                   <TooltipTrigger label="Tooltip on the float layer">
@@ -148,6 +149,13 @@ export function ThemeMaterialsSection(props: {
             </View>
           </View>
         </MaterialStage>
+
+        <View class="gap-2.5">
+          <Text role="caption" tone="muted">
+            THE CONTROLS OF THE THEME, ON PICTURES
+          </Text>
+          <GlassControls />
+        </View>
 
         {/* ProgressiveBlur (NSH 5-band doubling blur + OKLCH maskImage) */}
         <View class="gap-1.5">

@@ -19,16 +19,20 @@ import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/b
 import {
   controlStateStyles,
   cornerCurve,
+  createControlMaterial,
+  createPopupChrome,
   currentControls,
   cx,
   FieldContext,
+  fieldFill,
   fieldInputColors,
+  fieldRadius,
   fontWeightFor,
   haptic,
   iconSize,
-  InsideTranslucent,
   look,
-  popupChromeProps,
+  MaterialFace,
+  OverlayMaterial,
   selectPopupMetrics,
   setRef,
   springMotion,
@@ -36,7 +40,7 @@ import {
   uiString,
 } from "../core";
 import { Icon } from "../icon";
-import { selectLook, type SelectPart, type SelectVariant } from "./look";
+import { selectLook, type SelectPart } from "./look";
 
 export type SelectOption<T extends string = string> = {
   value: T;
@@ -59,8 +63,8 @@ export type SelectProps<T extends string = string> = {
   /** Fires when the desktop dropdown popup is placed, with its effective placement, frame bounds, and available size. */
   onPosition?: BaseSelectProps["onPosition"];
   placeholder?: string;
-  /** Trigger look: `"default"` (theme field edge) or `"soft"` (muted fill, borderless). */
-  variant?: SelectVariant;
+  /** How much of what lies behind the control is covered, `0..1` (default: what its color needs to be read). */
+  cover?: number;
   /** Enables a filter search field inside the popup list. */
   searchable?: boolean;
   /** Placeholder copy for the popup search field (default `"Search…"`). */
@@ -83,12 +87,10 @@ export type SelectProps<T extends string = string> = {
 
 export function Select<T extends string = string>(props: SelectProps<T>) {
   const field = FieldContext();
-  const insideTranslucent = InsideTranslucent();
   const open = signal(false);
   const innerValue = signal<T | null>(untracked(() => props.defaultValue ?? null));
   const isControlled = () => props.value !== undefined;
   const currentValue = (): T | null => (isControlled() ? (props.value ?? null) : innerValue());
-  const variant = () => props.variant ?? "default";
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
@@ -97,9 +99,18 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   if (field) cleanup(field.register({ element: triggerRef }));
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
-  const chrome = computed(() => popupChromeProps("menu", insideTranslucent()));
+  const chrome = createPopupChrome("menu");
+  const material = createControlMaterial(() => ({
+    cover: props.cover,
+    tone: "field",
+    invalid: invalid(),
+    cornerRadius: fieldRadius(),
+    interactive: !disabled(),
+  }));
+  const glass = () => material.render();
   const options = () => ({
-    variant: variant(),
+    glass: Boolean(glass()),
+    shader: glass()?.path === "shader",
     invalid: invalid(),
     translucent: chrome().translucent,
   });
@@ -107,9 +118,11 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const popupDims = computed(() => selectPopupMetrics());
   const usePillMark = () => currentControls().menuSelectedMark === "pill";
   const triggerState = computed(() =>
-    variant() === "soft"
-      ? controlStateStyles("text-field-soft", { invalid: invalid() })
-      : controlStateStyles("select-trigger", { invalid: invalid() }),
+    material.ownFill({
+      fill: fieldFill(currentControls()),
+      hover: "accent",
+      state: controlStateStyles("select-trigger", { invalid: invalid() }),
+    }),
   );
 
   const baseItems = () =>
@@ -168,7 +181,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       itemClass={part("item")}
       itemStyle={{ borderCurve: cornerCurve() }}
       renderItem={(item) => (
-        <InsideTranslucent.Provider value={() => chrome().translucent}>
+        <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
           <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight }}>
             <If when={usePillMark()}>
               <View class={part("itemPill")} />
@@ -187,7 +200,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
               </View>
             </If>
           </View>
-        </InsideTranslucent.Provider>
+        </OverlayMaterial>
       )}
       renderGroup={(group) => (
         <Text class={part("groupHeader")} style={{ fontWeight: fontWeightFor("label") }}>
@@ -206,38 +219,41 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
           accessibilityDescribedBy={describedBy()}
           accessibilityState={{ invalid: invalid(), disabled: disabled() }}
           class={cx(part("trigger"), props.class)}
-          hoverStyle={triggerState().hoverStyle}
-          activeStyle={triggerState().activeStyle}
+          {...(glass()?.hostProps ?? {})}
+          hoverStyle={glass() ? undefined : triggerState().hoverStyle}
+          activeStyle={glass() ? glass()?.activeStyle : triggerState().activeStyle}
           focusVisibleStyle={triggerState().focusVisibleStyle}
           style={[
             {
-              borderCurve: cornerCurve(),
-              ...triggerState().style,
+              borderCurve: cornerCurve(fieldRadius()),
+              ...(glass() ?? triggerState()).style,
               ...surfaceMotion(),
             },
             props.style ?? null,
           ]}
         >
-          <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
-          <Text
-            class={selectedItem() ? part("value") : part("placeholder")}
-            style={{
-              fontWeight: selectedItem() ? fontWeightFor("label") : undefined,
-              numberOfLines: 1,
-            }}
-          >
-            {selectedItem()?.label ?? props.placeholder ?? uiString("select")}
-          </Text>
-          <View
-            class={part("chevronWrap")}
-            style={{
-              opacity: showClear() ? 0 : 1,
-              transform: [{ rotate: open() ? "180deg" : "0deg" }],
-              ...springMotion("snappy", "transform"),
-            }}
-          >
-            <Icon name="chevron-down" size={iconSize("sm")} tone="muted" />
-          </View>
+          <MaterialFace material={material} radius={() => fieldRadius()} class={part("face")}>
+            <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
+            <Text
+              class={selectedItem() ? part("value") : part("placeholder")}
+              style={{
+                fontWeight: selectedItem() ? fontWeightFor("label") : undefined,
+                numberOfLines: 1,
+              }}
+            >
+              {selectedItem()?.label ?? props.placeholder ?? uiString("select")}
+            </Text>
+            <View
+              class={part("chevronWrap")}
+              style={{
+                opacity: showClear() ? 0 : 1,
+                transform: [{ rotate: open() ? "180deg" : "0deg" }],
+                ...springMotion("snappy", "transform"),
+              }}
+            >
+              <Icon name="chevron-down" size={iconSize("sm")} tone={glass() ? "neutral" : "muted"} />
+            </View>
+          </MaterialFace>
         </View>
       }
     />

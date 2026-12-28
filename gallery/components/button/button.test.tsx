@@ -53,24 +53,21 @@ test("6. the variants draw different fills; plain draws none at rest", async () 
 
 test("7. Shell UI, Apple, and WinUI apply distinct radii, shadows, and bevel edges", async () => {
   const shell = await fixture("shellui");
-  expect(shell.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(6);
+  expect(shell.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(999);
 
   const apple = await fixture("apple");
   expect(apple.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(6);
   expect(apple.viewStyle("id:secondary")?.backgroundColor).toBeDefined();
-  expect(apple.viewStyle("id:outline")?.backgroundColor).toBeUndefined();
-  expect(apple.viewStyle("id:outline")?.borderColors?.[0]).toBeDefined();
 
   const winui = await fixture("winui");
   expect(winui.viewStyle("id:secondary")?.cornerRadii?.[0]).toBe(4);
-  expect(winui.viewStyle("id:secondary")?.backgroundColor).not.toBe(winui.viewStyle("id:outline")?.backgroundColor);
-  const winuiOutlineBorders = winui.viewStyle("id:outline")?.borderColors;
-  expect(winuiOutlineBorders?.[0]).not.toBe(winuiOutlineBorders?.[2]);
+  const edges = winui.viewStyle("id:secondary")?.borderColors;
+  expect(edges?.[0]).not.toBe(edges?.[2]);
 });
 
 test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {
   const desktop = await fixture("shellui", "macos");
-  expect(desktop.layout("id:secondary")?.height).toBe(28);
+  expect(desktop.layout("id:secondary")?.height).toBe(32);
   const phone = await fixture("shellui", "ios");
   expect(phone.layout("id:secondary")?.height).toBe(44);
 });
@@ -97,20 +94,10 @@ test("10. touch capsule buttons take wider horizontal padding than ghost buttons
   expect(phoneIconW - phonePrimaryW).toBeGreaterThanOrEqual(20);
 });
 
-test("11. material prop adds translucent material orthogonally without breaking presses or roles", async () => {
-  const app = await fixture("shellui", "macos", "light");
-  expect(app.accessibility("id:glass-secondary")?.role).toBe("button");
-  expect(app.accessibility("id:glass-secondary")?.name).toBe("Glass");
-  expect(app.accessibility("id:glass-clear")?.name).toBe("Clear");
-  expect(app.accessibility("id:glass-primary")?.name).toBe("Glass Save");
-  await app.press("id:glass-secondary");
-  await app.waitFor("text:count 10000");
-});
-
-test("12. Button and IconButton refs focus their controls", async () => {
+test("11. Button and IconButton refs focus their controls", async () => {
   const app = await fixture();
   await app.waitFor("text:refs set set icon 0 base 0 blocked 0");
-  await app.press("id:outline");
+  await app.press("id:focus-ref");
   await app.keyboard.press("enter");
   await app.waitFor("text:count 1");
   await app.press("id:with-icon");
@@ -118,7 +105,7 @@ test("12. Button and IconButton refs focus their controls", async () => {
   await app.waitFor("text:refs set set icon 1 base 0 blocked 0");
 });
 
-test("13. Button base props pass through while disabled and busy still block presses", async () => {
+test("12. Button base props pass through while disabled and busy still block presses", async () => {
   const app = await fixture();
   await app.waitFor("text:refs set set icon 0 base 0 blocked 0");
   await app.press("id:secondary");

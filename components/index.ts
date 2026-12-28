@@ -1,4 +1,4 @@
-// xshell-ui: all 24 atoms, 6 overlays, motion primitives, window backdrop helpers, and applying a theme.
+// xshell-ui: all 25 atoms, 6 overlays, motion primitives, window backdrop helpers, and applying a theme.
 // Apps import components from here only.
 
 export * from "./badge";
@@ -30,7 +30,6 @@ export {
   type HapticKind,
   hasNativeControlHost,
   isHapticsEnabled,
-  isMaterialEnabled,
   loopMotion,
   type Material,
   BASE_MATERIALS,
@@ -44,12 +43,11 @@ export {
   type MaterialBackend,
   type MaterialIntensity,
   materialIntensityFactor,
-  type MaterialOpticsOverride,
-  type MaterialOptions,
   type MaterialPath,
   type MaterialPreferences,
   type MaterialPreset,
-  type MaterialProp,
+  MaterialScope,
+  type MaterialScopeProps,
   type MaterialSpec,
   motion,
   type MotionPreference,
@@ -76,6 +74,7 @@ export * from "./icon";
 export * from "./link";
 export * from "./list-row";
 export * from "./menu";
+export * from "./panel";
 export * from "./popover";
 export * from "./progress";
 export * from "./radio";
