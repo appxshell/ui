@@ -70,3 +70,8 @@ test("8. a blur radius of its own takes a surface from the system's material to 
   expect(own).toBe("native");
   expect(["shader", "css"]).toContain(blurred);
 });
+
+test("9. a shader shows the material's plain fill until it has drawn", async () => {
+  // A headless host never draws a shader, so its first frame never comes.
+  expect((await fixture()).viewStyle("id:shader")?.backgroundColor).toBeDefined();
+});

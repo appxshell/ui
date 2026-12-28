@@ -107,12 +107,11 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
 
 1. **`native`** (first wherever the system has it: iOS 26+, macOS 26+, Android 13+): NSH `glassEffect: "regular"` (or `"clear"`), untinted for `glass` /
    `glass-clear`, plus a subtle `glass-rim` edge where appropriate. A derived material draws the system material it copies
-   (`macos.backdrop` or `ios.backdropMaterial`) and, where the platform has none, `glassEffect` under its `nativeTint` (in a macOS window: path 2 or 3, decision 0014).
+   (`macos.backdrop` or `ios.backdropMaterial`) and, where the platform has none, `glassEffect` under its `nativeTint` (in a macOS window: path 3, decision 0014).
    Interactive press response (`"regular interactive"` / `"clear interactive"`) activates on iOS 26+, **macOS 27+**, and
    Android 13+. One view never gets both `macos.backdrop` and `glassEffect`, because AppKit would drop the glass.
    On Windows a popup is the system's flyout blur under the material's fill.
-2. **`shader`** (in a window on a host with GPU shaders whose system has no glass, such as Windows and the web, a derived
-   material without a system material in a macOS window, or a theme with `preferShader: true`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
+2. **`shader`** (after `css`, because reading the backdrop is expensive (decision 0018): in a window where CSS cannot blur, such as on Linux and Android before 12, a theme with `preferShader: true`, or an explicit `backend`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
    - Dual-layer blur on `glass` / `glass-clear`: a sharp core keeps shapes readable while a wide layer diffuses color.
      On `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it
      gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains
@@ -129,7 +128,7 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    - 1-point directional specular rim (`glass-rim`), strongest along the top edge and softer along the remaining sides,
      giving crisp optical thickness without heavy borders. Light `glass` draws it as a clean white hairline along the
      top and bottom edges, with no dark contour.
-3. **`css`** (popups, or hosts without GPU shader that support backdrop blur):
+3. **`css`** (wherever the system has no glass and can blur, such as Windows, the web and older Apple and Android systems, and a derived material without a system material in a macOS window):
    - `glass` on macOS and iOS stacks a small blur over a translucent wide one, so text dissolves and color spreads while
      larger shapes keep their place. Toward 0% intensity the blur layers fade out, so the backdrop stays sharp; at 100%
      a single wide blur is left. CSS cannot refract or fuse strokes.
@@ -139,7 +138,7 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
      `hudWindow`, `underWindowBackground`); separate popup windows (`host: "popup"`) and window-chrome slots (`sidebar`,
      `titlebar`) use `blending: "behindWindow", state: "active"`, while in-window panels use `withinWindow`.
    - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts when the preset enables `windowsBlur`; in-window
-     panels rely on window-level Mica or the WGSL Uber-Shader (`SURFACE_MATERIAL_WGSL`).
+     panels use `backdropFilter`, over window-level Mica where the window has it.
 4. **`solid`** (in-app high contrast, the terminal, or a host that cannot even blur; never a look to choose): opaque `layer-<layer>-bg` +
    `layer-<layer>-border`, and under high contrast quiet fills made opaque so nothing behind shows through.
 

@@ -587,7 +587,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     opts: Parameters<typeof resolveMaterialPath>[2] = {},
   ) => resolveMaterialPath(preset, { os, version, idiom: "desktop", shaders: true, ...more }, opts);
 
-  test("the system comes first, and the WGSL shader where the system has none", () => {
+  test("the system comes first, then CSS, then WGSL (decision 0018)", () => {
     for (const name of MATERIAL_PRESETS) {
       for (const [os, version] of [
         ["ios", "26.0"],
@@ -595,17 +595,30 @@ describe("unified material registry and routing (decision 0010)", () => {
       ] as const)
         expect(route(name, os, version)).toBe("native");
       expect(route(name, "macos", "26.1", {}, { systemMaterial: true })).toBe("native");
-      expect(route(name, "windows", "11.0")).toBe("shader");
+      for (const [os, version] of [
+        ["macos", "15.4"],
+        ["ios", "18.2"],
+        ["android", "31"],
+        ["windows", "11.0"],
+        ["web", "0.0"],
+      ] as const)
+        expect(route(name, os, version)).toBe("css");
+      // Where CSS cannot blur, WGSL is what keeps glass from turning solid
+      for (const [os, version] of [
+        ["linux", "6.12"],
+        ["android", "30"],
+      ] as const) {
+        expect(route(name, os, version)).toBe("shader");
+        expect(route(name, os, version, { shaders: false })).toBe("solid");
+      }
     }
     // A macOS window drops the color of a glass tint, so a face without a system material is ui's own (decision 0014)
     for (const name of DERIVED_MATERIALS) {
-      expect(route(name, "macos", "26.1")).toBe("shader");
-      expect(route(name, "macos", "26.1", {}, { allowShader: false })).toBe("css");
+      expect(route(name, "macos", "26.1")).toBe("css");
       expect(route(name, "macos", "26.1", {}, { backend: "native" })).toBe("native");
     }
     for (const name of BASE_MATERIALS) expect(route(name, "macos", "26.1")).toBe("native");
     // A system material needs no Liquid Glass, so an older system still draws it
-    expect(route("frost", "macos", "15.0")).toBe("shader");
     expect(route("frost", "macos", "15.0", {}, { systemMaterial: true })).toBe("native");
     for (const [os, version] of [
       ["macos", "26.1"],
@@ -616,7 +629,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     // A theme can put the shader first
     const spec = { ...MATERIAL_REGISTRY.glass, preferShader: true };
     expect(route("glass", "macos", "26.1", {}, { spec })).toBe("shader");
-    // Without a shader every derived material is native: its system material, or tinted glass where there is none
+    // In a popup every derived material is native: its system material, or tinted glass where there is none
     for (const name of DERIVED_MATERIALS) {
       expect(MATERIAL_REGISTRY[name].nativeGlass).toBe("regular");
       for (const [os, version] of [
@@ -627,32 +640,19 @@ describe("unified material registry and routing (decision 0010)", () => {
     }
     // Popup host disallows WGSL shader, routing to native Windows popup blur (`windows.backdrop`)
     expect(route("acrylic", "windows", "11.0", {}, { allowShader: false, hostKind: "popup" })).toBe("native");
-    // View host without shaders degrades to pure CSS on Windows
-    expect(route("acrylic", "windows", "11.0", {}, { allowShader: false, hostKind: "view" })).toBe("css");
-  });
-  test("glass uses the WGSL shader on older OSes, Windows, Linux and Web", () => {
-    expect([route("glass", "windows", "10.0"), route("glass", "linux", "6.12"), route("glass", "web", "0.0")]).toEqual([
-      "shader",
-      "shader",
-      "shader",
-    ]);
-    expect([route("glass", "macos", "15.4"), route("glass", "ios", "18.2"), route("glass", "android", "31")]).toEqual([
-      "shader",
-      "shader",
-      "shader",
-    ]);
+    // A popup keeps the system's blur on older systems too
+    expect(route("glass", "ios", "18.2", {}, { allowShader: false, hostKind: "popup" })).toBe("native");
   });
   test("explicit backend overrides route predictably and degrade gracefully when unsupported", () => {
-    expect(route("glass", "macos", "26.1", {}, { backend: "shader" })).toBe("shader");
+    for (const [os, version] of [
+      ["macos", "26.1"],
+      ["ios", "18.2"],
+      ["windows", "11.0"],
+    ] as const)
+      expect(route("glass", os, version, {}, { backend: "shader" })).toBe("shader");
     expect(route("glass", "macos", "26.1", {}, { backend: "css" })).toBe("css");
     expect(route("glass", "windows", "11.0", {}, { backend: "native" })).toBe("css");
     expect(route("glass", "linux", "6.12", { shaders: false }, { backend: "shader" })).toBe("solid");
-  });
-  test("without shaders it falls back to CSS blur where supported, otherwise solid", () => {
-    expect(route("glass", "web", "0.0", { shaders: false })).toBe("css");
-    expect(route("glass", "windows", "10.0", { shaders: false })).toBe("css");
-    expect(route("glass", "linux", "6.12", { shaders: false })).toBe("solid");
-    expect(route("glass", "android", "30", { shaders: false })).toBe("solid");
   });
   test("terminals and high contrast always force solid", () => {
     expect(route("glass", "linux", "6.12", { idiom: "terminal" }, { backend: "shader" })).toBe("solid");

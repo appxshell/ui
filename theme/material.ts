@@ -199,8 +199,6 @@ export type MaterialSpec = {
   readonly rimMode: RimMode;
   /** Specular rim intensity (0..1.5; automatically softened by 0.44× in dark mode). */
   readonly rimShine: number;
-  /** Volumetric inner bevel shading, 3D Fresnel grazing lift and warm bottom caustic intensity (0..1). */
-  readonly innerShade: number;
   /** Fine film-grain noise amplitude in WGSL (0..0.2; WinUI Acrylic ~0.024, Mica ~0.012). */
   readonly noise: number;
   /** Luminosity blend strength in WGSL (0..1; dampens high-contrast backdrop spikes like Fluent Acrylic). */
@@ -246,7 +244,6 @@ const BASE_MATERIAL_SPECS: Record<BaseMaterial, MaterialSpec> = {
     dispersion: 0.004,
     rimMode: "diagonal",
     rimShine: 0.6,
-    innerShade: 0,
     noise: 0.0015,
     luminosity: 0,
     dim: 1,
@@ -268,7 +265,6 @@ const BASE_MATERIAL_SPECS: Record<BaseMaterial, MaterialSpec> = {
     dispersion: 0.002,
     rimMode: "diagonal",
     rimShine: 0.6,
-    innerShade: 0.036,
     noise: 0.003,
     luminosity: 0.06,
     dim: 1,
@@ -338,7 +334,7 @@ const DERIVED_DARK_TRANSFER = {
  * A face with a `system` material copies it: `emissionRgb` is that material over black, `transmittance` what it gains
  * over white, `chromaGain` its span over blue, measured on macOS 27 and in the iOS 26 simulator. Where macOS and iOS
  * both have one, the numbers are those of macOS. The other faces fill the gaps in the scale: a macOS window draws them
- * with WGSL or CSS (decision 0014), and iOS, Android and popups as `glassEffect` under `nativeTint`, or with
+ * with CSS (decisions 0014 and 0018), and iOS, Android and popups as `glassEffect` under `nativeTint`, or with
  * `macosFill`. Those tints were set on captures with the system's glass at 50%, in an active macOS window or in the iOS
  * 26 simulator. The system pulls dark gray tints down, so they are lighter than the face they draw.
  *
@@ -357,7 +353,6 @@ export const DERIVED_MATERIAL_RECIPES: Record<DerivedMaterial, DerivedMaterialRe
       dispersion: 0,
       rimMode: "along",
       rimShine: 0.42,
-      innerShade: 0,
       noise: 0.003,
       luminosity: 0.1,
       iosMaterial: "thin",
@@ -407,7 +402,6 @@ export const DERIVED_MATERIAL_RECIPES: Record<DerivedMaterial, DerivedMaterialRe
       dispersion: 0,
       rimMode: "along",
       rimShine: 0.4,
-      innerShade: 0,
       noise: 0.006,
       luminosity: 0.2,
       iosMaterial: "thick",
@@ -457,7 +451,6 @@ export const DERIVED_MATERIAL_RECIPES: Record<DerivedMaterial, DerivedMaterialRe
       dispersion: 0,
       rimMode: "diagonal",
       rimShine: 0.54,
-      innerShade: 0.036,
       noise: 0.004,
       luminosity: 0.14,
       iosMaterial: "thick",
@@ -507,7 +500,6 @@ export const DERIVED_MATERIAL_RECIPES: Record<DerivedMaterial, DerivedMaterialRe
       dispersion: 0,
       rimMode: "diagonal",
       rimShine: 0.72,
-      innerShade: 0,
       noise: 0.004,
       luminosity: 0.14,
       iosMaterial: "thick",
@@ -566,7 +558,6 @@ export const DERIVED_MATERIAL_RECIPES: Record<DerivedMaterial, DerivedMaterialRe
       dispersion: 0,
       rimMode: "along",
       rimShine: 0.3,
-      innerShade: 0,
       noise: 0.02,
       luminosity: 0.85,
       iosMaterial: "regular",
@@ -620,7 +611,6 @@ export const DERIVED_MATERIAL_RECIPES: Record<DerivedMaterial, DerivedMaterialRe
       dispersion: 0,
       rimMode: "along",
       rimShine: 0.2,
-      innerShade: 0,
       noise: 0.012,
       luminosity: 0.55,
       iosMaterial: "thick",
@@ -940,7 +930,6 @@ export function resolveMaterialIntensity(
   const { airy, dense } = REFRACT_RANGE[clear ? "glass-clear" : "glass"];
   const refractFactor = t <= 0.5 ? lerp(airy, 1, low) : lerp(1, dense, high);
   const dispersionFactor = t <= 0.5 ? 1.2 - 0.2 * low : Math.max(0, 1 - 1.4 * high);
-  const innerShadeScale = t <= 0.5 ? 0.75 + 0.25 * low : 1 + 0.25 * high;
   const iosMaterial: IosBackdropMaterial =
     intensity === "ultraThin"
       ? "ultraThin"
@@ -966,7 +955,6 @@ export function resolveMaterialIntensity(
     dispersion: round3(spec.dispersion * dispersionFactor),
     // Apple keeps specular glint constant across 0..1 rather than dimming at 100%.
     rimShine: round3(Math.min(0.9, spec.rimShine)),
-    innerShade: round3(Math.min(0.4, spec.innerShade * innerShadeScale)),
     noise: round3(Math.min(0.06, spec.noise)),
     luminosity: round3(Math.min(0.85, spec.luminosity * (t < 0.5 ? 0.6 + 0.4 * low : 1 + 0.6 * high))),
     iosMaterial,
@@ -1029,8 +1017,10 @@ function hasPlatformBackdrop(os: string, spec: MaterialSpec, host: SurfaceHost =
  *
  *   1. The system first: native glass, or the system material a derived face copies (`systemMaterial`). A theme can set
  *      `preferShader: true` in `ui.controls.materials` to put WGSL before it;
- *   2. In a macOS window a derived face without a system material goes to WGSL, then CSS (decision 0014);
- *   3. Where the system has neither: WGSL in a window, then the platform's nearest backdrop, then CSS -> solid.
+ *   2. Then CSS, before WGSL: a shader that reads its backdrop makes the system picture the page again on every frame in
+ *      which something behind it moves (decision 0018). In a macOS window this also draws a derived face without a system
+ *      material (decision 0014);
+ *   3. Then WGSL, where CSS cannot blur, and solid where neither can draw.
  *
  * On native, a derived face draws its `system` material where the platform has one, then its `macosFill` in macOS, and
  * tinted `glassEffect` otherwise.
@@ -1062,19 +1052,13 @@ export function resolveMaterialPath(
 
   if (spec.preferShader && canShader) return "shader";
   // Tinted system glass cannot hold a tone there: AppKit keeps only the alpha of the tint in a window without focus.
-  if (
-    canNativeGlass &&
-    host.os === "macos" &&
-    hostKind === "view" &&
-    !isBaseMaterial(preset) &&
-    !options.systemMaterial
-  )
-    return canShader ? "shader" : "css";
-  if (canNativeGlass || (options.systemMaterial && canPlatformBackdrop)) return "native";
-  if (spec.nativeGlass === "none" && canPlatformBackdrop) return "native";
-  if (canShader) return "shader";
-  if (canPlatformBackdrop) return "native";
-  return canCss ? "css" : "solid";
+  const losesTint = host.os === "macos" && hostKind === "view" && !isBaseMaterial(preset) && !options.systemMaterial;
+  if (canNativeGlass && !losesTint) return "native";
+  // A popup, and a face that asks for no glass, take the platform's nearest backdrop instead.
+  const nearest = options.systemMaterial || hostKind === "popup" || spec.nativeGlass === "none";
+  if (canPlatformBackdrop && nearest) return "native";
+  if (canCss) return "css";
+  return canShader ? "shader" : "solid";
 }
 
 function macosMaterialFor(spec: MaterialSpec, slot?: SurfaceSlot): MacOsBackdropMaterial {
