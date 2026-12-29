@@ -29,7 +29,14 @@ export type AppearanceValue<T> = T | { light?: T; dark?: T };
 export type LayerSettings = {
   /** What the layer is drawn with; see MATERIALS. One for both appearances, or one for each. */
   material?: AppearanceValue<Material>;
-  /** CSS box-shadow (string or light/dark map). Modal, float, and chrome sheen may carry one. */
+  /**
+   * On `float`: the material of Menu, Select, Popover and the calendar, where it differs from that of Tooltip and Toast
+   * (default: `material`).
+   */
+  popupMaterial?: AppearanceValue<Material>;
+  /** On `chrome`: the material of a panel docked to the left or right edge, a sidebar (default: `material`). */
+  sideMaterial?: AppearanceValue<Material>;
+  /** CSS box-shadow (string or light/dark map). Every layer but base may carry one; that of chrome is a sheen. */
   shadow?: AppearanceValue<string>;
   /** Optional translucent border stroke per appearance (e.g. flyout stroke or transparent). */
   border?: AppearanceValue<string>;

@@ -8,20 +8,22 @@ import { Icon as TabBarIcon, isAvailable as mobileAvailable, TabBar } from "nsh/
 import {
   applyPreferences,
   Badge,
-  Bar,
   type DensityPreference,
   hasNativeControlHost,
   Icon,
   type MotionPreference,
+  Panel,
   registerNativeControls,
   SegmentedControl,
   type SegmentedItem,
   Slider,
+  supportsNativeControls,
   Switch,
   Text,
   ToastViewport,
   Toggle,
   windowBackdrop,
+  windowProps,
 } from "xshell-ui";
 import type { Accent } from "xshell-ui/theme";
 import apple from "xshell-ui/themes/apple";
@@ -37,7 +39,7 @@ import { GalleryModals, OverlaysSection } from "./sections/OverlaysSection";
 import { SystemMaterialsSection } from "./sections/SystemMaterialsSection";
 import { ThemeMaterialsSection } from "./sections/ThemeMaterialsSection";
 
-if ((platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal") {
+if (hasNativeControlHost()) {
   void import("nsh-system-controls")
     .then((mod) => {
       if (mod && typeof mod.Switch === "function") registerNativeControls(mod);
@@ -115,16 +117,9 @@ function Choice<T extends string>(props: {
 }
 
 function App() {
-  if ((platform.os === "macos" || platform.os === "windows") && desktopAvailable) {
+  if (desktopAvailable) {
     const win = currentWindow();
-    let lastBackdrop: string | null = null;
-    effect(() => {
-      const next = windowBackdrop();
-      if (next !== lastBackdrop) {
-        lastBackdrop = next;
-        win.set({ backdrop: next });
-      }
-    });
+    effect(() => win.set(windowProps()));
   }
 
   const isPhoneDevice = platform.idiom === "phone" || platform.idiom === "pad";
@@ -138,9 +133,6 @@ function App() {
   /** Thickness of every material, in percent; 50 is the calibrated look. */
   const intensity = signal(50);
   const localePref = signal<LocaleKey>("system");
-  const supportsNativeControls = () =>
-    hasNativeControlHost() &&
-    ((platform.os === "ios" && theme() === "apple") || (platform.os === "android" && theme() === "material"));
   const mobileControlsOpen = signal(false);
   const mobileTab = signal(0);
   const headerHeight = signal(isPhoneDevice ? 72 : 148);
@@ -226,7 +218,13 @@ function App() {
   );
 
   return (
-    <View class="bg-layer-base-bg relative min-w-0 flex-1">
+    <View
+      class={
+        windowBackdrop() === "none"
+          ? "bg-background relative min-w-0 flex-1"
+          : "bg-layer-base-bg relative min-w-0 flex-1"
+      }
+    >
       <Scroll
         testID="gallery-scroll"
         keyboardDismissMode="interactive"
@@ -336,7 +334,7 @@ function App() {
           }
         }}
       >
-        <Bar placement="floating" class="p-(--space-control-x)">
+        <Panel class="p-(--space-control-x)">
           <View class={isNarrow() ? "gap-2.5 px-1" : "gap-2.5 px-2"}>
             <If when={isNarrow()}>
               <View class="flex-row items-center justify-between gap-2">
@@ -468,7 +466,7 @@ function App() {
               </View>
             </If>
           </View>
-        </Bar>
+        </Panel>
       </View>
     </View>
   );

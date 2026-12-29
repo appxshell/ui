@@ -4,7 +4,6 @@
 import { locale, signal, View } from "nsh";
 import {
   Badge,
-  Bar,
   Button,
   Card,
   Checkbox,
@@ -13,6 +12,7 @@ import {
   Field,
   FieldSet,
   Icon,
+  Panel,
   RadioGroup,
   Select,
   Separator,
@@ -65,7 +65,7 @@ export function ChoicesSection(props: {
         </View>
 
         <Scene picture="sunset" class="items-center">
-          <Bar placement="floating" class="w-full max-w-sm p-4">
+          <Panel class="w-full max-w-sm p-4">
             <View class="gap-3">
               <View class="flex-row items-center justify-between gap-3">
                 <Text role="label">On glass over a picture</Text>
@@ -82,7 +82,7 @@ export function ChoicesSection(props: {
                 <Checkbox label="Trust" checked={remember()} onChange={({ checked: v }) => remember.set(v)} />
               </View>
             </View>
-          </Bar>
+          </Panel>
         </Scene>
 
         <View class="flex-row flex-wrap items-center gap-4">

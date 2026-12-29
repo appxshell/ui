@@ -255,11 +255,6 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
           errors.push({ check: "format", message: `ui.controls.materials.${preset}.rimShine must be in [0, 1.5]` });
         if (spec.noise !== undefined && (typeof spec.noise !== "number" || spec.noise < 0 || spec.noise > 0.2))
           errors.push({ check: "format", message: `ui.controls.materials.${preset}.noise must be in [0, 0.2]` });
-        if (
-          spec.luminosity !== undefined &&
-          (typeof spec.luminosity !== "number" || spec.luminosity < 0 || spec.luminosity > 1)
-        )
-          errors.push({ check: "format", message: `ui.controls.materials.${preset}.luminosity must be in [0, 1]` });
         if (spec.dim !== undefined && (typeof spec.dim !== "number" || spec.dim <= 0 || spec.dim > 1.5))
           errors.push({ check: "format", message: `ui.controls.materials.${preset}.dim must be in (0, 1.5]` });
         if (spec.preferShader !== undefined && typeof spec.preferShader !== "boolean")
@@ -338,14 +333,24 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     });
   }
   for (const [layer, settings] of Object.entries(file.ui.layers ?? {})) {
-    const material = settings?.material;
-    const named: [string, string | undefined][] =
-      typeof material === "object" && material !== null
-        ? [
-            ["material.light", material.light],
-            ["material.dark", material.dark],
-          ]
-        : [["material", material]];
+    const named = (["material", "popupMaterial", "sideMaterial"] as const).flatMap(
+      (field): [string, string | undefined][] => {
+        const value = settings?.[field];
+        return typeof value === "object" && value !== null
+          ? [
+              [`${field}.light`, value.light],
+              [`${field}.dark`, value.dark],
+            ]
+          : [[field, value]];
+      },
+    );
+    for (const [field, owner, why] of [
+      ["popupMaterial", "float", "only float has popups"],
+      ["sideMaterial", "chrome", "only chrome has sidebars"],
+    ] as const) {
+      if (layer !== owner && settings?.[field] !== undefined)
+        errors.push({ check: "format", message: `ui.layers.${layer}.${field}: ${why}` });
+    }
     for (const [key, name] of named) {
       if (name !== undefined && !(MATERIALS as readonly string[]).includes(name)) {
         errors.push({
@@ -353,10 +358,10 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
           message: `ui.layers.${layer}.${key}: ${JSON.stringify(name)} is not one of ${MATERIALS.join(", ")}`,
         });
       }
-      if ((layer === "base" || layer === "content") && name !== undefined && name !== "none") {
+      if (layer === "base" && name !== undefined && name !== "none") {
         errors.push({
           check: "format",
-          message: `ui.layers.${layer}.${key}: ${layer} is always opaque; only chrome, modal and float take a material`,
+          message: `ui.layers.${layer}.${key}: the page takes no material; behind it lies ui.window.backdrop, which a translucent layer-base-bg lets through`,
         });
       }
     }

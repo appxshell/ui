@@ -49,7 +49,7 @@ function Fixture() {
   });
   return (
     <If when={ready()}>
-      <View testID="base" class="bg-layer-base-bg flex-1 gap-3 p-(--space-container)">
+      <View testID="base" class="bg-background flex-1 gap-3 p-(--space-container)">
         <Sample testID="native" material="acrylic" backend="native">
           <Text>Native</Text>
           <Sample testID="nested" material="glass">
@@ -68,9 +68,6 @@ function Fixture() {
         </Sample>
         <Sample testID="css-frost" material="frost" backend="css">
           <Text>CSS frost</Text>
-        </Sample>
-        <Sample testID="css-pearl" material="pearl" backend="css">
-          <Text>CSS pearl</Text>
         </Sample>
         <Sample testID="theme-layer">
           <Text>Theme layer</Text>

@@ -1,7 +1,8 @@
 // Scene: a picture behind a preview, so what is glass shows as glass and a control is judged where a product puts it.
 
 import { type JSX, View } from "nsh";
-import { Card } from "xshell-ui";
+
+import { Plate } from "./Plate";
 
 const PICTURES = {
   dusk: "linear-gradient(150deg, oklch(0.56 0.17 262), oklch(0.36 0.14 285) 60%, oklch(0.5 0.17 330))",
@@ -11,11 +12,7 @@ const PICTURES = {
 
 export function Scene(props: { picture: keyof typeof PICTURES; class?: string; children: JSX.Element }) {
   return (
-    <Card
-      variant="inset"
-      class={props.class}
-      style={{ overflow: "hidden", padding: 16, backgroundImage: PICTURES[props.picture] }}
-    >
+    <Plate class={props.class} style={{ overflow: "hidden", padding: 16, backgroundImage: PICTURES[props.picture] }}>
       {/* Shapes with an edge, for the blur and the bend of the glass to act on. */}
       <View class="pointer-events-none absolute inset-0">
         <View
@@ -32,6 +29,6 @@ export function Scene(props: { picture: keyof typeof PICTURES; class?: string; c
         />
       </View>
       {props.children}
-    </Card>
+    </Plate>
   );
 }

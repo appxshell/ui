@@ -1,15 +1,12 @@
 // The controls that take a `cover`, as the active theme draws them: over a dark and over a light picture, then a
-// toolbar's worth of them in a bar and on gray, and what `cover` and `blur` do to controls and panels on a picture.
+// toolbar's worth of them in a bar and on gray, and what `cover` does to them; then a `Panel` to adjust.
 
 import { signal, View } from "nsh";
 import {
   Badge,
-  Bar,
   Button,
-  Card,
   DateTimeField,
   Icon,
-  type MaterialPreset,
   Menu,
   MenuItem,
   Panel,
@@ -22,17 +19,12 @@ import {
   ToggleGroup,
 } from "xshell-ui";
 
+import { PanelPlayground } from "./PanelPlayground";
+import { Plate } from "./Plate";
 import { Scene } from "./Scene";
 
 const FIELDS: readonly { key: string; cover?: number }[] = [{ key: "Theme" }, { key: "cover 0.8", cover: 0.8 }];
 const COVERS = [undefined, 0, 0.3, 0.7, 1] as const;
-const PANELS: readonly { key: string; material?: MaterialPreset; cover?: number; blur?: number }[] = [
-  { key: "Theme" },
-  { key: "frost", material: "frost" },
-  { key: "frost, cover 0.3", material: "frost", cover: 0.3 },
-  { key: "frost, cover 0.9", material: "frost", cover: 0.9 },
-  { key: "glass-clear, blur 12, cover 0.6", material: "glass-clear", blur: 12, cover: 0.6 },
-];
 const PICTURES = ["dusk", "meadow"] as const;
 const PERIODS = [
   { value: "day", label: "Day" },
@@ -259,37 +251,23 @@ export function GlassControls() {
         </View>
       </Scene>
       <Text role="caption" tone="muted">
-        PANEL: A PANE OF MATERIAL ON A PICTURE
+        PANEL: PICK A MATERIAL AND SET ITS AMOUNTS
       </Text>
-      <Scene picture="meadow">
-        <View testID="panels" class="flex-row flex-wrap gap-3">
-          <Each of={PANELS} key={(panel) => panel.key}>
-            {(panel) => (
-              <Panel class="w-52 gap-2 p-3" material={panel().material} cover={panel().cover} blur={panel().blur}>
-                <Text role="label">{panel().key}</Text>
-                <Text role="caption" tone="muted">
-                  Text and controls stay easy to read.
-                </Text>
-                <Button label="Open" />
-              </Panel>
-            )}
-          </Each>
-        </View>
-      </Scene>
+      <PanelPlayground />
       <Text role="caption" tone="muted">
         IN A GLASS BAR OVER A PICTURE, THE SAME WITH COVER 0.6, AND ON GRAY
       </Text>
       <Scene picture="dusk" class="items-center gap-3">
-        <Bar testID="picture-bar" placement="floating" class="px-3 py-2">
+        <Panel testID="picture-bar" class="px-3 py-2">
           <ToolbarControls />
-        </Bar>
-        <Bar testID="covered-bar" placement="floating" cover={0.6} class="px-3 py-2">
+        </Panel>
+        <Panel testID="covered-bar" cover={0.6} class="px-3 py-2">
           <ToolbarControls />
-        </Bar>
+        </Panel>
       </Scene>
-      <Card variant="inset" class="items-center p-4">
+      <Plate class="items-center p-4">
         <ToolbarControls />
-      </Card>
+      </Plate>
     </View>
   );
 }

@@ -6,7 +6,6 @@ import { type JSX, Scroll, type ScrollRef, signal, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
 import {
-  Bar,
   Button,
   Card,
   effectiveMotionMode,
@@ -425,7 +424,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
         class="pointer-events-none absolute inset-x-0 top-0"
         style={{ height: BAR, opacity: settled() ? 1 : 0, ...motion("fast", "enter", "opacity") }}
       >
-        <Bar class="flex-1" />
+        <Panel edge="top" class="flex-1" />
       </View>
       <BarRow framed class="absolute inset-x-0 top-0">
         {/* Laid over the row, so the column stays centered and only a narrow window moves it past the window's buttons */}

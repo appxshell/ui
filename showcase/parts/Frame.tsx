@@ -2,7 +2,7 @@
 
 import { Animated, createAnimatedValue, Easing, effect, type JSX, signal, untracked, View } from "nsh";
 import { TitleBar } from "nsh/base";
-import { Bar, effectiveMotionMode } from "xshell-ui";
+import { effectiveMotionMode, Panel } from "xshell-ui";
 
 /** The height of a title bar row; `nsh.json` gives the window's title bar the same, which centers its buttons in it. */
 export const BAR = 52;
@@ -12,8 +12,6 @@ export const SIDEBAR = 240;
 export type WindowFrame = {
   /** The settings button, on whichever material the page puts it. */
   settings: (place: "sidebar" | "field") => JSX.Element;
-  /** Whether the system draws a material behind the window, which the docked sidebar then shows instead of its own. */
-  seeThrough: boolean;
   /** Opens the other page. */
   onLeave: () => void;
 };
@@ -36,8 +34,11 @@ export function BarRow(props: { framed: boolean; class?: string; children: JSX.E
   );
 }
 
-/** The sidebar's place beside the content. The place opens and closes at once; the panel slides over the content. */
-export function Dock(props: { open: boolean; seeThrough: boolean; children: JSX.Element }) {
+/**
+ * The sidebar's place beside the content, right on the window when `framed`. The place opens and closes at once; the
+ * panel slides over the content.
+ */
+export function Dock(props: { open: boolean; framed: boolean; children: JSX.Element }) {
   const initial = untracked(() => props.open);
   const slide = createAnimatedValue(initial ? 0 : -SIDEBAR);
   // Closed, the panel takes no focus and is not read out.
@@ -67,9 +68,7 @@ export function Dock(props: { open: boolean; seeThrough: boolean; children: JSX.
       >
         {/* The material is its own layer: changing what draws it must not rebuild the content, and close its popover. */}
         <View class="absolute inset-0">
-          <If when={props.seeThrough} else={<Bar placement="left" class="flex-1" />}>
-            <View class="border-line flex-1 border-r-(length:--stroke-hairline)" />
-          </If>
+          <Panel edge="left" overWindow={props.framed} class="flex-1" />
         </View>
         <View class="min-h-0 flex-1">{props.children}</View>
       </View>

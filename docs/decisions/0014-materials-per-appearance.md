@@ -4,6 +4,8 @@
 [0015](0015-filled-glass-controls.md): `silver`, `titanium`, `smoked` and `obsidian` are gone, Shell UI takes `pearl` and
 `linen` in dark appearance, and point 9 is gone with the derived materials on `glass-clear`.
 Amended by [0018](0018-css-before-wgsl.md): CSS comes before WGSL everywhere.
+Amended by [0019](0019-materials-by-layer.md): Shell UI has one material per layer in both appearances,
+and the materials stand in order from see-through to nearly opaque again (point 7).
 
 ## Context
 

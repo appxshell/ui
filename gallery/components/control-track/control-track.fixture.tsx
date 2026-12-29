@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, applyTheme, Bar, SegmentedControl, Tabs, TabsList, TabsTab, ToggleGroup } from "xshell-ui";
+import { applyPreferences, applyTheme, Panel, SegmentedControl, Tabs, TabsList, TabsTab, ToggleGroup } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
@@ -35,7 +35,7 @@ function Fixture() {
             </Each>
           </TabsList>
         </Tabs>
-        <Bar placement="floating" class="gap-3 p-2">
+        <Panel class="gap-3 p-2">
           <SegmentedControl testID="bar-segmented" items={ITEMS} value="first" />
           <Tabs value="first">
             <TabsList testID="bar-tabs">
@@ -44,7 +44,7 @@ function Fixture() {
               </Each>
             </TabsList>
           </Tabs>
-        </Bar>
+        </Panel>
       </View>
     </If>
   );

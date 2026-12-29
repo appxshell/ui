@@ -15,6 +15,7 @@ import {
   type SurfaceRender,
 } from "../../components/core";
 import { BackendBadge } from "./BackendBadge";
+import { Plate } from "./Plate";
 
 type LabMaterial = {
   readonly key: MaterialPreset;
@@ -28,10 +29,10 @@ const BASE_ROWS: readonly LabMaterial[] = [
 
 const DERIVED_ROWS: readonly LabMaterial[] = [
   { key: "mist", summary: "Bar fog · lets color through" },
-  { key: "linen", summary: "Plain cloth · nearly opaque" },
   { key: "frost", summary: "Dense modal frost" },
   { key: "pearl", summary: "Brightest white · soft sheen" },
   { key: "acrylic", summary: "Windows Acrylic · grain" },
+  { key: "linen", summary: "Plain cloth · nearly opaque" },
   { key: "mica", summary: "Windows Mica · wide wash" },
 ];
 
@@ -93,7 +94,7 @@ function describeRender({ path, style, hostProps, shaderUniforms, ...css }: Surf
  */
 function MaterialTargetCard(props: { children: JSX.Element }) {
   return (
-    <Card variant="inset" radius="modal" class="relative overflow-hidden px-3.5 py-4">
+    <Plate radius="modal" class="relative overflow-hidden px-3.5 py-4">
       <View class="pointer-events-none absolute inset-0 justify-between">
         {/* Top strip straddling the top edge & top corners */}
         <View class="flex-row items-center justify-between px-2 pt-1">
@@ -129,7 +130,7 @@ function MaterialTargetCard(props: { children: JSX.Element }) {
       </View>
 
       <View class="relative">{props.children}</View>
-    </Card>
+    </Plate>
   );
 }
 
@@ -245,7 +246,7 @@ function FilledButtonMatrix(props: { narrow: boolean }) {
       <Each of={BACKENDS} key={(b) => b.key}>
         {(b) => (
           <View class={props.narrow ? "w-full gap-1.5" : "min-w-0 flex-1 gap-1.5"}>
-            <Card variant="inset" class="relative overflow-hidden px-3 py-5">
+            <Plate class="relative overflow-hidden px-3 py-5">
               <View class="pointer-events-none absolute inset-0 flex-row">
                 <Each of={[...STRIPES, ...STRIPES]}>{(stripe) => <View class={cx("flex-1", stripe())} />}</Each>
               </View>
@@ -256,7 +257,7 @@ function FilledButtonMatrix(props: { narrow: boolean }) {
                   <Button label="Neutral" />
                 </MaterialScope>
               </View>
-            </Card>
+            </Plate>
             <Text role="caption" mono tone="muted">
               {b().title}
             </Text>

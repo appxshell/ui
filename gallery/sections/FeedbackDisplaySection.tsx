@@ -3,11 +3,11 @@
 import { View } from "nsh";
 import {
   Badge,
-  Bar,
   Card,
   Icon,
   ICON_PATHS,
   type IconName,
+  Panel,
   Progress,
   Separator,
   Skeleton,
@@ -15,6 +15,7 @@ import {
   Text,
 } from "xshell-ui";
 
+import { Plate } from "./Plate";
 import { Scene } from "./Scene";
 
 const ALL_ICON_NAMES = Object.keys(ICON_PATHS) as IconName[];
@@ -68,13 +69,13 @@ export function FeedbackDisplaySection(props: { narrow: boolean }) {
             </View>
 
             <View class={props.narrow ? "gap-3" : "flex-row gap-3"}>
-              <Card variant="inset" class={props.narrow ? "p-4" : "min-w-0 flex-1 justify-center p-4"}>
+              <Plate class={props.narrow ? "p-4" : "min-w-0 flex-1 justify-center p-4"}>
                 <BadgeRow />
-              </Card>
+              </Plate>
               <Scene picture="dusk" class={props.narrow ? "" : "min-w-0 flex-1"}>
-                <Bar placement="floating" class="p-3">
+                <Panel class="p-3">
                   <BadgeRow />
-                </Bar>
+                </Panel>
               </Scene>
             </View>
 

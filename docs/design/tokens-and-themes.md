@@ -101,7 +101,7 @@ derived value follows automatically when not.
 | `background`                                                            | Window and page background                                                                                           | Required                                                    |
 | `card`                                                                  | Cards, grouped lists, sidebar content area                                                                           | Required                                                    |
 | `popover`                                                               | Menus, Popover, dropdown lists                                                                                       | Required                                                    |
-| `muted`                                                                 | Recessed surfaces: text field fill, tracks, code blocks                                                              | Required                                                    |
+| `muted`                                                                 | Recessed surfaces: text field fill, tracks                                                                           | Required                                                    |
 | `chrome`                                                                | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                               |
 | `glass-tint`                                                            | What glass lays over the blurred backdrop, translucent (decision 0008)                                               | `var(--background)` at 72% light, 84% dark                  |
 | `glass-rim`                                                             | Specular hairline edge drawn around optical glass surfaces (decision 0008)                                           | `oklch(1 0 0 / 60%)` light, `oklch(1 0 0 / 14%)` dark       |
@@ -191,7 +191,7 @@ tablet keeps touch sizing under it.
 | Token              | Use                                                                                                                                                                                                | Initial value                              |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `radius`           | The one radius a theme writes, for what lies in a panel: menu rows, list rows, days, Tooltip, square badges; buttons and fields that are no capsules. NSH's `rounded-*` steps are computed from it | 8                                          |
-| `radius-container` | Panels: Card, Panel, floating Bar, Popover, menus, Toast                                                                                                                                           | `calc(var(--radius) + var(--space-popup))` |
+| `radius-container` | Panels: Card, Panel, Popover, menus, Toast                                                                                                                                                         | `calc(var(--radius) + var(--space-popup))` |
 | `radius-modal`     | Dialog, Sheet                                                                                                                                                                                      | `var(--radius-container)`                  |
 | `stroke-hairline`  | Divider lines                                                                                                                                                                                      | 1; Apple theme 0.5                         |
 | `stroke-control`   | Control edges                                                                                                                                                                                      | 1                                          |
@@ -256,29 +256,35 @@ are decided by the layer, not chosen by the component. This replaces the shadcn-
 eight stacking levels, five blur steps and four CSS fallback presets crossing each other. The table lists layers in
 stacking order, bottom to top; the order is fixed and is not a token.
 
-| Layer     | What goes in it                                    | Component                                   | How it shows elevation                                      | Material                                                   |
-| --------- | -------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
-| `base`    | Window background                                  | The root view, with `bg-layer-base-bg`      | Lowest layer                                                | Always `none`; the window backdrop is `ui.window.backdrop` |
-| `content` | Cards, grouped lists                               | Card                                        | Edge line or background difference, no shadow               | Always `none`                                              |
-| `chrome`  | Top bars, sidebars, bottom bars, floating toolbars | Bar                                         | Divider on the content side; a full edge line when floating | Theme's choice                                             |
-| `modal`   | Dialog, Sheet, with a scrim below                  | Dialog, Sheet                               | Shadow and scrim                                            | Theme's choice                                             |
-| `float`   | Popover, menus, Toast, tooltips                    | Popover, Menu, Select popup, Toast, Tooltip | Shadow and edge line                                        | Theme's choice                                             |
+| Layer     | What goes in it                                    | Component                                          | How it shows elevation                                                      | Material                                                                |
+| --------- | -------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `base`    | Window background                                  | The window and its root view                       | Lowest layer                                                                | The window's own, `ui.window.backdrop`; `layer-base-bg` lets it through |
+| `content` | Cards, grouped lists                               | Card                                               | Edge line or background difference; a soft shadow where the theme gives one | Theme's choice, nearly opaque                                           |
+| `chrome`  | Top bars, sidebars, bottom bars                    | Panel with an `edge`                               | Bars: divider on the content side                                           | Theme's choice                                                          |
+| `modal`   | Dialog, Sheet, with a scrim below                  | Dialog, Sheet                                      | Shadow and scrim                                                            | Theme's choice                                                          |
+| `float`   | Popover, menus, Toast, tooltips, floating toolbars | Popover, Menu, Select popup, Toast, Tooltip, Panel | Shadow and edge line                                                        | Theme's choice; a free Panel takes that of `chrome`                     |
 
 Each layer has two tokens, both optional:
 
-- `layer-<layer>-bg`: the layer's solid background. When not written, base uses `background`, content uses `card`,
+- `layer-<layer>-bg`: the layer's background: solid, except that `base` and `content` may be translucent
+  (decision 0019), which high contrast flattens. When not written, base uses `background`, content uses `card`,
   chrome uses `chrome`, and modal and float use `popover`.
 - `layer-<layer>-border`: edge line color, may be empty. When not written, content, modal and float use `border`, and
   chrome uses `line`.
 
 NSH cssVars cannot hold shadows and materials, so they go in the theme file's `ui.layers.<layer>`:
 
-- `shadow`: the shadow value. Only modal and float cast one; chrome may carry an inset highlight, as under WinUI.
-- `material`: on `chrome`, `modal` and `float`, one of the named materials below, or `none` for solid. Write one name for
+- `shadow`: the shadow value. Modal and float cast one, and content may cast a smaller one, as under Shell UI.
+- `material`: on every layer but `base`, one of the named materials below, or `none` for solid. Write one name for
   both appearances, or `{ "light": …, "dark": … }` (decision 0014): the system has bright materials in light appearance
   and dark ones in dark appearance, seldom under one name. An appearance a theme leaves out keeps the parent theme's
-  material. Import rejects a material on `base` or `content`. A theme
+  material. Import rejects a material on `base`: behind the page lies the window's backdrop. On `content` pick a nearly opaque one, because text and shapes must not
+  show through a card; ui draws it at the density of its recipe, whatever the user's intensity. A theme
   can tune a named material in `ui.controls.materials`; the backend that draws it is ui's choice per host (decision 0010).
+- `popupMaterial`: on `float`, the material of Menu, Select, Popover and the calendar, where it differs from that of Tooltip
+  and Toast. Left out, they share `material`; a theme that names a new `material` and no `popupMaterial` changes both.
+- `sideMaterial`: on `chrome`, the material of a `Panel` docked to the left or right edge, where a sidebar differs from
+  a bar. Left out, it is `material`, by the same rule.
 - `border`: the edge line of the layer where it is solid, in place of `layer-<layer>-border`. High contrast ignores it. A
   translucent popup has the bright edge of the glass and no line: a line with that edge inside it looks like two panes.
 
@@ -292,7 +298,9 @@ Every material belongs to one of two tiers (decisions 0012 and 0013):
 | Tier    | Materials                                            | Values                                                                                  | Follows the user's intensity |
 | ------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
 | Base    | `glass`, `glass-clear`                               | Fitted on native captures of the system's glass; `glass` is denser than those above 50% | Yes                          |
-| Derived | `mist`, `linen`, `frost`, `pearl`, `acrylic`, `mica` | One recipe per name on top of `glass` at 50%, moved from there by the curve of `glass`  | Yes                          |
+| Derived | `mist`, `frost`, `pearl`, `acrylic`, `linen`, `mica` | One recipe per name on top of `glass` at 50%, moved from there by the curve of `glass`  | Yes                          |
+
+The derived ones stand in order from see-through to nearly opaque, here and wherever they are listed (decision 0019).
 
 - **Base** is the optical foundation: what the glass itself does. The set is closed. `glass-clear` lets more through
   and is for a `Panel` whose picture matters more than its text; no layer or control uses it.
@@ -307,18 +315,18 @@ Every material belongs to one of two tiers (decisions 0012 and 0013):
 
 #### The derived materials
 
-Six known looks in pairs that stand close to each other in light appearance: the grays `mist` and `linen`, the whites
-`frost` and `pearl`, and `acrylic` and `mica` from Windows. In the first and last pair the clearer one leads.
+From see-through to nearly opaque. `mist` and `linen` are gray, `frost` and `pearl` white, and `acrylic` and `mica` come
+from Windows.
 
 Tone is the sRGB gray of the face over a plain page at 50% intensity, from 0 to 1:
 
 | Material  | Tone, light | Tone, dark | Look                                        | Native, light                 | Native, dark                |
 | --------- | ----------- | ---------- | ------------------------------------------- | ----------------------------- | --------------------------- |
 | `mist`    | 0.90        | 0.15       | Thin fog that lets color through; bars      | macOS `popover`, iOS `thin`   | macOS `popover`, iOS `thin` |
-| `linen`   | 0.89        | 0.17       | Plain cloth, nearly opaque                  | macOS `sidebar`               | macOS `sidebar`             |
 | `frost`   | 0.96        | 0.21       | Dense frost; modals                         | macOS `titlebar`, iOS `thick` | macOS `titlebar`            |
 | `pearl`   | 0.99        | 0.12       | Bright white, soft sheen                    | macOS `headerView`            | macOS `headerView`          |
 | `acrylic` | 0.98        | 0.19       | Windows Acrylic: near white, vivid in dark  | macOS `titlebar` + fill       | macOS `titlebar` + fill     |
+| `linen`   | 0.89        | 0.17       | Plain cloth, nearly opaque                  | macOS `sidebar`               | macOS `sidebar`             |
 | `mica`    | 0.97        | 0.13       | Windows Mica: nearly opaque, trace of color | macOS `headerView` + fill     | macOS `headerView` + fill   |
 
 - **Where the platform has no system material for a face,** iOS and Android draw tinted glass, and so does a popup on macOS
@@ -341,16 +349,18 @@ Tone is the sRGB gray of the face over a plain page at 50% intensity, from 0 to 
 Each theme has one look, and nothing switches it (decision 0015). Shell UI's controls are glass; those of Apple, WinUI and
 Material have the fill their system gives them. Bars and overlays have a material in all four:
 
-| Part                                                                                              | Shell UI                                                           | Apple, WinUI, Material                                                         |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Quiet buttons, toggles, soft badges                                                               | Glass with a thin gray                                             | The theme's own fill; a translucent one gets denser (0.7) over a 24-point blur |
-| Tracks: `SegmentedControl`, `ToggleGroup`, pill `Tabs`                                            | A gray groove over a blur                                          | As above                                                                       |
-| `primary` and `destructive` buttons                                                               | Glass filled with the color: solid in the middle, thin at the edge | The theme's solid color                                                        |
-| Fields and select triggers                                                                        | Glass with a gray of its own and a thin line                       | The theme's own field                                                          |
-| Chosen segment, pressed toggle                                                                    | Solid                                                              | Solid                                                                          |
-| `Bar`, `Panel`                                                                                    | The theme's material, or the one a `Panel` names                   | The same                                                                       |
-| Overlays: popups, Dialog, Sheet, Toast, Tooltip                                                   | The theme's material, edged by its glass                           | The theme's material                                                           |
-| `Card`, page, `ListRow`, `Switch`, `Checkbox`, `Radio`, `Slider`, `Progress`, line `Tabs`, `Link` | Opaque or bare                                                     | Opaque or bare                                                                 |
+| Part                                                                                | Shell UI                                                           | Apple, WinUI, Material                                                         |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Quiet buttons, toggles, soft badges                                                 | Glass with a thin gray                                             | The theme's own fill; a translucent one gets denser (0.7) over a 24-point blur |
+| Tracks: `SegmentedControl`, `ToggleGroup`, pill `Tabs`                              | A gray groove over a blur                                          | As above                                                                       |
+| `primary` and `destructive` buttons                                                 | Glass filled with the color: solid in the middle, thin at the edge | The theme's solid color                                                        |
+| Fields and select triggers                                                          | Glass with a gray of its own and a thin line                       | The theme's own field                                                          |
+| Chosen segment, pressed toggle                                                      | Solid                                                              | Solid                                                                          |
+| `Panel`                                                                             | The theme's material, or the one its caller names                  | The same                                                                       |
+| Overlays: popups, Dialog, Sheet, Toast, Tooltip                                     | The theme's material, edged by its glass                           | The theme's material                                                           |
+| Page                                                                                | Translucent, without a blur                                        | Opaque                                                                         |
+| `Card`                                                                              | `mica`, nearly opaque                                              | Opaque                                                                         |
+| `ListRow`, `Switch`, `Checkbox`, `Radio`, `Slider`, `Progress`, line `Tabs`, `Link` | Opaque or bare                                                     | Opaque or bare                                                                 |
 
 - **The theme decides with values, not with code.** `ui.controls.material` says whether controls are glass, and
   `ui.layers.*.material` names the material of each layer. A user theme sets both the same way.
@@ -362,30 +372,36 @@ Material have the fill their system gives them. Bars and overlays have a materia
 
 #### Adjusting a material
 
-| Setting                | Where                         | What it does                                                               |
-| ---------------------- | ----------------------------- | -------------------------------------------------------------------------- |
-| `Preferences.material` | The whole app                 | `intensity` and `backend`; the user's choice                               |
-| `<MaterialScope>`      | One region                    | The same two; what it leaves out follows the scope around it, then the app |
-| `cover`                | One control, `Bar` or `Panel` | How much of what lies behind is covered, 0 to 1                            |
-| `blur`                 | One `Bar` or `Panel`          | Blur radius in points, 0 to 60                                             |
-| `material`             | One `Panel`                   | A material by name                                                         |
+| Setting                | Where                  | What it does                                                               |
+| ---------------------- | ---------------------- | -------------------------------------------------------------------------- |
+| `Preferences.material` | The whole app          | `intensity` and `backend`; the user's choice                               |
+| `<MaterialScope>`      | One region             | The same two; what it leaves out follows the scope around it, then the app |
+| `cover`                | One control or `Panel` | How much of what lies behind is covered, 0 to 1                            |
+| `intensity`            | One `Panel`            | Its thickness, in place of the scope's                                     |
+| `tint`                 | One `Panel`            | The color of what covers, in place of the material's own                   |
+| `blur`                 | One `Panel`            | Blur radius in points, 0 to 60                                             |
+| `material`             | One `Panel`            | A material by name                                                         |
 
 - **The nearest setting wins:** the component, then its scope, then the app. Two exceptions: high contrast is opaque and
-  ignores `cover` and `blur`; and Dialog, Sheet, Toast and Tooltip follow the app alone, also when opened from inside a scope.
+  ignores `cover`, `tint` and `blur`; and Dialog, Sheet, Toast and Tooltip follow the app alone, also when opened from inside a scope.
 - **Left out, `cover` changes nothing.** Every part has a default that reads well. Raise it over a busy picture; lower it where
   the picture matters more than the label. Keep a `primary` button at 0.6 or more, because its label is made for that color.
-- **On glass `cover` is the opacity of the control's fill,** in the tone the fill has over the page. On a bar or panel it is
-  the opacity of a layer in the material's own color, which takes the place of the material's veil. The system's own
-  materials keep the frost they come with, so on native a low cover gets no clearer than that.
+- **On glass `cover` is the opacity of the control's fill,** in the tone the fill has over the page. On a panel it is
+  the opacity of a layer in the material's own color, which takes the place of the material's veil.
 - **On the theme's own fill `cover` takes the place of 0.7,** also for a fill the theme wrote opaque. Buttons in a color of their own keep it.
 - **What is chosen or pressed ignores `cover`,** so a state never depends on the page. So does anything inside a translucent
   part.
-- **`blur` belongs to surfaces only.** The system's materials have no such setting, so ui draws a bar or panel with a blur of
-  its own itself, in CSS, or in WGSL where CSS cannot blur. Optical values such as refraction stay in the material's definition.
+- **`tint` is a color and `cover` its opacity,** so an alpha in the color is ignored. Without a `cover` it lies as dense as the
+  material's own veil, or at 0.2 on `glass-clear`, which has none. Controls take no `tint`: their variant chooses the color.
+- **ui draws an adjusted panel itself,** in CSS, or in WGSL where CSS cannot blur. The system's materials take none of
+  `intensity`, `cover`, `tint` and `blur`, so there a slider would do nothing or the opposite. A panel that is only named keeps
+  the system's material.
+- **`blur` belongs to surfaces only.** Optical values such as refraction stay in the material's definition.
 
 ui's base theme gives the layers their materials: `chrome` is `mist` in light and `pearl` in dark, `modal` and `float` are
-`pearl` in light and `linen` in dark. A theme names others where its system has its own: WinUI's `float` is `acrylic`, and
-Apple has `mist` bars and `frost` modals. Material has none: its bars, modals and overlays are solid, each a tone of
+`pearl` in light and `linen` in dark. A theme names others where its system has its own or its look asks for it: WinUI has
+`acrylic` bars and overlays, solid modals, and a sidebar that shows the window's backdrop, Mica on Windows 11 and the nearest window material on macOS, or Mica's plain color without one; Apple
+has `frost` bars and modals, `linen` sidebars and `glass` overlays, which on macOS are the system's title bar, sidebar and popover, and Shell UI `mica` cards, `mist` bars, `frost` modals, `pearl` popups, and `acrylic` tooltips and toasts (decision 0019). Material has none: its bars, modals and overlays are solid, each a tone of
 `primary`'s hue (`ui.dynamicSurface`), as Material 3 shows elevation. A user theme that writes `none` keeps that layer solid.
 
 #### Glass controls
@@ -426,8 +442,8 @@ chooses its color (decision 0015):
 #### Rules
 
 - **Who decides:** the theme picks each layer's material. The user's preferences apply to the whole app: the
-  intensity of every material, and what draws it. Controls, `Bar` and `Card` name no material, so an app cannot step around the theme.
-  `Panel` does, because it is no layer of the window: what it lies on is a picture, and its caller knows which one.
+  intensity of every material, and what draws it. Controls, `Card` and a `Panel` with an `edge` name none, so window chrome
+  follows the theme. A free `Panel` may, because its caller knows the picture it lies on.
 - **Backend:** each material takes the first that works: native (the system's material, or NSH's `glassEffect` on iOS 26,
   macOS 26 and Android 13 and later), then a `backdropFilter` blur, then ui's WGSL shader, then solid. The system comes
   first for every material but one kind: in a macOS window a derived material without a system material goes to CSS
@@ -469,11 +485,12 @@ chooses its color (decision 0015):
 - In dark appearance, elevation comes mainly from background color: each layer up is 0.03 lighter in OKLCH, and shadows
   weaken automatically; if the theme writes `bg`, the theme's value is used. In light appearance, elevation comes from
   edge lines and shadows.
-- Recessed surfaces such as text field fills and code blocks use `muted`; this is a component fill, not a layer.
+- Recessed surfaces such as text field fills and tracks use `muted`; this is a component fill, not a layer.
 
 This approach draws on three systems: Fluent 2 uses Mica for the window and solid colors for content; Material 3 uses
 background color for elevation in dark mode and gives shadows only to things that float; Apple uses materials only for
-bars and overlays and keeps content opaque.
+bars and overlays and keeps content opaque. Shell UI goes further: its page lets the window's material through, and its
+cards are `mica`, which keeps a trace of the color behind them (decision 0019).
 
 ### Motion
 
@@ -732,13 +749,13 @@ After import, every theme is stored in ui's own format; export produces only thi
 
 ### What can and cannot change
 
-| Can change                                                                                                          | Cannot change                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Values of semantic colors, extended color groups and component overrides                                            | The token list: no new tokens; unknown names are ignored with a warning                                                   |
-| Latin fonts, font weight, tracking                                                                                  | Font size and line height (shared by all themes); the Chinese font fallback table                                         |
-| Corner radii, strokes, each layer's background, edge line and shadow, motion durations, curve and spring parameters | The kinds of modes; the layers and their stacking order; the corner curve; which actions use springs                      |
-| Which named material `chrome`, `modal` and `float` take, and how it is tuned                                        | Which backend draws a material; whether system controls are used; a material on `base` or `content`; component look files |
-| Control heights, spacing, and every field of `ui.controls`                                                          | Touch hit target no smaller than 44; control height no smaller than 20 for pointer and 32 for touch                       |
+| Can change                                                                                                          | Cannot change                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Values of semantic colors, extended color groups and component overrides                                            | The token list: no new tokens; unknown names are ignored with a warning                                      |
+| Latin fonts, font weight, tracking                                                                                  | Font size and line height (shared by all themes); the Chinese font fallback table                            |
+| Corner radii, strokes, each layer's background, edge line and shadow, motion durations, curve and spring parameters | The kinds of modes; the layers and their stacking order; the corner curve; which actions use springs         |
+| Which named material `content`, `chrome`, `modal` and `float` take, and how it is tuned                             | Which backend draws a material; whether system controls are used; a material on `base`; component look files |
+| Control heights, spacing, and every field of `ui.controls`                                                          | Touch hit target no smaller than 44; control height no smaller than 20 for pointer and 32 for touch          |
 
 ### Checks on import
 
@@ -772,13 +789,13 @@ values carried over from the matching shadcn-nsh themes. Platform themes borrow 
 follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44, and motion by NSH's five
 durations and usage. Feeling right to use comes before copying platform specs literally.
 
-| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                                         | Material                                                                                                              |
-| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                                                                             | `mist` bars, `frost` modals, `glass` overlays; system glass from macOS 26 and iOS 26                                  |
-| WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                                                                                 | Window backdrop behind the app; `acrylic` overlays; bars and modals as in Shell UI                                    |
-| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                                                                           | None: solid bars, modals and overlays in tones of the accent color                                                    |
-| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                                                                               | The base materials every theme starts from (`BASE_LAYERS`)                                                            |
-| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | Bars `mist` in light and `pearl` in dark; modals and overlays `pearl` in light and `linen` in dark, on every platform |
+| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                                         | Material                                                                                                                                                  |
+| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                                                                             | `frost` bars and modals, `linen` sidebars, `glass` overlays; system glass from macOS 26 and iOS 26                                                        |
+| WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                                                                                 | Mica behind the window, shown by the sidebar; a lighter page over it; `acrylic` bars and overlays; solid modals                                           |
+| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                                                                           | None: Material 3's container tones of the accent color, page `surface`, cards `low`, bars, sidebars and overlays `container`, modals `high`               |
+| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                                                                               | The base materials every theme starts from (`BASE_LAYERS`)                                                                                                |
+| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | `sidebar` backdrop behind a translucent page; `mica` cards, `mist` bars, `frost` modals, `pearl` popups, `acrylic` tooltips and toasts, on every platform |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme meets the same completeness
 bar and is registered in this table.

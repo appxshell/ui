@@ -35,6 +35,15 @@ test("1. desktop gallery renders all 25 atoms and switches across all axes", asy
   await app.waitUntil(() => fill() !== onDsh);
   await app.press("id:nav-product-dsh");
   await app.waitUntil(() => fill() === onDsh);
+  // The panel playground draws what is picked and shows the code for it
+  const code = () => app.texts("id:playground-code").join("");
+  expect(code()).toBe('<Panel material="frost">');
+  await app.press("id:playground-mist");
+  await app.press("id:playground-tint-blue");
+  await app.waitUntil(() => code().startsWith('<Panel material="mist" tint="'));
+  await app.press("id:playground-reset");
+  await app.press("id:playground-theme");
+  await app.waitUntil(() => code() === "<Panel>");
   // One slider in the preferences bar moves every material on the page
   const parameters = () => MATERIAL_ROWS.map((name) => app.texts(`id:material-row-${name}`).join());
   const regular = parameters();

@@ -57,7 +57,7 @@ theme/                      pure theme module: format, resolution, validation, g
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
 components/                 main entry (`xshell-ui`): 25 atoms, 6 overlays, core helpers
-  core/                     fixed helper list enforced by the gate (classes, faces, look, material, material-view, metrics, motion, strings, theme, index)
+  core/                     fixed helper list enforced by the gate (`CORE_FILES`): looks, faces, motion, text, theme state, and the material files under [Seams](#seams)
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
     look.ts                 pure function `(part, options, controls: ResolvedControls) => string`
@@ -88,11 +88,26 @@ docs/                       architecture, glossary, decisions, design specs, and
 theme names in component code
 _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
-**Layer & control material** (`theme/material.ts` + `components/core/material.ts` + `components/core/material-view.tsx`):
+**Layer & control material** (`theme/material*.ts` + `components/core/material*.ts`):
 maps the two base materials (`glass`, `glass-clear`) and the ones derived from `glass` (one entry each in
-`DERIVED_MATERIAL_RECIPES`), all moved by intensity, the theme's material per layer (`Bar`, overlays) or the one a `Panel` names, the `cover` of the
+`DERIVED_MATERIAL_RECIPES`), all moved by intensity, the theme's material per layer (`Panel`, overlays) or the one a free `Panel` names, the `cover` of the
 controls that are glass where the theme says so (`controls.material`; `Button` to `Badge`, resolved by `createControlMaterial()` and drawn by `MaterialFace`), the nearest `MaterialScope`, global `Preferences.material`, and host (`view` vs `popup`) to the best available
-backend. `resolveSurface()` decides; the internal `MaterialView` draws
+backend. `resolveSurface()` decides; the internal `MaterialView` draws it.
+
+| File                                                   | Holds                                                                      |
+| ------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `theme/material.ts`                                    | names, types and the recipe of every material: the numbers to tune         |
+| `theme/material-optics.ts`                             | how the intensity moves blur, veil and face                                |
+| `theme/material-backend.ts`                            | which backend and system material a host can draw                          |
+| `theme/material-css.ts`, `theme/edge-mask.ts`          | CSS values of a material; masks of progressive blur and edge fades         |
+| `components/core/material.ts`                          | `resolveSurface()`: plans a surface, then hands it to one backend          |
+| `components/core/material-plan.ts`                     | everything decided before a backend draws: material, color, corner, shadow |
+| `components/core/material-{native,css,shader}.ts`      | one backend each                                                           |
+| `components/core/material-scope.ts`                    | the nearest `MaterialScope`                                                |
+| `components/core/material-view.tsx`                    | the view that draws a resolved surface                                     |
+| `components/core/{control-material,overlay-chrome}.ts` | the material of controls; the chrome of popups, modals, sheets and toasts  |
+| `components/core/edge-effects.ts`                      | progressive blur and edge fades next to a scroll view                      |
+
 _Adapters_, in the order they are tried: native `glassEffect` / window `backdrop`, CSS `backdropFilter`, unified WGSL
 Uber-Shader (`SURFACE_MATERIAL_WGSL`), opaque solid fallback
 

@@ -1,14 +1,23 @@
-// Card: an opaque group of content on the content layer, or a recessed well inside one. It never takes a material.
+// Card: a group of content on the content layer. Where the theme names a material for the
+// layer, ui draws it in CSS on the card's own view: cards are many and scroll, and a shader or a system view in each
+// would cost the most. It keeps the density of its recipe, because a card is paper to read on, and the controls on it
+// keep their own material.
 
 import { type JSX, type StyleProp, View, type ViewStyle } from "nsh";
 
-import { cx, type DragDropProps, type FileDropProps, look, resolveSurface } from "../core";
-import { cardLook, type CardRadius, type CardVariant } from "./look";
+import {
+  cx,
+  type DragDropProps,
+  type FileDropProps,
+  InsideTranslucent,
+  look,
+  resolveSurface,
+  surfaceCornerRadius,
+} from "../core";
+import { cardLook, type CardRadius } from "./look";
 
 export type CardProps = DragDropProps &
   FileDropProps & {
-    /** `"default"` groups content; `"inset"` draws a recessed muted well, such as a code block or preview area. */
-    variant?: CardVariant;
     /** Corner radius preset (default `"container"`). */
     radius?: CardRadius;
     /** Draw the edge line (default `true`). */
@@ -21,14 +30,26 @@ export type CardProps = DragDropProps &
   };
 
 export function Card(props: CardProps) {
+  const nested = InsideTranslucent();
+  const radius = () => props.radius ?? "container";
   const containerClass = () =>
     look(cardLook, "container", {
-      variant: props.variant ?? "default",
-      radius: props.radius ?? "container",
+      radius: radius(),
       bordered: props.bordered ?? true,
     });
   const layerStyle = () =>
-    resolveSurface({ layer: "content", material: "none", nested: false, elevation: props.variant !== "inset" }).style;
+    resolveSurface({
+      layer: "content",
+      scope: { backend: "css" },
+      intensity: "regular",
+      singleView: true,
+      styleOnly: true,
+      rim: false,
+      // A card in a material lies flat in it.
+      elevation: !nested(),
+      cornerRadius: surfaceCornerRadius(radius()),
+      nested: nested(),
+    }).style;
   return (
     <View
       accessibilityLabel={props.accessibilityLabel}

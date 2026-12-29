@@ -60,20 +60,24 @@ export type ResolveOptions = {
 
 export type ResolvedTheme = {
   id: string;
-  /** Platform target when `ui.kind === "platform"`, otherwise undefined. */
-  platform?: "apple" | "windows" | "android";
   /** Window-level system backdrop (e.g. `"window"` for Windows 11 Mica, `"sidebar"` for macOS vibrancy). */
   window: { backdrop: WindowBackdrop };
   /** Flat NSH cssVars, ready for `setTheme`: expressions kept, so host overrides cascade. */
   cssVars: Required<Pick<CssVars, "theme" | "light" | "dark">>;
   /** Each layer's settings, with the material of both appearances written out. */
-  layers: { [L in Layer]: Omit<LayerSettings, "material"> & { material: Record<Appearance, Material> } };
+  layers: {
+    [L in Layer]: Omit<LayerSettings, MaterialField> & Record<MaterialField, Record<Appearance, Material>>;
+  };
   motion: Required<Motion>;
   /** Resolved theme-driven control geometry, archetypes, focus, and per-state face recipes. */
   controls: ResolvedControls;
   /** What resolution changed to keep text legible, for the theme's notes and the checks. */
   adjustments: string[];
 };
+
+/** The settings of a layer that name a material: its own, and those of the parts that may differ from it. */
+type MaterialField = "material" | PartMaterialField;
+type PartMaterialField = "popupMaterial" | "sideMaterial";
 
 type ModePair<T> = { light?: T; dark?: T };
 
@@ -271,8 +275,17 @@ const materialPair = (value: AppearanceValue<Material> | undefined): ModePair<Ma
 
 /** A child that names a material for one appearance keeps its parent's for the other. */
 function mergeLayer(parent: LayerSettings | undefined, child: LayerSettings | undefined): LayerSettings {
-  const material = mergeModePair(materialPair(parent?.material), materialPair(child?.material));
-  return { ...parent, ...child, ...(material ? { material } : {}) };
+  const own = materialPair(child?.material);
+  const material = mergeModePair(materialPair(parent?.material), own);
+  // A child that names only the layer's material means every part of it, so the parent's exceptions end there.
+  const part = (field: PartMaterialField) => {
+    const merged = mergeModePair(
+      mergeModePair(materialPair(parent?.[field]), own && parent?.[field] ? own : undefined),
+      materialPair(child?.[field]),
+    );
+    return merged ? { [field]: merged } : {};
+  };
+  return { ...parent, ...child, ...(material ? { material } : {}), ...part("popupMaterial"), ...part("sideMaterial") };
 }
 
 /** `child` laid over `parent`, section by section and mode by mode. */
@@ -385,13 +398,13 @@ function deriveTonalSurface(
 
   if (appearance === "light") {
     return {
-      background: tone(0.986, 0.006),
-      chrome: tone(0.96, 0.013),
-      card: tone(0.96, 0.013),
-      popover: tone(0.942, 0.015),
-      "layer-float-bg": tone(0.942, 0.015),
-      "layer-modal-bg": tone(0.928, 0.016),
-      muted: tone(0.912, 0.017),
+      background: tone(0.984, 0.006),
+      chrome: tone(0.954, 0.015),
+      card: tone(0.967, 0.013),
+      popover: tone(0.954, 0.015),
+      "layer-float-bg": tone(0.954, 0.015),
+      "layer-modal-bg": tone(0.9325, 0.016),
+      muted: tone(0.914, 0.017),
       // Very low-chroma tinted neutral grey for borderless Secondary buttons (harmonizes with dynamic canvas).
       secondary: tone(0.924, 0.012),
       accent: tone(0.934, 0.024),
@@ -411,13 +424,13 @@ function deriveTonalSurface(
   }
 
   return {
-    background: tone(0.178, 0.01),
-    chrome: tone(0.22, 0.012),
-    card: tone(0.22, 0.012),
-    popover: tone(0.252, 0.014),
-    "layer-float-bg": tone(0.252, 0.014),
-    "layer-modal-bg": tone(0.28, 0.015),
-    muted: tone(0.314, 0.015),
+    background: tone(0.187, 0.01),
+    chrome: tone(0.2445, 0.014),
+    card: tone(0.2265, 0.012),
+    popover: tone(0.2445, 0.014),
+    "layer-float-bg": tone(0.2445, 0.014),
+    "layer-modal-bg": tone(0.286, 0.015),
+    muted: tone(0.33, 0.015),
     // Very low-chroma tinted dark neutral grey for borderless Secondary buttons.
     secondary: tone(0.308, 0.012),
     accent: tone(0.296, 0.024),
@@ -627,6 +640,20 @@ function flattenVeils(theme: CssVarSection, section: CssVarSection, appearance: 
   };
 }
 
+/** The page and the cards as the opaque colors they make on `background`, for a look that lets nothing through. */
+function flattenLayers(theme: CssVarSection, section: CssVarSection): CssVarSection {
+  const colors = evaluateColors(theme, section);
+  const out: CssVarSection = {};
+  let behind = colors.get("background");
+  for (const token of ["layer-base-bg", "layer-content-bg"]) {
+    const color = colors.get(token);
+    if (!behind || !color) continue;
+    behind = mix({ ...color, a: 1 }, behind, color.a, "srgb");
+    if (color.a < 1) out[token] = formatOklch(toOklch(behind));
+  }
+  return out;
+}
+
 /** Resolves a theme file into the flat cssVars and `ui` values the runtime uses. */
 export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): ResolvedTheme {
   const parent = parentOf(file, options.builtins);
@@ -668,20 +695,29 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
   const layers = Object.fromEntries(
     LAYERS.map((l) => {
       const settings = mergeLayer(BASE_LAYERS[l], own.ui.layers?.[l]);
-      return [l, { ...settings, material: { light: "none", dark: "none", ...materialPair(settings.material) } }];
+      const material = { light: "none", dark: "none", ...materialPair(settings.material) };
+      const part = (field: PartMaterialField) => ({ ...material, ...materialPair(settings[field]) });
+      return [l, { ...settings, material, popupMaterial: part("popupMaterial"), sideMaterial: part("sideMaterial") }];
     }),
   ) as ResolvedTheme["layers"];
-  for (const l of ["base", "content"] as const) delete layers[l].shadow;
+  delete layers.base.shadow;
   // High contrast draws every translucent layer solid, with the edge line of the tokens, and turns off window backdrop
   // translucency.
   if (options.contrastHigh) {
     for (const l of LAYERS) {
       layers[l].material = { light: "none", dark: "none" };
+      layers[l].popupMaterial = layers[l].material;
+      layers[l].sideMaterial = layers[l].material;
       delete layers[l].border;
     }
   }
   const windowBackdrop: WindowBackdrop = options.contrastHigh ? "none" : (own.ui.window?.backdrop ?? "none");
-  const translucent = (mode: Appearance) => LAYERS.some((l) => l !== "base" && layers[l].material[mode] !== "none");
+  const translucent = (mode: Appearance) =>
+    LAYERS.some(
+      (l) =>
+        l !== "base" &&
+        [layers[l].material, layers[l].popupMaterial, layers[l].sideMaterial].some((m) => m[mode] !== "none"),
+    );
   const deepen = options.accent !== undefined && !options.exactAccent;
   light = merge(light, guaranteeLegibility(theme, light, "light", adjustments, translucent("light"), deepen));
   dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments, translucent("dark"), deepen));
@@ -690,8 +726,8 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
   if (options.contrastHigh) {
     const flatLight = flattenVeils(theme, light, "light");
     const flatDark = flattenVeils(theme, dark, "dark");
-    light = merge(light, flatLight.vars);
-    dark = merge(dark, flatDark.vars);
+    light = merge(light, flatLight.vars, flattenLayers(theme, light));
+    dark = merge(dark, flatDark.vars, flattenLayers(theme, dark));
     const track = mergedControls.faces?.segmentedTrack;
     if (track) {
       const segmentedTrack = { light: flatLight.recipe(track.light), dark: flatDark.recipe(track.dark) };
@@ -708,7 +744,6 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
 
   return {
     id: file.ui.id,
-    platform: own.ui.kind === "platform" ? own.ui.platform : undefined,
     window: { backdrop: windowBackdrop },
     cssVars: { theme, light, dark },
     layers,

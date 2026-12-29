@@ -14,7 +14,7 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 
 | Need                                     | Use instead                                        |
 | ---------------------------------------- | -------------------------------------------------- |
-| Grouping content or building window bars | `Card` or `Bar`                                    |
+| Grouping content or building window bars | `Card`, or `Panel` with an `edge`                  |
 | One denser or clearer control            | The `cover` of that control                        |
 | A pane of material on a picture          | `Panel`                                            |
 | Reading component visual styles directly | Let `xshell-ui` components resolve their own looks |
@@ -23,20 +23,21 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 
 ### Functions (`xshell-ui`)
 
-| Name                     | Type                                                                           | Default                     | Description                                                                                                                                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applyPreferences`       | `(patch?: PreferencesPatch, options?: ApplyPreferencesOptions) => Preferences` | `DEFAULT_PREFERENCES`       | Atomically applies appearance (`setColorScheme`), theme & accent (`applyTheme`), locale, contrast, motion strength, density, haptics, and global optical material defaults in one `batch()`.               |
-| `resetPreferences`       | `(options?: ApplyPreferencesOptions) => Preferences`                           | `DEFAULT_PREFERENCES`       | Resets every preference domain back to `DEFAULT_PREFERENCES`.                                                                                                                                              |
-| `currentPreferences`     | `() => Preferences`                                                            | `DEFAULT_PREFERENCES`       | Reactive serializable snapshot of the active `Preferences` (safe to persist in `nsh/storage`).                                                                                                             |
-| `activeLocale`           | `() => string`                                                                 | NSH `locale()`              | Effective BCP-47 locale honoring `Preferences.locale` (`"system"` delegates to NSH `locale()`). Built-in component words and announcements follow it (English, Simplified Chinese, Traditional Chinese).   |
-| `effectiveMotionMode`    | `() => "full" \| "reduced" \| "none"`                                          | `"full"`                    | Effective motion strength honoring `Preferences.motion` and OS `reduceMotion()`.                                                                                                                           |
-| `isHapticsEnabled`       | `() => boolean`                                                                | `true`                      | Whether mobile haptic feedback is active under `Preferences.haptics`.                                                                                                                                      |
-| `currentDensity`         | `() => DensityPreference`                                                      | `"auto"`                    | Active density preference (`"auto" \| "compact" \| "comfortable" \| "touch"`).                                                                                                                             |
-| `applyTheme`             | `(file?: ThemeFile, options?: ApplyOptions) => ResolvedTheme`                  | `defaultTheme(platform.os)` | Low-level theme applier updating NSH `setTheme` and fine-grained reactive theme signals in one `batch()`.                                                                                                  |
-| `windowBackdrop`         | `() => WindowBackdrop`                                                         | `"none"`                    | Returns the active theme's effective desktop window backdrop (`"none"`, `"window"`, `"sidebar"`, `"popover"`, `"hud"`).                                                                                    |
-| `windowProps`            | `(material?: "mica" \| "acrylic") => { backdrop: WindowBackdrop }`             | `{ backdrop: "none" }`      | Prop bag for NSH `<Window {...windowProps()}>`: the theme's backdrop, or the system material you name (the real Mica and Acrylic on Windows 11, the nearest window material on macOS, `"none"` elsewhere). |
-| `registerNativeControls` | `(adapter: NativeControlsAdapter \| null) => void`                             | `null`                      | Registers an optional native mobile controls adapter (e.g. `import("nsh-system-controls")`) so `Switch`, `SegmentedControl`, and `DateTimeField` delegate to OS controls on matching platform themes.      |
-| `hasNativeControlHost`   | `() => boolean`                                                                | —                           | Returns `true` on non-terminal iOS and Android hosts capable of hosting native mobile controls.                                                                                                            |
+| Name                     | Type                                                                           | Default                     | Description                                                                                                                                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `applyPreferences`       | `(patch?: PreferencesPatch, options?: ApplyPreferencesOptions) => Preferences` | `DEFAULT_PREFERENCES`       | Atomically applies appearance (`setColorScheme`), theme & accent (`applyTheme`), locale, contrast, motion strength, density, haptics, and global optical material defaults in one `batch()`.                                                                                           |
+| `resetPreferences`       | `(options?: ApplyPreferencesOptions) => Preferences`                           | `DEFAULT_PREFERENCES`       | Resets every preference domain back to `DEFAULT_PREFERENCES`.                                                                                                                                                                                                                          |
+| `currentPreferences`     | `() => Preferences`                                                            | `DEFAULT_PREFERENCES`       | Reactive serializable snapshot of the active `Preferences` (safe to persist in `nsh/storage`).                                                                                                                                                                                         |
+| `activeLocale`           | `() => string`                                                                 | NSH `locale()`              | Effective BCP-47 locale honoring `Preferences.locale` (`"system"` delegates to NSH `locale()`). Built-in component words and announcements follow it (English, Simplified Chinese, Traditional Chinese).                                                                               |
+| `effectiveMotionMode`    | `() => "full" \| "reduced" \| "none"`                                          | `"full"`                    | Effective motion strength honoring `Preferences.motion` and OS `reduceMotion()`.                                                                                                                                                                                                       |
+| `isHapticsEnabled`       | `() => boolean`                                                                | `true`                      | Whether mobile haptic feedback is active under `Preferences.haptics`.                                                                                                                                                                                                                  |
+| `currentDensity`         | `() => DensityPreference`                                                      | `"auto"`                    | Active density preference (`"auto" \| "compact" \| "comfortable" \| "touch"`).                                                                                                                                                                                                         |
+| `applyTheme`             | `(file?: ThemeFile, options?: ApplyOptions) => ResolvedTheme`                  | `defaultTheme(platform.os)` | Low-level theme applier updating NSH `setTheme` and fine-grained reactive theme signals in one `batch()`.                                                                                                                                                                              |
+| `windowBackdrop`         | `() => WindowBackdrop`                                                         | `"none"`                    | Returns the active theme's effective desktop window backdrop, which each desktop draws with the nearest material of its own, `"none"` under high contrast and while `Preferences.material.backend` is `"css"` or `"shader"` (`"none"`, `"window"`, `"sidebar"`, `"popover"`, `"hud"`). |
+| `windowProps`            | `(material?: "mica" \| "acrylic") => { backdrop: WindowBackdrop }`             | `{ backdrop: "none" }`      | Prop bag for NSH `<Window {...windowProps()}>`: the theme's backdrop, or the system material you name (the real Mica and Acrylic on Windows 11, the nearest window material on macOS, `"none"` elsewhere).                                                                             |
+| `registerNativeControls` | `(adapter: NativeControlsAdapter \| null) => void`                             | `null`                      | Registers an optional native mobile controls adapter (e.g. `import("nsh-system-controls")`) so `Switch`, `SegmentedControl`, and `DateTimeField` delegate to OS controls on matching platform themes.                                                                                  |
+| `hasNativeControlHost`   | `() => boolean`                                                                | —                           | Returns `true` on non-terminal iOS and Android hosts capable of hosting native mobile controls.                                                                                                                                                                                        |
+| `supportsNativeControls` | `() => boolean`                                                                | —                           | Whether the active theme draws with this host's native controls: the host has some and the theme is its own (Apple on iOS, Material on Android). Stays `true` while `ApplyOptions.nativeControls` turns them off, so a settings page can show the switch.                              |
 
 ### `Preferences` & `MaterialPreferences`
 
@@ -54,7 +55,7 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 
 ### `MaterialScope`
 
-`<MaterialScope>` gives one region its own material settings. Every control, `Bar` and `Panel` inside follows them. A prop left
+`<MaterialScope>` gives one region its own material settings. Every control and `Panel` inside follows them. A prop left
 out follows the scope around it, then `Preferences.material`. High contrast is
 always opaque. Popups opened from the region follow it; Dialog, Sheet, Toast and Tooltip follow the app.
 
@@ -77,18 +78,18 @@ always opaque. Popups opened from the region follow it; Dialog, Sheet, Toast and
 
 ### Constants & Registry (`xshell-ui`)
 
-| Name                           | Type                                             | Default | Description                                                                                                                           |
-| ------------------------------ | ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEFAULT_PREFERENCES`          | `Preferences`                                    | —       | Default application preferences snapshot (`appearance: "system"`, `theme: "system"`, `material: DEFAULT_MATERIAL_PREFERENCES`, etc.). |
-| `DEFAULT_MATERIAL_PREFERENCES` | `MaterialPreferences`                            | —       | Default material preferences (`intensity: "regular"`, `backend: "auto"`).                                                             |
-| `BASE_MATERIALS`               | `readonly BaseMaterial[]`                        | —       | The two base materials (`glass-clear`, `glass`), fitted on native captures.                                                           |
-| `DERIVED_MATERIALS`            | `readonly DerivedMaterial[]`                     | —       | The materials derived from `glass` (`mist`, `linen`, `frost`, `pearl`, `acrylic`, `mica`). They follow `intensity`.                   |
-| `MATERIAL_PRESETS`             | `readonly MaterialPreset[]`                      | —       | Every named material: `BASE_MATERIALS`, then `DERIVED_MATERIALS`.                                                                     |
-| `MATERIAL_INTENSITIES`         | `readonly MaterialIntensity[]`                   | —       | Thickness tiers of every material (`ultraThin`, `thin`, `regular`, `thick`).                                                          |
-| `MATERIAL_INTENSITY_FACTOR`    | `Record<MaterialIntensity, number>`              | —       | Canonical normalized `0..1` intensities (`0.15`, `0.35`, `0.5`, `0.85`) for the 4 intensity tiers.                                    |
-| `materialIntensityFactor`      | `(intensity?: MaterialIntensityValue) => number` | `0.5`   | Resolves a tier name or numeric `0..1` intensity to a clamped normalized factor.                                                      |
-| `MATERIAL_REGISTRY`            | `Record<MaterialPreset, MaterialSpec>`           | —       | Canonical cross-platform Native / WGSL / CSS parameter table of every named material.                                                 |
-| `edgeFadeMask`                 | `(options?: EdgeFadeOptions) => ViewStyle`       | —       | OKLCH linear-gradient `maskImage` helper for horizontal/vertical edge fade on overflowing containers.                                 |
+| Name                           | Type                                             | Default | Description                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DEFAULT_PREFERENCES`          | `Preferences`                                    | —       | Default application preferences snapshot (`appearance: "system"`, `theme: "system"`, `material: DEFAULT_MATERIAL_PREFERENCES`, etc.).                  |
+| `DEFAULT_MATERIAL_PREFERENCES` | `MaterialPreferences`                            | —       | Default material preferences (`intensity: "regular"`, `backend: "auto"`).                                                                              |
+| `BASE_MATERIALS`               | `readonly BaseMaterial[]`                        | —       | The two base materials (`glass-clear`, `glass`), fitted on native captures.                                                                            |
+| `DERIVED_MATERIALS`            | `readonly DerivedMaterial[]`                     | —       | The materials derived from `glass` (`mist`, `frost`, `pearl`, `acrylic`, `linen`, `mica`), from see-through to nearly opaque. They follow `intensity`. |
+| `MATERIAL_PRESETS`             | `readonly MaterialPreset[]`                      | —       | Every named material: `BASE_MATERIALS`, then `DERIVED_MATERIALS`.                                                                                      |
+| `MATERIAL_INTENSITIES`         | `readonly MaterialIntensity[]`                   | —       | Thickness tiers of every material (`ultraThin`, `thin`, `regular`, `thick`).                                                                           |
+| `MATERIAL_INTENSITY_FACTOR`    | `Record<MaterialIntensity, number>`              | —       | Canonical normalized `0..1` intensities (`0.15`, `0.35`, `0.5`, `0.85`) for the 4 intensity tiers.                                                     |
+| `materialIntensityFactor`      | `(intensity?: MaterialIntensityValue) => number` | `0.5`   | Resolves a tier name or numeric `0..1` intensity to a clamped normalized factor.                                                                       |
+| `MATERIAL_REGISTRY`            | `Record<MaterialPreset, MaterialSpec>`           | —       | Canonical cross-platform Native / WGSL / CSS parameter table of every named material.                                                                  |
+| `edgeFadeMask`                 | `(options?: EdgeFadeOptions) => ViewStyle`       | —       | OKLCH linear-gradient `maskImage` helper for horizontal/vertical edge fade on overflowing containers.                                                  |
 
 ### Presets (`xshell-ui/themes/*`)
 
@@ -128,7 +129,7 @@ always opaque. Popups opened from the region follow it; Dialog, Sheet, Toast and
 ```tsx
 import { View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, Button, windowProps } from "xshell-ui";
+import { applyPreferences, Button, windowBackdrop, windowProps } from "xshell-ui";
 
 applyPreferences({
   appearance: "dark",
@@ -144,7 +145,8 @@ applyPreferences({
 export function Root() {
   return (
     <Window id="main" {...windowProps()}>
-      <View class="bg-layer-base-bg flex-1 p-4">
+      {/* The page lets the window's backdrop through; without one it paints the background itself. */}
+      <View class={windowBackdrop() === "none" ? "bg-background flex-1 p-4" : "bg-layer-base-bg flex-1 p-4"}>
         <Button variant="primary" label="Launch" />
       </View>
     </Window>

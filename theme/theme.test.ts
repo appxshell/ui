@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { APPLE, BUILT_INS, INK, MATERIAL, SHELL_UI, WINUI } from "./builtins";
 import { contrast, luminance, mix, over, parseColor, type Rgba, toOklch } from "./color";
-import { LAYERS, type ThemeFile } from "./format";
+import { PROGRESSIVE_BLUR_LAYERS, resolveEdgeFadeMask, resolveProgressiveBlurLayers } from "./edge-mask";
+import { LAYERS, type LayerSettings, type ThemeFile } from "./format";
 import {
   BASE_MATERIALS,
   type BaseMaterial,
@@ -10,33 +11,31 @@ import {
   DERIVED_MATERIAL_RECIPES,
   DERIVED_MATERIALS,
   type DerivedMaterial,
-  glassVeil,
   IOS_BLUR_FULL_RADIUS,
   isBaseMaterial,
-  liquidGlassBlur,
+  type Material,
   MATERIAL_INTENSITIES,
   MATERIAL_PRESETS,
   MATERIAL_REGISTRY,
-  type MaterialHost,
   type MaterialPreset,
-  PROGRESSIVE_BLUR_LAYERS,
+} from "./material";
+import { type MaterialHost, resolveMaterialPath, resolvePlatformBackdrop } from "./material-backend";
+import { resolveCssBackdropFilter, resolveCssBlurRadius, resolveCssMaterialStyle } from "./material-css";
+import {
+  glassVeil,
+  liquidGlassBlur,
   resolveBlurKernel,
-  resolveCssBackdropFilter,
-  resolveCssBlurRadius,
-  resolveCssMaterialStyle,
-  resolveEdgeFadeMask,
   resolveGlassTransfer,
   resolveMaterialIntensity,
-  resolveMaterialPath,
-  resolvePlatformBackdrop,
-  resolveProgressiveBlurLayers,
   seeThrough,
   withBlur,
-} from "./material";
+} from "./material-optics";
 import { evaluateColors, resolveTheme } from "./resolve";
 import { validateTheme } from "./validate";
 
 const color = (v: string) => parseColor(v)!;
+/** `top` over an opaque `bottom` as the renderer lays it, in sRGB. */
+const asDrawn = (top: Rgba, bottom: Rgba) => mix({ ...top, a: 1 }, bottom, top.a, "srgb");
 
 describe("contrast", () => {
   test("black on white is 21:1", () => {
@@ -125,8 +124,9 @@ describe("built-in themes", () => {
   test("Shell UI defines 5 distinct dark-mode elevation steps and its own precision motion", () => {
     const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
     const dark = evaluateColors(r.cssVars.theme, r.cssVars.dark);
-    const lums = ["layer-base-bg", "layer-chrome-bg", "layer-content-bg", "layer-modal-bg", "layer-float-bg"].map(
-      (k) => dark.get(k)!.r + dark.get(k)!.g + dark.get(k)!.b,
+    // The page and the cards are translucent, so each is judged as it looks on the plain page.
+    const lums = ["layer-base-bg", "layer-chrome-bg", "layer-content-bg", "layer-modal-bg", "layer-float-bg"].map((k) =>
+      luminance(asDrawn(dark.get(k)!, dark.get("background")!)),
     );
     for (let i = 1; i < lums.length; i++) expect(lums[i]!).toBeGreaterThan(lums[i - 1]!);
     expect(r.motion.enter).toBe("cubic-bezier(0.23, 1, 0.32, 1)");
@@ -318,7 +318,7 @@ describe("resolution", () => {
     expect(winuiDesktop.window.backdrop).toBe("window");
     expect(resolveTheme(WINUI, { builtins: BUILT_INS, contrastHigh: true }).window.backdrop).toBe("none");
     expect(appleDesktop.window.backdrop).toBe("sidebar");
-    expect(resolveTheme(SHELL_UI, { builtins: BUILT_INS }).window.backdrop).toBe("window");
+    expect(resolveTheme(SHELL_UI, { builtins: BUILT_INS }).window.backdrop).toBe("sidebar");
     expect(resolveTheme(MATERIAL, { builtins: BUILT_INS }).window.backdrop).toBe("none");
     expect(winuiTouch.cssVars.theme["control-md"]).toBe("40px");
 
@@ -489,10 +489,11 @@ describe("resolution", () => {
     const opsHue = toOklch(parseColor(winuiOps.cssVars.light.primary as string)!).h;
     expect(toOklch(parseColor(bevel)!).h).toBeCloseTo(opsHue - 1.632, 0);
   });
-  test("only modal and float carry shadows", () => {
+  test("modal and float carry shadows, and content only where its theme gives one", () => {
     const r = resolveTheme(INK, { builtins: BUILT_INS });
     expect(r.layers.content.shadow).toBeUndefined();
     expect(r.layers.float.shadow).toBeDefined();
+    expect(resolveTheme(SHELL_UI, { builtins: BUILT_INS }).layers.content.shadow).toBeDefined();
   });
   test("terminal colors a theme leaves out are derived", () => {
     const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
@@ -543,11 +544,10 @@ describe("glass (decision 0008)", () => {
   };
   test("Shell UI, Apple, and WinUI declare named optical materials per layer", () => {
     expect(LAYERS).toEqual(["base", "content", "chrome", "modal", "float"]);
-    expect(materials(SHELL_UI, "light")).toEqual(["none", "none", "mist", "pearl", "pearl"]);
-    expect(materials(SHELL_UI, "dark")).toEqual(["none", "none", "pearl", "linen", "linen"]);
     for (const mode of ["light", "dark"] as const) {
-      expect(materials(APPLE, mode)).toEqual(["none", "none", "mist", "frost", mode === "light" ? "pearl" : "linen"]);
-      expect(materials(WINUI, mode)[4]).toBe("acrylic");
+      expect(materials(SHELL_UI, mode)).toEqual(["none", "mica", "mist", "frost", "acrylic"]);
+      expect(materials(APPLE, mode)).toEqual(["none", "none", "frost", "frost", "glass"]);
+      expect(materials(WINUI, mode)).toEqual(["none", "none", "acrylic", "none", "acrylic"]);
     }
   });
   test("Material has no materials: bars, modals and overlays are solid tones of the primary's hue", () => {
@@ -579,7 +579,29 @@ describe("glass (decision 0008)", () => {
     const { layers } = resolveTheme(child, { builtins: BUILT_INS });
     expect(layers.chrome.material).toEqual({ light: "mist", dark: "mica" });
     expect(layers.float.material).toEqual({ light: "glass", dark: "glass" });
-    expect(layers.modal.material).toEqual({ light: "pearl", dark: "linen" });
+    expect(layers.modal.material).toEqual({ light: "frost", dark: "frost" });
+  });
+  test("Shell UI's page lets the window show through, and its cards are mica, solid under high contrast (decision 0019)", () => {
+    const fills = (contrastHigh: boolean) => {
+      const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh });
+      return (["light", "dark"] as const).map((mode) => evaluateColors(r.cssVars.theme, r.cssVars[mode]));
+    };
+    for (const colors of fills(false)) {
+      const page = asDrawn(colors.get("layer-base-bg")!, colors.get("background")!);
+      const card = asDrawn(colors.get("layer-content-bg")!, page);
+      expect(colors.get("layer-base-bg")!.a).toBeLessThan(1);
+      // What a card falls back to where it cannot blur
+      expect(colors.get("layer-content-bg")!.a).toBe(1);
+      // Each step up is lighter in both appearances, and every ink reads on it.
+      expect(luminance(card)).toBeGreaterThan(luminance(page));
+      for (const ink of ["foreground", "muted-foreground"]) {
+        expect(contrast(colors.get(ink)!, page)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(colors.get(ink)!, card)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    for (const colors of fills(true)) {
+      for (const token of ["layer-base-bg", "layer-content-bg"]) expect(colors.get(token)!.a).toBe(1);
+    }
   });
   test("import checks the material of each appearance", () => {
     const messages = (layers: unknown) =>
@@ -600,7 +622,7 @@ describe("glass (decision 0008)", () => {
       ).errors.map((e) => e.message);
     expect(messages({ chrome: { material: { light: "mist", dark: "pearl" } } })).toEqual([]);
     expect(messages({ chrome: { material: { dark: "fog" } } }).join()).toContain("ui.layers.chrome.material.dark");
-    expect(messages({ content: { material: { light: "mist" } } }).join()).toContain("content is always opaque");
+    expect(messages({ base: { material: { light: "mist" } } }).join()).toContain("the page takes no material");
   });
   test("only Shell UI draws its controls in glass, and a theme names nothing else for them", () => {
     const drawn = [SHELL_UI, APPLE, WINUI, MATERIAL].map(
@@ -623,10 +645,64 @@ describe("glass (decision 0008)", () => {
       }
     }
   });
-  test("Shell UI's popups are pearl in light and linen in dark, and high contrast drops their own line", () => {
+  test("Shell UI's popups are pearl, its tooltips and toasts acrylic, and high contrast turns both solid", () => {
     const normal = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).layers.float;
-    expect(normal.material).toEqual({ light: "pearl", dark: "linen" });
-    expect(resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh: true }).layers.float.border).toBeUndefined();
+    expect(normal.material).toEqual({ light: "acrylic", dark: "acrylic" });
+    expect(normal.popupMaterial).toEqual({ light: "pearl", dark: "pearl" });
+    const high = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh: true }).layers.float;
+    expect(high.popupMaterial).toEqual({ light: "none", dark: "none" });
+    expect(high.border).toBeUndefined();
+  });
+  test("popups follow the layer's material unless a theme names their own", () => {
+    const popups = (float: LayerSettings) => {
+      const child: ThemeFile = {
+        ui: {
+          id: "dev.example.popups",
+          name: "Popups",
+          version: "1.0.0",
+          spec: 1,
+          kind: "user",
+          extends: SHELL_UI.ui.id,
+          layers: { float },
+        },
+        cssVars: {},
+      };
+      return resolveTheme(child, { builtins: BUILT_INS }).layers.float.popupMaterial;
+    };
+    expect(popups({})).toEqual({ light: "pearl", dark: "pearl" });
+    expect(popups({ material: "frost" })).toEqual({ light: "frost", dark: "frost" });
+    expect(popups({ material: { dark: "none" } })).toEqual({ light: "pearl", dark: "none" });
+    expect(popups({ material: "frost", popupMaterial: "linen" })).toEqual({ light: "linen", dark: "linen" });
+    expect(resolveTheme(WINUI, { builtins: BUILT_INS }).layers.float.popupMaterial.light).toBe("acrylic");
+  });
+  test("Apple's bars are the system's title bar and its sidebars the system's sidebar", () => {
+    const { chrome } = resolveTheme(APPLE, { builtins: BUILT_INS }).layers;
+    const system = (material: Material) => MATERIAL_REGISTRY[material as MaterialPreset].macosMaterial;
+    expect([system(chrome.material.light), system(chrome.material.dark)]).toEqual(["titlebar", "titlebar"]);
+    expect([system(chrome.sideMaterial.light), system(chrome.sideMaterial.dark)]).toEqual(["sidebar", "sidebar"]);
+    const high = resolveTheme(APPLE, { builtins: BUILT_INS, contrastHigh: true }).layers.chrome;
+    expect(high.sideMaterial).toEqual({ light: "none", dark: "none" });
+    const { material, sideMaterial } = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).layers.chrome;
+    expect(sideMaterial).toEqual(material);
+  });
+  test("WinUI's sidebar falls back to the plain color of Mica, darker than the page beside it", () => {
+    const r = resolveTheme(WINUI, { builtins: BUILT_INS });
+    expect(r.layers.chrome.sideMaterial).toEqual({ light: "none", dark: "none" });
+    for (const mode of ["light", "dark"] as const) {
+      const colors = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
+      expect(luminance(colors.get("chrome")!)).toBeLessThan(luminance(colors.get("background")!));
+      expect(luminance(colors.get("background")!)).toBeLessThan(luminance(colors.get("card")!));
+    }
+  });
+  test("Material's surfaces keep the order of Material 3's container tones", () => {
+    const r = resolveTheme(MATERIAL, { builtins: BUILT_INS });
+    for (const mode of ["light", "dark"] as const) {
+      const colors = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
+      const steps = ["background", "card", "chrome", "layer-modal-bg", "muted"].map((k) => toOklch(colors.get(k)!).l);
+      const rising = mode === "dark" ? steps : steps.toReversed();
+      for (let i = 1; i < rising.length; i++) expect(rising[i]!).toBeGreaterThan(rising[i - 1]!);
+      expect(colors.get("layer-float-bg")).toEqual(colors.get("chrome"));
+    }
   });
   test("high contrast turns every translucent layer solid", () => {
     for (const file of [SHELL_UI, WINUI])
@@ -754,7 +830,10 @@ describe("unified material registry and routing (decision 0010)", () => {
     });
     expect([...MATERIAL_PRESETS]).toEqual([...BASE_MATERIALS, ...DERIVED_MATERIALS]);
     expect([...BASE_MATERIALS]).toEqual(["glass-clear", "glass"]);
-    expect([...DERIVED_MATERIALS]).toEqual(["mist", "linen", "frost", "pearl", "acrylic", "mica"]);
+    expect([...DERIVED_MATERIALS]).toEqual(["mist", "frost", "pearl", "acrylic", "linen", "mica"]);
+    // From see-through to nearly opaque; frost and pearl are level
+    const covers = DERIVED_MATERIALS.map((name) => color(DERIVED_MATERIAL_RECIPES[name].face.light.cssFill).a);
+    for (const [i, cover] of covers.entries()) if (i > 0) expect(cover).toBeGreaterThan(covers[i - 1]! - 0.01);
     expect([...MATERIAL_INTENSITIES]).toEqual(["ultraThin", "thin", "regular", "thick"]);
     expect(Object.keys(MATERIAL_REGISTRY).toSorted()).toEqual([...MATERIAL_PRESETS].toSorted());
     expect(MATERIAL_REGISTRY["glass-clear"].iosMaterial).toBe("ultraThin");
@@ -765,7 +844,6 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(MATERIAL_REGISTRY.acrylic.refract).toBe(0);
     expect(MATERIAL_REGISTRY.acrylic.dispersion).toBe(0);
     expect(MATERIAL_REGISTRY.acrylic.noise).toBeGreaterThan(0);
-    expect(MATERIAL_REGISTRY.acrylic.luminosity).toBeGreaterThan(0);
     expect(MATERIAL_REGISTRY.mica.blur).toBeGreaterThan(30);
     expect(MATERIAL_REGISTRY.mist.iosMaterial).toBe("thin");
 
@@ -829,7 +907,6 @@ describe("unified material registry and routing (decision 0010)", () => {
     const clearLight = resolveGlassTransfer("glass-clear", false, 0);
     const clearLight50 = resolveGlassTransfer("glass-clear", false, 0.5);
     const clearLight1 = resolveGlassTransfer("glass-clear", false, 1);
-    expect(clearDark.enabled).toBe(true);
     expect(clearDark.transmittance).toBe(0.845);
     expect(clearDark.glintFaceGain).toBe(3.58);
     expect(clearDark.emissionRgb).toEqual([0.163, 0.163, 0.163]);
@@ -936,7 +1013,7 @@ describe("unified material registry and routing (decision 0010)", () => {
   });
   test("a derived material uses one macOS system material in both appearances (decision 0014)", () => {
     for (const name of DERIVED_MATERIALS) {
-      const { light, dark } = DERIVED_MATERIAL_RECIPES[name].face!;
+      const { light, dark } = DERIVED_MATERIAL_RECIPES[name].face;
       const [inLight, inDark] = [light, dark].map((face) => face.system?.macos ?? face.macosFill?.material);
       if (inLight && inDark) expect(inDark).toBe(inLight);
     }
@@ -944,7 +1021,7 @@ describe("unified material registry and routing (decision 0010)", () => {
   test("every derived face is a neutral gray", () => {
     for (const name of DERIVED_MATERIALS)
       for (const mode of ["light", "dark"] as const) {
-        const { transfer, cssFill, nativeTint } = DERIVED_MATERIAL_RECIPES[name].face![mode];
+        const { transfer, cssFill, nativeTint } = DERIVED_MATERIAL_RECIPES[name].face[mode];
         expect(new Set(transfer.emissionRgb).size).toBe(1);
         for (const value of [cssFill, nativeTint]) expect(toOklch(color(value)).c).toBeCloseTo(0, 4);
       }
@@ -955,7 +1032,7 @@ describe("unified material registry and routing (decision 0010)", () => {
       expect(MATERIAL_REGISTRY[name]).toEqual({ ...MATERIAL_REGISTRY.glass, ...spec });
       expect(resolveMaterialIntensity(name, MATERIAL_REGISTRY[name], "regular").blur).toBeCloseTo(spec.blur!, 5);
       for (const mode of ["light", "dark"] as const) {
-        const { transfer } = face![mode];
+        const { transfer } = face[mode];
         const drawn = resolveGlassTransfer(name, mode === "dark", "regular");
         expect(drawn.transmittance).toBeCloseTo(transfer.transmittance, 5);
         expect(drawn.chromaGain).toBeCloseTo(transfer.chromaGain, 5);
@@ -976,7 +1053,7 @@ describe("unified material registry and routing (decision 0010)", () => {
         const colors = evaluateColors(cssVars.theme, cssVars[mode]);
         const faces = DERIVED_MATERIALS.map((name) => {
           const transfer = resolveGlassTransfer(name, mode === "dark", intensity);
-          const { cssFill } = DERIVED_MATERIAL_RECIPES[name].face![mode];
+          const { cssFill } = DERIVED_MATERIAL_RECIPES[name].face[mode];
           const alpha = 1 - seeThrough(1 - color(cssFill).a, intensity);
           const through = transfer.transmittance * (y + transfer.lumaLift * y * (1 - y));
           const fill = color(cssFill);
@@ -1022,11 +1099,11 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(resolvePlatformBackdrop("ios", MATERIAL_REGISTRY["glass-clear"], "popup", "menu")).toEqual({
       ios: { backdropMaterial: "ultraThin" },
     });
-    expect(resolvePlatformBackdrop("ios", MATERIAL_REGISTRY.mist, "view", "header")).toEqual({
+    expect(resolvePlatformBackdrop("ios", MATERIAL_REGISTRY.mist, "view")).toEqual({
       ios: { backdropMaterial: "thin" },
     });
     // The system material a derived face copies wins over the one of the slot
-    const { system } = DERIVED_MATERIAL_RECIPES.frost.face!.light;
+    const { system } = DERIVED_MATERIAL_RECIPES.frost.face.light;
     expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.frost, "view", "sheet", system)).toEqual({
       macos: { backdrop: { material: "titlebar", blending: "withinWindow" } },
     });
@@ -1049,7 +1126,7 @@ describe("unified material registry and routing (decision 0010)", () => {
       "linear-gradient(180deg, oklch(0 0 0) 0%, oklch(0 0 0) calc(100% - 24px), oklch(0 0 0 / 0) 100%)",
     );
 
-    // macOS popups and sidebar/titlebar use behindWindow + active; in-window panels use withinWindow
+    // macOS popups use behindWindow + active; whatever is in a window uses withinWindow
     expect(resolveCssBackdropFilter(MATERIAL_REGISTRY.glass, 1.65)).toBe(
       `blur(${resolveCssBlurRadius(MATERIAL_REGISTRY.glass.blur)}px) saturate(165%)`,
     );
@@ -1084,9 +1161,6 @@ describe("unified material registry and routing (decision 0010)", () => {
     });
     expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.glass, "popup", "tooltip")).toEqual({
       macos: { backdrop: { material: "toolTip", blending: "behindWindow", state: "active" } },
-    });
-    expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.mist, "view", "sidebar")).toEqual({
-      macos: { backdrop: { material: "sidebar", blending: "behindWindow", state: "active" } },
     });
     expect(resolvePlatformBackdrop("macos", MATERIAL_REGISTRY.frost, "view", "sheet")).toEqual({
       macos: { backdrop: { material: "sheet", blending: "withinWindow" } },
@@ -1194,13 +1268,26 @@ describe("import checks", () => {
     );
     expect(r.errors.some((e) => e.message.includes("hologram"))).toBe(true);
   });
-  test("a material on base or content is refused, because those layers are always opaque", () => {
-    for (const layer of ["base", "content"] as const) {
-      const r = validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { material: "glass" } } }), {
+  test("a material on base is refused, because nothing would draw it", () => {
+    const refused = (layer: "base" | "content") =>
+      validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { material: "mica" } } }), {
         builtins: BUILT_INS,
-      });
-      expect(r.errors.some((e) => e.message.includes(`ui.layers.${layer}.material`))).toBe(true);
-    }
+      }).errors.some((e) => e.message.includes(`ui.layers.${layer}.material`));
+    expect([refused("base"), refused("content")]).toEqual([true, false]);
+  });
+  test("a material for popups is refused outside float, and an unknown one everywhere", () => {
+    const errors = (layer: "modal" | "float", popupMaterial: string) =>
+      validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { popupMaterial } } }), {
+        builtins: BUILT_INS,
+      }).errors.filter((e) => e.message.includes(`ui.layers.${layer}.popupMaterial`)).length;
+    expect([errors("modal", "pearl"), errors("float", "pearl"), errors("float", "velvet")]).toEqual([1, 0, 1]);
+  });
+  test("a material for sidebars is refused outside chrome", () => {
+    const errors = (layer: "float" | "chrome") =>
+      validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { sideMaterial: "linen" } } }), {
+        builtins: BUILT_INS,
+      }).errors.filter((e) => e.message.includes(`ui.layers.${layer}.sideMaterial`)).length;
+    expect([errors("float"), errors("chrome")]).toEqual([1, 0]);
   });
   test("an unknown window backdrop is refused", () => {
     const r = validateTheme(user({}, { extends: SHELL_UI.ui.id, window: { backdrop: "mica" as "window" } }), {

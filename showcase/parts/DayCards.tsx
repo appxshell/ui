@@ -201,11 +201,9 @@ export function NoteCard() {
           />
         </View>
         <If when={saved() !== ""}>
-          <Card variant="inset" radius="control" bordered={false} class="px-3 py-2">
-            <Text role="label" testID="note-saved">
-              {saved()}
-            </Text>
-          </Card>
+          <Text role="label" testID="note-saved">
+            {saved()}
+          </Text>
         </If>
         <TextField
           testID="note-draft"
