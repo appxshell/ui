@@ -9,6 +9,8 @@ import {
   applyPreferences,
   Badge,
   type DensityPreference,
+  Field,
+  FieldLabel,
   hasNativeControlHost,
   Icon,
   type MotionPreference,
@@ -96,22 +98,18 @@ function Choice<T extends string>(props: {
 }) {
   const stacked = () => props.narrow && props.items.length > 3;
   return (
-    <View class={stacked() ? "gap-1" : "flex-row items-center gap-2"}>
-      <Text role="caption" tone="muted" class={props.narrow && !stacked() ? "w-20" : undefined}>
-        {props.label}
-      </Text>
+    <Field orientation={stacked() ? "vertical" : "horizontal"} disabled={props.disabled}>
+      <FieldLabel class={props.narrow && !stacked() ? "w-20 flex-none" : undefined}>{props.label}</FieldLabel>
       <SegmentedControl
         testID={props.testID}
-        accessibilityLabel={props.label}
         native={false}
         fill={props.narrow}
         class={props.narrow && !stacked() ? "min-w-0 flex-1" : undefined}
         items={props.items}
         value={props.value}
-        disabled={props.disabled}
         onChange={({ value }) => props.onChange(value)}
       />
-    </View>
+    </Field>
   );
 }
 
@@ -351,21 +349,25 @@ function App() {
                   value={localePref()}
                   onChange={choose(localePref)}
                 />
-                <Switch
-                  testID="nav-contrast"
-                  native={false}
-                  label="High contrast"
-                  checked={highContrast()}
-                  onChange={({ checked }) => choose(highContrast)(checked)}
-                />
-                <If when={supportsNativeControls()}>
+                <Field orientation="horizontal">
+                  <FieldLabel>High contrast</FieldLabel>
                   <Switch
-                    testID="nav-native"
+                    testID="nav-contrast"
                     native={false}
-                    label="Native OS controls"
-                    checked={nativeControls()}
-                    onChange={({ checked }) => choose(nativeControls)(checked)}
+                    checked={highContrast()}
+                    onChange={({ checked }) => choose(highContrast)(checked)}
                   />
+                </Field>
+                <If when={supportsNativeControls()}>
+                  <Field orientation="horizontal">
+                    <FieldLabel>Native OS controls</FieldLabel>
+                    <Switch
+                      testID="nav-native"
+                      native={false}
+                      checked={nativeControls()}
+                      onChange={({ checked }) => choose(nativeControls)(checked)}
+                    />
+                  </Field>
                 </If>
               </View>
             </If>

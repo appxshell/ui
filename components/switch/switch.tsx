@@ -1,14 +1,13 @@
 // Switch: nsh/base Switch wrapping an on/off setting with spring-gliding thumb,
 // FieldContext disabled/describedBy inheritance, and OS-native mobile switch delegation.
 
-import { cleanup, computed, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
+import { cleanup, computed, type StyleProp, View, type ViewRef, type ViewStyle } from "nsh";
 import { Switch as BaseSwitch, type SwitchProps as BaseSwitchProps } from "nsh/base";
 
 import {
   cx,
   FieldContext,
   focusRingStyle,
-  fontWeightFor,
   type Glass,
   glassSurface,
   haptic,
@@ -30,8 +29,6 @@ export type SwitchProps = {
   checked: boolean;
   /** Runs when the user toggles the switch. */
   onChange?: (event: { checked: boolean }) => void;
-  /** Visible label beside the switch. */
-  label?: string;
   /** Override whether to render the OS-native mobile switch on supporting hosts. */
   native?: boolean;
   /** The focusable switch: its callback or signal. */
@@ -68,7 +65,7 @@ export function Switch(props: SwitchProps) {
       }),
     );
   }
-  const accessibleLabel = () => props.accessibilityLabel ?? (props.label ? undefined : field?.label());
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const geom = computed(() => switchMetrics(props.checked, invalid()));
   const thumbFx = computed(() => switchThumbInteraction(props.checked, disabled()));
 
@@ -123,13 +120,7 @@ export function Switch(props: SwitchProps) {
               }}
             />
           }
-        >
-          <If when={props.label}>
-            <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
-              {props.label}
-            </Text>
-          </If>
-        </BaseSwitch>
+        />
       }
     >
       {(SwitchControl) => {
@@ -140,18 +131,13 @@ export function Switch(props: SwitchProps) {
               ref={props.ref}
               checked={props.checked}
               disabled={disabled()}
-              accessibilityLabel={props.accessibilityLabel ?? props.label ?? field?.label()}
+              accessibilityLabel={accessibleLabel()}
               accessibilityHint={props.accessibilityHint}
               accessibilityDescribedBy={describedBy()}
               testID={props.testID}
               style={{ accentColor: primaryAccentColor() }}
               onChange={(event) => toggle(event.checked)}
             />
-            <If when={props.label}>
-              <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
-                {props.label}
-              </Text>
-            </If>
           </View>
         );
       }}

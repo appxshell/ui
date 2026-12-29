@@ -6,7 +6,7 @@ async function fixture() {
   return app;
 }
 
-test("1. reported as a checkbox named by its label", async () => {
+test("1. reported as a checkbox named by the FieldLabel beside it", async () => {
   const app = await fixture();
   const node = app.accessibility("id:main");
   expect(node?.role).toBe("checkbox");
@@ -22,7 +22,6 @@ test("2. pressing toggles checked state", async () => {
 test("3. disabled checkbox refuses presses", async () => {
   const app = await fixture();
   expect(app.enabled("id:disabled")).toBe(false);
-  expect(app.shows("text:Select all")).toBe(true);
 });
 
 test("4. invalid checkbox renders with its checkbox role and stays interactive", async () => {
@@ -33,7 +32,7 @@ test("4. invalid checkbox renders with its checkbox role and stays interactive",
   expect(app.enabled("id:invalid")).toBe(true);
 });
 
-test("5. field label names unlabeled controls; own labels and group items do not inherit it", async () => {
+test("5. field label names the control; a card and the items of a group keep their own names", async () => {
   const app = await fixture();
   expect(app.accessibility("id:field-named")?.name).toBe("Field controlled checkbox");
   expect(app.accessibility("id:own-label")?.name).toBe("Own box");

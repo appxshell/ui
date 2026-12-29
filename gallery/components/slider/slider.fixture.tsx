@@ -1,6 +1,6 @@
 import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Field, Slider } from "xshell-ui";
+import { applyTheme, Button, Field, FieldLabel, Slider } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -21,10 +21,12 @@ function Fixture() {
         ref={(el) => refNode.set(el)}
       />
       <Slider testID="disabled" accessibilityLabel="Locked gain" value={40} disabled />
-      <Field testID="field" label="Field output gain">
+      <Field testID="field">
+        <FieldLabel testID="field-label">Field output gain</FieldLabel>
         <Slider testID="field-named" value={volume()} onChange={({ value: v }) => volume.set(v)} />
       </Field>
-      <Field testID="disabled-field" label="Disabled gain field" disabled>
+      <Field testID="disabled-field" disabled>
+        <FieldLabel testID="disabled-field-label">Disabled gain field</FieldLabel>
         <Slider testID="field-disabled" value={40} />
       </Field>
       <Slider

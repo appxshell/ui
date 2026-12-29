@@ -5,6 +5,8 @@ import { batch, platform, signal, untracked, View } from "nsh";
 import {
   applyPreferences,
   type DensityPreference,
+  Field,
+  FieldLabel,
   Icon,
   IconButton,
   type MotionPreference,
@@ -12,7 +14,6 @@ import {
   SegmentedControl,
   type SegmentedItem,
   Switch,
-  Text,
 } from "xshell-ui";
 
 import { isChinese, t } from "../lib/locale";
@@ -73,21 +74,17 @@ function Choice<T extends string>(props: {
   disabled?: boolean;
 }) {
   return (
-    <View class="gap-1">
-      <Text role="caption" tone="muted">
-        {props.label}
-      </Text>
+    <Field disabled={props.disabled}>
+      <FieldLabel>{props.label}</FieldLabel>
       <SegmentedControl
         testID={props.testID}
-        accessibilityLabel={props.label}
         native={false}
         fill
-        disabled={props.disabled}
         items={props.items}
         value={props.value}
         onChange={({ value }) => props.onChange(value)}
       />
-    </View>
+    </Field>
   );
 }
 
@@ -175,13 +172,15 @@ export function LookButton(props: { look: Look; align: "start" | "end"; onPictur
           value={look.locale()}
           onChange={look.choose(look.locale)}
         />
-        <Switch
-          testID="bench-contrast"
-          native={false}
-          label={t("高对比度", "High contrast")}
-          checked={look.highContrast()}
-          onChange={({ checked }) => look.choose(look.highContrast)(checked)}
-        />
+        <Field orientation="horizontal">
+          <FieldLabel>{t("高对比度", "High contrast")}</FieldLabel>
+          <Switch
+            testID="bench-contrast"
+            native={false}
+            checked={look.highContrast()}
+            onChange={({ checked }) => look.choose(look.highContrast)(checked)}
+          />
+        </Field>
       </View>
     </Popover>
   );

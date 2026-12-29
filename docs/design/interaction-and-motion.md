@@ -41,7 +41,7 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 - **Full keyboard reachability:** every interactive control is reachable via Tab (or arrow keys inside roving-focus
   groups: RadioGroup, SegmentedControl, Menu, Toolbar).
 - **Single Tab stop per group:** roving-focus groups take one Tab stop; arrows move focus inside the group.
-- **IME composition protection:** Return never submits a `TextField` while an IME composition session is active (handled
+- **IME composition protection:** Return never submits a `Input` while an IME composition session is active (handled
   by `nsh/base` `Input`).
 - **One Escape, one layer:** pressing Escape closes only the topmost open overlay and returns focus to its trigger.
 - **Focus never vanishes:** when an item is deleted or a dialog closes, focus moves deterministically to the next item
@@ -91,9 +91,10 @@ flowchart TD
 
 ## 5. Forms, feedback and destructive confirmation
 
-- **Field labels and names:** `Field` labels name wrapped controls that have no own label (`Switch`/`Checkbox` keep their own visible label or `accessibilityLabel`). Pressing a label focuses the sole registered target or toggles a sole `Switch`/`Checkbox`; disabled fields suppress activation. The label itself is never a keyboard stop or announced button, the required mark is hidden from assistive tech, and disabled fields dim controls and copy rather than the container.
+- **Names of controls:** a `FieldLabel` names the control in its `Field`, and pressing it focuses that control or toggles a `Checkbox` or `Switch`. It is
+  never a keyboard stop or an announced button. A disabled field dims control and texts, not the container.
 - **Validation timing:** validate on blur or submit (never flash red errors on the first keystroke); clear an error as
-  soon as the value becomes valid. Attach descriptions and errors via `Field` (`accessibilityDescribedBy`).
+  soon as the value becomes valid. Help goes in `FieldDescription`, what is wrong in `FieldError`, which takes its place.
 - **Wait-time feedback thresholds:**
   - `< 150 ms`: no loading indicator (feels instant).
   - `150 ms – 1 s`: inline `Spinner` or `Button` `busy` state.

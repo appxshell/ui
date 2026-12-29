@@ -1,4 +1,4 @@
-// DateTimeField's look: the segmented time field, plus the DatePicker trigger, popup,
+// DateTimeInput's look: the segmented time field, plus the DatePicker trigger, popup,
 // calendar cells and time row; all obeying `controls.fieldEdge` and surface tokens.
 
 import type { ResolvedControls } from "../../theme";
@@ -16,7 +16,7 @@ import {
   TYPE,
 } from "../core";
 
-export type DateTimeFieldPart =
+export type DateTimeInputPart =
   | "container"
   | "trigger"
   | "segment"
@@ -38,12 +38,12 @@ export type DateTimeFieldPart =
   | "weekday"
   | "day"
   | "dayLabel";
-export type DateTimeFieldLookOptions = {
+export type DateTimeInputLookOptions = {
   invalid: boolean;
   open: boolean;
 };
 
-export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookOptions, c: ResolvedControls): string {
+export function dateTimeInputLook(part: DateTimeInputPart, o: DateTimeInputLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "container":
       return cx(

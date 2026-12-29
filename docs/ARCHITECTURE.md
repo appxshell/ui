@@ -121,7 +121,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 - **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.
 - **Behavior**: forbids custom key, focus, or raw press handlers outside `nsh/base`. The one exception is `field`: `nsh/base`
-  has no field label, so `Field` handles the press on its label and moves focus to its control.
+  has no field label, so `FieldLabel` handles the press on itself and moves focus to its control.
 - **Conventions**: forbids destructured props (including multiline/arrow components), inline `class="..."` in wiring
   files, template literal class names, unguarded motion classes without `motion-safe:`, and hardcoded `tone="inverse"` on
   button icons.

@@ -45,7 +45,7 @@ export const FLOAT_TEXT = {
   description: cx("text-muted-foreground text-pretty", TYPE.detail),
 } as const;
 
-/** What a checkbox, radio, switch or list row is called, and the line under it. */
+/** What a checkbox, radio or list row is called, and the line under it. */
 export const ROW_TEXT = {
   label: cx("text-foreground select-none", TYPE.body),
   description: cx("text-muted-foreground select-none", TYPE.detail),
@@ -113,7 +113,7 @@ export function choiceItemsClass(orientation: "vertical" | "horizontal" | undefi
   return cx(orientation === "horizontal" ? "flex-row flex-wrap items-center" : "flex-col", "gap-(--space-control-gap)");
 }
 
-/** A checkbox, radio or switch with its label. */
+/** A checkbox or radio with its label, and a switch. */
 export function choiceRowClass(c: ResolvedControls, invalid = false): string {
   return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, invalid), STATE_DISABLED);
 }

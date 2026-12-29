@@ -2,7 +2,7 @@
 
 import { type InputRef, mount, signal, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Popover, Text, TextField } from "xshell-ui";
+import { applyTheme, Button, Input, Popover, Text } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -22,7 +22,7 @@ function Fixture() {
         <Text>Region: Tokyo</Text>
       </Popover>
       <Popover trigger={<Button testID="find-trigger" label="Find" />} onOpen={() => search?.focus()}>
-        <TextField testID="find-field" accessibilityLabel="Find" inputRef={(el) => (search = el)} />
+        <Input testID="find-field" accessibilityLabel="Find" inputRef={(el) => (search = el)} />
       </Popover>
     </View>
   );

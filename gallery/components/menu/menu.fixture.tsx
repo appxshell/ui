@@ -2,17 +2,7 @@
 
 import { mount, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import {
-  applyTheme,
-  Button,
-  ContextMenu,
-  Menu,
-  MenuItem,
-  MenuLabel,
-  MenuSeparator,
-  Submenu,
-  TextField,
-} from "xshell-ui";
+import { applyTheme, Button, ContextMenu, Input, Menu, MenuItem, MenuLabel, MenuSeparator, Submenu } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -52,7 +42,7 @@ function Fixture() {
         </Submenu>
       </Menu>
       <If when={renaming()}>
-        <TextField testID="rename-field" accessibilityLabel="Tab name" autoFocus />
+        <Input testID="rename-field" accessibilityLabel="Tab name" autoFocus />
       </If>
       <Text testID="chosen">{"chosen " + chosen()}</Text>
     </View>

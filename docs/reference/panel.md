@@ -15,13 +15,13 @@ Search terms: panel, bar, title bar, toolbar, header, sidebar, navigation rail, 
 
 ## When not to use
 
-| Need                                          | Use instead                                         |
-| --------------------------------------------- | --------------------------------------------------- |
-| Grouping content on a page                    | `Card`                                              |
-| Controls over content that scrolls under them | `ScrollEdge`                                        |
-| Switching between views                       | `SegmentedControl`, placed in a `Panel`             |
-| Content that opens above the page             | `Popover`, `Dialog` or `Sheet`                      |
-| One button or field that floats over the page | `Button`, `IconButton` or `TextField`, with `glass` |
+| Need                                          | Use instead                                     |
+| --------------------------------------------- | ----------------------------------------------- |
+| Grouping content on a page                    | `Card`                                          |
+| Controls over content that scrolls under them | `ScrollEdge`                                    |
+| Switching between views                       | `SegmentedControl`, placed in a `Panel`         |
+| Content that opens above the page             | `Popover`, `Dialog` or `Sheet`                  |
+| One button or field that floats over the page | `Button`, `IconButton` or `Input`, with `glass` |
 
 ## API
 

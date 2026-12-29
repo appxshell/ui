@@ -7,6 +7,7 @@ import {
   computed,
   createAnimatedValue,
   effect,
+  type JSX,
   signal,
   type StyleProp,
   Text,
@@ -38,16 +39,11 @@ import {
 } from "../core";
 import { checkboxLook, type CheckboxOrientation, type CheckboxPart, type CheckboxVariant } from "./look";
 
-export type CheckboxProps = {
+type CheckboxBaseProps = {
   checked?: boolean;
   indeterminate?: boolean;
   /** Runs when the user toggles the checkbox. */
   onChange?: (event: { checked: boolean }) => void;
-  label?: string;
-  /** Optional secondary copy (especially helpful with `variant="card"`). */
-  description?: string;
-  /** `"default"` box beside label, or `"card"` choice card. */
-  variant?: CheckboxVariant;
   /** Draws the box as glass, tinted with the main color while checked; with `variant="card"` the card. */
   glass?: Glass;
   disabled?: boolean;
@@ -61,7 +57,24 @@ export type CheckboxProps = {
   testID?: string;
 };
 
-export function Checkbox(props: CheckboxProps) {
+/** The texts of a card, or of an option in a `CheckboxGroup`. */
+type ChoiceProps = CheckboxBaseProps & { variant?: CheckboxVariant; label?: string; description?: string };
+
+export type CheckboxProps = CheckboxBaseProps &
+  (
+    | {
+        /** `"default"`: the box alone, which a `FieldLabel` beside it or `accessibilityLabel` names. */
+        variant?: "default";
+      }
+    | {
+        /** `"card"`: a card to choose, with its own name and description. */
+        variant: "card";
+        label: string;
+        description?: string;
+      }
+  );
+
+function Choice(props: ChoiceProps) {
   const field = FieldContext();
   const variant = () => props.variant ?? "default";
   const disabled = () => Boolean(props.disabled || field?.disabled());
@@ -219,6 +232,8 @@ export function Checkbox(props: CheckboxProps) {
   );
 }
 
+export const Checkbox: (props: CheckboxProps) => JSX.Element = Choice;
+
 export type CheckboxGroupItem<T extends string = string> = {
   value: T;
   label: string;
@@ -318,7 +333,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
     >
       <FieldContext.Provider value={childField()}>
         <If when={props.selectAllLabel}>
-          <Checkbox
+          <Choice
             label={props.selectAllLabel}
             checked={allChecked()}
             indeterminate={someChecked()}
@@ -331,7 +346,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
         <View class={part("groupItems")}>
           <Each of={props.items} key={(item) => item.value}>
             {(item) => (
-              <Checkbox
+              <Choice
                 label={item().label}
                 description={item().description}
                 checked={selected().includes(item().value)}

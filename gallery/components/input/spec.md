@@ -1,13 +1,13 @@
-# TextField
+# Input
 
-The spec summary for TextField, as growth rule 3 asks. The design spec's rows are in
+The spec summary for Input, as growth rule 3 asks. The design spec's rows are in
 [components.md](../../../docs/design/components.md) ("Atoms v0", "Atom roles, states and keys").
 
 ## Wraps
 
 nsh/base `Input`, single line or multiline. Typing, the caret, selection, autocorrection, autofill and IME composition
-are the platform's own. The label, description and error are Field's (a later atom); TextField takes its name from
-`accessibilityLabel` until then.
+are the platform's own. The label, description and error are Field's parts; outside a `Field`, Input takes its name from
+`accessibilityLabel`.
 
 ## Parts
 

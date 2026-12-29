@@ -1,4 +1,4 @@
-# TextField
+# Input
 
 Single-line and multiline text input wrapping `nsh/base` `Input` (`xshell-ui`).
 
@@ -6,7 +6,7 @@ Single-line and multiline text input wrapping `nsh/base` `Input` (`xshell-ui`).
 
 Collect text, passwords, or filter queries with theme-calibrated `fieldEdge` borders, `FieldContext` invalid/disabled inheritance, auto-growing multiline support, optional clear button (works controlled and uncontrolled with IME composition commit), and damped horizontal reject shake.
 
-Inside a `Field`, the field label names an unlabeled input and pressing it focuses the input. Search terms: input, text input, textarea, search box, password, clearable.
+Inside a `Field`, the `FieldLabel` names the input and pressing it focuses the input. Search terms: input, text input, textarea, search box, password, clearable.
 
 A search bar that floats at the bottom of a phone page is two glass controls in a row, each a surface of its own. Let the row
 follow the keyboard and the safe area:
@@ -17,11 +17,11 @@ follow the keyboard and the safe area:
 | Need                       | Use instead     |
 | -------------------------- | --------------- |
 | Picking from fixed options | `Select`        |
-| Segmented time/date entry  | `DateTimeField` |
+| Segmented time/date entry  | `DateTimeInput` |
 
 ## API
 
-### `TextFieldProps`
+### `InputProps`
 
 | Name                                                                             | Type                                 | Default         | Description                                                                                                           |
 | -------------------------------------------------------------------------------- | ------------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -48,10 +48,11 @@ follow the keyboard and the safe area:
 ## Examples
 
 ```tsx
-import { Field, Icon, TextField } from "xshell-ui";
+import { Field, FieldLabel, Icon, Input } from "xshell-ui";
 
-<Field label="Relay endpoint">
-  <TextField
+<Field>
+  <FieldLabel>Relay endpoint</FieldLabel>
+  <Input
     clearable
     leading={<Icon name="search" size={14} tone="muted" />}
     placeholder="relay.xshell.app"
@@ -65,13 +66,13 @@ A search bar at the bottom of a phone page:
 
 ```tsx
 import { View } from "nsh";
-import { Icon, IconButton, TextField } from "xshell-ui";
+import { Icon, IconButton, Input } from "xshell-ui";
 
 <View
   class="absolute inset-x-0 bottom-0 flex-row items-center gap-2 px-4"
   style={{ marginBottom: "env(keyboard-inset-height)", paddingBottom: "env(safe-area-inset-bottom)" }}
 >
-  <TextField glass class="flex-1" leading={<Icon name="search" />} placeholder="Search" accessibilityLabel="Search" />
+  <Input glass class="flex-1" leading={<Icon name="search" />} placeholder="Search" accessibilityLabel="Search" />
   <IconButton glass accessibilityLabel="New" icon={<Icon name="plus" />} onPress={create} />
 </View>;
 ```

@@ -1,6 +1,6 @@
 import { mount, signal, Text, untracked, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Field, Radio, RadioGroup } from "xshell-ui";
+import { applyTheme, Button, Field, FieldLabel, Radio, RadioGroup } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -42,7 +42,8 @@ function Fixture() {
           { value: "pro", label: "Pro" },
         ]}
       />
-      <Field testID="field-field" label="Field transport mode">
+      <Field testID="field-field">
+        <FieldLabel testID="field-field-label">Field transport mode</FieldLabel>
         <RadioGroup
           testID="field-group"
           value={groupMode()}
@@ -53,7 +54,8 @@ function Fixture() {
           ]}
         />
       </Field>
-      <Field testID="standalone-field" label="Standalone choice">
+      <Field testID="standalone-field">
+        <FieldLabel testID="standalone-field-label">Standalone choice</FieldLabel>
         <Radio
           testID="standalone"
           value="only"

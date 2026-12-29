@@ -1,9 +1,9 @@
-// TextField's acceptance items (spec.md, "Acceptance"), in order.
+// Input's acceptance items (spec.md, "Acceptance"), in order.
 
 import { expect, open, test } from "nsh/test";
 
 async function fixture(platform: "ios" | "macos" = "macos", theme = "shellui") {
-  const app = await open("./text-field.fixture.tsx", { storage: { theme }, platform });
+  const app = await open("./input.fixture.tsx", { storage: { theme }, platform });
   await app.waitFor("id:echo");
   return app;
 }

@@ -14,7 +14,7 @@ Search terms: range, scrubber, slider, volume, numeric track.
 
 | Need                     | Use instead |
 | ------------------------ | ----------- |
-| Exact numeric input      | `TextField` |
+| Exact numeric input      | `Input`     |
 | Read-only completion bar | `Progress`  |
 
 ## API

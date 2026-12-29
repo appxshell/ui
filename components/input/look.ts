@@ -1,16 +1,16 @@
-// TextField's look: a well obeying `controls.fieldEdge`, or a flat muted one when it is read-only.
+// Input's look: a well obeying `controls.fieldEdge`, or a flat muted one when it is read-only.
 
 import type { ResolvedControls } from "../../theme";
 import { cornerClass, cx, fieldCornerClass, fieldEdgeClasses, fieldHovers, STATE_DISABLED, TYPE } from "../core";
 
-export type TextFieldPart = "container" | "input" | "placeholder" | "leading" | "trailing";
-export type TextFieldLookOptions = {
+export type InputPart = "container" | "input" | "placeholder" | "leading" | "trailing";
+export type InputLookOptions = {
   multiline: boolean;
   invalid: boolean;
   readOnly: boolean;
 };
 
-function surfaceAndEdge(o: TextFieldLookOptions, c: ResolvedControls): string {
+function surfaceAndEdge(o: InputLookOptions, c: ResolvedControls): string {
   if (o.readOnly) {
     return c.fieldEdge === "filled-underline"
       ? "bg-muted rounded-t-(--input-radius) border-transparent"
@@ -23,7 +23,7 @@ function surfaceAndEdge(o: TextFieldLookOptions, c: ResolvedControls): string {
   });
 }
 
-function contentLayout(o: TextFieldLookOptions): string {
+function contentLayout(o: InputLookOptions): string {
   return cx(
     "flex-row gap-(--space-control-gap)",
     o.multiline
@@ -32,7 +32,7 @@ function contentLayout(o: TextFieldLookOptions): string {
   );
 }
 
-export function textFieldLook(part: TextFieldPart, o: TextFieldLookOptions, c: ResolvedControls): string {
+export function inputLook(part: InputPart, o: InputLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "container":
       return cx("min-h-(--control-md)", contentLayout(o), surfaceAndEdge(o, c), STATE_DISABLED);

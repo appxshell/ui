@@ -3,17 +3,17 @@ import { Window } from "nsh/desktop";
 import {
   applyPreferences,
   Button,
-  DateTimeField,
+  DateTimeInput,
   type DensityPreference,
   Icon,
   IconButton,
+  Input,
   ListRow,
   Menu,
   MenuItem,
   SegmentedControl,
   Select,
   ShortcutInput,
-  TextField,
   Toggle,
   ToggleGroup,
 } from "xshell-ui";
@@ -61,7 +61,7 @@ function Fixture() {
           <SegmentedControl testID="segmented" items={ITEMS} value={picked()} onChange={(e) => picked.set(e.value)} />
         </View>
         <View class="w-60 gap-2">
-          <TextField testID="text-field" accessibilityLabel="Name" />
+          <Input testID="input" accessibilityLabel="Name" />
           <Select
             testID="select"
             accessibilityLabel="Region"
@@ -70,8 +70,8 @@ function Fixture() {
             searchable
             searchPlaceholder="Find"
           />
-          <DateTimeField testID="date" mode="date" accessibilityLabel="Day" value="2026-01-02" />
-          <DateTimeField testID="time" mode="time" accessibilityLabel="Time" value="09:30" />
+          <DateTimeInput testID="date" mode="date" accessibilityLabel="Day" value="2026-01-02" />
+          <DateTimeInput testID="time" mode="time" accessibilityLabel="Time" value="09:30" />
           <ShortcutInput testID="shortcut" accessibilityLabel="Shortcut" value="ctrl+k" />
         </View>
       </View>

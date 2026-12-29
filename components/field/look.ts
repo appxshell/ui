@@ -1,13 +1,16 @@
-// Field's look: vertical, horizontal and responsive layouts, invalid/disabled states, and FieldSet grouping.
+// Field's look: a name, a control, a description and an error, one under the other or side by side, and FieldSet grouping.
 
 import type { ResolvedControls } from "../../theme";
 import { cx, TYPE } from "../core";
 
 export type FieldPart =
-  "container" | "header" | "labelRow" | "control" | "label" | "required" | "description" | "error" | "set" | "legend";
+  "container" | "content" | "labelRow" | "label" | "required" | "description" | "error" | "set" | "legend";
 export type FieldOrientation = "vertical" | "horizontal" | "responsive";
 export type FieldLookOptions = {
+  /** The part lies in a row with the control, as the parts outside `FieldContent` do. */
   horizontal: boolean;
+  /** The texts stand beside the control, where they read like a row of a list. */
+  beside: boolean;
   invalid: boolean;
   disabled: boolean;
 };
@@ -15,21 +18,18 @@ export type FieldLookOptions = {
 export function fieldLook(part: FieldPart, o: FieldLookOptions, _c: ResolvedControls): string {
   switch (part) {
     case "container":
-      return o.horizontal
-        ? "flex-row items-start justify-between gap-(--space-container-gap)"
-        : "flex-col gap-(--space-part-gap)";
-    case "header":
-      return cx(
-        o.horizontal
-          ? "flex-1 gap-(--space-row-gap) pt-(--space-part-gap)"
-          : "flex-row items-center gap-(--space-part-gap)",
-      );
+      return o.horizontal ? "flex-row items-center gap-(--space-control-gap)" : "flex-col gap-(--space-part-gap)";
+    case "content":
+      return cx("gap-(--space-row-gap)", o.horizontal && "flex-auto");
     case "labelRow":
-      return "flex-row items-center gap-(--space-part-gap)";
-    case "control":
-      return cx(o.horizontal ? "flex-1 gap-(--space-part-gap)" : "gap-(--space-part-gap)");
+      return cx("flex-row items-center gap-(--space-part-gap)", o.horizontal && "flex-auto");
     case "label":
-      return cx(TYPE.label, o.invalid ? "text-destructive-ink" : "text-foreground", o.disabled && "opacity-50");
+      return cx(
+        "select-none",
+        o.beside ? TYPE.body : TYPE.label,
+        o.invalid ? "text-destructive-ink" : "text-foreground",
+        o.disabled && "opacity-50",
+      );
     case "required":
       return cx("text-destructive-ink text-(length:--text-label)", o.disabled && "opacity-50");
     case "description":

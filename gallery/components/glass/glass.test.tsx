@@ -31,8 +31,8 @@ const SURFACES = [
   "toggle-on",
   "toggle-group",
   "segmented",
-  "text-field-container",
-  "text-field-invalid-container",
+  "input-container",
+  "input-invalid-container",
   "shortcut-container",
   "role:combobox[Region]",
   "date",
@@ -87,8 +87,8 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
 test("a field with an error keeps its edge in glass", async () => {
   const [plain, glass] = [await fixture({}), await fixture({ glass: "true" })];
   const edge = (app: App, id: string) => app.viewStyle(`id:${id}`)?.borderColors?.[0];
-  expect(edge(glass, "text-field-invalid-container")).toBe(edge(plain, "text-field-invalid-container"));
-  expect(edge(glass, "text-field-invalid-container")).not.toBe(edge(glass, "text-field-container"));
+  expect(edge(glass, "input-invalid-container")).toBe(edge(plain, "input-invalid-container"));
+  expect(edge(glass, "input-invalid-container")).not.toBe(edge(glass, "input-container"));
 });
 
 for (const [overlay, panel] of [

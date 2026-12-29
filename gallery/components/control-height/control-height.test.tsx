@@ -23,7 +23,7 @@ const CONTROLS = [
   "group",
   "group-soft",
   "segmented",
-  "text-field-container",
+  "input-container",
   "select",
   "date",
   "time-container",

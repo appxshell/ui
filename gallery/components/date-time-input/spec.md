@@ -1,4 +1,4 @@
-# DateTimeField
+# DateTimeInput
 
 Time entry wraps `nsh/base` `TimeField`; date and dateTime entry wrap `nsh/base` `DatePicker`'s trigger and popup (a sheet on touch), obeying `fieldEdge` and Pointer/Touch control heights. Native mobile delegation uses the system picker.
 

@@ -4,7 +4,7 @@ Binary on/off setting control wrapping `nsh/base` `Switch` with optional OS mobi
 
 ## Usage
 
-Toggle an immediate binary setting on or off. On matching mobile platform themes (`Apple` on iOS, `Material` on Android), delegates to the registered native adapter (`registerNativeControls()`) unless `native={false}`. Inside a `Field` without its own visible label or `accessibilityLabel`, the field label names and toggles the switch when the field is enabled.
+Toggle an immediate binary setting on or off. On matching mobile platform themes (`Apple` on iOS, `Material` on Android), delegates to the registered native adapter (`registerNativeControls()`) unless `native={false}`. Its name is a `FieldLabel` in the same horizontal `Field`, which also toggles it, or an `accessibilityLabel` where it stands without a visible name, as in a `ListRow`.
 
 Search terms: toggle switch, boolean setting, on off.
 
@@ -23,7 +23,6 @@ Search terms: toggle switch, boolean setting, on off.
 | ------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
 | `checked`                                                                                         | `boolean`                               | required           | Controlled on/off state.                                                                            |
 | `onChange`                                                                                        | `(event: { checked: boolean }) => void` | —                  | Runs when toggled.                                                                                  |
-| `label`                                                                                           | `string`                                | —                  | Visible label beside the switch.                                                                    |
 | `native`                                                                                          | `boolean`                               | theme/host default | Overrides native mobile switch delegation.                                                          |
 | `disabled`                                                                                        | `boolean`                               | `false`            | Inherits `disabled` and `invalid` (NSH 0.11+) from `FieldContext`.                                  |
 | `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                       | —                  | Accessibility and styling props.                                                                    |
@@ -33,7 +32,10 @@ Search terms: toggle switch, boolean setting, on off.
 ## Examples
 
 ```tsx
-import { Switch } from "xshell-ui";
+import { Field, FieldLabel, Switch } from "xshell-ui";
 
-<Switch label="Auto relay fallback" checked={autoRelay()} onChange={({ checked: v }) => autoRelay.set(v)} />;
+<Field orientation="horizontal">
+  <FieldLabel>Auto relay fallback</FieldLabel>
+  <Switch checked={autoRelay()} onChange={({ checked: v }) => autoRelay.set(v)} />
+</Field>;
 ```

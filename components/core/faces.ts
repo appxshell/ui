@@ -303,7 +303,7 @@ export type ControlInteractionKind =
   | "select-trigger"
   | "segmented-track"
   | "segmented-plate"
-  | "text-field";
+  | "input";
 
 export type ControlInteractionProps = {
   style?: ViewStyle;
@@ -382,7 +382,7 @@ export function controlStateStyles(
     const s = recipeToStyle(faces.segmentedPlate?.[mode]);
     return Object.keys(s).length ? { style: s } : {};
   }
-  if (kind === "text-field") {
+  if (kind === "input") {
     if (opts?.readOnly) return {};
     // It stands in the same column as triggers, so the pointer gives it their fill.
     const { backgroundColor } = recipeToStyle(faces.trigger?.[mode]?.hover);

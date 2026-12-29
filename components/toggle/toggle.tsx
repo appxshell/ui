@@ -1,7 +1,7 @@
 // Toggle & ToggleGroup: two-state toggle buttons supporting `soft` and `ghost` variants,
 // icon-only mode, and single/multiple ToggleGroup selection.
 
-import { computed, context, type JSX, split, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, context, type JSX, split, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Toggle as BaseToggle, ToggleGroup as BaseToggleGroup, type ToggleProps as BaseToggleProps } from "nsh/base";
 
 import {
@@ -9,6 +9,7 @@ import {
   controlStateStyles,
   cornerCurve,
   cx,
+  FieldContext,
   fontWeightFor,
   ForegroundTokenContext,
   type Glass,
@@ -205,11 +206,16 @@ export type ToggleGroupProps<T extends string = string> = {
   class?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  accessibilityDescribedBy?: ViewRef | null;
   testID?: string;
   children?: JSX.Element;
 };
 
 export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T>) {
+  const field = FieldContext();
+  const disabled = () => Boolean(props.disabled || field?.disabled());
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
+  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const variant = () => props.variant ?? "ghost";
   const multiple = () => Boolean(props.multiple);
   const deselectable = () => props.deselectable ?? true;
@@ -245,13 +251,14 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         toggle,
         variant,
         glass: () => props.glass,
-        disabled: () => Boolean(props.disabled),
+        disabled,
       }}
     >
       <BaseToggleGroup
         axis="horizontal"
-        disabled={props.disabled}
-        accessibilityLabel={props.accessibilityLabel}
+        disabled={disabled()}
+        accessibilityLabel={accessibleLabel()}
+        accessibilityDescribedBy={describedBy()}
         testID={props.testID}
         class={cx(part("group"), props.class)}
         style={[

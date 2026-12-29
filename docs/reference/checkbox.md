@@ -4,7 +4,7 @@ Multi-select boolean controls (`Checkbox`, `CheckboxGroup`) wrapping `nsh/base` 
 
 ## Usage
 
-Let users select zero, one, or multiple independent options, optionally linked to a parent select-all checkbox with automatic `indeterminate` ("mixed") state. Inside a `Field` without its own label or `accessibilityLabel`, a `Checkbox` takes the field label as its accessible name and the field label toggles it; a `CheckboxGroup` takes the field label as its group name instead.
+Let users select zero, one, or multiple independent options, optionally linked to a parent select-all checkbox with automatic `indeterminate` ("mixed") state. A `Checkbox` is the box alone. Its name is a `FieldLabel` beside it in a horizontal `Field`, which also toggles it, or an `accessibilityLabel` where it stands without a visible name, as in a `ListRow`. A card (`variant="card"`) and the options of a `CheckboxGroup` carry their own text; the group takes the name of its `Field`.
 
 Search terms: check, multi-select, indeterminate, select all, choice card.
 
@@ -24,9 +24,9 @@ Search terms: check, multi-select, indeterminate, select all, choice card.
 | `checked`                                                             | `boolean`                               | `false`     | Controlled checked state.                                                                         |
 | `indeterminate`                                                       | `boolean`                               | `false`     | Draws a mixed horizontal dash (`accessibilityState.checked = "mixed"`).                           |
 | `onChange`                                                            | `(event: { checked: boolean }) => void` | —           | Runs when toggled.                                                                                |
-| `label`                                                               | `string`                                | —           | Visible label beside the checkbox.                                                                |
-| `description`                                                         | `string`                                | —           | Secondary helper text (especially suited to `variant="card"`).                                    |
-| `variant`                                                             | `"default" \| "card"`                   | `"default"` | Standard box or bordered choice card.                                                             |
+| `label`                                                               | `string`                                | —           | Name on the card; required with `variant="card"`, and only there.                                 |
+| `description`                                                         | `string`                                | —           | Second line on the card.                                                                          |
+| `variant`                                                             | `"default" \| "card"`                   | `"default"` | The box alone, or a card with its own text.                                                       |
 | `disabled`                                                            | `boolean`                               | `false`     | Inherits `disabled` and `invalid` from `FieldContext`.                                            |
 | `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy` | —                                       | —           | Accessibility props.                                                                              |
 | `glass`                                                               | `boolean \| "clear"`                    | `false`     | Draws the box as glass, tinted with the main color while checked; with `variant="card"` the card. |
@@ -51,9 +51,12 @@ Search terms: check, multi-select, indeterminate, select all, choice card.
 ## Examples
 
 ```tsx
-import { Checkbox, CheckboxGroup } from "xshell-ui";
+import { Checkbox, CheckboxGroup, Field, FieldLabel } from "xshell-ui";
 
-<Checkbox label="Trust local peer" checked={trusted()} onChange={({ checked: v }) => trusted.set(v)} />
+<Field orientation="horizontal">
+  <Checkbox checked={trusted()} onChange={({ checked: v }) => trusted.set(v)} />
+  <FieldLabel>Trust local peer</FieldLabel>
+</Field>
 
 <CheckboxGroup
   selectAllLabel="Select all protocols"
