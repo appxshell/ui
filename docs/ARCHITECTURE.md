@@ -66,7 +66,7 @@ kit/<component>/            app-level compositions, same shape as `components/<c
 gallery/                    NSH workbench app consuming `xshell-ui` by public export names
   App.tsx                   workbench shell and 4-axis live switcher
   sections/                 modular showcase sections
-  COMPARISON.md             size and dependency comparison table against shadcn-nsh
+  COMPARISON.md             how each component differs from its shadcn-nsh counterpart
   components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`
 showcase/                   NSH app of whole pages that check the design language, by public export names
   App.tsx                   the window: which page fills it, and the system material behind it
@@ -123,7 +123,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 3. **Reference, spec and tests first.** Update `docs/reference/`, `gallery/components/<component>/spec.md`, and acceptance
    tests with the implementation.
 4. **Caps.** `components/` holds at most 25 atoms and 6 overlays. App-level compositions belong in `kit/`.
-5. **Compared with shadcn-nsh.** Record line count, file count, and shared modules in `gallery/COMPARISON.md`.
+5. **Compared with shadcn-nsh.** Say in `gallery/COMPARISON.md` how it differs from its counterpart, and why if it is larger.
 
 ## Gate
 

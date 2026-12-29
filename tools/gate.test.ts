@@ -32,7 +32,7 @@ function component(root: string, name: string, wiring: string, look = 'export co
   write(root, `gallery/components/${name}/spec.md`, "# spec\n");
   write(root, `gallery/components/${name}/${name}.test.tsx`, "\n");
   write(root, `docs/reference/${name}.md`, `# ${name}\n\nBadge PasswordInput\n`);
-  write(root, "gallery/COMPARISON.md", `| ${name} | 1 | 1 | 0 | 1 | 1 | 0 | |\n`);
+  write(root, "gallery/COMPARISON.md", `| ${name} | — | |\n`);
   write(root, "components/index.ts", `export * from "./${name}";\n`);
 }
 
