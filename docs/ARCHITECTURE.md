@@ -130,7 +130,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 `tools/gate.ts` enforces these conventions on every `bun run check` and PR:
 
 - **Layout**: rejects unlisted top-level folders or unknown root files.
-- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/`, `gallery/` and `showcase/` (the material lab, the
+- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/`, `gallery/` and `showcase/` (the materials section of the gallery, the
   `MaterialView` fixture and the showcase's `lib/drawn-by.ts` may import `components/core`), and forbids
   importing `nsh-system-controls` inside `theme/` or `components/`.
 - **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`.

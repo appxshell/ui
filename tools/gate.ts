@@ -73,7 +73,7 @@ const APPS = ["gallery", "showcase"];
 
 /** App files that draw with the internal renderer, so they may import components/core by path. */
 const CORE_APP_FILES = new Set([
-  join("gallery", "sections", "MaterialLabSection.tsx"),
+  join("gallery", "sections", "MaterialsSection.tsx"),
   join("gallery", "components", "material-view", "material-view.fixture.tsx"),
   join("showcase", "lib", "drawn-by.ts"),
 ]);

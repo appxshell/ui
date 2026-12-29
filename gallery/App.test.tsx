@@ -4,7 +4,7 @@
 import { expect, open, test } from "nsh/test";
 import { BASE_MATERIALS, DERIVED_MATERIALS } from "xshell-ui/theme";
 
-/** The rows of the material lab. */
+/** The rows of the material matrix. */
 const MATERIAL_ROWS = [...BASE_MATERIALS, ...DERIVED_MATERIALS];
 
 test("1. desktop gallery renders all 25 atoms and switches across all axes", async () => {
@@ -66,7 +66,7 @@ test("1. desktop gallery renders all 25 atoms and switches across all axes", asy
   expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
   expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);
   for (const name of MATERIAL_ROWS) expect(app.shows(`id:material-row-${name}`)).toBe(true);
-  expect(app.shows("text:11 · System Materials: Liquid Glass · Backdrops")).toBe(true);
+  expect(app.shows("text:09 · Materials: Layers · Controls · Panel · Backends")).toBe(true);
 });
 
 test("2. mobile iOS gallery boots in touch sizing with no horizontal overflow", async () => {

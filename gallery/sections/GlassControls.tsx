@@ -1,5 +1,5 @@
 // The controls that take a `cover`, as the active theme draws them: over a dark and over a light picture, then a
-// toolbar's worth of them in a bar and on gray, and what `cover` does to them; then a `Panel` to adjust.
+// toolbar's worth of them in a bar and on gray, and what `cover` does to them.
 
 import { signal, View } from "nsh";
 import {
@@ -19,7 +19,6 @@ import {
   ToggleGroup,
 } from "xshell-ui";
 
-import { PanelPlayground } from "./PanelPlayground";
 import { Plate } from "./Plate";
 import { Scene } from "./Scene";
 
@@ -250,10 +249,6 @@ export function GlassControls() {
           </Each>
         </View>
       </Scene>
-      <Text role="caption" tone="muted">
-        PANEL: PICK A MATERIAL AND SET ITS AMOUNTS
-      </Text>
-      <PanelPlayground />
       <Text role="caption" tone="muted">
         IN A GLASS BAR OVER A PICTURE, THE SAME WITH COVER 0.6, AND ON GRAY
       </Text>
