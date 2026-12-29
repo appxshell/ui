@@ -6,10 +6,13 @@ import {
   Button,
   Card,
   Checkbox,
-  DateTimeField,
+  DateTimeInput,
+  Field,
+  FieldLabel,
   type Glass,
   Icon,
   IconButton,
+  Input,
   Menu,
   MenuItem,
   Popover,
@@ -21,7 +24,6 @@ import {
   Slider,
   Switch,
   Text,
-  TextField,
   Toggle,
   ToggleGroup,
 } from "xshell-ui";
@@ -97,7 +99,10 @@ function Choices(props: { glass: Glass }) {
         <Toggle glass={props.glass} label="Muted" pressed={muted()} onChange={({ pressed }) => muted.set(pressed)} />
       </Row>
       <Row>
-        <Checkbox glass={props.glass} label="Sync" checked={synced()} onChange={({ checked }) => synced.set(checked)} />
+        <Field orientation="horizontal">
+          <Checkbox glass={props.glass} checked={synced()} onChange={({ checked }) => synced.set(checked)} />
+          <FieldLabel>Sync</FieldLabel>
+        </Field>
         <RadioGroup
           glass={props.glass}
           orientation="horizontal"
@@ -131,7 +136,7 @@ function Fields(props: { glass: Glass }) {
   return (
     <Row testID="glass-fields">
       <View class="w-40">
-        <TextField
+        <Input
           glass={props.glass}
           accessibilityLabel="Search"
           placeholder="Search"
@@ -139,13 +144,13 @@ function Fields(props: { glass: Glass }) {
         />
       </View>
       <View class="w-32">
-        <TextField glass={props.glass} invalid accessibilityLabel="Port" defaultValue="80a" />
+        <Input glass={props.glass} invalid accessibilityLabel="Port" defaultValue="80a" />
       </View>
       <View class="w-32">
         <Select glass={props.glass} accessibilityLabel="Region" defaultValue="tokyo" items={REGIONS} />
       </View>
       <View class="w-40">
-        <DateTimeField glass={props.glass} mode="date" accessibilityLabel="Date" />
+        <DateTimeInput glass={props.glass} mode="date" accessibilityLabel="Date" />
       </View>
       <View class="w-40">
         <ShortcutInput glass={props.glass} accessibilityLabel="Shortcut" placeholder="Press shortcut…" />

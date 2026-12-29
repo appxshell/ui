@@ -1,4 +1,4 @@
-// DateTimeField: segmented time entry wrapping nsh/base TimeField, and date / dateTime entry
+// DateTimeInput: segmented time entry wrapping nsh/base TimeField, and date / dateTime entry
 // wrapping nsh/base DatePicker's trigger and popup, with FieldContext inheritance,
 // `fieldEdge` styling, native mobile pickers and a localised display value.
 
@@ -45,13 +45,13 @@ import {
   useNativeControl,
 } from "../core";
 import { Icon } from "../icon";
-import { dateTimeFieldLook, type DateTimeFieldPart } from "./look";
+import { dateTimeInputLook, type DateTimeInputPart } from "./look";
 
-export type DateTimeFieldMode = "date" | "time" | "dateTime";
+export type DateTimeInputMode = "date" | "time" | "dateTime";
 
-export type DateTimeFieldProps = {
+export type DateTimeInputProps = {
   /** Picker mode: `"time"` (default), `"date"` (closes on a picked day), or `"dateTime"` (date and time). */
-  mode?: DateTimeFieldMode;
+  mode?: DateTimeInputMode;
   /** Controlled value (`"HH:mm"`, `"YYYY-MM-DD"`, or `"YYYY-MM-DDTHH:mm"`). */
   value?: string;
   /** Initial value when uncontrolled (`"09:30"` for time only; empty for date and dateTime). */
@@ -92,7 +92,7 @@ export type DateTimeFieldProps = {
   testID?: string;
 };
 
-type DateMode = Exclude<DateTimeFieldMode, "time">;
+type DateMode = Exclude<DateTimeInputMode, "time">;
 
 const FITS: Record<DateMode, RegExp> = {
   date: /^\d{4}-\d{2}-\d{2}$/,
@@ -120,13 +120,13 @@ function today(): string {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 }
 
-export function DateTimeField(props: DateTimeFieldProps) {
+export function DateTimeInput(props: DateTimeInputProps) {
   const field = FieldContext();
   const disabled = () => Boolean(props.disabled || field?.disabled());
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
-  const mode = (): DateTimeFieldMode => props.mode ?? "time";
+  const mode = (): DateTimeInputMode => props.mode ?? "time";
   const triggerRef = signal<ViewRef | null>(null);
   if (field) cleanup(field.register({ element: () => (mode() === "time" ? null : triggerRef()) }));
   const innerValue = signal<string | null>(untracked(() => props.defaultValue ?? (mode() === "time" ? "09:30" : null)));
@@ -141,8 +141,8 @@ export function DateTimeField(props: DateTimeFieldProps) {
   const open = signal(false);
   // What holds much text takes glass that is not clear.
   const chrome = computed(() => popupChromeProps(Boolean(props.glass)));
-  const part = (name: DateTimeFieldPart) =>
-    look(dateTimeFieldLook, name, {
+  const part = (name: DateTimeInputPart) =>
+    look(dateTimeInputLook, name, {
       invalid: invalid(),
       open: open(),
     });
@@ -215,7 +215,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
     }
   };
 
-  const fieldState = computed(() => fieldStateStyles("text-field", { glass: props.glass, invalid: invalid() }));
+  const fieldState = computed(() => fieldStateStyles("input", { glass: props.glass, invalid: invalid() }));
   const triggerState = computed(() =>
     fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
   );

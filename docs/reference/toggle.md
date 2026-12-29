@@ -36,16 +36,16 @@ Other `nsh/base` `Toggle` props pass through before `Toggle`'s own props; `press
 
 ### `ToggleGroupProps<T extends string = string>`
 
-| Name                                                                     | Type                                  | Default   | Description                                                                       |
-| ------------------------------------------------------------------------ | ------------------------------------- | --------- | --------------------------------------------------------------------------------- |
-| `value`                                                                  | `readonly T[]`                        | required  | Selected values.                                                                  |
-| `onChange`                                                               | `(event: { value: T[] }) => void`     | —         | Runs when selection changes.                                                      |
-| `items`                                                                  | `readonly ToggleGroupItemOption<T>[]` | —         | Shorthand item list (`{ value, label?, icon?, accessibilityLabel?, disabled? }`). |
-| `multiple`                                                               | `boolean`                             | `false`   | Allows multiple active items simultaneously.                                      |
-| `deselectable`                                                           | `boolean`                             | `true`    | Allows unpressing the last active item.                                           |
-| `variant`                                                                | `"soft" \| "ghost"`                   | `"ghost"` | `"ghost"`: bare toggles in a shared track. `"soft"`: separate filled toggles.     |
-| `disabled`, `accessibilityLabel`, `class`, `style`, `testID`, `children` | —                                     | —         | State, accessibility, and children props.                                         |
-| `glass`                                                                  | `boolean \| "clear"`                  | `false`   | Draws the track as glass, or each toggle of a `"soft"` group.                     |
+| Name                                                                                                 | Type                                  | Default   | Description                                                                                                      |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
+| `value`                                                                                              | `readonly T[]`                        | required  | Selected values.                                                                                                 |
+| `onChange`                                                                                           | `(event: { value: T[] }) => void`     | —         | Runs when selection changes.                                                                                     |
+| `items`                                                                                              | `readonly ToggleGroupItemOption<T>[]` | —         | Shorthand item list (`{ value, label?, icon?, accessibilityLabel?, disabled? }`).                                |
+| `multiple`                                                                                           | `boolean`                             | `false`   | Allows multiple active items simultaneously.                                                                     |
+| `deselectable`                                                                                       | `boolean`                             | `true`    | Allows unpressing the last active item.                                                                          |
+| `variant`                                                                                            | `"soft" \| "ghost"`                   | `"ghost"` | `"ghost"`: bare toggles in a shared track. `"soft"`: separate filled toggles.                                    |
+| `disabled`, `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID`, `children` | —                                     | —         | State, accessibility, and children props. In a `Field` the group takes the name, description and disabled state. |
+| `glass`                                                                                              | `boolean \| "clear"`                  | `false`   | Draws the track as glass, or each toggle of a `"soft"` group.                                                    |
 
 ## Examples
 

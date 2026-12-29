@@ -6,7 +6,7 @@ async function fixture(theme = "shellui") {
   return app;
 }
 
-test("1. reported as a switch named by its label", async () => {
+test("1. reported as a switch named by the FieldLabel beside it", async () => {
   const app = await fixture();
   const node = app.accessibility("id:main");
   expect(node?.role).toBe("switch");
@@ -32,10 +32,9 @@ test("4. invalid switch renders with its switch role and destructive track borde
   expect(app.enabled("id:invalid")).toBe(true);
 });
 
-test("5. field label names an unlabeled switch; its own label or accessibilityLabel wins", async () => {
+test("5. field label names the switch; its accessibilityLabel wins", async () => {
   const app = await fixture();
   expect(app.accessibility("id:field-named")?.name).toBe("Field controlled switch");
-  expect(app.accessibility("id:own-label")?.name).toBe("Own text");
   expect(app.accessibility("id:own-accessible")?.name).toBe("Explicit name");
 });
 
@@ -64,11 +63,4 @@ test("9. ref focuses the switch", async () => {
   await app.press("id:focus-ref");
   await app.keyboard.press("space");
   await app.waitFor("text:state on");
-});
-
-test("10. its label has the weight of the other form labels", async () => {
-  const app = await fixture();
-  const weight = (query: string) => app.spanStyle(query)?.fontWeight;
-  expect(weight("text:Auto relay")).toBeDefined();
-  expect(weight("text:Auto relay")).toBe(weight("id:field-label >> text:Field controlled switch"));
 });

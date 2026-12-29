@@ -59,7 +59,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
     look(shortcutInputLook, name, {
       invalid: invalid(),
     });
-  const fieldState = computed(() => fieldStateStyles("text-field", { glass: props.glass, invalid: invalid() }));
+  const fieldState = computed(() => fieldStateStyles("input", { glass: props.glass, invalid: invalid() }));
 
   return (
     <View

@@ -7,9 +7,12 @@ import {
   Card,
   Checkbox,
   ContextMenu,
-  DateTimeField,
+  DateTimeInput,
   Field,
+  FieldError,
+  FieldLabel,
   Icon,
+  Input,
   ListGroup,
   ListRow,
   Menu,
@@ -21,7 +24,6 @@ import {
   Select,
   Submenu,
   Text,
-  TextField,
   toast,
   Toggle,
 } from "xshell-ui";
@@ -193,7 +195,7 @@ export function TaskList(props: {
           </Menu>
         </View>
         <View class="flex-row items-center gap-2">
-          <TextField
+          <Input
             testID="task-draft"
             class="min-w-0 flex-1"
             accessibilityLabel={t("新待办", "New task")}
@@ -224,30 +226,28 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
   const title = () => say(props.task.title);
   return (
     <View testID="task-detail" class="gap-4">
-      <Field
-        label={t("标题", "Title")}
-        required
-        error={
-          title().trim() === "" ? t("写一个标题，方便以后找到。", "Give it a title so you can find it.") : undefined
-        }
-      >
-        <TextField testID="detail-title" value={title()} onChange={({ value }) => update({ title: [value, value] })} />
+      <Field required>
+        <FieldLabel>{t("标题", "Title")}</FieldLabel>
+        <Input testID="detail-title" value={title()} onChange={({ value }) => update({ title: [value, value] })} />
+        <FieldError>
+          {title().trim() === "" ? t("写一个标题，方便以后找到。", "Give it a title so you can find it.") : undefined}
+        </FieldError>
       </Field>
       <View class="flex-row gap-3">
-        <Field label={t("项目", "Project")} class="min-w-0 flex-1">
+        <Field class="min-w-0 flex-1">
+          <FieldLabel>{t("项目", "Project")}</FieldLabel>
           <Select
             testID="detail-project"
-            accessibilityLabel={t("项目", "Project")}
             items={props.book.projects().map((project) => ({ value: project.id, label: say(project.name) }))}
             value={props.task.project}
             onChange={({ value }) => value && update({ project: value })}
           />
         </Field>
-        <Field label={t("日期", "Date")} class="min-w-0 flex-1">
-          <DateTimeField
+        <Field class="min-w-0 flex-1">
+          <FieldLabel>{t("日期", "Date")}</FieldLabel>
+          <DateTimeInput
             testID="detail-due"
             mode="date"
-            accessibilityLabel={t("日期", "Date")}
             native={false}
             min={TODAY}
             value={props.task.due}
@@ -255,10 +255,10 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
           />
         </Field>
       </View>
-      <Field label={t("重要程度", "Priority")}>
+      <Field>
+        <FieldLabel>{t("重要程度", "Priority")}</FieldLabel>
         <RadioGroup<Priority>
           testID="detail-priority"
-          accessibilityLabel={t("重要程度", "Priority")}
           orientation="horizontal"
           items={[
             { value: "high", label: t("重要", "High") },
@@ -269,8 +269,9 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
           onChange={({ value }) => update({ priority: value })}
         />
       </Field>
-      <Field label={t("备注", "Notes")}>
-        <TextField
+      <Field>
+        <FieldLabel>{t("备注", "Notes")}</FieldLabel>
+        <Input
           testID="detail-note"
           multiline
           grow={5}

@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
 const openFixture = (hourCycle: "h12" | "h23" = "h12") =>
-  open("./date-time-field.fixture.tsx", {
+  open("./date-time-input.fixture.tsx", {
     platform: "macos",
     locale: "en-US",
     localeSettings: { hourCycle },
@@ -28,7 +28,7 @@ function expandedOf(node: AxNode | null, name: string): boolean | undefined {
   return undefined;
 }
 
-test("2. field label names an unlabeled DateTimeField", async () => {
+test("2. field label names an unlabeled DateTimeInput", async () => {
   const app = await openFixture();
   await app.waitFor("text:time 14:30");
   const tree = app.accessibility() as unknown as AxNode;

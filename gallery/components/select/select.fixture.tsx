@@ -1,6 +1,6 @@
 import { mount, signal, Text, untracked, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, applyTheme, Button, Field, Select } from "xshell-ui";
+import { applyPreferences, applyTheme, Button, Field, FieldLabel, Select } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 const REGIONS = [
@@ -31,10 +31,12 @@ function Fixture() {
       <Button testID="locale-zh" label="中文" onPress={() => applyPreferences({ locale: "zh-CN" })} />
       <Select testID="uncontrolled" items={REGIONS} defaultValue="singapore" />
       <Select testID="disabled" items={REGIONS} value="frankfurt" disabled />
-      <Field testID="field" label="Field relay region">
+      <Field testID="field">
+        <FieldLabel testID="field-label">Field relay region</FieldLabel>
         <Select testID="field-named" items={REGIONS} value="tokyo" />
       </Field>
-      <Field testID="disabled-field" label="Field disabled select" disabled>
+      <Field testID="disabled-field" disabled>
+        <FieldLabel testID="disabled-field-label">Field disabled select</FieldLabel>
         <Select testID="field-disabled" items={REGIONS} value="tokyo" />
       </Field>
       <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />

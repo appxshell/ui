@@ -62,7 +62,7 @@ async function checkFieldFocus(theme: string) {
   expect(shortcut).toBe(pickFieldStyle(app.viewStyle("id:reference-container")));
 }
 
-test("6. field focus matches a TextField in all four themes", async () => {
+test("6. field focus matches a Input in all four themes", async () => {
   await checkFieldFocus("shellui");
   await checkFieldFocus("apple");
   await checkFieldFocus("material");

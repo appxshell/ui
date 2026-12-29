@@ -1,6 +1,6 @@
 import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Field, Switch } from "xshell-ui";
+import { applyTheme, Button, Field, FieldError, FieldLabel, Switch } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 import winui from "xshell-ui/themes/winui";
 
@@ -18,30 +18,30 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View class="bg-background flex-1 gap-3 p-4">
-        <Switch
-          testID="main"
-          label="Auto relay"
-          checked={on()}
-          onChange={({ checked: v }) => on.set(v)}
-          ref={refNode}
-        />
-        <Field testID="invalid-field" label="Compliance" error="Consent required">
-          <Switch testID="invalid" label="Required consent" checked={false} />
+        <Field orientation="horizontal">
+          <Switch testID="main" checked={on()} onChange={({ checked: v }) => on.set(v)} ref={refNode} />
+          <FieldLabel>Auto relay</FieldLabel>
         </Field>
-        <Switch testID="disabled" label="Locked" checked disabled />
-        <Field testID="field" label="Field controlled switch">
+        <Field testID="invalid-field">
+          <FieldLabel>Required consent</FieldLabel>
+          <Switch testID="invalid" checked={false} />
+          <FieldError>Consent required</FieldError>
+        </Field>
+        <Switch testID="disabled" accessibilityLabel="Locked" checked disabled />
+        <Field testID="field">
+          <FieldLabel testID="field-label">Field controlled switch</FieldLabel>
           <Switch testID="field-named" checked={fieldOn()} onChange={({ checked: v }) => fieldOn.set(v)} />
         </Field>
-        <Field testID="own-field" label="Own labelled switch">
-          <Switch testID="own-label" label="Own text" checked={false} />
-        </Field>
-        <Field testID="accessible" label="Accessible switch">
+        <Field testID="accessible">
+          <FieldLabel>Accessible switch</FieldLabel>
           <Switch testID="own-accessible" accessibilityLabel="Explicit name" checked={false} />
         </Field>
-        <Field testID="disabled-field" label="Disabled switch field" disabled>
+        <Field testID="disabled-field" disabled>
+          <FieldLabel testID="disabled-field-label">Disabled switch field</FieldLabel>
           <Switch testID="field-disabled" checked={false} onChange={() => disabledCount.set(disabledCount() + 1)} />
         </Field>
-        <Field testID="multi" label="Multi switch field">
+        <Field testID="multi">
+          <FieldLabel testID="multi-label">Multi switch field</FieldLabel>
           <Switch testID="multi-a" checked={false} onChange={() => multiCount.set(multiCount() + 1)} />
           <Switch testID="multi-b" checked={false} onChange={() => multiCount.set(multiCount() + 1)} />
         </Field>

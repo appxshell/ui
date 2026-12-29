@@ -42,10 +42,11 @@ export {
   supportsNativeControls,
   type SurfaceRadius,
 } from "./core";
-export * from "./date-time-field";
+export * from "./date-time-input";
 export * from "./dialog";
 export * from "./field";
 export * from "./icon";
+export * from "./input";
 export * from "./link";
 export * from "./list-row";
 export * from "./menu";
@@ -64,7 +65,6 @@ export * from "./slider";
 export * from "./spinner";
 export * from "./switch";
 export * from "./text";
-export * from "./text-field";
 export * from "./toast";
 export * from "./toggle";
 export * from "./tooltip";

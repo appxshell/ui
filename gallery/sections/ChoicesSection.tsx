@@ -1,7 +1,7 @@
 // Choices: Switch, Checkbox, RadioGroup and Slider.
 
 import { locale, signal, View } from "nsh";
-import { Checkbox, CheckboxGroup, Field, RadioGroup, Slider, Switch } from "xshell-ui";
+import { Checkbox, CheckboxGroup, Field, FieldLabel, RadioGroup, Slider, Switch } from "xshell-ui";
 
 import { COLUMN, Columns, Part, Row, Section } from "./Section";
 
@@ -17,9 +17,18 @@ function Checkboxes() {
   return (
     <>
       <Row>
-        <Checkbox label="Trust this peer" checked={trust()} onChange={({ checked }) => trust.set(checked)} />
-        <Checkbox label="Mixed" indeterminate />
-        <Checkbox label="Disabled" disabled />
+        <Field orientation="horizontal">
+          <Checkbox checked={trust()} onChange={({ checked }) => trust.set(checked)} />
+          <FieldLabel>Trust this peer</FieldLabel>
+        </Field>
+        <Field orientation="horizontal">
+          <Checkbox indeterminate />
+          <FieldLabel>Mixed</FieldLabel>
+        </Field>
+        <Field orientation="horizontal" disabled>
+          <Checkbox />
+          <FieldLabel>Disabled</FieldLabel>
+        </Field>
       </Row>
       <CheckboxGroup
         testID="demo-cb-group"
@@ -81,7 +90,8 @@ function Sliders() {
   return (
     <Columns>
       <View class="min-w-60 flex-1 gap-3">
-        <Field label="Continuous">
+        <Field>
+          <FieldLabel>Continuous</FieldLabel>
           <Slider
             accessibilityLabel="Bandwidth"
             value={bandwidth()}
@@ -90,7 +100,8 @@ function Sliders() {
             formatValue={formatPercent}
           />
         </Field>
-        <Field label="In steps of 10">
+        <Field>
+          <FieldLabel>In steps of 10</FieldLabel>
           <Slider
             accessibilityLabel="Retry"
             value={retry()}
@@ -102,7 +113,8 @@ function Sliders() {
         </Field>
       </View>
       <View class="min-w-60 flex-1 gap-3">
-        <Field label="Range">
+        <Field>
+          <FieldLabel>Range</FieldLabel>
           <Slider<[number, number]>
             accessibilityLabel="Ports"
             value={ports()}
@@ -111,7 +123,8 @@ function Sliders() {
             formatValue={formatPercent}
           />
         </Field>
-        <Field label="Disabled">
+        <Field>
+          <FieldLabel>Disabled</FieldLabel>
           <Slider accessibilityLabel="Disabled" value={35} disabled valueVisible formatValue={formatPercent} />
         </Field>
       </View>
@@ -134,9 +147,18 @@ export function ChoicesSection() {
     <Section title="Choices: Switch · Checkbox · Radio · Slider">
       <Part title="Switch">
         <Row>
-          <Switch label="Relay" checked={relay()} onChange={({ checked }) => relay.set(checked)} />
-          <Switch label="Disabled, on" checked disabled />
-          <Switch label="Disabled, off" checked={false} disabled />
+          <Field orientation="horizontal">
+            <Switch checked={relay()} onChange={({ checked }) => relay.set(checked)} />
+            <FieldLabel>Relay</FieldLabel>
+          </Field>
+          <Field orientation="horizontal" disabled>
+            <Switch checked />
+            <FieldLabel>Disabled, on</FieldLabel>
+          </Field>
+          <Field orientation="horizontal" disabled>
+            <Switch checked={false} />
+            <FieldLabel>Disabled, off</FieldLabel>
+          </Field>
         </Row>
       </Part>
       <Columns>

@@ -7,7 +7,9 @@ import {
   ContextMenu,
   Dialog,
   Field,
+  FieldLabel,
   Icon,
+  Input,
   ListGroup,
   ListRow,
   Menu,
@@ -19,7 +21,6 @@ import {
   Sheet,
   Submenu,
   Text,
-  TextField,
   toast,
   TooltipTrigger,
 } from "xshell-ui";
@@ -102,8 +103,9 @@ function Dialogs() {
           </>
         }
       >
-        <Field label="Fingerprint">
-          <TextField readOnly defaultValue="ed25519:7f3a:c201:981e:9c10" />
+        <Field>
+          <FieldLabel>Fingerprint</FieldLabel>
+          <Input readOnly defaultValue="ed25519:7f3a:c201:981e:9c10" />
         </Field>
       </Dialog>
       <Dialog

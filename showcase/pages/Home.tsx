@@ -8,8 +8,11 @@ import {
   createScrollEdges,
   Dialog,
   Field,
+  FieldError,
+  FieldLabel,
   Icon,
   IconButton,
+  Input,
   Link,
   ListGroup,
   ListRow,
@@ -18,7 +21,6 @@ import {
   ScrollEdge,
   Sheet,
   Text,
-  TextField,
   toast,
   TooltipTrigger,
 } from "xshell-ui";
@@ -308,7 +310,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
               class="flex-row items-center gap-2 px-3 pt-2"
               style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
             >
-              <TextField
+              <Input
                 testID="home-search"
                 glass
                 clearable
@@ -403,12 +405,9 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
           </>
         }
       >
-        <Field
-          label={t("名称", "Name")}
-          required
-          error={nameMissing() ? t("先写一个名称。", "Enter a name first.") : undefined}
-        >
-          <TextField
+        <Field required>
+          <FieldLabel>{t("名称", "Name")}</FieldLabel>
+          <Input
             testID="project-name"
             autoFocus
             value={projectName()}
@@ -418,6 +417,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             }}
             onSubmit={createProject}
           />
+          <FieldError>{nameMissing() ? t("先写一个名称。", "Enter a name first.") : undefined}</FieldError>
         </Field>
       </Dialog>
       <Dialog

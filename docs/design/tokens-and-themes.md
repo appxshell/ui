@@ -316,7 +316,7 @@ component that has a fill ([decision 0020](../decisions/0020-layers-and-glass.md
   color, a badge with a status keeps the color of its status. Apps give no color of their own.
 - **`"clear"` thins only glass without a color.** Glass with a color keeps its opacity, because its label is made for it.
 - **What holds much text takes `true`, not `"clear"`:** `Card`, `Sheet`, `Dialog`, `Menu`, `Popover`.
-- **A glass field opens glass.** The list of a `Select` and the calendar of a `DateTimeField` take the material of their field; under a
+- **A glass field opens glass.** The list of a `Select` and the calendar of a `DateTimeInput` take the material of their field; under a
   `"clear"` one they are `true`, since they hold much text.
 - **Glass goes on the few parts that float.** Do not put it on a row of a long list, nor glass on glass.
 - **At most a dozen blurs on one screen.** NSH 0.11.1 on Android records what lies behind each blur with the blurs before it, so the

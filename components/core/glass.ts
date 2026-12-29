@@ -143,7 +143,7 @@ export function plateFinish(glass: Glass | undefined): ViewStyle {
  * `held` trigger, whose list is open, looks as it does at rest whatever the pointer does, so that the two match.
  */
 export function fieldStateStyles(
-  kind: "text-field" | "select-trigger",
+  kind: "input" | "select-trigger",
   o: { glass: Glass | undefined; invalid: boolean; readOnly?: boolean; held?: boolean },
 ): ControlInteractionProps {
   const own = controlStateStyles(kind, o);

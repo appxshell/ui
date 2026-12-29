@@ -1,6 +1,6 @@
 import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Checkbox, CheckboxGroup, Field } from "xshell-ui";
+import { applyTheme, Button, Checkbox, CheckboxGroup, Field, FieldError, FieldLabel } from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -17,28 +17,31 @@ function Fixture() {
   return (
     <If when={ready()}>
       <View class="bg-background flex-1 gap-3 p-4">
-        <Checkbox
-          testID="main"
-          label="Remember node"
-          checked={checked()}
-          onChange={({ checked: v }) => checked.set(v)}
-          ref={refNode}
-        />
-        <Checkbox testID="mixed" label="Select all" indeterminate />
-        <Field testID="invalid-field" label="Terms" error="Must accept">
-          <Checkbox testID="invalid" label="Accept terms" />
+        <Field orientation="horizontal">
+          <Checkbox testID="main" checked={checked()} onChange={({ checked: v }) => checked.set(v)} ref={refNode} />
+          <FieldLabel>Remember node</FieldLabel>
         </Field>
-        <Checkbox testID="disabled" label="Disabled" disabled />
-        <Field testID="field" label="Field controlled checkbox">
+        <Checkbox testID="mixed" accessibilityLabel="Select all" indeterminate />
+        <Field testID="invalid-field">
+          <FieldLabel>Accept terms</FieldLabel>
+          <Checkbox testID="invalid" />
+          <FieldError>Must accept</FieldError>
+        </Field>
+        <Checkbox testID="disabled" accessibilityLabel="Disabled" disabled />
+        <Field testID="field">
+          <FieldLabel testID="field-label">Field controlled checkbox</FieldLabel>
           <Checkbox testID="field-named" checked={fieldChecked()} onChange={({ checked: v }) => fieldChecked.set(v)} />
         </Field>
-        <Field testID="own-field" label="Own labelled checkbox">
-          <Checkbox testID="own-label" label="Own box" checked={false} />
+        <Field testID="own-field">
+          <FieldLabel>Own labelled card</FieldLabel>
+          <Checkbox testID="own-label" variant="card" label="Own box" checked={false} />
         </Field>
-        <Field testID="accessible" label="Accessible checkbox">
+        <Field testID="accessible">
+          <FieldLabel>Accessible checkbox</FieldLabel>
           <Checkbox testID="own-accessible" accessibilityLabel="Explicit box" checked={false} />
         </Field>
-        <Field testID="group-field" label="Checkbox group field">
+        <Field testID="group-field">
+          <FieldLabel testID="group-field-label">Checkbox group field</FieldLabel>
           <CheckboxGroup
             testID="group-named"
             value={groupValue()}
@@ -49,7 +52,8 @@ function Fixture() {
             ]}
           />
         </Field>
-        <Field testID="disabled-field" label="Disabled checkbox field" disabled>
+        <Field testID="disabled-field" disabled>
+          <FieldLabel testID="disabled-field-label">Disabled checkbox field</FieldLabel>
           <Checkbox testID="field-disabled" checked={false} onChange={() => disabledCount.set(disabledCount() + 1)} />
         </Field>
         <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />

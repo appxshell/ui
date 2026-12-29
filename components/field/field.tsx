@@ -1,49 +1,86 @@
-// Field & FieldSet: associates label, description and error with form controls via FieldContext
-// (propagating `invalid`, `disabled` and `accessibilityDescribedBy`), with vertical/horizontal/responsive layouts.
+// Field and its parts: a control with its name, description and error. The parts find each other through context, and the
+// control takes its name, description, invalid and disabled state from FieldContext.
 
-import { fontScale, type JSX, signal, type StyleProp, Text, View, type ViewRef, type ViewStyle, windowSize } from "nsh";
+import {
+  cleanup,
+  context,
+  fontScale,
+  type JSX,
+  type Signal,
+  signal,
+  type StyleProp,
+  Text,
+  View,
+  type ViewRef,
+  type ViewStyle,
+  windowSize,
+} from "nsh";
 
 import { cx, FieldContext, type FieldTarget, fontWeightFor, look } from "../core";
 import { fieldLook, type FieldOrientation, type FieldPart } from "./look";
 
+/** Read through a function, so that the part's own text stays live. */
+type PartText = { text: () => string | undefined };
+
+type FieldParts = {
+  horizontal: () => boolean;
+  beside: () => boolean;
+  required: () => boolean;
+  invalid: () => boolean;
+  disabled: () => boolean;
+  failed: () => boolean;
+  label: Signal<PartText | null>;
+  error: Signal<PartText | null>;
+  descriptionRef: Signal<ViewRef | null>;
+  errorRef: Signal<ViewRef | null>;
+  activate: () => void;
+};
+
+const FieldPartsContext = context<FieldParts | null>(null);
+
+function partsOf(name: string): FieldParts {
+  const parts = FieldPartsContext();
+  if (!parts) throw new Error(name + " belongs inside a Field");
+  return parts;
+}
+
+const partLook = (name: FieldPart, parts: FieldParts | null) =>
+  look(fieldLook, name, {
+    horizontal: Boolean(parts?.horizontal()),
+    beside: Boolean(parts?.beside()),
+    invalid: Boolean(parts?.invalid()),
+    disabled: Boolean(parts?.disabled()),
+  });
+
 export type FieldProps = {
-  /** Visible field label. */
-  label: string;
-  /** Optional help text shown when there is no error. */
-  description?: string;
-  /** Validation error shown in `destructive` color; also marks the field invalid. */
-  error?: string;
-  /** Explicit invalid state (also true when `error` is set). */
+  /** Marks the control as failing validation; a `FieldError` with text does so by itself. */
   invalid?: boolean;
-  /** Disables the field and propagates disabled state to child controls. */
+  /** Disables the control and dims the texts. */
   disabled?: boolean;
-  /** Marks the field as required with a subtle indicator. */
+  /** Shows a star after the name. */
   required?: boolean;
-  /** Layout direction: `"vertical"` (default), `"horizontal"`, or `"responsive"` (horizontal on wide viewports). */
+  /** `"vertical"` (default), `"horizontal"`, or `"responsive"`: horizontal where the window is wide enough. */
   orientation?: FieldOrientation;
-  /** Control element, or a render function receiving the description/error ViewRef. */
-  children?: JSX.Element | ((describedBy: () => ViewRef | null) => JSX.Element);
+  /** A `FieldLabel`, one control, and a `FieldDescription` or `FieldError`, in the order they are shown. */
+  children?: JSX.Element;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 export function Field(props: FieldProps) {
-  const noteRef = signal<ViewRef | null>(null);
-  const isInvalid = () => Boolean(props.invalid || props.error);
-  const isDisabled = () => Boolean(props.disabled);
-  const isHorizontal = () => {
-    const o = props.orientation ?? "vertical";
-    if (o === "horizontal") return true;
-    if (o === "responsive") return windowSize().width >= 640 && fontScale() < 1.3;
-    return false;
+  const label = signal<PartText | null>(null);
+  const error = signal<PartText | null>(null);
+  const descriptionRef = signal<ViewRef | null>(null);
+  const errorRef = signal<ViewRef | null>(null);
+  const failed = () => Boolean(error()?.text());
+  const invalid = () => props.invalid === true || failed();
+  const disabled = () => Boolean(props.disabled);
+  const horizontal = () => {
+    const orientation = props.orientation ?? "vertical";
+    if (orientation === "responsive") return windowSize().width >= 640 && fontScale() < 1.3;
+    return orientation === "horizontal";
   };
-  const part = (name: FieldPart) =>
-    look(fieldLook, name, {
-      horizontal: isHorizontal(),
-      invalid: isInvalid(),
-      disabled: isDisabled(),
-    });
   const targets: FieldTarget[] = [];
   const register = (target: FieldTarget) => {
     targets.push(target);
@@ -52,96 +89,157 @@ export function Field(props: FieldProps) {
       if (index >= 0) targets.splice(index, 1);
     };
   };
-  const activateLabel = () => {
+  const activate = () => {
     const [target] = targets;
-    if (isDisabled() || !target || targets.length > 1) return;
+    if (disabled() || !target || targets.length > 1) return;
     if ("press" in target) target.press();
     else target.element()?.focus();
+  };
+  const parts: FieldParts = {
+    horizontal,
+    beside: horizontal,
+    required: () => Boolean(props.required),
+    invalid,
+    disabled,
+    failed,
+    label,
+    error,
+    descriptionRef,
+    errorRef,
+    activate,
   };
 
   return (
     <FieldContext.Provider
       value={{
-        invalid: isInvalid,
-        disabled: isDisabled,
-        describedBy: noteRef,
-        label: () => props.label,
+        invalid,
+        disabled,
+        describedBy: () => (failed() ? errorRef() : descriptionRef()),
+        label: () => label()?.text(),
         register,
       }}
     >
-      <View
-        testID={props.testID}
-        disabled={isDisabled()}
-        class={cx(part("container"), props.class)}
-        style={props.style}
-      >
-        <View class={part("header")}>
-          <View
-            onPress={activateLabel}
-            class={part("labelRow")}
-            role="none"
-            focusable={false}
-            testID={props.testID === undefined ? undefined : props.testID + "-label"}
-          >
-            <Text class={part("label")} style={{ fontWeight: fontWeightFor("label") }}>
-              {props.label}
-            </Text>
-            <If when={props.required}>
-              <Text
-                class={part("required")}
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-              >
-                *
-              </Text>
-            </If>
-          </View>
-          <If when={isHorizontal() && !props.error && props.description}>
-            <Text
-              ref={noteRef}
-              testID={props.testID === undefined ? undefined : props.testID + "-description"}
-              class={part("description")}
-            >
-              {props.description}
-            </Text>
-          </If>
+      <FieldPartsContext.Provider value={parts}>
+        <View
+          testID={props.testID}
+          disabled={disabled()}
+          class={cx(partLook("container", parts), props.class)}
+          style={props.style}
+        >
+          {props.children}
         </View>
-
-        <View class={part("control")}>
-          {(() => {
-            const child = props.children;
-            return typeof child === "function" ? child(noteRef) : child;
-          })()}
-          <If when={props.error}>
-            <Text
-              ref={noteRef}
-              role="alert"
-              accessibilityLiveRegion="assertive"
-              testID={props.testID === undefined ? undefined : props.testID + "-error"}
-              class={part("error")}
-            >
-              {props.error}
-            </Text>
-          </If>
-          <If when={!isHorizontal() && !props.error && props.description}>
-            <Text
-              ref={noteRef}
-              testID={props.testID === undefined ? undefined : props.testID + "-description"}
-              class={part("description")}
-            >
-              {props.description}
-            </Text>
-          </If>
-        </View>
-      </View>
+      </FieldPartsContext.Provider>
     </FieldContext.Provider>
   );
 }
 
+export type FieldLabelProps = {
+  /** The name of the control, also for screen readers, which is why it is text only. */
+  children: string;
+  class?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+/** The name of the control. Pressing it toggles the control or focuses it. */
+export function FieldLabel(props: FieldLabelProps) {
+  const parts = partsOf("FieldLabel");
+  parts.label.set({ text: () => props.children });
+  cleanup(() => parts.label.set(null));
+  return (
+    <View
+      onPress={parts.activate}
+      class={cx(partLook("labelRow", parts), props.class)}
+      style={props.style}
+      role="none"
+      focusable={false}
+      testID={props.testID}
+    >
+      <Text class={partLook("label", parts)} style={{ fontWeight: fontWeightFor("label") }}>
+        {props.children}
+      </Text>
+      <If when={parts.required()}>
+        <Text
+          class={partLook("required", parts)}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          *
+        </Text>
+      </If>
+    </View>
+  );
+}
+
+export type FieldContentProps = {
+  /** A `FieldLabel` with its `FieldDescription` or `FieldError`. */
+  children?: JSX.Element;
+  class?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+/** The texts of a horizontal `Field`, one under the other beside the control. */
+export function FieldContent(props: FieldContentProps) {
+  const parts = partsOf("FieldContent");
+  return (
+    <FieldPartsContext.Provider value={{ ...parts, horizontal: () => false }}>
+      <View class={cx(partLook("content", parts), props.class)} style={props.style} testID={props.testID}>
+        {props.children}
+      </View>
+    </FieldPartsContext.Provider>
+  );
+}
+
+export type FieldDescriptionProps = {
+  children: string;
+  class?: string;
+  testID?: string;
+};
+
+/** Help for the control, read with it. A `FieldError` with text takes its place. */
+export function FieldDescription(props: FieldDescriptionProps) {
+  const parts = partsOf("FieldDescription");
+  return (
+    <If when={!parts.failed()}>
+      <Text ref={parts.descriptionRef} testID={props.testID} class={cx(partLook("description", parts), props.class)}>
+        {props.children}
+      </Text>
+    </If>
+  );
+}
+
+export type FieldErrorProps = {
+  /** What is wrong. Without text nothing is shown and the field is valid. */
+  children?: string;
+  class?: string;
+  testID?: string;
+};
+
+/** What is wrong with the value, announced as it appears. */
+export function FieldError(props: FieldErrorProps) {
+  const parts = partsOf("FieldError");
+  parts.error.set({ text: () => props.children });
+  cleanup(() => parts.error.set(null));
+  return (
+    <If when={props.children}>
+      <Text
+        ref={parts.errorRef}
+        role="alert"
+        accessibilityLiveRegion="assertive"
+        testID={props.testID}
+        class={cx(partLook("error", parts), props.class)}
+      >
+        {props.children}
+      </Text>
+    </If>
+  );
+}
+
 export type FieldSetProps = {
-  /** Group heading displayed above related fields. */
+  /** Heading above related fields. */
   legend?: string;
-  /** Optional explanatory copy below the legend. */
+  /** Copy below the legend. */
   description?: string;
   children?: JSX.Element;
   class?: string;
@@ -150,24 +248,23 @@ export type FieldSetProps = {
 };
 
 export function FieldSet(props: FieldSetProps) {
-  const part = (name: FieldPart) => look(fieldLook, name, { horizontal: false, invalid: false, disabled: false });
   return (
     <View
       role="group"
       accessibilityLabel={props.legend}
       testID={props.testID}
-      class={cx(part("set"), props.class)}
+      class={cx(partLook("set", null), props.class)}
       style={props.style}
     >
       <If when={Boolean(props.legend) || Boolean(props.description)}>
-        <View class={part("control")}>
+        <View class={partLook("content", null)}>
           <If when={props.legend}>
-            <Text class={part("legend")} style={{ fontWeight: fontWeightFor("title") }}>
+            <Text class={partLook("legend", null)} style={{ fontWeight: fontWeightFor("title") }}>
               {props.legend}
             </Text>
           </If>
           <If when={props.description}>
-            <Text class={part("description")}>{props.description}</Text>
+            <Text class={partLook("description", null)}>{props.description}</Text>
           </If>
         </View>
       </If>

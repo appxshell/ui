@@ -1,9 +1,9 @@
-// Switch's look: track, thumb and label obeying explicit theme controls data.
+// Switch's look: track and thumb obeying explicit theme controls data.
 
 import type { ResolvedControls } from "../../theme";
-import { choiceRowClass, cx, ROW_TEXT } from "../core";
+import { choiceRowClass, cx } from "../core";
 
-export type SwitchPart = "container" | "track" | "thumb" | "label";
+export type SwitchPart = "container" | "track" | "thumb";
 export type SwitchLookOptions = {
   invalid?: boolean;
 };
@@ -42,7 +42,5 @@ export function switchLook(part: SwitchPart, o: SwitchLookOptions, c: ResolvedCo
         return "rounded-full bg-muted-foreground group-checked:bg-primary-foreground";
       }
       return "rounded-full bg-card group-checked:bg-primary-foreground shadow-sm";
-    case "label":
-      return ROW_TEXT.label;
   }
 }

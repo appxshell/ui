@@ -2,53 +2,106 @@
 
 # Field
 
-Form field wrapper (`Field`) and grouped fieldset (`FieldSet`) providing label, description, validation error, and automatic `FieldContext` propagation (`xshell-ui`).
+One item of a form: a control with its name, description and error (`Field`, `FieldLabel`, `FieldContent`, `FieldDescription`, `FieldError`), and a group of them (`FieldSet`) (`xshell-ui`).
 
 ## Usage
 
-Wrap form controls (`TextField`, `Select`, `DateTimeField`, `ShortcutInput`, `RadioGroup`, `Slider`, `Checkbox`, `Switch`) so labels, helper text, error messages, `invalid`, `disabled`, and `accessibilityDescribedBy` stay wired automatically. The label names an unlabeled control; when the field wraps exactly one interactive target, pressing the label focuses that control (or toggles a `Switch`/`Checkbox`) unless the field is disabled. A `Switch` or `Checkbox` with its own visible label or `accessibilityLabel` keeps that name.
+A `Field` holds its parts in the order they are shown:
 
-Search terms: form item, label, helper text, validation error, fieldset, legend.
+```text
+FieldSet                 related items under one heading
+└── Field                one item: invalid, disabled, required, orientation
+    ├── FieldLabel       its name
+    ├── Input, Select, Switch …
+    ├── FieldDescription help
+    └── FieldError       what is wrong; shown only with text
+```
+
+- **The control takes its name, description, invalid and disabled state from the `Field`.** That holds for `Input`, `Select`, `DateTimeInput`, `ShortcutInput`, `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `Slider`, `SegmentedControl` and `ToggleGroup`. An `accessibilityLabel` of the control wins over the `FieldLabel`.
+- **Pressing the `FieldLabel` focuses the control,** or toggles a `Checkbox` or `Switch`, when the `Field` holds exactly one and is not disabled.
+- **A `FieldError` with text marks the control as invalid** and takes the place of the `FieldDescription`. Without text it shows nothing, so it can stay in the tree: `<FieldError>{error()}</FieldError>`.
+- **In a row, the order decides the side:** a `Checkbox` goes before its name, the `Switch` of a setting after it. A name with a description goes in a `FieldContent`, which stacks the two. An `Input` in a row takes its width from its `class`.
+- Checking values and submitting them is up to the app.
+
+Every part has to be inside a `Field`. There is no separate label component: NSH has no `htmlFor`, so a name outside a `Field` would belong to nothing.
+
+Search terms: form, form item, label, helper text, validation error, fieldset, legend, setting row.
 
 ## When not to use
 
-| Need                                            | Use instead        |
-| ----------------------------------------------- | ------------------ |
-| Standalone headings or paragraphs outside forms | `Text`             |
-| Grouping navigation rows                        | `Card` + `ListRow` |
+| Need                                            | Use instead                                  |
+| ----------------------------------------------- | -------------------------------------------- |
+| Standalone headings or paragraphs outside forms | `Text`                                       |
+| A list of settings or tasks                     | `ListGroup` + `ListRow`                      |
+| A control without a visible name                | The control alone, with `accessibilityLabel` |
 
 ## API
 
 ### `FieldProps`
 
-| Name                       | Type                                                                   | Default          | Description                                                                   |
-| -------------------------- | ---------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------- |
-| `label`                    | `string`                                                               | required         | Visible field label.                                                          |
-| `description`              | `string`                                                               | —                | Helper copy shown when `error` is unset.                                      |
-| `error`                    | `string`                                                               | —                | Validation error copy in `destructive` tone; also propagates `invalid: true`. |
-| `invalid`                  | `boolean`                                                              | `Boolean(error)` | Explicit invalid state propagated via `FieldContext`.                         |
-| `disabled`                 | `boolean`                                                              | `false`          | Propagates `disabled: true`; dims controls and field copy, not the container. |
-| `required`                 | `boolean`                                                              | `false`          | Shows a decorative required indicator hidden from assistive tech.             |
-| `orientation`              | `"vertical" \| "horizontal" \| "responsive"`                           | `"vertical"`     | Label-to-control layout direction.                                            |
-| `children`                 | `JSX.Element \| ((describedBy: () => ViewRef \| null) => JSX.Element)` | —                | Child control or render function receiving the description/error ref.         |
-| `class`, `style`, `testID` | —                                                                      | —                | Styling and test hooks.                                                       |
+| Name                       | Type                                         | Default      | Description                                                                      |
+| -------------------------- | -------------------------------------------- | ------------ | -------------------------------------------------------------------------------- |
+| `invalid`                  | `boolean`                                    | `false`      | Marks the control as invalid without a message.                                  |
+| `disabled`                 | `boolean`                                    | `false`      | Disables the control and dims the texts.                                         |
+| `required`                 | `boolean`                                    | `false`      | Shows a star after the name, hidden from assistive tech.                         |
+| `orientation`              | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | Direction of the parts; `"responsive"` is horizontal from a window width of 640. |
+| `children`                 | `JSX.Element`                                | —            | The parts and one control.                                                       |
+| `class`, `style`, `testID` | —                                            | —            | Styling and test hooks.                                                          |
+
+### `FieldLabelProps`, `FieldDescriptionProps`, `FieldErrorProps`
+
+| Name              | Type     | Default  | Description                                                         |
+| ----------------- | -------- | -------- | ------------------------------------------------------------------- |
+| `children`        | `string` | required | The text. Optional in `FieldError`, which shows nothing without it. |
+| `class`, `testID` | —        | —        | Styling and test hooks; `FieldLabel` also takes `style`.            |
+
+### `FieldContentProps`
+
+| Name                       | Type          | Default | Description                                                 |
+| -------------------------- | ------------- | ------- | ----------------------------------------------------------- |
+| `children`                 | `JSX.Element` | —       | A `FieldLabel` with its `FieldDescription` or `FieldError`. |
+| `class`, `style`, `testID` | —             | —       | Styling and test hooks.                                     |
 
 ### `FieldSetProps`
 
-| Name                                   | Type     | Default | Description                                 |
-| -------------------------------------- | -------- | ------- | ------------------------------------------- |
-| `legend`                               | `string` | —       | Group title rendered above related fields.  |
-| `description`                          | `string` | —       | Optional explanatory copy under the legend. |
-| `children`, `class`, `style`, `testID` | —        | —       | Content and styling props.                  |
+| Name                                   | Type     | Default | Description                                                             |
+| -------------------------------------- | -------- | ------- | ----------------------------------------------------------------------- |
+| `legend`                               | `string` | —       | Heading above the fields, and the name of the group for assistive tech. |
+| `description`                          | `string` | —       | Copy under the legend.                                                  |
+| `children`, `class`, `style`, `testID` | —        | —       | Content and styling props.                                              |
 
 ## Examples
 
 ```tsx
-import { Field, FieldSet, TextField } from "xshell-ui";
+import {
+  Checkbox,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldSet,
+  Input,
+  Switch,
+} from "xshell-ui";
 
 <FieldSet legend="Connection">
-  <Field label="Relay host" required error={hostError()}>
-    <TextField value={host()} onChange={({ value: v }) => host.set(v)} />
+  <Field required>
+    <FieldLabel>Relay host</FieldLabel>
+    <Input value={host()} onChange={({ value }) => host.set(value)} />
+    <FieldDescription>Without a port</FieldDescription>
+    <FieldError>{hostError()}</FieldError>
+  </Field>
+  <Field orientation="horizontal">
+    <Checkbox checked={trusted()} onChange={({ checked }) => trusted.set(checked)} />
+    <FieldLabel>Trust this peer</FieldLabel>
+  </Field>
+  <Field orientation="horizontal">
+    <FieldContent>
+      <FieldLabel>Relay fallback</FieldLabel>
+      <FieldDescription>Used when a direct connection fails</FieldDescription>
+    </FieldContent>
+    <Switch checked={fallback()} onChange={({ checked }) => fallback.set(checked)} />
   </Field>
 </FieldSet>;
 ```

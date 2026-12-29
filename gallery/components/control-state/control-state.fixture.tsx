@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, Badge, Button, Dialog, ListRow, Select, TextField, Toggle } from "xshell-ui";
+import { applyPreferences, Badge, Button, Dialog, Input, ListRow, Select, Toggle } from "xshell-ui";
 
 const ITEMS = [{ value: "a", label: "Alpha" }];
 
@@ -19,7 +19,7 @@ function Fixture() {
         <Button testID="button" label="Save" />
         <Toggle testID="toggle" label="Pin" />
         <Toggle testID="toggle-pressed" pressed label="Pin" />
-        <TextField testID="field" accessibilityLabel="Name" />
+        <Input testID="field" accessibilityLabel="Name" />
         <Select testID="select" accessibilityLabel="Region" items={ITEMS} value="a" />
         <ListRow testID="row" title="Inbox" onPress={() => {}} />
         <ListRow testID="row-selected" title="Sent" selected onPress={() => {}} />

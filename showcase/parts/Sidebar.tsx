@@ -5,12 +5,12 @@ import {
   Icon,
   IconButton,
   type IconName,
+  Input,
   ListGroup,
   ListRow,
   Separator,
   Spinner,
   Text,
-  TextField,
   TooltipTrigger,
 } from "xshell-ui";
 
@@ -84,7 +84,7 @@ export function Sidebar(props: {
       </BarRow>
       <If when={props.search}>
         <View class="px-3">
-          <TextField
+          <Input
             testID="search"
             clearable
             accessibilityLabel={t("搜索待办", "Search tasks")}

@@ -14,6 +14,7 @@ import {
   Text,
   untracked,
   View,
+  type ViewRef,
   type ViewStyle,
 } from "nsh";
 import { Toggle, ToggleGroup } from "nsh/base";
@@ -23,6 +24,7 @@ import {
   controlStateStyles,
   cornerCurve,
   cx,
+  FieldContext,
   focusRingStyle,
   fontWeightFor,
   ForegroundTokenContext,
@@ -71,12 +73,17 @@ export type SegmentedControlProps<T extends string = string> = {
   class?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  accessibilityDescribedBy?: ViewRef | null;
   testID?: string;
 };
 
 type SegmentBox = { readonly x: number; readonly width: number };
 
 export function SegmentedControl<T extends string = string>(props: SegmentedControlProps<T>) {
+  const field = FieldContext();
+  const disabled = () => Boolean(props.disabled || field?.disabled());
+  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
+  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const fill = () => Boolean(props.fill);
   const nativeSegmented = () =>
     (props.native ?? useNativeControl("segmented")) ? (nativeControlsModule()?.SegmentedControl ?? null) : null;
@@ -156,8 +163,9 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
       else={
         <ToggleGroup
           axis="horizontal"
-          disabled={props.disabled}
-          accessibilityLabel={props.accessibilityLabel}
+          disabled={disabled()}
+          accessibilityLabel={accessibleLabel()}
+          accessibilityDescribedBy={describedBy()}
           testID={props.testID}
           class={cx(part("container"), props.class)}
           style={[
@@ -206,7 +214,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
               return (
                 <Toggle
                   pressed={pressed()}
-                  disabled={props.disabled || item().disabled}
+                  disabled={disabled() || item().disabled}
                   accessibilityLabel={item().accessibilityLabel ?? item().label}
                   onChange={(event) => {
                     if (event.pressed) {

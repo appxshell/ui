@@ -1,8 +1,6 @@
-<!-- Generated from docs/reference/date-time-field.md by `bun run fix`. Do not edit by hand. -->
+# DateTimeInput
 
-# DateTimeField
-
-Date and time entry. Time mode is segmented entry wrapping `nsh/base` `TimeField`; date and dateTime modes wrap `nsh/base` `DatePicker`'s trigger and popup calendar (a sheet on touch). On mobile with native delegation, `DateTimeField` delegates to the system date and time picker instead. All modes obey the active theme's `fieldEdge` and `FieldContext` validation/disabled state.
+Date and time entry. Time mode is segmented entry wrapping `nsh/base` `TimeField`; date and dateTime modes wrap `nsh/base` `DatePicker`'s trigger and popup calendar (a sheet on touch). On mobile with native delegation, `DateTimeInput` delegates to the system date and time picker instead. All modes obey the active theme's `fieldEdge` and `FieldContext` validation/disabled state.
 
 ## Usage
 
@@ -14,13 +12,13 @@ Search terms: time field, time input, date picker, date entry, calendar popup, c
 
 | Need                                     | Use instead                |
 | ---------------------------------------- | -------------------------- |
-| Free-form text entry                     | `TextField`                |
+| Free-form text entry                     | `Input`                    |
 | Choosing from a fixed list of time slots | `Select`                   |
 | A full-page month calendar               | The calendar kit component |
 
 ## API
 
-### `DateTimeFieldProps`
+### `DateTimeInputProps`
 
 | Name                                                                         | Type                                 | Default                                  | Description                                                                                                                                                                                        |
 | ---------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,18 +39,21 @@ Search terms: time field, time input, date picker, date entry, calendar popup, c
 ## Examples
 
 ```tsx
-import { DateTimeField, Field } from "xshell-ui";
+import { DateTimeInput, Field, FieldLabel } from "xshell-ui";
 
-<Field label="Maintenance window">
-  <DateTimeField value={schedule()} onChange={({ value: v }) => schedule.set(v)} />
+<Field>
+  <FieldLabel>Maintenance window</FieldLabel>
+  <DateTimeInput value={schedule()} onChange={({ value: v }) => schedule.set(v)} />
 </Field>;
 
-<Field label="Release date">
-  <DateTimeField mode="date" value={releaseDate()} onChange={({ value: v }) => releaseDate.set(v)} />
+<Field>
+  <FieldLabel>Release date</FieldLabel>
+  <DateTimeInput mode="date" value={releaseDate()} onChange={({ value: v }) => releaseDate.set(v)} />
 </Field>;
 
-<Field label="Starts at">
-  <DateTimeField
+<Field>
+  <FieldLabel>Starts at</FieldLabel>
+  <DateTimeInput
     mode="dateTime"
     precision="second"
     min="2026-12-10T09:30"

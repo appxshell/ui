@@ -8,12 +8,15 @@ import {
   Button,
   Card,
   Checkbox,
-  DateTimeField,
+  DateTimeInput,
   Dialog,
   Field,
+  FieldError,
+  FieldLabel,
   type Glass,
   Icon,
   IconButton,
+  Input,
   Menu,
   MenuItem,
   Progress,
@@ -24,7 +27,6 @@ import {
   ShortcutInput,
   Slider,
   Switch,
-  TextField,
   Toast,
   Toggle,
   ToggleGroup,
@@ -71,13 +73,15 @@ function Fixture() {
         <Toggle testID="toggle-on" glass={on()} variant="soft" pressed label="Pin" />
         <ToggleGroup testID="toggle-group" glass={on()} items={ITEMS} value={["one"]} />
         <SegmentedControl testID="segmented" glass={on()} items={ITEMS} value="one" />
-        <TextField testID="text-field" glass={on()} accessibilityLabel="Name" />
-        <Field label="Port" error="Not a number">
-          <TextField testID="text-field-invalid" glass={on()} />
+        <Input testID="input" glass={on()} accessibilityLabel="Name" />
+        <Field>
+          <FieldLabel>Port</FieldLabel>
+          <Input testID="input-invalid" glass={on()} />
+          <FieldError>Not a number</FieldError>
         </Field>
         <ShortcutInput testID="shortcut" glass={on()} accessibilityLabel="Shortcut" />
         <Select testID="select" glass={on()} accessibilityLabel="Region" items={ITEMS} />
-        <DateTimeField testID="date" glass={on()} mode="date" accessibilityLabel="Date" />
+        <DateTimeInput testID="date" glass={on()} mode="date" accessibilityLabel="Date" />
         <Badge testID="badge" glass={on()} label="Draft" />
         <Badge testID="badge-success" glass={on()} tone="success" label="Online" />
         <Checkbox testID="checkbox-card" glass={on()} variant="card" label="Sync" />

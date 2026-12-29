@@ -121,7 +121,7 @@ test("3. upgraded atom capabilities work end-to-end", async () => {
   await app.press("id:demo-toggle-group-keepalive");
   expect(app.accessibility("id:demo-toggle-group-keepalive")?.pressed).toBe("true");
 
-  // FieldContext propagates invalid state automatically from Field error to child TextField (draws destructive edge).
+  // FieldContext propagates invalid state automatically from Field error to child Input (draws destructive edge).
   const normalEdge = app.viewStyle("id:demo-host-container")?.borderColors?.[0];
   const propagatedEdge = app.viewStyle("id:demo-field-ctx-token-container")?.borderColors?.[0];
   expect(propagatedEdge).toBeDefined();

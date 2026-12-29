@@ -1,6 +1,15 @@
 import { mount, signal, Text, untracked, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, applyTheme, Button, DateTimeField, type DateTimeFieldMode, Field, Select } from "xshell-ui";
+import {
+  applyPreferences,
+  applyTheme,
+  Button,
+  DateTimeInput,
+  type DateTimeInputMode,
+  Field,
+  FieldLabel,
+  Select,
+} from "xshell-ui";
 import shellUi from "xshell-ui/themes/shellui";
 import winui from "xshell-ui/themes/winui";
 
@@ -17,26 +26,29 @@ function Fixture() {
   const boundedTime = signal("");
   const maxDayTime = signal("");
   const uncontrolled = signal("none");
-  const switchMode = signal<DateTimeFieldMode>("date");
+  const switchMode = signal<DateTimeInputMode>("date");
   const switchValue = signal("2026-12-24");
   return (
     <View class="bg-background flex-1 flex-row gap-3 p-4">
       <View class="flex-1 gap-2">
-        <DateTimeField
+        <DateTimeInput
           testID="main"
           accessibilityLabel="Scheduled window"
           value={time()}
           onChange={({ value: v }) => time.set(v)}
         />
-        <DateTimeField testID="disabled" value="08:00" disabled />
-        <Field testID="field" label="Field scheduled window">
-          <DateTimeField testID="field-named" value={fieldTime()} onChange={({ value: v }) => fieldTime.set(v)} />
+        <DateTimeInput testID="disabled" value="08:00" disabled />
+        <Field testID="field">
+          <FieldLabel testID="field-label">Field scheduled window</FieldLabel>
+          <DateTimeInput testID="field-named" value={fieldTime()} onChange={({ value: v }) => fieldTime.set(v)} />
         </Field>
-        <Field testID="disabled-field" label="Field disabled window" disabled>
-          <DateTimeField testID="field-disabled" value="09:00" />
+        <Field testID="disabled-field" disabled>
+          <FieldLabel testID="disabled-field-label">Field disabled window</FieldLabel>
+          <DateTimeInput testID="field-disabled" value="09:00" />
         </Field>
-        <Field testID="field-date" label="Field picked date">
-          <DateTimeField testID="field-date-input" mode="date" value="2026-12-24" />
+        <Field testID="field-date">
+          <FieldLabel testID="field-date-label">Field picked date</FieldLabel>
+          <DateTimeInput testID="field-date-input" mode="date" value="2026-12-24" />
         </Field>
         <Text testID="value">{`time ${time()}`}</Text>
         <Text testID="date-value">{`date ${date()}`}</Text>
@@ -48,22 +60,22 @@ function Fixture() {
         <Text testID="uncontrolled-value">{`uncontrolled ${uncontrolled()}`}</Text>
       </View>
       <View class="flex-1 gap-2">
-        <DateTimeField
+        <DateTimeInput
           testID="date"
           mode="date"
           accessibilityLabel="Picked date"
           value={date()}
           onChange={({ value: v }) => date.set(v)}
         />
-        <DateTimeField testID="date-empty" mode="date" accessibilityLabel="Empty date" />
-        <DateTimeField
+        <DateTimeInput testID="date-empty" mode="date" accessibilityLabel="Empty date" />
+        <DateTimeInput
           testID="dateTime"
           mode="dateTime"
           accessibilityLabel="Picked date and time"
           value={dateTime()}
           onChange={({ value: v }) => dateTime.set(v)}
         />
-        <DateTimeField
+        <DateTimeInput
           testID="date-bounded"
           mode="date"
           accessibilityLabel="Bounded date"
@@ -72,7 +84,7 @@ function Fixture() {
           max="2026-12-20"
           onChange={({ value: v }) => bounded.set(v)}
         />
-        <DateTimeField
+        <DateTimeInput
           testID="dateTime-bounded"
           mode="dateTime"
           accessibilityLabel="Bounded date and time"
@@ -81,7 +93,7 @@ function Fixture() {
           max="2026-12-24T17:00"
           onChange={({ value: v }) => boundedTime.set(v)}
         />
-        <DateTimeField
+        <DateTimeInput
           testID="dateTime-maxday"
           mode="dateTime"
           accessibilityLabel="Date time max day"
@@ -90,14 +102,14 @@ function Fixture() {
           max="2026-12-24"
           onChange={({ value: v }) => maxDayTime.set(v)}
         />
-        <DateTimeField
+        <DateTimeInput
           testID="date-uncontrolled"
           mode="date"
           accessibilityLabel="Uncontrolled date"
           defaultValue="2026-12-24"
           onChange={({ value: v }) => uncontrolled.set(v)}
         />
-        <DateTimeField
+        <DateTimeInput
           testID="date-disabled"
           mode="date"
           accessibilityLabel="Disabled date"
@@ -105,7 +117,7 @@ function Fixture() {
           disabled
         />
         <Select testID="select" accessibilityLabel="Plain select" items={[{ value: "a", label: "Choice" }]} />
-        <DateTimeField
+        <DateTimeInput
           testID="date-switch"
           mode={switchMode()}
           accessibilityLabel="Switching field"

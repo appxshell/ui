@@ -1,4 +1,4 @@
-// TextField: nsh/base Input inside a well container with FieldContext inheritance, damped reject shake,
+// Input: nsh/base Input inside a well container with FieldContext inheritance, damped reject shake,
 // optional clear button, auto-growing multiline support, and leading/trailing slots.
 
 import {
@@ -14,7 +14,7 @@ import {
   type ViewRef,
   type ViewStyle,
 } from "nsh";
-import { Button as BaseButton, Input, type InputProps } from "nsh/base";
+import { Button as BaseButton, Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
 import {
   bindPress,
@@ -37,9 +37,9 @@ import {
   uiString,
 } from "../core";
 import { Icon } from "../icon";
-import { textFieldLook, type TextFieldPart } from "./look";
+import { inputLook, type InputPart } from "./look";
 
-export type TextFieldProps = {
+export type InputProps = {
   /** The text, controlled by the app; update it in `onChange`. */
   value?: string;
   /** The first text of an uncontrolled field. */
@@ -73,25 +73,25 @@ export type TextFieldProps = {
   /** Maximum character count (Unicode code points). */
   maxLength?: number;
   /** Return key behavior: `"submit"`, `"blurAndSubmit"`, or `"newline"`. */
-  submitBehavior?: InputProps["submitBehavior"];
+  submitBehavior?: BaseInputProps["submitBehavior"];
   /** Focus the input automatically when it mounts. */
   autoFocus?: boolean;
   /** Select all text when focus arrives. */
   selectTextOnFocus?: boolean;
   /** Controls whether pasted text is inserted natively (`"insert"`) or only reported via `onPaste` (`"report"`). */
-  pasteBehavior?: InputProps["pasteBehavior"];
+  pasteBehavior?: BaseInputProps["pasteBehavior"];
   /** Maximum pasted file size in bytes read into `onPaste` `files`; larger files appear in `tooLarge`. */
   pasteMaxSize?: number;
   /** Fires on paste (text, images as `File`, or local file `file:` URIs). */
-  onPaste?: InputProps["onPaste"];
+  onPaste?: BaseInputProps["onPaste"];
   /** Fires when IME composition starts, updates, or ends. */
-  onCompositionChange?: InputProps["onCompositionChange"];
-  keyboardType?: InputProps["keyboardType"];
-  returnKeyType?: InputProps["returnKeyType"];
-  autoCapitalize?: InputProps["autoCapitalize"];
+  onCompositionChange?: BaseInputProps["onCompositionChange"];
+  keyboardType?: BaseInputProps["keyboardType"];
+  returnKeyType?: BaseInputProps["returnKeyType"];
+  autoCapitalize?: BaseInputProps["autoCapitalize"];
   /** Spell auto-correction (defaults on in NSH 0.11+ including Windows; pass `false` for code, IDs, and usernames). */
-  autoCorrect?: InputProps["autoCorrect"];
-  autoComplete?: InputProps["autoComplete"];
+  autoCorrect?: BaseInputProps["autoCorrect"];
+  autoComplete?: BaseInputProps["autoComplete"];
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
   /** Draws the field as glass. An error keeps its red edge. */
@@ -102,7 +102,7 @@ export type TextFieldProps = {
   testID?: string;
 };
 
-export function TextField(props: TextFieldProps) {
+export function Input(props: InputProps) {
   const field = FieldContext();
   const invalid = () => Boolean(props.invalid || field?.invalid());
   const disabled = () => Boolean(props.disabled || field?.disabled());
@@ -122,7 +122,7 @@ export function TextField(props: TextFieldProps) {
     invalid: invalid(),
     readOnly: props.readOnly ?? false,
   });
-  const part = (name: TextFieldPart) => look(textFieldLook, name, options());
+  const part = (name: InputPart) => look(inputLook, name, options());
   const showClear = () => Boolean(props.clearable && !disabled() && !props.readOnly && textValue().length > 0);
   const grownHeight = () => {
     if (!props.multiline || !props.grow || contentHeight() <= 0) return undefined;
@@ -132,7 +132,7 @@ export function TextField(props: TextFieldProps) {
   };
 
   const fieldState = computed(() =>
-    fieldStateStyles("text-field", { glass: props.glass, invalid: invalid(), readOnly: props.readOnly }),
+    fieldStateStyles("input", { glass: props.glass, invalid: invalid(), readOnly: props.readOnly }),
   );
 
   return (
@@ -155,7 +155,7 @@ export function TextField(props: TextFieldProps) {
       ]}
     >
       <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
-      <Input
+      <BaseInput
         ref={(el) => {
           inputRef.set(el);
           props.inputRef?.(el);

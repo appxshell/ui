@@ -1,7 +1,19 @@
-// Inputs: TextField, Field, FieldSet, Select, DateTimeField and ShortcutInput.
+// Inputs: Input, Field, FieldSet, Select, DateTimeInput and ShortcutInput.
 
 import { signal, View } from "nsh";
-import { Button, DateTimeField, Field, FieldSet, Icon, Select, ShortcutInput, TextField } from "xshell-ui";
+import {
+  Button,
+  DateTimeInput,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldSet,
+  Icon,
+  Input,
+  Select,
+  ShortcutInput,
+} from "xshell-ui";
 
 import { COLUMN, Columns, Part, Section } from "./Section";
 
@@ -12,14 +24,15 @@ const REGIONS = [
   { value: "virginia", label: "Virginia · us-east-1", group: "Europe & US" },
 ] as const;
 
-function TextFields() {
+function Inputs() {
   const host = signal("relay.xshell.app");
   const rejections = signal(0);
   return (
     <>
-      <Field label="Relay endpoint" description="Clearable. It shakes when the app rejects what was typed.">
+      <Field>
+        <FieldLabel>Relay endpoint</FieldLabel>
         <View class="flex-row items-center gap-2">
-          <TextField
+          <Input
             testID="demo-host"
             class="min-w-0 flex-1"
             accessibilityLabel="Relay endpoint"
@@ -32,16 +45,21 @@ function TextFields() {
           />
           <Button label="Reject" onPress={() => rejections.set(rejections() + 1)} />
         </View>
+        <FieldDescription>Clearable. It shakes when the app rejects what was typed.</FieldDescription>
       </Field>
       <FieldSet legend="Peer" description="A control takes the error and the disabled state of its Field.">
-        <Field label="Token" required error="Check the public key of the peer">
-          <TextField testID="demo-field-ctx-token" defaultValue="invalid-key" />
+        <Field required>
+          <FieldLabel>Token</FieldLabel>
+          <Input testID="demo-field-ctx-token" defaultValue="invalid-key" />
+          <FieldError>Check the public key of the peer</FieldError>
         </Field>
-        <Field label="Fingerprint, read-only">
-          <TextField readOnly defaultValue="ed25519:7f3a…9c10" />
+        <Field>
+          <FieldLabel>Fingerprint, read-only</FieldLabel>
+          <Input readOnly defaultValue="ed25519:7f3a…9c10" />
         </Field>
-        <Field label="Alias, disabled" disabled>
-          <TextField placeholder="tokyo-01" />
+        <Field disabled>
+          <FieldLabel>Alias, disabled</FieldLabel>
+          <Input placeholder="tokyo-01" />
         </Field>
       </FieldSet>
     </>
@@ -52,7 +70,8 @@ function Selects() {
   const region = signal<string | null>("tokyo");
   return (
     <>
-      <Field label="Searchable, in groups">
+      <Field>
+        <FieldLabel>Searchable, in groups</FieldLabel>
         <Select
           testID="demo-select"
           items={REGIONS}
@@ -63,7 +82,8 @@ function Selects() {
           cleanable
         />
       </Field>
-      <Field label="Nothing chosen">
+      <Field>
+        <FieldLabel>Nothing chosen</FieldLabel>
         <Select items={REGIONS} placeholder="Choose a region…" />
       </Field>
     </>
@@ -76,14 +96,17 @@ function DateTimes() {
   const startsAt = signal("2026-12-24T14:30");
   return (
     <>
-      <Field label="Time">
-        <DateTimeField testID="demo-time" value={time()} onChange={({ value }) => time.set(value)} />
+      <Field>
+        <FieldLabel>Time</FieldLabel>
+        <DateTimeInput testID="demo-time" value={time()} onChange={({ value }) => time.set(value)} />
       </Field>
-      <Field label="Date">
-        <DateTimeField testID="demo-date" mode="date" value={date()} onChange={({ value }) => date.set(value)} />
+      <Field>
+        <FieldLabel>Date</FieldLabel>
+        <DateTimeInput testID="demo-date" mode="date" value={date()} onChange={({ value }) => date.set(value)} />
       </Field>
-      <Field label="Date and time">
-        <DateTimeField
+      <Field>
+        <FieldLabel>Date and time</FieldLabel>
+        <DateTimeInput
           testID="demo-datetime"
           mode="dateTime"
           value={startsAt()}
@@ -97,10 +120,10 @@ function DateTimes() {
 export function InputsSection() {
   const shortcut = signal("ctrl+shift+k");
   return (
-    <Section title="Inputs: TextField · Select · DateTimeField · ShortcutInput · Field">
+    <Section title="Inputs: Input · Select · DateTimeInput · ShortcutInput · Field">
       <Columns>
-        <Part class={COLUMN} title="TextField and Field">
-          <TextFields />
+        <Part class={COLUMN} title="Input and Field">
+          <Inputs />
         </Part>
         <View class={[COLUMN, "gap-6"].join(" ")}>
           <Part title="Select">
@@ -115,7 +138,7 @@ export function InputsSection() {
             />
           </Part>
         </View>
-        <Part class={COLUMN} title="DateTimeField">
+        <Part class={COLUMN} title="DateTimeInput">
           <DateTimes />
         </Part>
       </Columns>

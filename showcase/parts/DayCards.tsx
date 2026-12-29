@@ -5,9 +5,11 @@ import {
   Button,
   Card,
   CheckboxGroup,
-  DateTimeField,
+  DateTimeInput,
   Field,
+  FieldLabel,
   FieldSet,
+  Input,
   ListGroup,
   ListRow,
   Progress,
@@ -17,7 +19,6 @@ import {
   Skeleton,
   Switch,
   Text,
-  TextField,
   toast,
   ToggleGroup,
 } from "xshell-ui";
@@ -136,14 +137,13 @@ export function RemindersCard(props: { shortcut: string; onShortcut: (keys: stri
             onChange={({ checked }) => on.set(checked)}
           />
         </View>
-        <Field label={t("时间", "Time")} disabled={!on()}>
-          <DateTimeField
+        <Field disabled={!on()}>
+          <FieldLabel>{t("时间", "Time")}</FieldLabel>
+          <DateTimeInput
             testID="reminder-time"
             mode="time"
             native={false}
             hourCycle="h23"
-            accessibilityLabel={t("提醒时间", "Reminder time")}
-            disabled={!on()}
             value={time()}
             onChange={({ value }) => time.set(value)}
           />
@@ -159,10 +159,10 @@ export function RemindersCard(props: { shortcut: string; onShortcut: (keys: stri
         />
         <Separator />
         <FieldSet legend={t("快捷键", "Shortcut")}>
-          <Field label={t("开始或暂停专注", "Start or pause the timer")}>
+          <Field>
+            <FieldLabel>{t("开始或暂停专注", "Start or pause the timer")}</FieldLabel>
             <ShortcutInput
               testID="focus-shortcut"
-              accessibilityLabel={t("开始或暂停专注", "Start or pause the timer")}
               value={props.shortcut}
               onChange={({ value }) => props.onShortcut(value)}
             />
@@ -206,7 +206,7 @@ export function NoteCard() {
             {saved()}
           </Text>
         </If>
-        <TextField
+        <Input
           testID="note-draft"
           multiline
           grow={6}
