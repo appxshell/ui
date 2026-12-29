@@ -2,9 +2,18 @@
 // and the values every theme shares (type scale, sizes, durations). Resolution starts here, so a theme's
 // own value wins when written and the derived value follows when not.
 
-import type { ControlsSettings, CssVars, Modes, Motion, UiSection } from "./format";
+import type {
+  ControlFaces,
+  ControlsSettings,
+  CssVars,
+  CssVarSection,
+  Modes,
+  Motion,
+  SwitchControls,
+  UiSection,
+} from "./format";
 
-const derivedColors = (subtle: string, glass: string, rim: string, selection: string, onStatus: string) => ({
+const derivedColors = (subtle: string, selection: string, onStatus: string) => ({
   chrome: "var(--card)",
   "card-foreground": "var(--foreground)",
   "popover-foreground": "var(--foreground)",
@@ -42,9 +51,8 @@ const derivedColors = (subtle: string, glass: string, rim: string, selection: st
   "layer-chrome-border": "var(--line)",
   "layer-modal-border": "var(--border)",
   "layer-float-border": "var(--border)",
-  // What glass lays over the blurred backdrop; step 5 thickens it until text reads (decision 0008).
-  "glass-tint": `color-mix(in oklch, var(--background) ${glass}, transparent)`,
-  "glass-rim": rim,
+  "glass-bg": "color-mix(in oklch, var(--card) 60%, transparent)",
+  "glass-border": "color-mix(in oklch, var(--foreground) 12%, transparent)",
   "terminal-bg": "var(--background)",
   "terminal-fg": "var(--foreground)",
   "terminal-cursor": "var(--primary-ink)",
@@ -112,17 +120,22 @@ export const BASE_CSS_VARS: CssVars = {
     "duration-slow": 360,
     "duration-slower": 500,
   },
-  light: derivedColors("12%", "56%", "oklch(1 0 0 / 0.88)", "12%", "oklch(1 0 0)"),
-  dark: derivedColors("20%", "64%", "oklch(1 0 0 / 0.24)", "20%", "var(--background)"),
+  light: derivedColors("12%", "12%", "oklch(1 0 0)"),
+  dark: derivedColors("20%", "20%", "var(--background)"),
+};
+
+const STRONG_LINES: CssVarSection = {
+  line: "var(--border)",
+  "line-strong": "var(--input)",
+  "layer-content-border": "var(--border)",
+  "layer-modal-border": "var(--border)",
+  "layer-float-border": "var(--border)",
 };
 
 /** High contrast, touch sizing and compact density, shared by every theme. */
 export const BASE_MODES: Modes = {
-  // The two lines a theme may write as a veil give way to the ones that high contrast makes stronger.
-  "contrast-high": {
-    light: { line: "var(--border)", "line-strong": "var(--input)" },
-    dark: { line: "var(--border)", "line-strong": "var(--input)" },
-  },
+  // The lines a theme may write as a veil give way to the ones that high contrast makes stronger.
+  "contrast-high": { light: STRONG_LINES, dark: STRONG_LINES },
   "input-touch": {
     theme: {
       "control-sm": "36px",
@@ -177,18 +190,13 @@ export const BASE_MOTION: Required<Motion> = {
 };
 
 export const BASE_LAYERS: NonNullable<UiSection["layers"]> = {
-  base: { material: "none" },
-  content: { material: "none" },
-  chrome: { material: { light: "mist", dark: "pearl" } },
   modal: {
-    material: { light: "pearl", dark: "linen" },
     shadow: {
       light: "0 16px 48px oklch(0 0 0 / 0.16), 0 0 0 1px oklch(0 0 0 / 0.06)",
       dark: "0 16px 48px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.08)",
     },
   },
   float: {
-    material: { light: "pearl", dark: "linen" },
     shadow: {
       light: "0 8px 28px oklch(0 0 0 / 0.12), 0 1px 3px oklch(0 0 0 / 0.06)",
       dark: "0 8px 28px oklch(0 0 0 / 0.42), 0 0 0 1px oklch(1 0 0 / 0.08)",
@@ -196,32 +204,19 @@ export const BASE_LAYERS: NonNullable<UiSection["layers"]> = {
   },
 };
 
-export type ResolvedControls = Required<
-  Pick<
-    ControlsSettings,
-    | "material"
-    | "cornerCurve"
-    | "fieldEdge"
-    | "listSelectedMark"
-    | "tabIndicator"
-    | "spinnerKind"
-    | "progressSweep"
-    | "focusStyle"
-    | "tooltipSurface"
-    | "badgeShape"
-    | "dimLabelOnPress"
-    | "segmentedCapsule"
-    | "progressHeight"
-    | "listRowHeight"
-    | "menuHighlight"
-    | "menuSelectedMark"
-    | "menuRowHeight"
-  >
-> &
-  ControlsSettings;
+type DeepRequired<T> = T extends readonly unknown[]
+  ? T
+  : T extends object
+    ? { [K in keyof T]-?: DeepRequired<T[K]> }
+    : T;
+
+/** Every setting has a value here, so readers need no default of their own; only faces and two switch settings may not. */
+export type ResolvedControls = DeepRequired<Omit<ControlsSettings, "switch" | "faces">> & {
+  switch: DeepRequired<Pick<SwitchControls, "style" | "sizes">> & Pick<SwitchControls, "edge" | "thumbScale">;
+  faces: ControlFaces;
+};
 
 export const BASE_CONTROLS: ResolvedControls = {
-  material: "none",
   cornerCurve: "continuous",
   fieldEdge: "box",
   listSelectedMark: "tint",

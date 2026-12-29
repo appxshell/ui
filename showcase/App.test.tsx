@@ -2,7 +2,6 @@
 // and a phone gets one column with nothing wider than the screen.
 
 import { expect, open, test } from "nsh/test";
-import { MATERIAL_PRESETS } from "xshell-ui";
 
 const DESKTOP = { platform: "macos", width: 1440, height: 1600 } as const;
 
@@ -91,20 +90,7 @@ test("5. the settings change theme, accent and appearance on both pages", async 
   expect(app.shows("id:sidebar")).toBe(true);
 });
 
-test("6. the website shows every material as a cover with its own words", async () => {
-  const app = await open("./App.tsx", DESKTOP);
-  await app.press("id:open-website");
-  await app.waitFor("id:page-cover-look");
-  const looks = new Set<string>();
-  for (const name of MATERIAL_PRESETS) {
-    // oxlint-disable-next-line no-await-in-loop -- one cover shows at a time
-    await app.press(`id:page-cover-${name}`);
-    looks.add(app.texts("id:page-cover-look").join());
-  }
-  expect(looks.size).toBe(MATERIAL_PRESETS.length);
-});
-
-test("7. a phone gets one column, with details in a sheet and nothing wider than the screen", async () => {
+test("6. a phone gets one column, with details in a sheet and nothing wider than the screen", async () => {
   const app = await open("./App.tsx", { platform: "ios" });
   await app.waitFor("id:task-list");
   const screen = app.layout("id:home")?.width ?? 0;
@@ -118,8 +104,23 @@ test("7. a phone gets one column, with details in a sheet and nothing wider than
   await app.press("id:home-navigation");
   await app.press("id:open-website");
   await app.waitFor("id:page-hero");
-  for (const section of ["page-hero", "page-demo", "page-focus", "page-covers", "page-features", "page-close"])
+  for (const section of ["page-hero", "page-demo", "page-focus", "page-features", "page-close"])
     expect(app.layout(`id:${section}`)?.width).toBeLessThanOrEqual(screen);
+});
+
+test("7. a phone searches in a glass bar at the foot of the page, and adds a task from there", async () => {
+  const app = await open("./App.tsx", { platform: "ios" });
+  await app.waitFor("id:home-search");
+  // Glass is translucent: `#rrggbbaa` with less than full opacity.
+  expect(app.viewStyle("id:home-search-container")?.backgroundColor).toMatch(/^#[0-9a-f]{6}(?!ff)[0-9a-f]{2}$/i);
+  await app.type("id:home-search", "dentist");
+  await app.waitUntil(() => !app.shows("id:task-1"));
+  expect(app.shows("id:task-3")).toBe(true);
+  expect(app.shows("id:focus")).toBe(false);
+  await app.press("id:home-new");
+  await app.keyboard.press("a");
+  await app.keyboard.press("enter");
+  await app.waitFor("id:task-11");
 });
 
 test("8. the sidebar and the content share the window's title bar, and hiding the sidebar gives its place away", async () => {
@@ -137,25 +138,7 @@ test("8. the sidebar and the content share the window's title bar, and hiding th
   expect(app.layout("id:home-content")?.width).toBe(beside);
 });
 
-test("9. the settings choose what draws the materials, and say what does", async () => {
-  const app = await open("./App.tsx", DESKTOP);
-  await app.press("id:bench-settings");
-  await app.waitFor("id:bench-drawn");
-  const drawn = () => app.texts("id:bench-drawn").join();
-  await app.press("id:bench-backend-css");
-  await app.waitUntil(() => drawn() === "Drawn by: bars CSS, overlays CSS");
-  await app.press("id:bench-backend-native");
-  await app.waitUntil(() => drawn() === "Drawn by: bars Native, overlays Native");
-  await app.press("id:bench-backend-shader");
-  // Overlays have no shader, so they fall back.
-  await app.waitUntil(() => drawn().endsWith("overlays CSS"));
-  expect(app.shows("id:sidebar")).toBe(true);
-  // High contrast draws no blur at all.
-  await app.press("id:bench-contrast");
-  await app.waitUntil(() => drawn() === "Drawn by: bars Solid, overlays Solid");
-});
-
-test("10. both pages open in every theme with its own accent, and the settings stay open meanwhile", async () => {
+test("9. both pages open in every theme with its own accent, and the settings stay open meanwhile", async () => {
   const app = await open("./App.tsx", DESKTOP);
   const everyTheme = async () => {
     await app.press("id:bench-settings");
@@ -164,7 +147,7 @@ test("10. both pages open in every theme with its own accent, and the settings s
     for (const theme of ["apple", "winui", "material", "shellui"]) {
       // oxlint-disable-next-line no-await-in-loop -- one theme shows at a time
       await app.press(`id:bench-theme-${theme}`);
-      expect(app.shows("id:bench-drawn")).toBe(true);
+      expect(app.shows(`id:bench-theme-${theme}`)).toBe(true);
     }
     await app.keyboard.press("escape");
   };
@@ -175,7 +158,7 @@ test("10. both pages open in every theme with its own accent, and the settings s
 });
 
 for (const theme of ["shellui", "apple", "winui", "material"])
-  test(`11. ${theme}: the block on a picture runs parallel to the corners around it`, async () => {
+  test(`10. ${theme}: the block on a picture runs parallel to the corners around it`, async () => {
     const app = await open("./App.tsx", DESKTOP);
     const parallel = (id: string) => {
       const [frame, block] = [app.layout(`id:${id}`), app.layout(`id:${id}-block`)];

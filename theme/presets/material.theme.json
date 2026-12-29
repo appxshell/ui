@@ -30,20 +30,13 @@
     },
     "dynamicSurface": true,
     "layers": {
-      "chrome": {
-        "material": "none"
-      },
       "modal": {
-        "material": "none",
-        "border": "transparent",
         "shadow": {
           "light": "0 1px 3px oklch(0 0 0 / 0.26), 0 4px 8px 3px oklch(0 0 0 / 0.14)",
           "dark": "0 4px 12px 2px oklch(0 0 0 / 0.44), 0 1px 3px oklch(0 0 0 / 0.34)"
         }
       },
       "float": {
-        "material": "none",
-        "border": "transparent",
         "shadow": {
           "light": "0 1px 2px oklch(0 0 0 / 0.22), 0 2px 6px 2px oklch(0 0 0 / 0.12)",
           "dark": "0 2px 6px oklch(0 0 0 / 0.42), 0 1px 2px oklch(0 0 0 / 0.34)"

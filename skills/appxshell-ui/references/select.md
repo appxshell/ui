@@ -6,7 +6,7 @@ Popup listbox selector wrapping `nsh/base` `Select` (`xshell-ui`).
 
 ## Usage
 
-Let users pick one option from a list with optional search filtering (by `label` and `keywords`), option groups, leading icon, clearable reset, and automatic `FieldContext` + `float` popup material. Inside a `Field`, the field label names an unlabeled trigger and pressing it focuses the trigger without opening the popup. On desktop (NSH 0.11+), the dropdown grows to fit its widest item without truncating.
+Let users pick one option from a list with optional search filtering (by `label` and `keywords`), option groups, leading icon, clearable reset, and automatic `FieldContext` wiring. Inside a `Field`, the field label names an unlabeled trigger and pressing it focuses the trigger without opening the popup. On desktop (NSH 0.11+), the dropdown grows to fit its widest item without truncating.
 
 Search terms: dropdown, picker, combobox, listbox, select.
 
@@ -21,23 +21,23 @@ Search terms: dropdown, picker, combobox, listbox, select.
 
 ### `SelectProps<T extends string = string>`
 
-| Name                                                                         | Type                                    | Default                  | Description                                                                                          |
-| ---------------------------------------------------------------------------- | --------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `items`                                                                      | `readonly SelectOption<T>[]`            | required                 | Options (`{ value, label, keywords?, disabled?, group? }`).                                          |
-| `value`                                                                      | `T \| null`                             | —                        | Controlled selected value.                                                                           |
-| `defaultValue`                                                               | `T \| null`                             | `null`                   | Initial value when uncontrolled.                                                                     |
-| `onChange`                                                                   | `(event: { value: T \| null }) => void` | —                        | Runs when selection changes or clears.                                                               |
-| `onPosition`                                                                 | `BaseSelectProps["onPosition"]`         | —                        | Fires when the desktop dropdown popup is placed (NSH 0.11+).                                         |
-| `placeholder`                                                                | `string`                                | localised `"Select…"`    | Shown when no option is selected.                                                                    |
-| `cover`                                                                      | `number`                                | —                        | How much of what lies behind is covered, `0..1`. Left out, the default of its kind.                  |
-| `searchable`                                                                 | `boolean`                               | `false`                  | Enables filter input inside the popup.                                                               |
-| `searchPlaceholder`                                                          | `string`                                | localised `"Search…"`    | Placeholder for the filter input.                                                                    |
-| `emptyText`                                                                  | `string`                                | localised `"No matches"` | Empty/no-match state text.                                                                           |
-| `leading`                                                                    | `JSX.Element`                           | —                        | Leading icon/badge inside the trigger.                                                               |
-| `cleanable`                                                                  | `boolean`                               | `false`                  | Shows a clear button (localised accessibility label `"Clear selection"`) when an option is selected. |
-| `invalid`, `disabled`                                                        | `boolean`                               | `false`                  | Inherits from `FieldContext`.                                                                        |
-| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                       | field label              | Accessibility (name defaults to `Field` label) and styling props.                                    |
-| `ref`                                                                        | `BaseSelectProps["ref"]`                | —                        | Focuses the select trigger (callback ref or signal).                                                 |
+| Name                                                                         | Type                                    | Default                  | Description                                                                                                        |
+| ---------------------------------------------------------------------------- | --------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `items`                                                                      | `readonly SelectOption<T>[]`            | required                 | Options (`{ value, label, keywords?, disabled?, group? }`).                                                        |
+| `value`                                                                      | `T \| null`                             | —                        | Controlled selected value.                                                                                         |
+| `defaultValue`                                                               | `T \| null`                             | `null`                   | Initial value when uncontrolled.                                                                                   |
+| `onChange`                                                                   | `(event: { value: T \| null }) => void` | —                        | Runs when selection changes or clears.                                                                             |
+| `onPosition`                                                                 | `BaseSelectProps["onPosition"]`         | —                        | Fires when the desktop dropdown popup is placed (NSH 0.11+).                                                       |
+| `placeholder`                                                                | `string`                                | localised `"Select…"`    | Shown when no option is selected.                                                                                  |
+| `searchable`                                                                 | `boolean`                               | `false`                  | Enables filter input inside the popup.                                                                             |
+| `searchPlaceholder`                                                          | `string`                                | localised `"Search…"`    | Placeholder for the filter input.                                                                                  |
+| `emptyText`                                                                  | `string`                                | localised `"No matches"` | Empty/no-match state text.                                                                                         |
+| `leading`                                                                    | `JSX.Element`                           | —                        | Leading icon/badge inside the trigger.                                                                             |
+| `cleanable`                                                                  | `boolean`                               | `false`                  | Shows a clear button (localised accessibility label `"Clear selection"`) when an option is selected.               |
+| `invalid`, `disabled`                                                        | `boolean`                               | `false`                  | Inherits from `FieldContext`.                                                                                      |
+| `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                       | field label              | Accessibility (name defaults to `Field` label) and styling props.                                                  |
+| `ref`                                                                        | `BaseSelectProps["ref"]`                | —                        | Focuses the select trigger (callback ref or signal).                                                               |
+| `glass`                                                                      | `boolean \| "clear"`                    | `false`                  | Draws the field and its list as glass; under a `"clear"` field the list is not clear. An error keeps its red edge. |
 
 ## Examples
 

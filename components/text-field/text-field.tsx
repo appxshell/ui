@@ -18,25 +18,22 @@ import { Button as BaseButton, Input, type InputProps } from "nsh/base";
 
 import {
   bindPress,
-  controlStateStyles,
+  bodyFontSize,
   cornerCurve,
-  createControlMaterial,
   createRejectShake,
-  currentControls,
   cx,
   FieldContext,
   fieldFocusWithinStyle,
-  fieldHovers,
   fieldInputColors,
   fieldRadius,
   fieldRestRingStyle,
+  fieldStateStyles,
+  type Glass,
   hitSlopFor,
   iconSize,
   inputHostProps,
   look,
-  MaterialFace,
   surfaceMotion,
-  textFieldMetrics,
   uiString,
 } from "../core";
 import { Icon } from "../icon";
@@ -52,8 +49,6 @@ export type TextFieldProps = {
   /** Return was pressed, outside IME composition. */
   onSubmit?: (event: { value: string }) => void;
   placeholder?: string;
-  /** How much of what lies behind the control is covered, `0..1` (default: what its color needs to be read). */
-  cover?: number;
   /** Several lines; the field grows with its text. */
   multiline?: boolean;
   /** Auto-grow height with content when `multiline` is true (boolean = up to 5 lines, or explicit max lines). */
@@ -99,6 +94,8 @@ export type TextFieldProps = {
   autoComplete?: InputProps["autoComplete"];
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /** Draws the field as glass. An error keeps its red edge. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   /** Names the input; the container takes `<testID>-container`. */
@@ -120,18 +117,7 @@ export function TextField(props: TextFieldProps) {
   const shakeStyle = createRejectShake(() => props.reject);
 
   const radius = () => fieldRadius(props.multiline);
-  const material = createControlMaterial(() => ({
-    cover: props.cover,
-    bare: Boolean(props.readOnly),
-    tone: "field",
-    invalid: invalid(),
-    cornerRadius: radius(),
-    interactive: !disabled(),
-  }));
-  const glass = () => material.render();
   const options = () => ({
-    glass: Boolean(glass()),
-    shader: glass()?.path === "shader",
     multiline: props.multiline ?? false,
     invalid: invalid(),
     readOnly: props.readOnly ?? false,
@@ -141,16 +127,12 @@ export function TextField(props: TextFieldProps) {
   const grownHeight = () => {
     if (!props.multiline || !props.grow || contentHeight() <= 0) return undefined;
     const maxLines = typeof props.grow === "number" ? props.grow : 5;
-    const lineH = textFieldMetrics().fontSize * fontScale() + 12;
+    const lineH = bodyFontSize() * fontScale() + 12;
     return Math.min(contentHeight() + 12, maxLines * lineH);
   };
 
   const fieldState = computed(() =>
-    material.ownFill({
-      fill: props.readOnly ? "muted" : "field",
-      interactive: !props.readOnly && fieldHovers(currentControls()),
-      state: controlStateStyles("text-field", { invalid: invalid(), readOnly: props.readOnly }),
-    }),
+    fieldStateStyles("text-field", { glass: props.glass, invalid: invalid(), readOnly: props.readOnly }),
   );
 
   return (
@@ -158,13 +140,12 @@ export function TextField(props: TextFieldProps) {
       disabled={disabled()}
       testID={props.testID === undefined ? undefined : props.testID + "-container"}
       class={cx(part("container"), props.class)}
-      {...(glass()?.hostProps ?? {})}
-      hoverStyle={(glass() ?? fieldState()).hoverStyle}
+      hoverStyle={props.readOnly ? undefined : fieldState().hoverStyle}
       focusWithinStyle={fieldFocusWithinStyle(invalid(), Boolean(props.readOnly))}
       style={[
         {
           borderCurve: cornerCurve(radius()),
-          ...(glass() ?? fieldState()).style,
+          ...fieldState().style,
           ...fieldRestRingStyle(invalid(), Boolean(props.readOnly)),
           ...surfaceMotion(),
           ...(grownHeight() !== undefined ? { height: grownHeight() } : {}),
@@ -173,66 +154,64 @@ export function TextField(props: TextFieldProps) {
         props.style ?? null,
       ]}
     >
-      <MaterialFace material={material} radius={radius} class={part("face")} pressable>
-        <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
-        <Input
-          ref={(el) => {
-            inputRef.set(el);
-            props.inputRef?.(el);
-          }}
-          {...inputHostProps()}
-          value={isControlled() ? props.value : props.clearable ? innerValue() : undefined}
-          defaultValue={props.defaultValue}
-          onChange={(event) => {
-            if (!isControlled()) innerValue.set(event.value);
-            props.onChange?.({ value: event.value });
-          }}
-          onSubmit={(event) => props.onSubmit?.({ value: event.text })}
-          onPaste={props.onPaste}
-          onCompositionChange={props.onCompositionChange}
-          onContentSizeChange={(event) => {
-            if (props.grow && props.multiline) contentHeight.set(event.size.height);
-          }}
-          placeholder={props.placeholder}
-          multiline={props.multiline}
-          masked={props.masked}
-          readonly={props.readOnly}
-          disabled={disabled()}
-          maxLength={props.maxLength}
-          submitBehavior={props.submitBehavior}
-          autoFocus={props.autoFocus}
-          selectTextOnFocus={props.selectTextOnFocus}
-          pasteBehavior={props.pasteBehavior}
-          pasteMaxSize={props.pasteMaxSize}
-          keyboardType={props.keyboardType}
-          returnKeyType={props.returnKeyType}
-          autoCapitalize={props.autoCapitalize}
-          autoCorrect={props.autoCorrect}
-          autoComplete={props.autoComplete}
-          accessibilityLabel={accessibleLabel()}
-          accessibilityDescribedBy={describedBy()}
-          accessibilityState={{ invalid: invalid(), disabled: disabled() }}
-          testID={props.testID}
-          class={cx(part("input"), part("placeholder"))}
-          style={fieldInputColors()}
-        />
-        <If when={showClear()}>
-          <BaseButton
-            accessibilityLabel={uiString("clear")}
-            hitSlop={hitSlopFor()}
-            {...bindPress(() => {
-              if (!isControlled()) innerValue.set("");
-              props.onChange?.({ value: "" });
-              inputRef()?.commitComposition();
-            })}
-            class={part("trailing")}
-            style={{ opacity: 0.75 }}
-          >
-            <Icon name="x" size={iconSize("sm")} tone="muted" />
-          </BaseButton>
-        </If>
-        <If when={props.trailing}>{(el) => <View class={part("trailing")}>{el()}</View>}</If>
-      </MaterialFace>
+      <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
+      <Input
+        ref={(el) => {
+          inputRef.set(el);
+          props.inputRef?.(el);
+        }}
+        {...inputHostProps()}
+        value={isControlled() ? props.value : props.clearable ? innerValue() : undefined}
+        defaultValue={props.defaultValue}
+        onChange={(event) => {
+          if (!isControlled()) innerValue.set(event.value);
+          props.onChange?.({ value: event.value });
+        }}
+        onSubmit={(event) => props.onSubmit?.({ value: event.text })}
+        onPaste={props.onPaste}
+        onCompositionChange={props.onCompositionChange}
+        onContentSizeChange={(event) => {
+          if (props.grow && props.multiline) contentHeight.set(event.size.height);
+        }}
+        placeholder={props.placeholder}
+        multiline={props.multiline}
+        masked={props.masked}
+        readonly={props.readOnly}
+        disabled={disabled()}
+        maxLength={props.maxLength}
+        submitBehavior={props.submitBehavior}
+        autoFocus={props.autoFocus}
+        selectTextOnFocus={props.selectTextOnFocus}
+        pasteBehavior={props.pasteBehavior}
+        pasteMaxSize={props.pasteMaxSize}
+        keyboardType={props.keyboardType}
+        returnKeyType={props.returnKeyType}
+        autoCapitalize={props.autoCapitalize}
+        autoCorrect={props.autoCorrect}
+        autoComplete={props.autoComplete}
+        accessibilityLabel={accessibleLabel()}
+        accessibilityDescribedBy={describedBy()}
+        accessibilityState={{ invalid: invalid(), disabled: disabled() }}
+        testID={props.testID}
+        class={cx(part("input"), part("placeholder"))}
+        style={fieldInputColors()}
+      />
+      <If when={showClear()}>
+        <BaseButton
+          accessibilityLabel={uiString("clear")}
+          hitSlop={hitSlopFor()}
+          {...bindPress(() => {
+            if (!isControlled()) innerValue.set("");
+            props.onChange?.({ value: "" });
+            inputRef()?.commitComposition();
+          })}
+          class={part("trailing")}
+          style={{ opacity: 0.75 }}
+        >
+          <Icon name="x" size={iconSize("sm")} tone="muted" />
+        </BaseButton>
+      </If>
+      <If when={props.trailing}>{(el) => <View class={part("trailing")}>{el()}</View>}</If>
     </View>
   );
 }

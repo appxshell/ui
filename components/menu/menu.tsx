@@ -2,7 +2,7 @@
 // wraps nsh/base command menus with platform-calibrated popup/sheet chrome, keyboard navigation,
 // check/radio/destructive items, shortcuts, and theme-aware selection marks.
 
-import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
   type ContextMenuProps as BaseContextMenuProps,
@@ -16,14 +16,14 @@ import {
 } from "nsh/base";
 
 import {
-  createPopupChrome,
   cx,
   fontWeightFor,
+  type Glass,
   grabberMetrics,
   haptic,
   iconSize,
   look,
-  OverlayMaterial,
+  popupChromeProps,
   selectPopupMetrics,
 } from "../core";
 import { Icon } from "../icon";
@@ -49,14 +49,16 @@ export type MenuProps = {
   /** Runs when NSH places or flips the popup, reporting final `placement`, `bounds`, and `available` room. */
   onPosition?: BaseMenuProps["onPosition"];
   minWidth?: number;
+  /** Draws the menu as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 export function Menu(props: MenuProps) {
-  const chrome = createPopupChrome("menu");
-  const part = (name: MenuPart) => look(menuLook, name, { translucent: chrome().translucent });
+  const chrome = computed(() => popupChromeProps(props.glass));
+  const part = (name: MenuPart) => look(menuLook, name, {});
 
   return (
     <BaseMenu
@@ -79,17 +81,13 @@ export function Menu(props: MenuProps) {
       popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
-      popupMacos={chrome().popupMacos}
-      popupWindows={chrome().popupWindows}
       backdropClass={part("backdrop")}
       backdropStyle={chrome().scrimStyle}
       grabber
       grabberClass={part("grabber")}
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
-        {props.children}
-      </OverlayMaterial>
+      {props.children}
     </BaseMenu>
   );
 }
@@ -112,14 +110,16 @@ export type ContextMenuProps = {
   /** Runs when NSH places or flips the popup, reporting final `placement`, `bounds`, and `available` room. */
   onPosition?: BaseContextMenuProps["onPosition"];
   minWidth?: number;
+  /** Draws the menu as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 export function ContextMenu(props: ContextMenuProps) {
-  const chrome = createPopupChrome("menu");
-  const part = (name: MenuPart) => look(menuLook, name, { translucent: chrome().translucent });
+  const chrome = computed(() => popupChromeProps(props.glass));
+  const part = (name: MenuPart) => look(menuLook, name, {});
 
   return (
     <BaseContextMenu
@@ -140,17 +140,13 @@ export function ContextMenu(props: ContextMenuProps) {
       popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
-      popupMacos={chrome().popupMacos}
-      popupWindows={chrome().popupWindows}
       backdropClass={part("backdrop")}
       backdropStyle={chrome().scrimStyle}
       grabber
       grabberClass={part("grabber")}
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
-        {props.children}
-      </OverlayMaterial>
+      {props.children}
     </BaseContextMenu>
   );
 }

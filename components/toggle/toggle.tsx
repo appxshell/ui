@@ -8,15 +8,15 @@ import {
   buttonRadius,
   controlStateStyles,
   cornerCurve,
-  createControlMaterial,
   cx,
   fontWeightFor,
+  ForegroundTokenContext,
+  type Glass,
+  glassSurface,
   haptic,
   hitSlopFor,
   iconButtonSize,
   look,
-  MaterialFace,
-  type OwnFillOptions,
   pressMotion,
   trackMetrics,
 } from "../core";
@@ -26,8 +26,8 @@ type ToggleGroupCtx = {
   values: () => readonly string[];
   toggle: (value: string, pressed: boolean) => void;
   variant: () => ToggleVariant;
-  /** Cover of each toggle; a group with a track puts it on the track instead. */
-  cover: () => number | undefined;
+  /** The glass of each toggle, in a group without a track. */
+  glass: () => Glass | undefined;
   disabled: () => boolean;
 };
 
@@ -43,8 +43,8 @@ type ToggleOwnProps = {
   onChange?: (event: { pressed: boolean }) => void;
   /** Visual variant: `"soft"` (default) or `"ghost"` (bare toolbar). */
   variant?: ToggleVariant;
-  /** How much of what lies behind is covered, `0..1`. A pressed toggle stays solid. */
-  cover?: number;
+  /** Draws the toggle as glass, tinted with the main color while pressed. In a `"ghost"` group the track is the glass. */
+  glass?: Glass;
   icon?: JSX.Element;
   disabled?: boolean;
   class?: string;
@@ -59,7 +59,7 @@ const TOGGLE_KEYS = [
   "pressed",
   "onChange",
   "variant",
-  "cover",
+  "glass",
   "icon",
   "disabled",
   "class",
@@ -90,37 +90,32 @@ export function Toggle(props: ToggleProps) {
   const iconOnly = () => Boolean(icon() && !props.label);
   const inTrack = () => group?.variant() === "ghost";
   const radius = () => (inTrack() ? trackMetrics().plateRadius : buttonRadius());
-  const material = createControlMaterial(() => ({
-    cover: props.cover ?? group?.cover(),
-    bare: variant() === "ghost",
-    tone: pressed() ? "selected" : "neutral",
-    cornerRadius: radius(),
-    interactive: !disabled(),
-  }));
-  const mat = () => material.render();
   const options = () => ({
     variant: variant(),
     iconOnly: iconOnly(),
     hasIcon: Boolean(icon()),
     inTrack: inTrack(),
-    glass: Boolean(mat()),
-    shader: mat()?.path === "shader",
+    glass: glass() !== null,
+    swells: glass()?.swells,
   });
   const part = (name: TogglePart) => look(toggleLook, name, options());
   const side = () => iconButtonSize();
-  const ownFill = (): OwnFillOptions => {
-    // A soft toggle is a secondary button that stays down, so it has that button's face.
-    const state = controlStateStyles(variant() === "soft" ? "button-secondary" : "button-ghost");
-    if (pressed()) {
-      // Its fill is the selection's, whatever the pointer does; the edge stays, so that nothing moves.
-      const { backgroundColor: _, ...edge } = state.style ?? {};
-      const held = { style: edge, focusVisibleStyle: state.focusVisibleStyle };
-      // In a track the toggle lies on the track's own fill, which already blurs.
-      return inTrack() ? { state: held } : { fill: "selection", state: held };
-    }
-    return variant() === "soft" ? { fill: "secondary", interactive: true, state } : { state };
-  };
-  const state = computed(() => material.ownFill(ownFill()));
+  const glass = computed(() =>
+    inTrack()
+      ? null
+      : glassSurface(props.glass ?? group?.glass(), {
+          tint: pressed() ? "primary" : undefined,
+          interactive: true,
+        }),
+  );
+  const iconToken = () => (glass() && pressed() ? "primary-foreground" : "foreground");
+  // A soft toggle is a secondary button that stays down, so it has that button's face.
+  const state = computed(() => ({
+    ...controlStateStyles(variant() === "soft" ? "button-secondary" : "button-ghost", {
+      held: pressed(),
+    }),
+    ...glass(),
+  }));
   const [, rest] = split(props as BaseToggleProps & ToggleOwnProps, TOGGLE_KEYS);
 
   return (
@@ -140,34 +135,37 @@ export function Toggle(props: ToggleProps) {
       hitSlop={hitSlopFor()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
-      hoverStyle={(mat() ?? state()).hoverStyle}
-      activeStyle={(mat() ?? state()).activeStyle}
+      hoverStyle={state().hoverStyle}
+      activeStyle={state().activeStyle}
       focusVisibleStyle={state().focusVisibleStyle}
-      {...(mat()?.hostProps ?? {})}
       style={[
         {
           borderRadius: radius(),
           borderCurve: cornerCurve(radius()),
-          ...(mat() ?? state()).style,
+          ...state().style,
           ...pressMotion(),
           ...(iconOnly() ? { width: side(), paddingHorizontal: 0 } : {}),
         },
         props.style ?? null,
       ]}
     >
-      <MaterialFace material={material} radius={radius} class={part("face")}>
-        <If when={icon()}>{(el) => <View class={part("icon")}>{el()}</View>}</If>
-        <If when={props.label}>
-          <Text
-            class={part("label")}
-            style={{
-              fontWeight: fontWeightFor("label"),
-            }}
-          >
-            {props.label}
-          </Text>
-        </If>
-      </MaterialFace>
+      <If when={icon()}>
+        {(el) => (
+          <View class={part("icon")}>
+            <ForegroundTokenContext.Provider value={iconToken}>{el()}</ForegroundTokenContext.Provider>
+          </View>
+        )}
+      </If>
+      <If when={props.label}>
+        <Text
+          class={part("label")}
+          style={{
+            fontWeight: fontWeightFor("label"),
+          }}
+        >
+          {props.label}
+        </Text>
+      </If>
     </BaseToggle>
   );
 }
@@ -192,8 +190,8 @@ export type ToggleGroupProps<T extends string = string> = {
   /** Allow deselecting the last active item (default `true`). */
   deselectable?: boolean;
   variant?: ToggleVariant;
-  /** Cover of the shared track (`ghost`) or of each toggle (`soft`), `0..1`. */
-  cover?: number;
+  /** Draws the track as glass, or each toggle of a `"soft"` group. */
+  glass?: Glass;
   disabled?: boolean;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -209,20 +207,10 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
 
   const tracked = () => variant() === "ghost";
   const trackRadius = () => trackMetrics().radius;
-  const track = createControlMaterial(() => ({
-    cover: props.cover,
-    bare: !tracked(),
-    tone: "track",
-    cornerRadius: trackRadius(),
-    interactive: false,
-  }));
-  const padding = () => trackMetrics({ glass: track.render() }).padding;
-  /** WGSL draws in a view that holds the toggles, so the padding goes there. */
-  const inShader = () => track.render()?.path === "shader";
+  const padding = () => trackMetrics().padding;
   const part = (name: TogglePart) =>
     look(toggleLook, name, {
       variant: variant(),
-      glass: Boolean(track.render()),
     });
 
   const toggle = (val: string, nextPressed: boolean) => {
@@ -248,7 +236,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         values: () => props.value,
         toggle,
         variant,
-        cover: () => (tracked() ? undefined : props.cover),
+        glass: () => props.glass,
         disabled: () => Boolean(props.disabled),
       }}
     >
@@ -258,47 +246,33 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
         class={cx(part("group"), props.class)}
-        {...(track.render()?.hostProps ?? {})}
         style={[
-          {
-            ...(tracked()
-              ? {
-                  borderRadius: trackRadius(),
-                  borderCurve: cornerCurve(trackRadius()),
-                  padding: inShader() ? 0 : padding(),
-                }
-              : {}),
-            ...(track.render()
-              ? track.render()?.style
-              : tracked()
-                ? track.ownFill({ fill: "muted", state: controlStateStyles("segmented-track") }).style
-                : {}),
-          },
+          tracked()
+            ? {
+                borderRadius: trackRadius(),
+                borderCurve: cornerCurve(trackRadius()),
+                padding: padding(),
+                ...controlStateStyles("segmented-track").style,
+                ...glassSurface(props.glass)?.style,
+              }
+            : null,
           props.style ?? null,
         ]}
       >
-        <MaterialFace
-          material={track}
-          radius={trackRadius}
-          class={part("groupFace")}
-          style={{ padding: padding() }}
-          pressable
-        >
-          <If when={props.items} else={props.children}>
-            <Each of={props.items ?? []} key={(item) => item.value}>
-              {(item) => (
-                <Toggle
-                  value={item().value}
-                  label={item().label}
-                  icon={item().icon}
-                  accessibilityLabel={item().accessibilityLabel}
-                  disabled={item().disabled}
-                  testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
-                />
-              )}
-            </Each>
-          </If>
-        </MaterialFace>
+        <If when={props.items} else={props.children}>
+          <Each of={props.items ?? []} key={(item) => item.value}>
+            {(item) => (
+              <Toggle
+                value={item().value}
+                label={item().label}
+                icon={item().icon}
+                accessibilityLabel={item().accessibilityLabel}
+                disabled={item().disabled}
+                testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}
+              />
+            )}
+          </Each>
+        </If>
       </BaseToggleGroup>
     </GroupContext.Provider>
   );

@@ -31,11 +31,10 @@ import {
   containerPadding,
   cx,
   fontWeightFor,
+  type Glass,
   haptic,
   iconSize,
-  InsideTranslucent,
   look,
-  OverlayMaterial,
   titleBarInset,
   toastChromeProps,
   uiString,
@@ -65,6 +64,8 @@ export type ToastProps = {
   action?: ToastAction;
   transitionStatus?: ToastTransitionStatus;
   onDismiss?: () => void;
+  /** Draws the toast as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -87,10 +88,9 @@ const TONE_ICON_COLOR: Record<ToastTone, "muted" | "info" | "success" | "warning
 };
 
 export function Toast(props: ToastProps) {
-  const insideTranslucent = InsideTranslucent();
   const tone = (): ToastTone => props.tone ?? "neutral";
-  const chrome = computed(() => toastChromeProps(insideTranslucent()));
-  const part = (name: ToastPart) => look(toastLook, name, { translucent: chrome().translucent });
+  const chrome = computed(() => toastChromeProps(props.glass));
+  const part = (name: ToastPart) => look(toastLook, name, {});
   const isError = () => tone() === "destructive";
   const a11yLabel = () => (props.description ? `${props.title}. ${props.description}` : props.title);
 
@@ -106,43 +106,40 @@ export function Toast(props: ToastProps) {
       onDismissRequest={props.onDismiss}
       testID={props.testID}
       class={cx(part("card"), props.class)}
-      style={[chrome().style, props.style ?? null]}
-      {...chrome().hostProps}
+      style={[chrome(), props.style ?? null]}
     >
-      <OverlayMaterial translucent={chrome().translucent}>
-        <View class={part("icon")}>
-          <Icon name={TONE_ICON[tone()]} size={iconSize("sm")} tone={TONE_ICON_COLOR[tone()]} />
-        </View>
-        <View class={part("content")}>
-          <Text class={part("title")} style={{ fontWeight: fontWeightFor("label") }}>
-            {props.title}
-          </Text>
-          <If when={props.description}>
-            <Text class={part("description")}>{props.description}</Text>
-          </If>
-        </View>
-        <View class={part("actions")} style={besideHeading("text-label")}>
-          <If when={props.action}>
-            <Button
-              variant="ghost"
-              label={props.action!.label}
-              {...bindPress(() => {
-                props.action?.onPress();
-                props.onDismiss?.();
-              })}
-            />
-          </If>
-          <If when={props.onDismiss}>
-            <IconButton
-              variant="ghost"
-              class={part("close")}
-              accessibilityLabel={uiString("dismiss")}
-              icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-              {...bindPress(props.onDismiss)}
-            />
-          </If>
-        </View>
-      </OverlayMaterial>
+      <View class={part("icon")}>
+        <Icon name={TONE_ICON[tone()]} size={iconSize("sm")} tone={TONE_ICON_COLOR[tone()]} />
+      </View>
+      <View class={part("content")}>
+        <Text class={part("title")} style={{ fontWeight: fontWeightFor("label") }}>
+          {props.title}
+        </Text>
+        <If when={props.description}>
+          <Text class={part("description")}>{props.description}</Text>
+        </If>
+      </View>
+      <View class={part("actions")} style={besideHeading("text-label")}>
+        <If when={props.action}>
+          <Button
+            variant="ghost"
+            label={props.action!.label}
+            {...bindPress(() => {
+              props.action?.onPress();
+              props.onDismiss?.();
+            })}
+          />
+        </If>
+        <If when={props.onDismiss}>
+          <IconButton
+            variant="ghost"
+            class={part("close")}
+            accessibilityLabel={uiString("dismiss")}
+            icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+            {...bindPress(props.onDismiss)}
+          />
+        </If>
+      </View>
     </BaseToast>
   );
 }
@@ -241,6 +238,8 @@ export type ToastViewportProps = {
   limit?: number;
   /** Maximum card stack width in points (default 340). */
   maxWidth?: number;
+  /** Draws every toast as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -319,6 +318,7 @@ export function ToastViewport(props: ToastViewportProps) {
           entries={entries}
           placement={placement}
           maxWidth={() => props.maxWidth}
+          glass={() => props.glass}
           testID={() => props.testID}
           onCancel={onCancel}
         />
@@ -331,6 +331,7 @@ function ToastViewportStack(props: {
   entries: () => ToastEntry[];
   placement: () => NonNullable<ToastViewportProps["placement"]>;
   maxWidth: () => number | undefined;
+  glass: () => Glass | undefined;
   testID: () => string | undefined;
   onCancel: () => void;
 }) {
@@ -368,6 +369,7 @@ function ToastViewportStack(props: {
                   description={item().description}
                   tone={item().tone}
                   action={item().action}
+                  glass={props.glass()}
                   transitionStatus={entry().status}
                   onDismiss={() => dismiss(entry().id)}
                   testID={props.testID() === undefined ? undefined : props.testID() + "-" + entry().id}

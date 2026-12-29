@@ -1,21 +1,10 @@
-// Panel: a pane of material, by default the theme's for window chrome. Docked to an edge it is a bar or sidebar; free, it
-// holds floating tools or lies on a picture. The one component whose caller may name the material and adjust it. The system's
-// materials take no such amounts, so ui draws an adjusted one itself.
+// Panel: a pane of window chrome, which lets the page through and blurs it. Docked to an edge it is a bar or sidebar; free,
+// it holds floating tools.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, View, type ViewStyle } from "nsh";
 
-import type { MaterialIntensityValue, MaterialPreset } from "../../theme";
-import {
-  chromePaint,
-  cx,
-  isContrastHigh,
-  look,
-  MaterialView,
-  resolveSurface,
-  surfaceCornerRadius,
-  windowSurface,
-} from "../core";
-import { type PanelEdge, panelLook, type PanelRadius } from "./look";
+import { chromeSurface, cx, type Glass, glassSurface, isContrastHigh, look, type SurfaceRadius } from "../core";
+import { type PanelEdge, panelLook, type PanelPart } from "./look";
 
 export type PanelProps = {
   /**
@@ -23,26 +12,10 @@ export type PanelProps = {
    * on its content side. It sets the look only: position it with layout classes.
    */
   edge?: PanelEdge;
-  /**
-   * The panel lies right on the window, with nothing painted behind it (default `false`). It then shows the window's
-   * backdrop, and draws its own material where there is none.
-   */
-  overWindow?: boolean;
-  /** The material by name (default: the theme's for window chrome, docked or free). */
-  material?: MaterialPreset;
-  /** Thickness: a tier or `0..1` (default: that of the `MaterialScope` around it, or the app's). */
-  intensity?: MaterialIntensityValue;
-  /** How much of what lies behind is covered, `0..1` (default: the material's own veil). */
-  cover?: number;
-  /**
-   * Color of what covers it, as `oklch(...)` or `var(--info)` (default: the material's own). `cover` sets its opacity;
-   * an alpha in the color is ignored.
-   */
-  tint?: string;
-  /** Blur radius in points, `0..60` (default: the material's own). */
-  blur?: number;
   /** Corner radius preset (default `"container"`, or `"none"` with an `edge`). */
-  radius?: PanelRadius;
+  radius?: SurfaceRadius;
+  /** Draws the pane as the host's own glass where it has one. Without it the pane is the theme's window chrome. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   children?: JSX.Element;
@@ -51,38 +24,35 @@ export type PanelProps = {
 };
 
 export function Panel(props: PanelProps) {
-  const radius = (): PanelRadius => props.radius ?? (props.edge ? "none" : "container");
-  const containerClass = (translucent: boolean) =>
-    look(panelLook, "container", { edge: props.edge, radius: radius(), translucent, contrastHigh: isContrastHigh() });
-  /** A material or an amount of its own is drawn, also over the window. */
-  const showsWindow = () =>
-    props.overWindow &&
-    [props.material, props.intensity, props.cover, props.tint, props.blur].every((own) => own === undefined);
+  const radius = (): SurfaceRadius => props.radius ?? (props.edge ? "none" : "container");
+  const part = (name: PanelPart) =>
+    look(panelLook, name, { edge: props.edge, radius: radius(), contrastHigh: isContrastHigh() });
+  // A docked pane keeps its own divider.
+  const glass = computed(() =>
+    glassSurface(props.glass, {
+      keepsEdge: props.edge !== undefined,
+      shadow: props.edge ? "chrome" : "float",
+    }),
+  );
+  const surface = computed(() => chromeSurface(radius(), !props.edge));
   return (
-    <MaterialView
-      resolve={(context) =>
-        (showsWindow() ? windowSurface(context.scope) : null) ??
-        resolveSurface({
-          layer: props.edge ? "chrome" : "float",
-          rim: !props.edge,
-          // The theme colors its own material, not another one that the caller names.
-          ...(props.material ? { material: props.material } : chromePaint(props.edge)),
-          scope: context.scope,
-          intensity: props.intensity,
-          cover: props.cover,
-          ...(props.tint === undefined ? {} : { tint: props.tint }),
-          blur: props.blur,
-          cornerRadius: surfaceCornerRadius(radius()),
-          nested: context.nested,
-          allowShader: context.allowShader,
-        })
-      }
-      look={(translucent) => cx(containerClass(translucent), props.class)}
-      style={props.style}
+    <View
+      class={cx(part("container"), props.class)}
+      style={[glass()?.style ?? null, props.style ?? null]}
       accessibilityLabel={props.accessibilityLabel}
       testID={props.testID}
     >
+      <If when={!glass()}>
+        <If when={surface().blur}>
+          <View style={surface().blur} />
+        </If>
+        <View
+          testID={props.testID === undefined ? undefined : props.testID + "-face"}
+          class={part("face")}
+          style={surface().face}
+        />
+      </If>
       {props.children}
-    </MaterialView>
+    </View>
   );
 }

@@ -46,18 +46,12 @@ const CAPS = { atoms: 25, overlays: 6 };
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
   "classes.ts",
-  "control-material.ts",
   "edge-effects.ts",
   "faces.ts",
+  "glass.ts",
   "index.ts",
+  "layers.ts",
   "look.ts",
-  "material.ts",
-  "material-css.ts",
-  "material-native.ts",
-  "material-plan.ts",
-  "material-scope.ts",
-  "material-shader.ts",
-  "material-view.tsx",
   "metrics.ts",
   "motion.ts",
   "overlay-chrome.ts",
@@ -70,13 +64,6 @@ const BEHAVIOR_ALLOW = new Set<string>(["field"]);
 
 /** Apps in this repository that use ui as any app does: by its export names, imported by nothing. */
 const APPS = ["gallery", "showcase"];
-
-/** App files that draw with the internal renderer, so they may import components/core by path. */
-const CORE_APP_FILES = new Set([
-  join("gallery", "sections", "MaterialsSection.tsx"),
-  join("gallery", "components", "material-view", "material-view.fixture.tsx"),
-  join("showcase", "lib", "drawn-by.ts"),
-]);
 
 /** Files at the root besides the folders `## Layout` lists. */
 const ROOT_FILES = new Set([
@@ -98,7 +85,7 @@ const ROOT_FILES = new Set([
 const IGNORED = new Set([".git", ".githooks", ".github", "node_modules", ".nsh", ".DS_Store"]);
 
 // Whole words only: a token such as `primary-ink` or `terminal-bg` is a role, not a theme's name.
-// `material` as a prop name (`Panel`) or a field is the material API, so only references to the Material theme
+// `material` alone is an ordinary word, so only references to the Material theme
 // (`"material"`, `MATERIAL`, `material3`/`material-3`, or `themes/material`) are blocked.
 const NAME_WORDS =
   /(?<![\w-])(ink|shell-?ui|apple|winui|material-?3|terminal|ios|android|macos|windows|linux|web)(?![\w-])|["']material["']|platform\.(os|idiom)|currentTheme/i;
@@ -183,7 +170,6 @@ export function checkDependencies(root: string, exportNames: Set<string>): GateF
         const path = resolve(dirname(file), spec);
         const target = moduleOf(root, path);
         if (target === from) continue;
-        if (CORE_APP_FILES.has(rel) && relative(root, path) === join("components", "core")) continue;
         if (APPS.includes(target) || target === "tools") {
           out.push({
             check: "dependencies",

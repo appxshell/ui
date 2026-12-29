@@ -10,14 +10,13 @@ import {
   CONTRAST_PAIRS,
   type CssVarSection,
   type FaceRecipe,
-  MATERIALS,
+  LAYERS,
   NSH_KEPT,
   REQUIRED_COLORS,
   SPEC_VERSION,
   SYNTAX_KEYS,
   TERMINAL_COLORS,
   type ThemeFile,
-  WINDOW_BACKDROPS,
 } from "./format";
 import { evaluateColors, parentOf, type ResolveOptions, resolveTheme } from "./resolve";
 
@@ -32,8 +31,11 @@ export type ValidationResult = {
 
 const MAX_BYTES = 1024 * 1024;
 
+/** The two CSS filters a blurred layer takes. */
+const LAYER_FILTER = /^blur\(\d+(\.\d+)?px\)( saturate\(\d+(\.\d+)?%\))?$/;
+
 /** Every token name the spec defines. A name outside it is ignored with a warning. */
-export function knownToken(name: string): boolean {
+function knownToken(name: string): boolean {
   if (KNOWN.has(name)) return true;
   if (/^system-(accent|dynamic-[a-z0-9-]+)$/.test(name)) return true;
   if (/^radius-(xs|sm|md|lg|xl|2xl|3xl|4xl)$/.test(name)) return true;
@@ -172,7 +174,6 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         });
       }
     };
-    checkEnum("material", ctl.material, ["glass", "none"]);
     checkEnum("cornerCurve", ctl.cornerCurve, ["continuous", "circular"]);
     checkEnum("fieldEdge", ctl.fieldEdge, ["box", "bevel-underline", "filled-underline"]);
     checkEnum("listSelectedMark", ctl.listSelectedMark, ["tint", "bar", "capsule"]);
@@ -192,7 +193,7 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     checkShadow("ui.controls.tooltipShadow.light", ctl.tooltipShadow?.light);
     checkShadow("ui.controls.tooltipShadow.dark", ctl.tooltipShadow?.dark);
     if (ctl.faces) {
-      const surfaces = ["card", "segmentedTrack", "segmentedPlate", "knob"] as const;
+      const surfaces = ["field", "card", "segmentedTrack", "segmentedPlate", "groove", "mark", "knob"] as const;
       const interactive = ["primary", "secondary", "trigger", "ghost"] as const;
       const known: readonly string[] = [...surfaces, ...interactive];
       for (const name of Object.keys(ctl.faces)) {
@@ -225,47 +226,28 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
       warnings.push({ check: "format", message: `ui.modes.${mode} is not a known mode; ignored` });
     }
   }
-  if (
-    file.ui.window?.backdrop !== undefined &&
-    !(WINDOW_BACKDROPS as readonly string[]).includes(file.ui.window.backdrop)
-  ) {
-    errors.push({
-      check: "format",
-      message: `ui.window.backdrop: ${JSON.stringify(file.ui.window.backdrop)} is not one of ${WINDOW_BACKDROPS.join(", ")}`,
-    });
-  }
   for (const [layer, settings] of Object.entries(file.ui.layers ?? {})) {
-    const named = (["material", "sideMaterial"] as const).flatMap((field): [string, string | undefined][] => {
-      const value = settings?.[field];
-      return typeof value === "object" && value !== null
-        ? [
-            [`${field}.light`, value.light],
-            [`${field}.dark`, value.dark],
-          ]
-        : [[field, value]];
-    });
-    if (layer !== "chrome" && settings?.sideMaterial !== undefined)
-      errors.push({ check: "format", message: `ui.layers.${layer}.sideMaterial: only chrome has sidebars` });
-    for (const [key, name] of named) {
-      if (name !== undefined && !(MATERIALS as readonly string[]).includes(name)) {
+    if (!(LAYERS as readonly string[]).includes(layer)) {
+      errors.push({ check: "format", message: `ui.layers.${layer} is not one of ${LAYERS.join(", ")}` });
+    }
+    for (const field of Object.keys(settings ?? {})) {
+      if (!["filter", "shadow"].includes(field)) {
         errors.push({
           check: "format",
-          message: `ui.layers.${layer}.${key}: ${JSON.stringify(name)} is not one of ${MATERIALS.join(", ")}`,
-        });
-      }
-      if (layer === "base" && name !== undefined && name !== "none") {
-        errors.push({
-          check: "format",
-          message: `ui.layers.${layer}.${key}: the page takes no material; behind it lies ui.window.backdrop, which a translucent layer-base-bg lets through`,
+          message: `ui.layers.${layer}.${field} is not filter or shadow; its colors are layer-${layer}-bg and layer-${layer}-border`,
         });
       }
     }
-    for (const field of ["tint", "border"] as const) {
-      const paint = settings?.[field];
-      if (typeof paint === "string") checkPaint(`ui.layers.${layer}.${field}`, paint);
-      else if (paint && typeof paint === "object") {
-        checkPaint(`ui.layers.${layer}.${field}.light`, paint.light);
-        checkPaint(`ui.layers.${layer}.${field}.dark`, paint.dark);
+    const filter = settings?.filter;
+    if (filter !== undefined && layer !== "chrome") {
+      errors.push({ check: "format", message: `ui.layers.${layer}.filter: only chrome blurs what lies behind it` });
+    }
+    for (const value of typeof filter === "object" && filter ? [filter.light, filter.dark] : [filter]) {
+      if (value !== undefined && !LAYER_FILTER.test(value)) {
+        errors.push({
+          check: "format",
+          message: `ui.layers.${layer}.filter: ${JSON.stringify(value)} is not blur(<n>px), with or without saturate(<n>%)`,
+        });
       }
     }
     const shadow = settings?.shadow;

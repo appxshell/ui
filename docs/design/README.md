@@ -33,7 +33,7 @@ standard of craft.
    - Check: under a platform theme, cover the App X Shell logo. Can you still tell which design system the interface
      comes from? If so, it does too much.
 2. **Behavior is unified; looks are switchable.** States, key bindings, accessibility reporting and component APIs are
-   the same on every platform and under every theme. Color, type, corner radius, material, duration and size come
+   the same on every platform and under every theme. Color, type, corner radius, layers, duration and size come
    from the theme, which defaults to the platform theme.
    - Check: the same app code, under any theme and on any platform, is operated the same way.
 3. **No platform branches in components.** Platform differences live only in token values or in nsh/base behavior;
@@ -57,7 +57,7 @@ standard of craft.
 10. **Motion is interruptible.** Exits are faster than entrances; under Reduce Motion, motion becomes instant.
 11. **States are complete.** Every interactive control draws the three abnormal states: disabled, loading and error.
 12. **Fidelity has a cost ceiling.** An effect that is costly to reproduce may degrade: system glass falls back to a
-    solid fill of the same color, springs fall back to easing curves, and controls that only the system has fall back
+    blur, then to a solid fill, springs fall back to easing curves, and controls that only the system has fall back
     to ui's own controls. Behavior and the baseline do not change after degrading; every degradation is written into
     that theme's notes and covered by a test.
 
@@ -67,15 +67,15 @@ standard of craft.
 visual language. This is the default when no theme is chosen; users and apps can switch to any built-in or user theme.
 The platform list comes from the NSH build targets and device idioms used in the shadcn-nsh repository.
 
-| Platform    | NSH target and idiom     | Reference spec                               | What native feel means here                                                                                 | Default theme                                                                                   |
-| ----------- | ------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| macOS       | macos, catalyst; desktop | Apple HIG (macOS)                            | System font and accent color, title-case menu items, toolbar and sidebar materials, hover and focus rings   | apple (shared with iOS); Catalyst uses it too                                                   |
-| iOS, iPadOS | ios; phone, pad          | Apple HIG (iOS, iPadOS)                      | Dynamic Type, 44pt hit targets, bottom sheets, edge-swipe back, haptics                                     | apple; an iPad with a keyboard and trackpad switches to pointer sizing and adds hover and focus |
-| Windows     | windows; desktop         | Fluent 2 and WinUI 3                         | 4px small corners, two-tone focus rings, glass materials for windows and overlays, critically damped motion | winui                                                                                           |
-| Android     | android; phone, pad      | Material 3                                   | Dynamic color, press feedback, predictive back, bottom sheets                                               | material; follows the system's dynamic color                                                    |
-| Linux       | linux; desktop           | No single spec (GNOME and KDE each have one) | Follows the desktop's light/dark appearance and system font                                                 | Shell UI                                                                                        |
-| Web         | web                      | No platform spec                             | The browser's focus, scrolling and system font                                                              | Shell UI                                                                                        |
-| Terminal    | tui; terminal            | None                                         | None                                                                                                        | Shell UI once supported; not supported in v0                                                    |
+| Platform    | NSH target and idiom     | Reference spec                               | What native feel means here                                                                               | Default theme                                                                                   |
+| ----------- | ------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| macOS       | macos, catalyst; desktop | Apple HIG (macOS)                            | System font and accent color, title-case menu items, toolbar and sidebar materials, hover and focus rings | apple (shared with iOS); Catalyst uses it too                                                   |
+| iOS, iPadOS | ios; phone, pad          | Apple HIG (iOS, iPadOS)                      | Dynamic Type, 44pt hit targets, bottom sheets, edge-swipe back, haptics                                   | apple; an iPad with a keyboard and trackpad switches to pointer sizing and adds hover and focus |
+| Windows     | windows; desktop         | Fluent 2 and WinUI 3                         | 4px small corners, two-tone focus rings, soft shadows under overlays, critically damped motion            | winui                                                                                           |
+| Android     | android; phone, pad      | Material 3                                   | Dynamic color, press feedback, predictive back, bottom sheets                                             | material; follows the system's dynamic color                                                    |
+| Linux       | linux; desktop           | No single spec (GNOME and KDE each have one) | Follows the desktop's light/dark appearance and system font                                               | Shell UI                                                                                        |
+| Web         | web                      | No platform spec                             | The browser's focus, scrolling and system font                                                            | Shell UI                                                                                        |
+| Terminal    | tui; terminal            | None                                         | None                                                                                                      | Shell UI once supported; not supported in v0                                                    |
 
 **Themes are independent of device form.** Every theme works on every device, for example the WinUI theme on a phone
 or the Material 3 theme on a desktop, as in shadcn-nsh:
@@ -83,9 +83,8 @@ or the Material 3 theme on a desktop, as in shadcn-nsh:
 - **Size follows the device.** Every theme provides two size tiers, pointer sizing and touch sizing (control height,
   icons, padding, hit targets). At runtime the tier is chosen by whether the device uses a pointer or touch. Touch
   sizing is never smaller than pointer sizing, and hit targets are at least 44.
-- **Material follows the theme, not the platform.** Shell UI's controls are glass, and the other themes' have the fill of
-  their own system (decision 0015). The system draws a material where it can, and a blur or ui's shader draws it elsewhere;
-  only a host that can do none of these is opaque.
+- **Layers follow the theme, glass follows the host.** A theme's layers look the same everywhere. A component with `glass` is the
+  host's own glass where it has one (decision 0020).
 - **The theme handles only looks.** Color, corner radius, shadow and motion curves are set by the theme and are the
   same on every device.
 
@@ -158,42 +157,24 @@ the role token.
 ANSI colors) and code highlighting syntax colors are built-in token groups. Every built-in theme gives them values; for
 a user theme that leaves them out, they are derived from the base colors.
 
-## System capabilities: materials and system controls
+## System capabilities: glass and system controls
 
 Using the system capabilities that NSH exposes directly is what most sets ui apart from an ordinary cross-platform
 component library, so it has its own set of rules. The principle: the theme says what effect it wants; where the
 platform can provide it, the system's version is used, otherwise it degrades step by step. Component code never checks
 the platform.
 
-### Materials
+### Layers and glass
 
-- **The theme picks, the host draws:** a theme gives bars, modals and overlays one of ui's named materials; ui
-  draws it with the best backend the host has, down to a solid fill. The layers, the materials and the order of backends
-  are in "Layers and materials" in [Tokens and themes](tokens-and-themes.md#layers-and-materials).
-- **Apps pick components:** `Card` for content and `Panel` with an `edge` for window chrome; neither names a material. A
-  `Panel` on a picture or video may (decision 0016). The page never blurs. Cards are nearly opaque `mica` under Shell UI
-  and solid elsewhere (decision 0019).
-- **Window materials need both sides:** the macOS sidebar material and Windows' Mica are enabled only when the app
-  declares them in `nsh.json` and the current theme requests the same one; if either side does not, the window is
-  opaque.
-- **System glass is used wherever the platform offers it:** iOS 26, macOS 26 and Android 13 and later. Elsewhere a
-  CSS blur, or ui's shader where CSS cannot blur, draws the same glass family, so Shell UI looks alike on every platform
-  (decisions 0010 and 0018).
-- **Material is drawn once:** a material nested inside a material is opaque; there is no second layer of blur.
-- **Legibility is checked against the solid fill:** text reaches 4.5:1 against the layer's solid fill. Text on system
-  materials uses the platform's own label colors; the fill is not thickened automatically at runtime.
-- **One look per theme:** in Shell UI the window shows through the page, a trace of the page through its `mica` cards, and more of it through bars, overlays and controls. Under Apple, WinUI and Material
-  each surface has the material or the solid tone, and each control the fill, that its system gives it. Nothing switches this: products differ by
-  their product color, and an app that wants another look takes another theme. A popup looks like the region that opened it.
-  `MaterialScope` sets the intensity of one region, and `cover` how much one part hides. The parts are in
-  [One look per theme](tokens-and-themes.md#one-look-per-theme).
-- **Two tiers of material:** `glass` and `glass-clear` are the base materials. Derived materials such as `mist` and
-  `frost` are backgrounds built on `glass` at 50% intensity, for places where the design decides (decision 0013).
-- **The variant chooses a control's color, the theme how it is drawn:** on glass a `primary` button is filled with the
-  product color, solid under its label and thinner at the edge (decision 0015).
-- **Preferences adjust the material, not the choice:** the intensity moves every material except a system material, which
-  keeps its own thickness. It does not change which material the theme gives a layer; a theme may give one for light and
-  another for dark appearance (decision 0014).
+- **The theme gives each layer its look:** color, edge line, shadow and, on window chrome, a blur. These are CSS values, the same on
+  every host. See [Layers and glass](tokens-and-themes.md#layers-and-glass).
+- **Apps pick components:** `Card` for content, `Panel` for window chrome and floating tools.
+- **Apps ask for glass:** every component with a fill takes `glass`, or `glass="clear"` over a photo or a video. Its variant still
+  chooses the color (decision 0020).
+- **The system's glass is used wherever the platform offers it:** iOS 26, macOS 26 and Android 13 and later. Elsewhere it is a
+  blur under a translucent color, and a solid color where the host cannot blur.
+- **Glass lies on content, never on glass.**
+- **Legibility:** text reaches 4.5:1 against its layer's color on the page.
 
 ### System controls and capability packages
 
@@ -254,7 +235,7 @@ Shell UI still meets every rule of [Tokens and themes](tokens-and-themes.md): al
 dark, high contrast at 7:1, pointer and touch sizing, terminal and code colors. Where a brand value would fail a
 contrast check, the check wins and the brand rule is applied to graphics only.
 
-The complete Shell UI visual language — 5-layer elevation, optical glass shader and rim spec, concentric radii, CJK
+The complete Shell UI visual language — 5-layer elevation, layers and glass, concentric radii, CJK
 typography harmony, state matrix, motion signature, and how first-party App X Shell products adopt Shell UI alongside
 system native themes — is specified in [Shell UI](shell-ui.md).
 
@@ -272,7 +253,7 @@ status column says which sections are written.
 | System structure          | Component tiers                                          | Written: [components.md](components.md)                         | Admission criteria for the five tiers; the boundary between atoms and overlays                           |
 | System structure          | Tokens and themes                                        | Written: [tokens-and-themes.md](tokens-and-themes.md)           | Which semantic tokens exist; how platform themes become the default; how themes follow system light/dark |
 | System structure          | Themes and user themes                                   | Written: [tokens-and-themes.md](tokens-and-themes.md)           | Theme file format; which values can change; contrast checks; how users choose and import                 |
-| System structure          | Shell UI and brand visual language                       | Written: [shell-ui.md](shell-ui.md)                             | Paper-and-ink neutrals, optical glass, single product seal, concentric geometry, and cross-org alignment |
+| System structure          | Shell UI and brand visual language                       | Written: [shell-ui.md](shell-ui.md)                             | Ink on cool gray, lit glass, single product seal, concentric geometry, and cross-org alignment           |
 | Visual foundations        | Color, contrast, type, layout, elevation, icons, copy    | Written: [foundations.md](foundations.md)                       | Semantic roles, 7-step type scale, CJK fallbacks, 4 pt grid, concentric radii, 5 layers, copy            |
 | Input and interaction     | States, focus, keyboard, motion, overlays, accessibility | Written: [interaction-and-motion.md](interaction-and-motion.md) | 8-state matrix, IME/Esc/Tab rules, motion choreography, overlay decision tree, destructive tiers         |
 | Accessibility and devices | Languages and reading direction                          | Later                                                           | Right-to-left mirroring; content that stays left-to-right                                                |
@@ -284,15 +265,15 @@ status column says which sections are written.
 
 These are directions, not final values.
 
-| Section                      | Direction                                                                                                                                                                               | Decision                                                                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Color                        | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform                                                                                                       | Platform themes follow the system accent color; Shell UI takes its neutrals from the App X Shell brand colors; Shell UI's accent is the shell's product color |
-| Dark appearance and contrast | Follow the system's light/dark appearance; under the in-app high contrast, borders and focus rings get heavier                                                                          | Body text contrast minimum 4.5:1 (WCAG AA), checked when a theme is imported                                                                                  |
-| Type and type scale          | Each platform's system font; type scale in 7 roles (caption to display)                                                                                                                 | One CJK fallback table, listing each platform's system CJK fonts                                                                                              |
-| Layout, spacing and density  | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer                                                                                                       | Two density tiers, standard and compact; compact is the user's choice for the whole app; touch devices keep touch sizing                                      |
-| Elevation and stacking       | Five layers in fixed order, bottom to top: `base`, `content`, `chrome`, `modal`, `float` (see "Layers and materials" in [Tokens and themes](tokens-and-themes.md#layers-and-materials)) | Light appearance shows height with borders and shadows; dark appearance mainly with background lightness. Themes do not choose                                |
-| Icons                        | One shared icon set keeps the API consistent                                                                                                                                            | v0 uses only the shared icon set and does not map to system icons                                                                                             |
-| Motion                       | Components state only semantics such as enter, exit and switch; duration and curve come entirely from the theme                                                                         | Following the NSH design guide: five durations from 120 to 500 ms; curves for color, opacity and presses; springs for whatever moves, overlays included       |
+| Section                      | Direction                                                                                                                                                | Decision                                                                                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color                        | Start from shadcn-nsh's 19 palette keys and trim; neutrals come from the platform                                                                        | Platform themes follow the system accent color; Shell UI takes its neutrals from the App X Shell brand colors; Shell UI's accent is the shell's product color |
+| Dark appearance and contrast | Follow the system's light/dark appearance; under the in-app high contrast, borders and focus rings get heavier                                           | Body text contrast minimum 4.5:1 (WCAG AA), checked when a theme is imported                                                                                  |
+| Type and type scale          | Each platform's system font; type scale in 7 roles (caption to display)                                                                                  | One CJK fallback table, listing each platform's system CJK fonts                                                                                              |
+| Layout, spacing and density  | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer                                                                        | Two density tiers, standard and compact; compact is the user's choice for the whole app; touch devices keep touch sizing                                      |
+| Elevation and stacking       | Five layers in fixed order, bottom to top: `base`, `content`, `chrome`, `modal`, `float` (see [Layers and glass](tokens-and-themes.md#layers-and-glass)) | Light appearance shows height with borders and shadows; dark appearance mainly with background lightness. Themes do not choose                                |
+| Icons                        | One shared icon set keeps the API consistent                                                                                                             | v0 uses only the shared icon set and does not map to system icons                                                                                             |
+| Motion                       | Components state only semantics such as enter, exit and switch; duration and curve come entirely from the theme                                          | Following the NSH design guide: five durations from 120 to 500 ms; curves for color, opacity and presses; springs for whatever moves, overlays included       |
 
 ## What comes over from shadcn-nsh
 

@@ -10,7 +10,7 @@ export const SIDEBAR = 240;
 
 /** What a page gets when it is the window, and not a picture of the app inside another page. */
 export type WindowFrame = {
-  /** The settings button, on whichever material the page puts it. */
+  /** The settings button, wherever the page puts it. */
   settings: (place: "sidebar" | "field") => JSX.Element;
   /** Opens the other page. */
   onLeave: () => void;
@@ -34,11 +34,8 @@ export function BarRow(props: { framed: boolean; class?: string; children: JSX.E
   );
 }
 
-/**
- * The sidebar's place beside the content, right on the window when `framed`. The place opens and closes at once; the
- * panel slides over the content.
- */
-export function Dock(props: { open: boolean; framed: boolean; children: JSX.Element }) {
+/** The sidebar's place beside the content, The place opens and closes at once; the panel slides over the content. */
+export function Dock(props: { open: boolean; children: JSX.Element }) {
   const initial = untracked(() => props.open);
   const slide = createAnimatedValue(initial ? 0 : -SIDEBAR);
   // Closed, the panel takes no focus and is not read out.
@@ -66,11 +63,9 @@ export function Dock(props: { open: boolean; framed: boolean; children: JSX.Elem
         class="absolute inset-y-0 left-0"
         style={{ width: SIDEBAR, translate: [slide, 0], display: present() ? undefined : "none" }}
       >
-        {/* The material is its own layer: changing what draws it must not rebuild the content, and close its popover. */}
-        <View class="absolute inset-0">
-          <Panel edge="left" overWindow={props.framed} class="flex-1" />
-        </View>
-        <View class="min-h-0 flex-1">{props.children}</View>
+        <Panel edge="left" class="flex-1">
+          {props.children}
+        </Panel>
       </View>
     </View>
   );

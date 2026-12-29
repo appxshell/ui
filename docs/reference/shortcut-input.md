@@ -27,10 +27,10 @@ Search terms: hotkey, keybinding, shortcut recorder, keystroke, preferences.
 | `defaultValue`                                                               | `string \| null`                     | —                             | Initial keystroke when uncontrolled.                                                                                 |
 | `onChange`                                                                   | `(event: { value: string }) => void` | —                             | Fires when the user records a shortcut or clears it with Backspace (`""`).                                           |
 | `placeholder`                                                                | `string`                             | localised `"Press shortcut…"` | Shown when no shortcut is set.                                                                                       |
-| `cover`                                                                      | `number`                             | —                             | How much of what lies behind is covered, `0..1`. Left out, the default of its kind.                                  |
 | `invalid`, `disabled`                                                        | `boolean`                            | `false`                       | Validation and disabled states (inherit from `FieldContext`).                                                        |
 | `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                    | field label                   | Accessibility (command name; defaults to `Field` label) and styling props. The container takes `<testID>-container`. |
 | `ref`                                                                        | `BaseShortcutInputProps["ref"]`      | —                             | Focuses the shortcut recorder (callback ref or signal).                                                              |
+| `glass`                                                                      | `boolean \| "clear"`                 | `false`                       | Draws the field as glass. An error keeps its red edge.                                                               |
 
 ## Examples
 

@@ -16,20 +16,22 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 | 3        | Read-only     | `readOnly` prop                    | Recessed `muted` fill, transparent border, focus ring suppressed                                              | `readonly`             |
 | 4        | Invalid       | `invalid` prop                     | `border-destructive` + `ring-destructive` when focused                                                        | `invalid: true`        |
 | 5        | Active        | `active:`                          | `accent-active`, one step deeper than hover; tactile controls also `scale(press-scale)` behind `motion-safe:` | —                      |
-| 6        | Hover         | `hover:`                           | `accent` on a quiet control, 90% of the fill on one in the color of its role, a veil on glass                 | —                      |
+| 6        | Hover         | `hover:`                           | `accent` on a quiet control, 90% of the fill on one in the color of its role, a denser fill on glass          | —                      |
 | 7        | Focus-visible | `focus-visible:` / `focus-within:` | Halo, ring, double frame or underline, per `focusStyle`; one form for all fields                              | Focused                |
 | 8        | Selected      | `selected:` / `checked:`           | Quiet `selection` fill or semantic mark per `listSelectedMark` or `menuSelectedMark`                          | `selected` / `checked` |
 
 - **What is chosen keeps its fill.** Hover and press leave a selected row, a pressed toggle and the plate of a segment as
   they are, so the choice never fades under the pointer. A row marked by a bar, as WinUI's, is the exception: its fill
   says "row", the bar says "chosen".
-- **On glass, hover is a veil of the label's color over the fill:** 5%, or 12% on a button in the color of its role. A
-  press lights the glass up and lets it swell where a solid button sinks. A field never scales; its veil gets denser (9%) instead.
+- **On glass, hover makes the color denser,** or lays a 6% veil of `foreground` over the system's own glass. A press goes further. A button
+  on the system's own glass swells where a solid one sinks; a field never scales.
 - **A soft toggle is a secondary button that stays down.** At rest, under the pointer and in focus the two look alike.
 - **Fields share one focus.** Text fields, select triggers and date fields stand in one column, so they show the same
   one, in `primary-ink`. Only a theme with a double frame gives its triggers that of a button, as WinUI does.
 - **Fields answer the pointer alike.** Where the system's text field keeps still, as Apple's and Material's do, only the
   triggers change; elsewhere both take the same fill.
+- **A trigger rests while its list or calendar is open.** It keeps its resting fill under the pointer, so it matches the
+  panel below it.
 - **In an open list the row under the pointer or the keyboard has the fill, and a check marks the chosen one.** Material
   and WinUI add the fill their system gives a chosen option.
 - **A disabled control fades once,** as a whole. Its parts are not faded again.
@@ -52,7 +54,7 @@ animated classes sit behind `motion-safe:`.
 
 | Semantic event                             | Duration token    | Curve / spring      | Notes                                                                           |
 | ------------------------------------------ | ----------------- | ------------------- | ------------------------------------------------------------------------------- |
-| Press / tap feedback                       | `duration-fast`   | `press`             | Fill shift; solid sinks to `press-scale`, glass swells to 1.03                  |
+| Press / tap feedback                       | `duration-fast`   | `press`             | Fill shift; solid sinks to `press-scale`, the system's own glass swells         |
 | Hover, check, row selection                | `duration-fast`   | `standard`          | Color/opacity only; never layout jitter                                         |
 | Popover, Menu, Select                      | Physics-timed     | `smooth`            | Opacity, scale and offset of `popupEnter`; leaves half as far as it came        |
 | Tooltip                                    | `tooltipDuration` | ease-out            | Opacity and the scale of `popupEnter`, in place                                 |
@@ -61,8 +63,8 @@ animated classes sit behind `motion-safe:`.
 | Drag, fling, a plate or thumb that travels | Physics-timed     | `smooth` / `snappy` | Interruptible velocity transfer                                                 |
 | Tiny toggle / confirmation detent          | Physics-timed     | `bouncy`            | Never used on panels, dialogs or large surfaces                                 |
 
-- **Solid sinks, glass swells.** A solid button gets smaller under a press, as a key does. Glass lights up and grows, as
-  the system's interactive glass does, and never does both. Which backend draws the glass makes no difference.
+- **Solid sinks, the system's glass swells.** A solid button gets smaller under a press, as a key does. The system's interactive
+  glass lights up and grows by itself, so ui does not scale it. Glass drawn with CSS sinks like a solid button.
 - **Whatever opens can be turned back midway.** Overlays run on a spring without bounce, so closing one that is still
   opening goes on from where it is. Every theme uses `smooth` for this; only the distances differ.
 
@@ -110,5 +112,5 @@ Every release verifies five preferences across built-in themes:
 2. **High contrast (`contrast-high`, in-app `contrast: "high"`; NSH reports no Increase Contrast):** body text ≥ 7:1, heavier borders (`border`, `line`, `input`), all glass
    surfaces automatically drawn solid.
 3. **Reduce Motion:** all transitions behind `motion-safe:`; static `Spinner` / `Skeleton` fallback.
-4. **Reduce Transparency:** NSH does not report it. An app offers high contrast instead, which draws every material solid.
+4. **Reduce Transparency:** NSH does not report it. An app offers high contrast instead, which draws every layer and all glass solid.
 5. **Dynamic Type / Text Scale:** containers expand cleanly up to 200% with no clipped labels.

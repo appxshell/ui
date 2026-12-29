@@ -3,6 +3,7 @@
 
 import {
   cleanup,
+  computed,
   context,
   createAnimatedValue,
   effect,
@@ -17,15 +18,19 @@ import { Radio as BaseRadio, RadioGroup as BaseRadioGroup, type RadioProps as Ba
 
 import {
   animateSpring,
-  controlElevation,
+  cardFinish,
   cornerCurve,
+  currentControls,
   cx,
   FieldContext,
   focusRingStyle,
   fontWeightFor,
+  type Glass,
+  glassSurface,
   haptic,
   hitSlopFor,
   look,
+  markFinish,
   pressMotion,
   radioDotInteraction,
   radioMetrics,
@@ -38,6 +43,7 @@ type RadioGroupCtx = {
   disabled: () => boolean;
   invalid: () => boolean;
   variant: () => RadioVariant;
+  glass: () => Glass | undefined;
 };
 
 const GroupContext = context<RadioGroupCtx | null>(null);
@@ -60,6 +66,8 @@ export type RadioGroupProps<T extends string = string> = {
   variant?: RadioVariant;
   /** `"vertical"` (default) or `"horizontal"` layout. */
   orientation?: RadioOrientation;
+  /** Draws the rings as glass, or the cards. */
+  glass?: Glass;
   disabled?: boolean;
   invalid?: boolean;
   accessibilityLabel?: string;
@@ -94,6 +102,7 @@ export function RadioGroup<T extends string = string>(props: RadioGroupProps<T>)
         disabled,
         invalid,
         variant,
+        glass: () => props.glass,
       }}
     >
       <BaseRadioGroup
@@ -136,6 +145,8 @@ export type RadioProps = {
   onChange?: (event: { checked: boolean }) => void;
   /** Overrides group variant for this option. */
   variant?: RadioVariant;
+  /** Draws the ring as glass; with `variant="card"` the card. Overrides that of the group. */
+  glass?: Glass;
   disabled?: boolean;
   invalid?: boolean;
   /** The focusable radio: its callback or signal. */
@@ -160,6 +171,25 @@ export function Radio(props: RadioProps) {
   });
   const part = (name: RadioPart) => look(radioLook, name, options());
   const metrics = () => radioMetrics();
+  const glass = () => props.glass ?? group?.glass();
+  const card = computed(() =>
+    variant() === "card" ? glassSurface(glass(), { keepsEdge: checked() || invalid(), shadow: "content" }) : null,
+  );
+  // A ring that is filled when it is chosen gives its glass that fill; the edge of any chosen one shows it.
+  const ring = computed(() =>
+    variant() === "card"
+      ? null
+      : glassSurface(glass(), {
+          tint:
+            checked() && currentControls().choice.radioFilledChecked
+              ? invalid()
+                ? "destructive"
+                : "primary"
+              : undefined,
+          keepsEdge: checked() || invalid(),
+          shadow: null,
+        }),
+  );
 
   const progress = createAnimatedValue(untracked(checked) ? 1 : 0);
   const dotScale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
@@ -189,12 +219,14 @@ export function Radio(props: RadioProps) {
       hitSlop={variant() === "card" ? undefined : hitSlopFor()}
       testID={props.testID}
       class={cx(part("item"), props.class)}
+      hoverStyle={card()?.hoverStyle}
       focusVisibleStyle={focusRingStyle(invalid())}
       style={[
         variant() === "card"
           ? {
               borderCurve: cornerCurve(),
-              ...controlElevation("card"),
+              ...cardFinish(),
+              ...card()?.style,
               ...pressMotion(),
             }
           : null,
@@ -206,6 +238,8 @@ export function Radio(props: RadioProps) {
         style={{
           ...pressMotion(),
           ...metrics().ring,
+          ...markFinish(checked()),
+          ...ring()?.style,
         }}
       >
         <View

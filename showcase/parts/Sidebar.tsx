@@ -38,6 +38,8 @@ export function SidebarToggle(props: { open: boolean; testID: string; onPress: (
 export function Sidebar(props: {
   /** Set when the page is the window: the way to the website and the settings show too. */
   frame?: WindowFrame;
+  /** Whether the search is here; a phone has it at the foot of the page. */
+  search: boolean;
   /** Set when the sidebar is docked, so its first row is the window's title bar. */
   onHide?: () => void;
   book: Daybook;
@@ -79,17 +81,19 @@ export function Sidebar(props: {
           <If when={props.onHide}>{(hide) => <SidebarToggle open testID="sidebar-hide" onPress={() => hide()()} />}</If>
         </View>
       </BarRow>
-      <View class="px-3">
-        <TextField
-          testID="search"
-          clearable
-          accessibilityLabel={t("搜索待办", "Search tasks")}
-          placeholder={t("搜索", "Search")}
-          leading={<Icon name="search" size={14} tone="muted" />}
-          value={props.book.query()}
-          onChange={({ value }) => props.book.query.set(value)}
-        />
-      </View>
+      <If when={props.search}>
+        <View class="px-3">
+          <TextField
+            testID="search"
+            clearable
+            accessibilityLabel={t("搜索待办", "Search tasks")}
+            placeholder={t("搜索", "Search")}
+            leading={<Icon name="search" size={14} tone="muted" />}
+            value={props.book.query()}
+            onChange={({ value }) => props.book.query.set(value)}
+          />
+        </View>
+      </If>
       <Scroll class="min-h-0 flex-1">
         <Row scope="today" id="today" title={t("今天", "Today")} icon="clock" />
         <Row scope="upcoming" id="upcoming" title={t("接下来", "Upcoming")} icon="calendar" />

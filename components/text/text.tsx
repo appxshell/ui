@@ -2,7 +2,7 @@
 
 import { type JSX, type StyleProp, Text as NshText, type TextStyle } from "nsh";
 
-import { cx, fieldInputColors, fontWeightFor, InsideTranslucent, look, vibrancyBlendStyle } from "../core";
+import { cx, fieldInputColors, fontWeightFor, look } from "../core";
 import { textLook, type TextRole, type TextTone } from "./look";
 
 export type TextProps = {
@@ -32,7 +32,6 @@ export type TextProps = {
 };
 
 export function Text(props: TextProps) {
-  const insideTranslucent = InsideTranslucent();
   const options = () => ({
     role: props.role ?? "body",
     tone: props.tone ?? "neutral",
@@ -40,21 +39,18 @@ export function Text(props: TextProps) {
   });
   const style = (): TextStyle | undefined => {
     const role = props.role ?? "body";
-    const tone = props.tone ?? "neutral";
     const fontWeight =
       role === "label"
         ? fontWeightFor("label")
         : role === "title" || role === "headline" || role === "display"
           ? fontWeightFor("title")
           : undefined;
-    const blend = tone === "muted" ? vibrancyBlendStyle(insideTranslucent())?.mixBlendMode : undefined;
     if (
       fontWeight === undefined &&
       !props.tabular &&
       !props.selectable &&
       props.numberOfLines === undefined &&
-      props.textOverflow === undefined &&
-      blend === undefined
+      props.textOverflow === undefined
     ) {
       return undefined;
     }
@@ -65,7 +61,6 @@ export function Text(props: TextProps) {
       selectionColor: props.selectable ? fieldInputColors().selectionColor : undefined,
       numberOfLines: props.numberOfLines,
       textOverflow: props.textOverflow,
-      mixBlendMode: blend,
     };
   };
   const maxScale = () => {

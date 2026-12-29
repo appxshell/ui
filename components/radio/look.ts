@@ -1,7 +1,7 @@
 // Radio's look: radio group container, standard ring or choice card row, inner dot, and labels.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
+import { choiceCardClass, choiceItemsClass, choiceRowClass, cx, ROW_TEXT } from "../core";
 
 export type RadioPart = "group" | "item" | "ring" | "dot" | "content" | "label" | "description";
 export type RadioVariant = "default" | "card";
@@ -14,28 +14,14 @@ export type RadioLookOptions = {
 };
 
 export function radioLook(part: RadioPart, o: RadioLookOptions, c: ResolvedControls): string {
-  const choice = c.choice;
-  const filledChecked = Boolean(choice?.radioFilledChecked);
-  const borderlessUnchecked = Boolean(choice?.borderlessUnchecked);
+  const { radioFilledChecked: filledChecked, borderlessUnchecked } = c.choice;
   switch (part) {
     case "group":
-      return cx(
-        o.orientation === "horizontal" ? "flex-row flex-wrap items-center" : "flex-col",
-        "gap-(--space-control-gap)",
-      );
+      return choiceItemsClass(o.orientation);
     case "item":
-      if (o.variant === "card") {
-        return cx(
-          "group flex-row items-start gap-(--space-control-gap) p-(--space-container)",
-          "rounded-(--radius-container) border-(length:--stroke-control)",
-          cornerClass(c),
-          o.invalid ? "border-destructive" : o.checked ? "border-primary bg-selection" : "border-line hover:bg-accent",
-          focusClasses(c, o.invalid),
-          "motion-safe:active:scale-(--press-scale)",
-          STATE_DISABLED,
-        );
-      }
-      return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, o.invalid), STATE_DISABLED);
+      return o.variant === "card"
+        ? choiceCardClass(c, { chosen: o.checked, invalid: o.invalid })
+        : choiceRowClass(c, o.invalid);
     case "ring":
       return cx(
         "items-center justify-center rounded-full border-(length:--stroke-control)",
@@ -57,8 +43,8 @@ export function radioLook(part: RadioPart, o: RadioLookOptions, c: ResolvedContr
     case "content":
       return "flex-1 gap-(--space-row-gap)";
     case "label":
-      return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return ROW_TEXT.label;
     case "description":
-      return "select-none text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return ROW_TEXT.description;
   }
 }

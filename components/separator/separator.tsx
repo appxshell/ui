@@ -1,10 +1,9 @@
 // Separator: a hairline rule dividing groups of content or toolbar sections.
-// Adapts automatically to translucent surfaces via Vibrancy `mixBlendMode` (`plus-darker` / `plus-lighter`).
 // NSH's AccessibilityRole has no "separator" value yet; marked non-interactive (`role="none"`).
 
 import { type StyleProp, View, type ViewStyle } from "nsh";
 
-import { cx, InsideTranslucent, look, vibrancyBlendStyle } from "../core";
+import { cx, look } from "../core";
 import { separatorLook, type SeparatorOrientation } from "./look";
 
 export type SeparatorProps = {
@@ -16,7 +15,6 @@ export type SeparatorProps = {
 };
 
 export function Separator(props: SeparatorProps) {
-  const insideTranslucent = InsideTranslucent();
   const options = () => ({ orientation: props.orientation ?? "horizontal" });
   return (
     <View
@@ -26,7 +24,7 @@ export function Separator(props: SeparatorProps) {
       importantForAccessibility="no-hide-descendants"
       testID={props.testID}
       class={cx(look(separatorLook, "line", options()), props.class)}
-      style={[vibrancyBlendStyle(insideTranslucent()) ?? null, props.style ?? null]}
+      style={props.style}
     />
   );
 }

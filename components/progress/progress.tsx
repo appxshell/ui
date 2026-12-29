@@ -9,6 +9,8 @@ import {
   activeLocale,
   cx,
   fontWeightFor,
+  type Glass,
+  glassSurface,
   look,
   progressSweepDuration,
   progressSweepMode,
@@ -33,6 +35,8 @@ export type ProgressProps = {
   /** Custom formatter for `valueVisible` (defaults to locale-aware percentage via `locale()`). */
   formatValue?: (value: number) => string;
   accessibilityLabel?: string;
+  /** Draws the track as glass; the finished part keeps its color. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -72,7 +76,10 @@ export function Progress(props: ProgressProps) {
   });
 
   const formatPercent = (v: number) =>
-    (Math.round(v) / 100).toLocaleString(activeLocale(), { style: "percent", maximumFractionDigits: 0 });
+    (Math.round(v) / 100).toLocaleString(activeLocale(), {
+      style: "percent",
+      maximumFractionDigits: 0,
+    });
 
   let announced = false;
   let lastBucket = -1;
@@ -137,7 +144,11 @@ export function Progress(props: ProgressProps) {
         class={hasHeader() ? part("container") : cx(part("container"), props.class)}
         style={hasHeader() ? undefined : props.style}
         trackClass={part("track")}
-        trackStyle={{ height: progressTrackHeight() }}
+        trackStyle={{
+          height: progressTrackHeight(),
+          // A line inside the track would narrow the bar.
+          ...glassSurface(props.glass, { keepsEdge: true, shadow: null })?.style,
+        }}
         indicatorClass={part("fill")}
         indicatorStyle={indicatorStyle()}
       />

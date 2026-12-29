@@ -42,3 +42,12 @@ test("5. base press hook passes through and disabled keeps blocking", async () =
   await app.wait(50);
   expect(app.shows("text:ref set base 1 blocked 0")).toBe(true);
 });
+
+test("6. under Shell UI it has a shadow only while it is off", async () => {
+  const app = await fixture();
+  expect(app.viewStyle("id:main")?.boxShadow ?? []).not.toEqual([]);
+  await app.press("id:main");
+  await app.waitFor("text:pressed yes");
+  await app.wait(400);
+  expect(app.viewStyle("id:main")?.boxShadow ?? []).toEqual([]);
+});

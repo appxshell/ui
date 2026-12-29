@@ -125,16 +125,14 @@ wraps; part names are where look files attach styles.
 | Skeleton         | Primitive View                                                                                         | block                                                             | None                                 |
 | Card             | Primitive View                                                                                         | container                                                         | None                                 |
 | ProgressiveBlur  | Primitive View, or iOS 26's scroll edge effect                                                         | container, content                                                | None                                 |
-| Panel            | Primitive View, or the shader when the material needs it                                               | container                                                         | None                                 |
+| Panel            | Primitive View                                                                                         | container                                                         | None                                 |
 | Tabs             | Tabs, Tab; ui adds the root that holds the value and the panels                                        | root, list, tab, indicator, panel                                 | None                                 |
 
 Notes:
 
-- **Why Text, Card and Panel are atoms:** they are the public way to the type scale, to the content and chrome layers
-  and to the materials.
+- **Why Text, Card and Panel are atoms:** they are the public way to the type scale, to the content and chrome layers.
   Text renders text by role (caption through display); Card draws a content group; Panel
-  draws window chrome in the theme's material with an `edge`, and without one a free pane, on a picture in the material its
-  caller names (decisions 0016 and 0019). A kit component that needs a card or a passage of explanatory text uses these
+  draws window chrome: docked with an `edge`, floating without one (decision 0020). A kit component that needs a card or a passage of explanatory text uses these
   and does not read tokens directly. The other layers have no component to pick: `base` is the root view's background,
   and `modal` and `float` belong to the overlays (decision 0011).
 - **Button holds no on/off state:** each press performs the action once; it is only ever temporarily disabled or busy.
@@ -163,8 +161,8 @@ Notes:
 ## Overlays v0 and the boundary with atoms
 
 There are 6 overlays, each wrapping the nsh/base component of the same name: Popover, Menu (including the context menu
-ContextMenu and the submenu Submenu), Tooltip, Toast, Dialog and Sheet. Layer names are defined in the layers and
-materials section of [Tokens and themes](tokens-and-themes.md#layers-and-materials). Under platform themes, confirmation
+ContextMenu and the submenu Submenu), Tooltip, Toast, Dialog and Sheet. Layer names are defined in
+[Layers and glass](tokens-and-themes.md#layers-and-glass). Under platform themes, confirmation
 dialogs may use nsh/base AlertDialog (the system's native alert and action sheet); other themes use Dialog with the
 `alertdialog` role.
 

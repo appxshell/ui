@@ -30,18 +30,20 @@ Search terms: radio group, single choice, option cards.
 | `orientation`                                                                            | `"vertical" \| "horizontal"`    | `"vertical"` | Layout direction.                                                  |
 | `disabled`, `invalid`                                                                    | `boolean`                       | `false`      | Inherits from `FieldContext`; reported in `accessibilityState`.    |
 | `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID`, `children` | —                               | —            | Accessibility, styling, and manual `<Radio>` children.             |
+| `glass`                                                                                  | `boolean \| "clear"`            | `false`      | Draws the rings as glass, or the cards.                            |
 
 ### `RadioProps`
 
-| Name                             | Type                                    | Default   | Description                                                                      |
-| -------------------------------- | --------------------------------------- | --------- | -------------------------------------------------------------------------------- |
-| `value`, `label`                 | `string`                                | required  | Option value and visible label.                                                  |
-| `description`                    | `string`                                | —         | Optional secondary copy (useful with `variant="card"`).                          |
-| `checked`, `disabled`, `invalid` | `boolean`                               | inherited | Overrides when used standalone or per option.                                    |
-| `onChange`                       | `(event: { checked: boolean }) => void` | —         | Standalone press callback; ignored inside a `RadioGroup` (the group handles it). |
-| `variant`                        | `"default" \| "card"`                   | inherited | Overrides group variant.                                                         |
-| `class`, `style`, `testID`       | —                                       | —         | Styling and test hooks.                                                          |
-| `ref`                            | `BaseRadioProps["ref"]`                 | —         | Focuses the standalone radio (callback ref or signal).                           |
+| Name                             | Type                                    | Default   | Description                                                                           |
+| -------------------------------- | --------------------------------------- | --------- | ------------------------------------------------------------------------------------- |
+| `value`, `label`                 | `string`                                | required  | Option value and visible label.                                                       |
+| `description`                    | `string`                                | —         | Optional secondary copy (useful with `variant="card"`).                               |
+| `checked`, `disabled`, `invalid` | `boolean`                               | inherited | Overrides when used standalone or per option.                                         |
+| `onChange`                       | `(event: { checked: boolean }) => void` | —         | Standalone press callback; ignored inside a `RadioGroup` (the group handles it).      |
+| `variant`                        | `"default" \| "card"`                   | inherited | Overrides group variant.                                                              |
+| `glass`                          | `boolean \| "clear"`                    | `false`   | Draws the ring as glass; with `variant="card"` the card. Overrides that of the group. |
+| `class`, `style`, `testID`       | —                                       | —         | Styling and test hooks.                                                               |
+| `ref`                            | `BaseRadioProps["ref"]`                 | —         | Focuses the standalone radio (callback ref or signal).                                |
 
 ## Examples
 

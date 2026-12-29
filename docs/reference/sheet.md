@@ -4,7 +4,7 @@ Edge-docked modal drawer wrapping `nsh/base` `Sheet` (`xshell-ui`).
 
 ## Usage
 
-Present inspectors, forms, or mobile action drawers docked to `bottom`, `top`, `left`, or `right`, with safe-area insets, automatic hidden desktop title-bar clearance (macOS traffic lights / Windows caption buttons), swipe-to-close, detents, and `modal` layer material.
+Present inspectors, forms, or mobile action drawers docked to `bottom`, `top`, `left`, or `right`, with safe-area insets, automatic hidden desktop title-bar clearance (macOS traffic lights / Windows caption buttons), swipe-to-close, and detents.
 
 Search terms: drawer, bottom sheet, side panel, inspector, modal drawer.
 
@@ -33,6 +33,7 @@ Search terms: drawer, bottom sheet, side panel, inspector, modal drawer.
 | `closeOnSwipe`                                         | `boolean`                                                      | `side === "bottom"` | Swipe-to-dismiss toggle.                                                         |
 | `width`                                                | `number`                                                       | `360`               | Panel width in points for `left`/`right` side sheets.                            |
 | `accessibilityLabel`, `class`, `style`, `testID`       | —                                                              | —                   | Accessibility and styling props.                                                 |
+| `glass`                                                | `boolean \| "clear"`                                           | `false`             | Draws the sheet as glass.                                                        |
 
 ## Examples
 

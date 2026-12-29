@@ -2,7 +2,7 @@
 // group labels, shortcuts, submenu triggers, separators and touch grabber.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, GRABBER_BAR, POINTER_FILL, POPUP_HEADING, STATE_DISABLED } from "../core";
+import { cornerClass, cx, GRABBER_BAR, POINTER_FILL, POPUP_HEADING, popupClass, STATE_DISABLED, TYPE } from "../core";
 
 export type MenuPart =
   | "popup"
@@ -19,24 +19,14 @@ export type MenuPart =
   | "separator"
   | "submenuBack";
 
-export type MenuLookOptions = {
-  translucent?: boolean;
-};
-
-export function menuLook(part: MenuPart, o: MenuLookOptions, c: ResolvedControls): string {
+export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedControls): string {
   const primaryHighlight = c.menuHighlight === "primary";
   const selectionHighlight = c.menuHighlight === "selection";
   const pillMark = c.menuSelectedMark === "pill";
   const curve = cornerClass(c);
   switch (part) {
     case "popup":
-      return cx(
-        "gap-(--space-row-gap) rounded-(--radius-container) p-(--space-popup)",
-        o.translucent
-          ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
-          : "bg-popover border-border border-(length:--stroke-hairline)",
-        curve,
-      );
+      return cx("gap-(--space-row-gap)", popupClass(c));
     case "backdrop":
       return "absolute inset-0";
     case "grabber":
@@ -65,13 +55,15 @@ export function menuLook(part: MenuPart, o: MenuLookOptions, c: ResolvedControls
       );
     case "itemLabel":
       return cx(
-        "text-popover-foreground flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
+        "text-popover-foreground flex-1 select-none",
+        TYPE.body,
         primaryHighlight && "group-hover:text-primary-foreground group-focus:text-primary-foreground",
         "group-data-destructive:text-destructive-ink",
       );
     case "itemShortcut":
       return cx(
-        "text-muted-foreground font-mono text-(length:--text-caption) leading-(--text-caption--line-height) select-none",
+        "text-muted-foreground font-mono select-none",
+        TYPE.caption,
         primaryHighlight && "group-hover:text-primary-foreground/80 group-focus:text-primary-foreground/80",
       );
     case "itemCheck":

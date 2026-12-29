@@ -9,9 +9,12 @@ import {
   FieldContext,
   focusRingStyle,
   fontWeightFor,
+  type Glass,
+  glassSurface,
   haptic,
   hitSlopFor,
   look,
+  markFinish,
   nativeControlsModule,
   primaryAccentColor,
   springMotion,
@@ -34,6 +37,8 @@ export type SwitchProps = {
   /** The focusable switch: its callback or signal. */
   ref?: BaseSwitchProps["ref"];
   disabled?: boolean;
+  /** Draws the track as glass, tinted with the main color while on; the system's own switch has its own. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
@@ -89,6 +94,13 @@ export function Switch(props: SwitchProps) {
           trackStyle={{
             justifyContent: "center",
             ...surfaceMotion(),
+            ...markFinish(props.checked),
+            ...glassSurface(props.glass, {
+              tint: props.checked ? "primary" : undefined,
+              keepsEdge: invalid(),
+              shadow: null,
+            })?.style,
+            // The thumb is placed inside the border these set.
             ...geom().track,
           }}
           thumbStyle={{

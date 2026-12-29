@@ -17,9 +17,6 @@ export const MATERIAL = materialFile as unknown as ThemeFile;
 /** Every built-in theme, for resolving `extends`. */
 export const BUILT_INS: readonly ThemeFile[] = [INK, SHELL_UI, APPLE, WINUI, MATERIAL];
 
-/** The built-in themes users and apps may choose. */
-export const CHOOSABLE: readonly ThemeFile[] = [SHELL_UI, APPLE, WINUI, MATERIAL];
-
 /** The theme a platform gets when nobody chose one (Runtime resolution, step 1). */
 export function defaultTheme(os: "ios" | "android" | "macos" | "windows" | "linux" | "web"): ThemeFile {
   if (os === "ios" || os === "macos") return APPLE;

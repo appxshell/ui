@@ -2,9 +2,9 @@
 // Each page is the window itself, with nothing around it: the app's home with its own title bar and sidebar, and the
 // product's website.
 
-import { effect, mount, signal, View, windowSize } from "nsh";
-import { currentWindow, isAvailable as desktopAvailable } from "nsh/desktop";
-import { ToastViewport, windowBackdrop, windowProps } from "xshell-ui";
+import { mount, signal, View, windowSize } from "nsh";
+import { isAvailable as desktopAvailable } from "nsh/desktop";
+import { ToastViewport } from "xshell-ui";
 
 import { accentPicture } from "./lib/picture";
 import { accentColor } from "./lib/themes";
@@ -16,10 +16,6 @@ import { createLook, LookButton } from "./parts/Look";
 function App() {
   const page = signal<"home" | "landing">("home");
   const look = createLook();
-  if (desktopAvailable) {
-    const win = currentWindow();
-    effect(() => win.set(windowProps()));
-  }
   const picture = () => accentPicture(accentColor(look.accent(), look.theme()));
   const settings: WindowFrame["settings"] = (place) => (
     <LookButton look={look} align={place === "sidebar" ? "start" : "end"} onPicture={place === "field"} />
@@ -31,7 +27,7 @@ function App() {
 
   return (
     <View
-      class={windowBackdrop() === "none" ? "bg-background min-h-0 min-w-0 flex-1" : "min-h-0 min-w-0 flex-1"}
+      class="bg-background min-h-0 min-w-0 flex-1"
       style={{ paddingTop: desktopAvailable ? 0 : "env(safe-area-inset-top)" }}
     >
       <If when={page() === "home"} else={<Landing picture={picture()} frame={frame("home")} />}>

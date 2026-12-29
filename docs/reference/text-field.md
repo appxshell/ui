@@ -8,6 +8,10 @@ Collect text, passwords, or filter queries with theme-calibrated `fieldEdge` bor
 
 Inside a `Field`, the field label names an unlabeled input and pressing it focuses the input. Search terms: input, text input, textarea, search box, password, clearable.
 
+A search bar that floats at the bottom of a phone page is two glass controls in a row, each a surface of its own. Let the row
+follow the keyboard and the safe area:
+`marginBottom: "env(keyboard-inset-height)"` and `paddingBottom: "env(safe-area-inset-bottom)"`. The example is below.
+
 ## When not to use
 
 | Need                       | Use instead     |
@@ -25,7 +29,6 @@ Inside a `Field`, the field label names an unlabeled input and pressing it focus
 | `onChange`                                                                       | `(event: { value: string }) => void` | —               | Runs when text changes.                                                                                               |
 | `onSubmit`                                                                       | `(event: { value: string }) => void` | —               | Runs on Return outside IME composition.                                                                               |
 | `placeholder`                                                                    | `string`                             | —               | Shown while empty.                                                                                                    |
-| `cover`                                                                          | `number`                             | —               | How much of what lies behind is covered, `0..1`. Left out, the default of its kind.                                   |
 | `multiline`                                                                      | `boolean`                            | `false`         | Multiline text area mode.                                                                                             |
 | `grow`                                                                           | `boolean \| number`                  | `false`         | Auto-grows multiline height up to `5` (or custom) lines.                                                              |
 | `clearable`                                                                      | `boolean`                            | `false`         | Shows a trailing clear button (localised accessibility label `"Clear"`) when non-empty and editable.                  |
@@ -40,6 +43,7 @@ Inside a `Field`, the field label names an unlabeled input and pressing it focus
 | `onCompositionChange`                                                            | `InputProps["onCompositionChange"]`  | —               | IME composition lifecycle (`{ composing, text }`).                                                                    |
 | `keyboardType`, `returnKeyType`, `autoCapitalize`, `autoCorrect`, `autoComplete` | `InputProps`                         | native defaults | Platform input hints (`autoCorrect` defaults on in NSH 0.11+ including Windows; pass `false` for code/IDs/usernames). |
 | `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID`     | —                                    | field label     | Accessibility (name defaults to `Field` label) and styling props (`<testID>-container` on outer well).                |
+| `glass`                                                                          | `boolean \| "clear"`                 | `false`         | Draws the field as glass. An error keeps its red edge.                                                                |
 
 ## Examples
 
@@ -55,4 +59,19 @@ import { Field, Icon, TextField } from "xshell-ui";
     onChange={({ value: v }) => host.set(v)}
   />
 </Field>;
+```
+
+A search bar at the bottom of a phone page:
+
+```tsx
+import { View } from "nsh";
+import { Icon, IconButton, TextField } from "xshell-ui";
+
+<View
+  class="absolute inset-x-0 bottom-0 flex-row items-center gap-2 px-4"
+  style={{ marginBottom: "env(keyboard-inset-height)", paddingBottom: "env(safe-area-inset-bottom)" }}
+>
+  <TextField glass class="flex-1" leading={<Icon name="search" />} placeholder="Search" accessibilityLabel="Search" />
+  <IconButton glass accessibilityLabel="New" icon={<Icon name="plus" />} onPress={create} />
+</View>;
 ```

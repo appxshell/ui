@@ -41,7 +41,7 @@ no `Switch`/`Checkbox.invalid`, no control `size` enum variants, and reference s
   direction is always `orientation`.
 - Micro-animations follow one contract: color/surface feedback uses `surfaceMotion()` (popup menu/select rows highlight
   instantaneously), tactile controls with `--press-scale` use `pressMotion()` (fields, select triggers, list rows, tabs,
-  menu items, segments and links never scale on press; glass swells where a solid control sinks), and geometric/overlay motion uses `springMotion()` /
+  menu items, segments and links never scale on press; the system's own glass swells where a solid control sinks), and geometric/overlay motion uses `springMotion()` /
   `animateSpring()`, always honoring `reduceMotion()`.
 - All colors across themes, tokens, shadows and core styles use OKLCH (`oklch(...)`, `color-mix(in oklch, ...)`, or
   relative `oklch(from {token} ...)`).
@@ -56,7 +56,7 @@ no `Switch`/`Checkbox.invalid`, no control `size` enum variants, and reference s
 | Modules, layout, layering, seams, growth rules, gate | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                   |
 | Canonical terms and relationships                    | [docs/GLOSSARY.md](docs/GLOSSARY.md)                                           |
 | Design overview, principles, native feel             | [docs/design/README.md](docs/design/README.md)                                 |
-| Shell UI brand visual language & Optical Glass       | [docs/design/shell-ui.md](docs/design/shell-ui.md)                             |
+| Shell UI brand visual language                       | [docs/design/shell-ui.md](docs/design/shell-ui.md)                             |
 | Visual foundations (color, type, grid, layers, copy) | [docs/design/foundations.md](docs/design/foundations.md)                       |
 | Interaction states, motion, overlays, accessibility  | [docs/design/interaction-and-motion.md](docs/design/interaction-and-motion.md) |
 | Tokens, themes, import and checks                    | [docs/design/tokens-and-themes.md](docs/design/tokens-and-themes.md)           |

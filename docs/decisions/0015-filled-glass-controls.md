@@ -1,6 +1,7 @@
 # 0015 One look per theme, glass controls filled with their color, and a product color deep enough for its label
 
-2026-12-27. Accepted. Amends [0014](0014-materials-per-appearance.md), [0013](0013-derived-material-scale.md) and
+2026-12-27. Superseded by [0020](0020-layers-and-glass.md).
+Amends [0014](0014-materials-per-appearance.md), [0013](0013-derived-material-scale.md) and
 [0007](0007-filled-control-labels.md). Amended by [0016](0016-cover-scope-and-panel.md): `cover` replaces the
 `material` prop of controls.
 

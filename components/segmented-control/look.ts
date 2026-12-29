@@ -2,16 +2,14 @@
 // Concentric corners and the inset come from core/metrics.ts (`trackMetrics`), sizing from `segmentedMetrics`.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED } from "../core";
+import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED, TRACK_SURFACE } from "../core";
 
-export type SegmentedControlPart = "container" | "face" | "frame" | "plate" | "segment" | "label";
+export type SegmentedControlPart = "container" | "frame" | "plate" | "segment" | "label";
 export type SegmentedControlLookOptions = {
   fill: boolean;
   hasPlate: boolean;
-  /** True when a material draws the track. */
+  /** The track is glass, over which muted words are hard to read. */
   glass: boolean;
-  /** True when a material lies behind the labels: the track's own, or a bar or overlay around it. */
-  overMaterial: boolean;
 };
 
 export function segmentedControlLook(
@@ -19,19 +17,17 @@ export function segmentedControlLook(
   o: SegmentedControlLookOptions,
   c: ResolvedControls,
 ): string {
-  const bevelPlate = Boolean(c.faces?.segmentedPlate);
+  const bevelPlate = Boolean(c.faces.segmentedPlate);
   const curve = cornerClass(c);
   switch (part) {
     case "container":
       return cx(
         "relative flex-row items-center gap-(--space-row-gap)",
         o.fill ? "self-stretch" : "self-start",
-        o.glass ? "overflow-hidden bg-transparent" : "bg-muted border-border border-(length:--stroke-hairline)",
+        TRACK_SURFACE,
         curve,
         STATE_DISABLED,
       );
-    case "face":
-      return "relative grow flex-row items-center gap-(--space-row-gap) self-stretch";
     case "frame":
       return "pointer-events-none absolute";
     case "plate":
@@ -53,7 +49,7 @@ export function segmentedControlLook(
       );
     case "label":
       return cx(
-        o.overMaterial ? "text-foreground" : "text-muted-foreground",
+        o.glass ? "text-foreground" : "text-muted-foreground",
         "group-aria-pressed:text-foreground text-(length:--text-label) leading-tight select-none",
       );
   }

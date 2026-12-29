@@ -24,24 +24,20 @@ import {
 
 import {
   activeLocale,
-  controlStateStyles,
   cornerCurve,
-  createControlMaterial,
-  createPopupChrome,
-  currentControls,
   cx,
   FieldContext,
   fieldFocusWithinStyle,
-  fieldHovers,
   fieldRadius,
   fieldRestRingStyle,
+  fieldStateStyles,
   fieldTriggerFocusStyle,
   fontWeightFor,
+  type Glass,
   iconSize,
   look,
-  MaterialFace,
   nativeControlsModule,
-  OverlayMaterial,
+  popupChromeProps,
   primaryAccentColor,
   surfaceMotion,
   uiString,
@@ -81,12 +77,15 @@ export type DateTimeFieldProps = {
   icon?: boolean;
   /** Override whether to render the OS-native mobile picker on supporting hosts. */
   native?: boolean;
-  /** How much of what lies behind the control is covered, `0..1` (default: what its color needs to be read). */
-  cover?: number;
   invalid?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /**
+   * Draws the field and its calendar as glass; under a `"clear"` field the calendar is not clear. An error keeps its
+   * red edge.
+   */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -138,21 +137,13 @@ export function DateTimeField(props: DateTimeFieldProps) {
     const sys = localeSettings().hourCycle;
     return sys === "h11" || sys === "h12" ? "h12" : "h23";
   };
-  const chrome = createPopupChrome("popover");
-  const material = createControlMaterial(() => ({
-    cover: props.cover,
-    tone: "field",
-    invalid: invalid(),
-    cornerRadius: fieldRadius(),
-    interactive: !disabled(),
-  }));
-  const glass = () => material.render();
+  const open = signal(false);
+  // What holds much text takes glass that is not clear.
+  const chrome = computed(() => popupChromeProps(Boolean(props.glass)));
   const part = (name: DateTimeFieldPart) =>
     look(dateTimeFieldLook, name, {
       invalid: invalid(),
-      translucent: chrome().translucent,
-      glass: Boolean(glass()),
-      shader: glass()?.path === "shader",
+      open: open(),
     });
 
   const firstDayOfWeek = (): number => (localeSettings().firstDayOfWeek ?? 1) % 7;
@@ -223,18 +214,10 @@ export function DateTimeField(props: DateTimeFieldProps) {
     }
   };
 
-  const fieldState = () =>
-    material.ownFill({
-      fill: "field",
-      interactive: fieldHovers(currentControls()),
-      state: controlStateStyles("text-field", { invalid: invalid() }),
-    });
-  const triggerState = () =>
-    material.ownFill({
-      fill: "field",
-      interactive: true,
-      state: controlStateStyles("select-trigger", { invalid: invalid() }),
-    });
+  const fieldState = computed(() => fieldStateStyles("text-field", { glass: props.glass, invalid: invalid() }));
+  const triggerState = computed(() =>
+    fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
+  );
 
   const renderTrigger = () => (
     <View
@@ -243,30 +226,27 @@ export function DateTimeField(props: DateTimeFieldProps) {
       accessibilityState={{ invalid: invalid(), disabled: disabled() }}
       testID={props.testID}
       class={cx(part("trigger"), props.class)}
-      {...(glass()?.hostProps ?? {})}
-      hoverStyle={(glass() ?? triggerState()).hoverStyle}
-      activeStyle={(glass() ?? triggerState()).activeStyle}
+      hoverStyle={triggerState().hoverStyle}
+      activeStyle={triggerState().activeStyle}
       focusVisibleStyle={fieldTriggerFocusStyle(invalid())}
       style={[
         {
           borderCurve: cornerCurve(fieldRadius()),
-          ...(glass() ?? triggerState()).style,
+          ...triggerState().style,
           ...fieldRestRingStyle(invalid()),
           ...surfaceMotion(),
         },
         props.style ?? null,
       ]}
     >
-      <MaterialFace material={material} radius={() => fieldRadius()} class={part("face")}>
-        <If when={props.icon ?? true}>
-          <View class={part("leading")}>
-            <Icon name="calendar" size={iconSize("sm")} tone={glass() ? "neutral" : "muted"} />
-          </View>
-        </If>
-        <Text class={part(dateValue() ? "value" : "placeholder")} style={{ numberOfLines: 1 }}>
-          {displayText()}
-        </Text>
-      </MaterialFace>
+      <If when={props.icon ?? true}>
+        <View class={part("leading")}>
+          <Icon name="calendar" size={iconSize("sm")} tone="muted" />
+        </View>
+      </If>
+      <Text class={part(dateValue() ? "value" : "placeholder")} style={{ numberOfLines: 1 }}>
+        {displayText()}
+      </Text>
     </View>
   );
 
@@ -275,90 +255,84 @@ export function DateTimeField(props: DateTimeFieldProps) {
       disabled={disabled()}
       testID={props.testID === undefined ? undefined : props.testID + "-container"}
       class={cx(part("container"), props.class)}
-      {...(glass()?.hostProps ?? {})}
-      hoverStyle={(glass() ?? fieldState()).hoverStyle}
+      hoverStyle={fieldState().hoverStyle}
       focusWithinStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {
           borderCurve: cornerCurve(fieldRadius()),
-          ...(glass() ?? fieldState()).style,
+          ...fieldState().style,
           ...fieldRestRingStyle(invalid()),
           ...surfaceMotion(),
         },
         props.style ?? null,
       ]}
     >
-      <MaterialFace material={material} radius={() => fieldRadius()} class={part("face")} pressable>
-        <If when={props.icon ?? true}>
-          <View class={part("leading")}>
-            <Icon name="clock" size={iconSize("sm")} tone={glass() ? "neutral" : "muted"} />
-          </View>
-        </If>
-        <BaseTimeField
-          value={props.value}
-          defaultValue={props.defaultValue ?? "09:30"}
-          min={props.min ?? null}
-          max={props.max ?? null}
-          precision={props.precision}
-          hourCycle={hourCycle()}
-          onChange={(event) => commit(event.value)}
-          disabled={disabled()}
-          accessibilityLabel={accessibleLabel()}
-          accessibilityDescribedBy={describedBy()}
-          accessibilityState={{ invalid: invalid(), disabled: disabled() }}
-          testID={props.testID}
-          segmentClass={part("segment")}
-          separatorClass={part("separator")}
-        />
-      </MaterialFace>
+      <If when={props.icon ?? true}>
+        <View class={part("leading")}>
+          <Icon name="clock" size={iconSize("sm")} tone="muted" />
+        </View>
+      </If>
+      <BaseTimeField
+        value={props.value}
+        defaultValue={props.defaultValue ?? "09:30"}
+        min={props.min ?? null}
+        max={props.max ?? null}
+        precision={props.precision}
+        hourCycle={hourCycle()}
+        onChange={(event) => commit(event.value)}
+        disabled={disabled()}
+        accessibilityLabel={accessibleLabel()}
+        accessibilityDescribedBy={describedBy()}
+        accessibilityState={{ invalid: invalid(), disabled: disabled() }}
+        testID={props.testID}
+        segmentClass={part("segment")}
+        separatorClass={part("separator")}
+      />
     </View>
   );
 
   const renderDateField = () => (
-    <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
-      <BaseDatePicker
-        value={dateValue()}
-        disabled={disabled()}
-        accessibilityLabel={accessibleLabel()}
-        accessibilityDescribedBy={describedBy()}
-        timePrecision={mode() === "dateTime" ? (props.precision ?? "minute") : null}
-        hourCycle={hourCycle()}
-        firstDayOfWeek={firstDayOfWeek()}
-        defaultMonth={clamp(today(), props.min, props.max).slice(0, 10)}
-        offset={4}
-        margin={8}
-        timeAccessibilityLabel={uiString("time")}
-        disabledMatcher={dayRefused}
-        popupClass={part("popup")}
-        popupStyle={chrome().popupStyle}
-        popupStartingStyle={chrome().popupStartingStyle}
-        popupEndingStyle={chrome().popupEndingStyle}
-        popupMacos={chrome().popupMacos}
-        popupWindows={chrome().popupWindows}
-        backdropClass={part("backdrop")}
-        backdropStyle={chrome().scrimStyle}
-        calendarClass={part("calendar")}
-        headerClass={part("calendarHeader")}
-        bodyClass={part("calendarBody")}
-        monthClass={part("calendarMonth")}
-        rowClass={part("calendarRow")}
-        itemClass={part("day")}
-        itemStyle={{ borderCurve: cornerCurve() }}
-        renderItem={renderCalendarItem}
-        previousAccessibilityLabel={uiString("previousMonth")}
-        nextAccessibilityLabel={uiString("nextMonth")}
-        timeClass={part("timeRow")}
-        timeFieldClass={part("timeField")}
-        timeLabel={<Text class={part("timeLabel")}>{uiString("time")}</Text>}
-        segmentClass={part("segment")}
-        separatorClass={part("popupSeparator")}
-        trigger={renderTrigger()}
-        onChange={(event: { value: DatePickerValue }) => {
-          if (typeof event.value !== "string") return;
-          pick(event.value);
-        }}
-      />
-    </OverlayMaterial>
+    <BaseDatePicker
+      value={dateValue()}
+      disabled={disabled()}
+      accessibilityLabel={accessibleLabel()}
+      accessibilityDescribedBy={describedBy()}
+      timePrecision={mode() === "dateTime" ? (props.precision ?? "minute") : null}
+      hourCycle={hourCycle()}
+      firstDayOfWeek={firstDayOfWeek()}
+      defaultMonth={clamp(today(), props.min, props.max).slice(0, 10)}
+      offset={4}
+      margin={8}
+      timeAccessibilityLabel={uiString("time")}
+      disabledMatcher={dayRefused}
+      popupClass={part("popup")}
+      popupStyle={chrome().popupStyle}
+      popupStartingStyle={chrome().popupStartingStyle}
+      popupEndingStyle={chrome().popupEndingStyle}
+      backdropClass={part("backdrop")}
+      backdropStyle={chrome().scrimStyle}
+      calendarClass={part("calendar")}
+      headerClass={part("calendarHeader")}
+      bodyClass={part("calendarBody")}
+      monthClass={part("calendarMonth")}
+      rowClass={part("calendarRow")}
+      itemClass={part("day")}
+      itemStyle={{ borderCurve: cornerCurve() }}
+      renderItem={renderCalendarItem}
+      previousAccessibilityLabel={uiString("previousMonth")}
+      nextAccessibilityLabel={uiString("nextMonth")}
+      timeClass={part("timeRow")}
+      timeFieldClass={part("timeField")}
+      timeLabel={<Text class={part("timeLabel")}>{uiString("time")}</Text>}
+      segmentClass={part("segment")}
+      separatorClass={part("popupSeparator")}
+      trigger={renderTrigger()}
+      onOpenChange={(event) => open.set(event.open)}
+      onChange={(event: { value: DatePickerValue }) => {
+        if (typeof event.value !== "string") return;
+        pick(event.value);
+      }}
+    />
   );
 
   return (

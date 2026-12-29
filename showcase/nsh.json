@@ -10,8 +10,7 @@
     "titleBar": {
       "style": "hidden",
       "height": 52
-    },
-    "backdrop": "window"
+    }
   },
   "theme": "../theme/app-theme.json",
   "dependencies": {

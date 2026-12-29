@@ -38,10 +38,10 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
   }
 }
 
-test("in a translucent bar every label of a track is as dark as the chosen one", async () => {
+test("in a track of glass every label is as dark as the chosen one", async () => {
   const app = await open("./control-track.fixture.tsx", { storage: { theme: "apple" }, platform: "macos" });
-  await app.waitFor("id:bar-segmented-plate");
-  for (const track of ["bar-segmented", "bar-tabs"]) {
+  await app.waitFor("id:glass-segmented-plate");
+  for (const track of ["glass-segmented", "glass-tabs"]) {
     const chosen = app.spanStyle(`id:${track} >> text:First`).color;
     expect(chosen).toBeDefined();
     expect(app.spanStyle(`id:${track} >> text:Last`).color).toEqual(chosen);

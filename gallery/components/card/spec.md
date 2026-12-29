@@ -3,7 +3,7 @@
 The spec summary for Card, as growth rule 3 asks. The design spec's rows are in
 [components.md](../../../docs/design/components.md) ("Atoms v0"); the reasons are in decision
 [0011](../../../docs/decisions/0011-card-and-bar-replace-surface.md) and
-[0019](../../../docs/decisions/0019-materials-by-layer.md).
+[0020](../../../docs/decisions/0020-layers-and-glass.md).
 
 ## Wraps
 
@@ -21,23 +21,22 @@ NSH primitive `View`.
 | ---------------------------------------------------------------- | ----------------------------------------------- | ------------- |
 | `radius`                                                         | `"none" \| "control" \| "container" \| "modal"` | `"container"` |
 | `bordered`                                                       | `boolean`                                       | `true`        |
+| `glass`                                                          | `boolean \| "clear"`                            | `false`       |
 | Drag and drop props                                              | `ViewProps`                                     | none          |
 | `class` / `style` / `children` / `accessibilityLabel` / `testID` | —                                               | none          |
 
 ## Looks
 
-- It takes the content layer's background, edge line and shadow, and lies flat without the shadow inside another material.
-- There is no `variant`, `material` or `look` prop: the theme picks the content layer's material, `mica` under Shell UI and none elsewhere.
-  ui draws it in CSS on the card's own view, at the density of its recipe whatever the user's intensity, and solid where
-  the host cannot blur or the card lies inside another material. The controls on a card keep their glass. A pane of glass
-  on a picture is a `Panel`.
+- It takes the content layer's background, edge line and shadow. Where the theme writes the line `transparent`, as Shell UI does,
+  the light in the shadow is its edge.
+- While something is dragged over it, it has an outline in the main color.
+- It is solid, so that it is paper to read on. `glass` only suits a card that lies over a picture.
 
 ## Acceptance
 
 1. Stays distinct from the base background in dark appearance.
-2. Draws an edge line and the theme's card radius (10 under Shell UI, 12 under Apple).
+2. Has the theme's edge and card radius: light and 16 under Shell UI, a line and 12 under Apple, a line under high contrast.
 3. `bordered={false}` and `radius="none"` remove the edge line and the rounding.
 4. `class` padding applies container spacing.
-5. Is nearly opaque `mica` under Shell UI, solid under high contrast and under Apple.
-6. A card inside a material is solid.
-7. Under Shell UI a card casts a soft shadow, but not inside a material.
+5. Is solid under every theme and contrast.
+6. Casts a soft shadow under Shell UI, none under Apple.

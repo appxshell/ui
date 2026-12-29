@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, applyTheme, Panel, SegmentedControl, Tabs, TabsList, TabsTab, ToggleGroup } from "xshell-ui";
+import { applyTheme, SegmentedControl, Tabs, TabsList, TabsTab, ToggleGroup } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
@@ -18,7 +18,6 @@ function Fixture() {
   const ready = signal(false);
   const pick = signal("first");
   void Promise.all(["theme", "sizing", "pick"].map((key) => Storage.getItem(key))).then(([theme, sizing, picked]) => {
-    applyPreferences({ material: { backend: "css" } });
     applyTheme(THEMES[theme as keyof typeof THEMES] ?? shellUi, { touch: sizing === "touch" });
     if (picked) pick.set(picked);
     ready.set(true);
@@ -35,16 +34,16 @@ function Fixture() {
             </Each>
           </TabsList>
         </Tabs>
-        <Panel class="gap-3 p-2">
-          <SegmentedControl testID="bar-segmented" items={ITEMS} value="first" />
+        <View class="gap-3 p-2">
+          <SegmentedControl testID="glass-segmented" glass items={ITEMS} value="first" />
           <Tabs value="first">
-            <TabsList testID="bar-tabs">
+            <TabsList testID="glass-tabs" glass>
               <Each of={ITEMS} key={(item) => item.value}>
                 {(item) => <TabsTab value={item().value} label={item().label} />}
               </Each>
             </TabsList>
           </Tabs>
-        </Panel>
+        </View>
       </View>
     </If>
   );

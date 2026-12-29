@@ -28,6 +28,7 @@ Search terms: progress bar, loading bar, meter, indeterminate.
 | `valueVisible`                                   | `boolean`                                                       | `false`        | Displays formatted value on the trailing side of the header.             |
 | `formatValue`                                    | `(value: number) => string`                                     | locale percent | Custom formatter for `valueVisible` (defaults to `locale()` percentage). |
 | `accessibilityLabel`, `class`, `style`, `testID` | —                                                               | —              | Accessibility and styling props.                                         |
+| `glass`                                          | `boolean \| "clear"`                                            | `false`        | Draws the track as glass; the finished part keeps its color.             |
 
 ## Examples
 

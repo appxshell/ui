@@ -6,17 +6,19 @@ import type { ResolvedControls } from "../../theme";
 import {
   cornerClass,
   cx,
+  FIELD_LAYOUT,
+  FIELD_PLACEHOLDER,
+  FIELD_VALUE,
   fieldEdgeClasses,
-  fieldGlassClasses,
-  fieldHintClass,
   POINTER_FILL,
   POPUP_HEADING,
+  popupClass,
   STATE_DISABLED,
+  TYPE,
 } from "../core";
 
 export type SelectPart =
   | "trigger"
-  | "face"
   | "leading"
   | "value"
   | "placeholder"
@@ -37,20 +39,12 @@ export type SelectPart =
   | "empty";
 export type SelectLookOptions = {
   invalid: boolean;
-  /** Whether the popup is. */
-  translucent: boolean;
-  /** A material draws the trigger. */
-  glass: boolean;
-  /** The WGSL shader draws it: its view holds the content, so the layout moves to `face`. */
-  shader: boolean;
+  open: boolean;
 };
 
 function triggerEdge(o: SelectLookOptions, c: ResolvedControls): string {
-  if (o.glass) return fieldGlassClasses(c);
-  return fieldEdgeClasses(c, { invalid: o.invalid, hover: true });
+  return fieldEdgeClasses(c, { invalid: o.invalid, hover: !o.open });
 }
-
-const TRIGGER_LAYOUT = "flex-row items-center justify-between gap-(--space-control-gap) px-(--space-field-x) py-px";
 
 export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedControls): string {
   const primaryHighlight = c.menuHighlight === "primary";
@@ -60,23 +54,13 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
 
   switch (part) {
     case "trigger":
-      return cx(
-        "min-h-(--control-md) w-full",
-        o.shader ? "flex-row" : TRIGGER_LAYOUT,
-        triggerEdge(o, c),
-        STATE_DISABLED,
-      );
-    case "face":
-      return cx("grow self-stretch", TRIGGER_LAYOUT);
+      return cx("min-h-(--control-md) w-full justify-between", FIELD_LAYOUT, triggerEdge(o, c), STATE_DISABLED);
     case "leading":
       return "items-center justify-center";
     case "value":
-      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return FIELD_VALUE;
     case "placeholder":
-      return cx(
-        "flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
-        fieldHintClass(o.glass),
-      );
+      return FIELD_PLACEHOLDER;
     case "chevronWrap":
       return "items-center justify-center";
     case "clearButton":
@@ -84,13 +68,7 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
     case "backdrop":
       return "absolute inset-0";
     case "popup":
-      return cx(
-        "rounded-(--radius-container) p-(--space-popup)",
-        o.translucent
-          ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
-          : "bg-popover border-border border-(length:--stroke-hairline)",
-        curve,
-      );
+      return popupClass(c);
     case "search":
       return cx(
         // A row like the options below it, with their corners and, by `selectPopupMetrics`, their text inset.
@@ -121,7 +99,8 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
         : "";
     case "itemLabel":
       return cx(
-        "text-popover-foreground flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
+        "text-popover-foreground flex-1 select-none",
+        TYPE.body,
         primaryHighlight && "group-focus:text-primary-foreground",
       );
     case "itemCheck":
@@ -133,6 +112,6 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
     case "groupHeader":
       return POPUP_HEADING;
     case "empty":
-      return "px-(--space-menu-x) py-(--space-container-gap) text-center text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return cx("text-muted-foreground px-(--space-menu-x) py-(--space-container-gap) text-center", TYPE.detail);
   }
 }

@@ -1,7 +1,7 @@
 // Progress's look: heading row, quiet track, and semantic-tone fill bar from tokens.
 
 import type { ResolvedControls } from "../../theme";
-import { cx } from "../core";
+import { cx, TYPE } from "../core";
 
 export type ProgressPart =
   "root" | "header" | "label" | "value" | "barWrap" | "dualOverlay" | "container" | "track" | "fill";
@@ -25,9 +25,9 @@ export function progressLook(part: ProgressPart, o: ProgressLookOptions, _c: Res
     case "header":
       return "w-full flex-row items-center justify-between gap-(--space-control-gap)";
     case "label":
-      return "flex-1 text-(length:--text-detail) leading-(--text-detail--line-height) text-foreground";
+      return cx("text-foreground flex-1", TYPE.detail);
     case "value":
-      return "text-end text-(length:--text-detail) leading-(--text-detail--line-height) tabular-nums text-muted-foreground";
+      return cx("text-muted-foreground text-end tabular-nums", TYPE.detail);
     case "barWrap":
       return "relative w-full";
     case "dualOverlay":

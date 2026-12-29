@@ -40,12 +40,13 @@ Search terms: tablist, tabpanel, tab bar, navigation tabs, views.
 
 ### `TabsListProps`
 
-| Name                       | Type      | Default | Description                                              |
-| -------------------------- | --------- | ------- | -------------------------------------------------------- |
-| `fill`                     | `boolean` | `false` | Stretches horizontal tabs evenly across available width. |
-| `accessibilityLabel`       | `string`  | —       | What screen readers call the list.                       |
-| `children`                 | —         | —       | The `TabsTab`s.                                          |
-| `class`, `style`, `testID` | —         | —       | Styling and test hooks.                                  |
+| Name                       | Type                 | Default | Description                                                                       |
+| -------------------------- | -------------------- | ------- | --------------------------------------------------------------------------------- |
+| `fill`                     | `boolean`            | `false` | Stretches horizontal tabs evenly across available width.                          |
+| `accessibilityLabel`       | `string`             | —       | What screen readers call the list.                                                |
+| `children`                 | —                    | —       | The `TabsTab`s.                                                                   |
+| `glass`                    | `boolean \| "clear"` | `false` | Draws the list as glass. A theme whose indicator is a line draws a plate instead. |
+| `class`, `style`, `testID` | —                    | —       | Styling and test hooks.                                                           |
 
 ### `TabsTabProps`
 

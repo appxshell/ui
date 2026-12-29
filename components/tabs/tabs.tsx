@@ -3,6 +3,7 @@
 
 import {
   cleanup,
+  computed,
   context,
   effect,
   type JSX,
@@ -19,19 +20,19 @@ import { Tab as BaseTab, Tabs as BaseTabs } from "nsh/base";
 import {
   controlStateStyles,
   cornerCurve,
-  createControlMaterial,
   currentControls,
   cx,
   focusRingStyle,
   fontWeightFor,
+  type Glass,
+  glassSurface,
   haptic,
   look,
-  MaterialFace,
   springMotion,
   surfaceMotion,
   trackMetrics,
 } from "../core";
-import { tabsLook, type TabsOrientation, type TabsPart } from "./look";
+import { tabIndicator, tabsLook, type TabsOrientation, type TabsPart } from "./look";
 
 type TabEntry = { value: () => string; label: () => string };
 type PanelEntry = { value: string; view: ViewRef };
@@ -111,10 +112,7 @@ export function Tabs<T extends string = string>(props: TabsProps<T>) {
     >
       <View
         testID={props.testID}
-        class={cx(
-          look(tabsLook, "root", { orientation: orientation(), fill: false, glass: false, overMaterial: false }),
-          props.class,
-        )}
+        class={cx(look(tabsLook, "root", { orientation: orientation(), fill: false }), props.class)}
         style={props.style}
       >
         {props.children as never}
@@ -126,6 +124,8 @@ export function Tabs<T extends string = string>(props: TabsProps<T>) {
 export type TabsListProps = {
   /** Stretch horizontal tabs evenly across the container width. */
   fill?: boolean;
+  /** Draws the list as glass. A theme whose indicator is a line draws a plate instead. */
+  glass?: Glass;
   /** What screen readers call the list. */
   accessibilityLabel?: string;
   class?: string;
@@ -137,19 +137,10 @@ export type TabsListProps = {
 
 export function TabsList(props: TabsListProps) {
   const { orientation } = within(TabsContext(), "TabsList", "Tabs");
-  const isPill = () => currentControls().tabIndicator === "pill";
+  const glass = computed(() => glassSurface(props.glass));
+  const isPill = () => tabIndicator(glass() !== null, currentControls()) === "pill";
   const vertical = () => orientation() === "vertical";
-  const trackRadius = () => trackMetrics({ tall: vertical() }).radius;
-  const track = createControlMaterial(() => ({
-    bare: !isPill(),
-    tone: "track",
-    cornerRadius: trackRadius(),
-    interactive: false,
-    // The list draws its plate itself, outside the view that WGSL would hold the tabs in.
-    allowShader: false,
-  }));
-  const glass = () => track.render();
-  const geometry = () => trackMetrics({ glass: glass(), tall: vertical() });
+  const geometry = () => trackMetrics({ tall: vertical() });
   const corners = (radius: number) => ({ borderRadius: radius, borderCurve: cornerCurve(radius) });
   const plateCorners = () => (isPill() ? corners(geometry().plateRadius) : null);
   /** Across the list the indicator keeps the track's padding; along it, it spans the tab. */
@@ -161,8 +152,7 @@ export function TabsList(props: TabsListProps) {
     look(tabsLook, name, {
       orientation: orientation(),
       fill: Boolean(props.fill),
-      glass: Boolean(glass()),
-      overMaterial: isPill() && track.overMaterial(),
+      glass: glass() !== null,
     });
   return (
     <ListContext.Provider value={{ part, plateCorners }}>
@@ -171,14 +161,17 @@ export function TabsList(props: TabsListProps) {
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
         class={cx(part("list"), props.class)}
-        {...(glass()?.hostProps ?? {})}
         style={[
-          isPill() ? { ...corners(trackRadius()), padding: geometry().padding } : null,
-          glass()
-            ? glass()?.style
-            : isPill()
-              ? track.ownFill({ fill: "muted", state: controlStateStyles("segmented-track") }).style
+          isPill()
+            ? {
+                ...corners(geometry().radius),
+                padding: geometry().padding,
+                ...controlStateStyles("segmented-track").style,
+              }
+            : glass()
+              ? { ...corners(geometry().radius), paddingHorizontal: geometry().padding }
               : null,
+          glass()?.style ?? null,
           props.style ?? null,
         ]}
         indicatorClass={part("indicator")}
@@ -187,9 +180,7 @@ export function TabsList(props: TabsListProps) {
           ...springMotion("snappy", "transform, background-color, opacity"),
         }}
       >
-        <MaterialFace material={track} radius={trackRadius} pressable>
-          {props.children as never}
-        </MaterialFace>
+        {props.children as never}
       </BaseTabs>
     </ListContext.Provider>
   );
@@ -254,10 +245,7 @@ export function TabsPanel(props: TabsPanelProps) {
         role="tabpanel"
         accessibilityLabel={tabs.labelOf(props.value)}
         testID={props.testID}
-        class={cx(
-          look(tabsLook, "panel", { orientation: tabs.orientation(), fill: false, glass: false, overMaterial: false }),
-          props.class,
-        )}
+        class={cx(look(tabsLook, "panel", { orientation: tabs.orientation(), fill: false }), props.class)}
         style={props.style}
       >
         {props.children as never}

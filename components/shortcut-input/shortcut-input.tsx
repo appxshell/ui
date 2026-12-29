@@ -5,19 +5,16 @@ import { cleanup, computed, signal, type StyleProp, View, type ViewRef, type Vie
 import { ShortcutInput as BaseShortcutInput, type ShortcutInputProps as BaseShortcutInputProps } from "nsh/base";
 
 import {
-  controlStateStyles,
   cornerCurve,
-  createControlMaterial,
-  currentControls,
   cx,
   FieldContext,
   fieldFocusWithinStyle,
-  fieldHovers,
   fieldRadius,
   fieldRestRingStyle,
+  fieldStateStyles,
+  type Glass,
   haptic,
   look,
-  MaterialFace,
   setRef,
   surfaceMotion,
   uiString,
@@ -33,8 +30,6 @@ export type ShortcutInputProps = {
   onChange?: (event: { value: string }) => void;
   /** Copy shown when no shortcut is set (defaults to the localised "Press shortcut…"). */
   placeholder?: string;
-  /** How much of what lies behind the control is covered, `0..1` (default: what its color needs to be read). */
-  cover?: number;
   /** Marks the shortcut as failing validation (e.g. conflicting binding); inherits from `FieldContext`. */
   invalid?: boolean;
   /** Prevents focus and recording; inherits from `FieldContext`. */
@@ -44,6 +39,8 @@ export type ShortcutInputProps = {
   /** Accessible name describing the command the shortcut triggers. */
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /** Draws the field as glass. An error keeps its red edge. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   /** Names the recorder; the container takes `<testID>-container`. */
@@ -58,66 +55,48 @@ export function ShortcutInput(props: ShortcutInputProps) {
   const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const inputRef = signal<ViewRef | null>(null);
   if (field) cleanup(field.register({ element: inputRef }));
-  const material = createControlMaterial(() => ({
-    cover: props.cover,
-    tone: "field",
-    invalid: invalid(),
-    cornerRadius: fieldRadius(),
-    interactive: !disabled(),
-  }));
-  const glass = () => material.render();
   const part = (name: ShortcutInputPart) =>
     look(shortcutInputLook, name, {
       invalid: invalid(),
-      glass: Boolean(glass()),
     });
-  const fieldState = computed(() =>
-    material.ownFill({
-      fill: "field",
-      interactive: fieldHovers(currentControls()),
-      state: controlStateStyles("text-field", { invalid: invalid() }),
-    }),
-  );
+  const fieldState = computed(() => fieldStateStyles("text-field", { glass: props.glass, invalid: invalid() }));
 
   return (
     <View
       disabled={disabled()}
       testID={props.testID === undefined ? undefined : props.testID + "-container"}
       class={cx(part("container"), props.class)}
-      {...(glass()?.hostProps ?? {})}
-      hoverStyle={(glass() ?? fieldState()).hoverStyle}
+      hoverStyle={fieldState().hoverStyle}
       focusWithinStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {
           borderCurve: cornerCurve(fieldRadius()),
-          ...(glass() ?? fieldState()).style,
+          ...fieldState().style,
           ...fieldRestRingStyle(invalid()),
           ...surfaceMotion(),
         },
         props.style ?? null,
       ]}
     >
-      <MaterialFace material={material} radius={() => fieldRadius()} class={part("face")} pressable>
-        <BaseShortcutInput
-          ref={(node) => {
-            inputRef.set(node);
-            setRef(props.ref, node);
-          }}
-          value={props.value}
-          defaultValue={props.defaultValue}
-          placeholder={props.placeholder ?? uiString("pressShortcut")}
-          disabled={disabled()}
-          accessibilityLabel={accessibleLabel()}
-          accessibilityDescribedBy={describedBy()}
-          accessibilityState={{ invalid: invalid(), disabled: disabled() }}
-          testID={props.testID}
-          class={part("input")}
-          onChange={(event) => {
-            haptic("selection");
-            props.onChange?.({ value: event.value });
-          }}
-        />
-      </MaterialFace>
+      <BaseShortcutInput
+        ref={(node) => {
+          inputRef.set(node);
+          setRef(props.ref, node);
+        }}
+        value={props.value}
+        defaultValue={props.defaultValue}
+        placeholder={props.placeholder ?? uiString("pressShortcut")}
+        disabled={disabled()}
+        accessibilityLabel={accessibleLabel()}
+        accessibilityDescribedBy={describedBy()}
+        accessibilityState={{ invalid: invalid(), disabled: disabled() }}
+        testID={props.testID}
+        class={part("input")}
+        onChange={(event) => {
+          haptic("selection");
+          props.onChange?.({ value: event.value });
+        }}
+      />
     </View>
   );
 }

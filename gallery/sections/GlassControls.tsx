@@ -1,268 +1,165 @@
-// The controls that take a `cover`, as the active theme draws them: over a dark and over a light picture, then a
-// toolbar's worth of them in a bar and on gray, and what `cover` does to them.
+// The other components that take `glass`, over a picture: fields, choices, marks, tracks and overlays.
 
 import { signal, View } from "nsh";
 import {
   Badge,
   Button,
+  Checkbox,
   DateTimeField,
   Icon,
+  IconButton,
   Menu,
   MenuItem,
-  Panel,
   Popover,
+  Progress,
+  RadioGroup,
   SegmentedControl,
   Select,
+  Slider,
+  Switch,
+  Tabs,
+  TabsList,
+  TabsTab,
   Text,
   TextField,
   Toggle,
   ToggleGroup,
 } from "xshell-ui";
 
-import { Plate } from "./Plate";
-import { Scene } from "./Scene";
-
-const FIELDS: readonly { key: string; cover?: number }[] = [{ key: "Theme" }, { key: "cover 0.8", cover: 0.8 }];
-const COVERS = [undefined, 0, 0.3, 0.7, 1] as const;
-const PICTURES = ["dusk", "meadow"] as const;
 const PERIODS = [
   { value: "day", label: "Day" },
   { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
 ];
 const REGIONS = [
   { value: "tokyo", label: "Tokyo" },
   { value: "paris", label: "Paris" },
 ];
 
-function Row(props: { id: string }) {
-  const period = signal("week");
-  const panels = signal<string[]>(["prompt"]);
-  const pinned = signal(true);
-  const muted = signal(false);
-  const id = (name: string) => [props.id, name].join("-");
+function Fields() {
   return (
-    <View class="relative gap-2">
-      <View class="flex-row flex-wrap items-center gap-2">
-        <SegmentedControl
-          class="self-center"
-          testID={id("segmented")}
-          accessibilityLabel="Period"
-          items={PERIODS}
-          value={period()}
-          onChange={({ value }) => period.set(value)}
+    <View class="flex-row flex-wrap items-center gap-3">
+      <View class="w-56 flex-row items-center gap-2">
+        <TextField
+          glass
+          class="min-w-0 flex-1"
+          accessibilityLabel="Search"
+          placeholder="Search"
+          leading={<Icon name="search" size={14} />}
         />
-        <ToggleGroup
-          multiple
-          class="self-center"
-          accessibilityLabel="Panels"
-          value={panels()}
-          onChange={({ value }) => panels.set(value)}
-          items={[
-            { value: "prompt", accessibilityLabel: "Terminal", icon: <Icon name="prompt" size={14} /> },
-            { value: "clock", accessibilityLabel: "History", icon: <Icon name="clock" size={14} /> },
-          ]}
-        />
-        <Toggle testID={id("pin")} label="Pinned" pressed={pinned()} onChange={({ pressed }) => pinned.set(pressed)} />
-        <Toggle label="Muted" pressed={muted()} onChange={({ pressed }) => muted.set(pressed)} />
-      </View>
-      <View class="flex-row flex-wrap items-center gap-2">
-        <View class="w-36">
-          <TextField testID={id("name")} accessibilityLabel="Name" placeholder="Name" />
-        </View>
-        <View class="w-36">
-          <TextField accessibilityLabel="Host" defaultValue="tokyo-01" />
-        </View>
-        <View class="w-32">
-          <Select accessibilityLabel="Region" placeholder="Region" items={REGIONS} />
-        </View>
-        <Button label="Share" />
-        <Badge class="self-center" label="Draft" />
-        <Badge class="self-center" tone="success" label="Online" />
-        <Badge class="self-center" tone="destructive" label="Failed" />
-      </View>
-    </View>
-  );
-}
-
-/** What is typed into or opened, as the theme draws it, and with more of the picture covered. */
-function FieldRow(props: { field: (typeof FIELDS)[number] }) {
-  return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <View class="bg-card w-24 items-center rounded-(--radius) px-1.5 py-0.5">
-        <Text role="caption" mono>
-          {props.field.key}
-        </Text>
+        <IconButton glass accessibilityLabel="New" icon={<Icon name="plus" />} />
       </View>
       <View class="w-36">
-        <TextField accessibilityLabel="Name" placeholder="Name" cover={props.field.cover} />
-      </View>
-      <View class="w-36">
-        <TextField accessibilityLabel="Host" defaultValue="tokyo-01" cover={props.field.cover} />
+        <TextField glass invalid accessibilityLabel="Port" defaultValue="80a" />
       </View>
       <View class="w-32">
-        <Select accessibilityLabel="Region" defaultValue="tokyo" items={REGIONS} cover={props.field.cover} />
+        <Select glass accessibilityLabel="Region" defaultValue="tokyo" items={REGIONS} />
       </View>
       <View class="w-40">
-        <DateTimeField accessibilityLabel="Day" mode="date" cover={props.field.cover} />
+        <DateTimeField glass mode="date" accessibilityLabel="Date" />
       </View>
     </View>
   );
 }
 
-/** A toolbar's worth of controls: what a selection moves in, what is pressed, and the buttons beside them. */
-function ToolbarControls() {
-  const view = signal<"day" | "week" | "month">("week");
-  const styles = signal<string[]>(["prompt"]);
+function Choices() {
+  const period = signal("day");
+  const tab = signal("day");
+  const panels = signal<string[]>(["prompt"]);
+  const pinned = signal(true);
   return (
-    <View class="flex-row flex-wrap items-center justify-center gap-3">
+    <View class="flex-row flex-wrap items-center gap-3">
       <SegmentedControl
-        class="self-center"
-        accessibilityLabel="View"
-        items={[
-          { value: "day", label: "Day" },
-          { value: "week", label: "Week" },
-          { value: "month", label: "Month" },
-        ]}
-        value={view()}
-        onChange={({ value }) => view.set(value)}
+        glass
+        accessibilityLabel="Period"
+        items={PERIODS}
+        value={period()}
+        onChange={({ value }) => period.set(value)}
       />
+      <Tabs value={tab()} onChange={({ value }) => tab.set(value)}>
+        <TabsList glass accessibilityLabel="Views">
+          <TabsTab value="day" label="Day" />
+          <TabsTab value="week" label="Week" />
+        </TabsList>
+      </Tabs>
       <ToggleGroup
+        glass
         multiple
-        class="self-center"
         accessibilityLabel="Panels"
-        value={styles()}
-        onChange={({ value }) => styles.set(value)}
+        value={panels()}
+        onChange={({ value }) => panels.set(value)}
         items={[
           { value: "prompt", accessibilityLabel: "Terminal", icon: <Icon name="prompt" size={14} /> },
           { value: "clock", accessibilityLabel: "History", icon: <Icon name="clock" size={14} /> },
         ]}
       />
-      <Badge label="3 new" class="self-center" />
-      <Button label="Share" />
-      <Button label="Done" variant="primary" />
+      <Toggle glass label="Pinned" pressed={pinned()} onChange={({ pressed }) => pinned.set(pressed)} />
+      <Badge glass label="Draft" />
+      <Badge glass tone="success" label="Online" />
     </View>
   );
 }
 
-/** The same controls with more and more of the picture covered. */
-function CoverRow(props: { cover: number | undefined }) {
+function Marks() {
+  const synced = signal(true);
+  const online = signal(true);
+  const volume = signal(40);
+  const region = signal("tokyo");
   return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <View class="bg-card w-24 items-center rounded-(--radius) px-1.5 py-0.5">
-        <Text role="caption" mono>
-          {props.cover === undefined ? "no cover" : "cover " + props.cover}
-        </Text>
-      </View>
-      <Button label="Share" cover={props.cover} />
-      <Button label="Save" variant="primary" cover={props.cover} />
-      <SegmentedControl
-        class="self-center"
-        accessibilityLabel="Period"
-        items={PERIODS}
-        value="week"
-        cover={props.cover}
+    <View class="flex-row flex-wrap items-center gap-4">
+      <Checkbox glass label="Sync" checked={synced()} onChange={({ checked }) => synced.set(checked)} />
+      <RadioGroup
+        glass
+        orientation="horizontal"
+        accessibilityLabel="Relay"
+        items={REGIONS}
+        value={region()}
+        onChange={({ value }) => region.set(value)}
+      />
+      <Switch
+        glass
+        native={false}
+        accessibilityLabel="Online"
+        checked={online()}
+        onChange={({ checked }) => online.set(checked)}
       />
       <View class="w-32">
-        <TextField accessibilityLabel="Host" defaultValue="tokyo-01" cover={props.cover} />
+        <Slider glass accessibilityLabel="Volume" value={volume()} onChange={({ value }) => volume.set(value)} />
       </View>
-      <Badge class="self-center" label="Draft" cover={props.cover} />
-      <Badge class="self-center" tone="success" label="Online" cover={props.cover} />
+      <View class="w-32">
+        <Progress glass accessibilityLabel="Upload" value={60} />
+      </View>
     </View>
   );
 }
 
-/** What opens a popup: the popup follows the material settings around its trigger. */
-function PopupRow() {
-  const region = signal<string | null>("tokyo");
-  const id = (name: string) => "popup-" + name;
+function Overlays() {
   return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <View class="w-40">
-        <Select
-          testID={id("select")}
-          accessibilityLabel="Region"
-          searchable
-          items={REGIONS}
-          value={region()}
-          onChange={({ value }) => region.set(value)}
-        />
-      </View>
-      <View class="w-40">
-        <DateTimeField testID={id("date")} mode="date" accessibilityLabel="Date" />
-      </View>
-      <Menu trigger={<Button testID={id("menu")} label="Menu" />}>
+    <View class="flex-row flex-wrap items-center gap-3">
+      <Menu glass trigger={<Button glass label="Menu" />}>
         <MenuItem label="Rename" shortcut="⌘R" />
-        <MenuItem label="Duplicate" checked />
         <MenuItem label="Delete" destructive />
       </Menu>
-      <Popover
-        trigger={<Button testID={id("popover")} label="Popover" />}
-        title="Share"
-        description="Anyone with the link"
-      >
-        <Button label="Copy link" />
+      <Popover glass title="Share" trigger={<Button glass label="Popover" />}>
+        <Text role="body">Anyone with the link</Text>
       </Popover>
     </View>
   );
 }
 
-export function GlassControls() {
+export function GlassFields() {
   return (
-    <View testID="glass-controls" class="gap-3">
-      <Text role="caption" tone="muted">
-        FIELDS ON A PICTURE
-      </Text>
-      <View testID="field-rows" class="gap-3">
-        <Each of={PICTURES} key={(picture) => picture}>
-          {(picture) => (
-            <Scene picture={picture()}>
-              <View class="gap-3">
-                <Each of={FIELDS} key={(field) => field.key}>
-                  {(field) => <FieldRow field={field()} />}
-                </Each>
-              </View>
-            </Scene>
-          )}
-        </Each>
-      </View>
-      <Text role="caption" tone="muted">
-        POPUPS: OPEN EACH TO SEE ITS PANEL
-      </Text>
-      <Scene picture="dusk">
-        <PopupRow />
-      </Scene>
-      <Each of={PICTURES} key={(picture) => picture}>
-        {(picture) => (
-          <Scene picture={picture()}>
-            <Row id={picture()} />
-          </Scene>
-        )}
-      </Each>
-      <Text role="caption" tone="muted">
-        COVER: HOW MUCH OF THE PICTURE IS COVERED
-      </Text>
-      <Scene picture="dusk">
-        <View testID="cover-rows" class="gap-3">
-          <Each of={COVERS} key={(cover) => String(cover)}>
-            {(cover) => <CoverRow cover={cover()} />}
-          </Each>
-        </View>
-      </Scene>
-      <Text role="caption" tone="muted">
-        IN A GLASS BAR OVER A PICTURE, THE SAME WITH COVER 0.6, AND ON GRAY
-      </Text>
-      <Scene picture="dusk" class="items-center gap-3">
-        <Panel testID="picture-bar" class="px-3 py-2">
-          <ToolbarControls />
-        </Panel>
-        <Panel testID="covered-bar" cover={0.6} class="px-3 py-2">
-          <ToolbarControls />
-        </Panel>
-      </Scene>
-      <Plate class="items-center p-4">
-        <ToolbarControls />
-      </Plate>
+    <View testID="glass-fields" class="gap-3">
+      <Fields />
+      <Choices />
+    </View>
+  );
+}
+
+export function GlassMarks() {
+  return (
+    <View testID="glass-marks" class="gap-3">
+      <Marks />
+      <Overlays />
     </View>
   );
 }

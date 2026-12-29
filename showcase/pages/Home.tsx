@@ -21,7 +21,6 @@ import {
   TextField,
   toast,
   TooltipTrigger,
-  windowBackdrop,
 } from "xshell-ui";
 
 import { createDaybook, type Task } from "../lib/daybook";
@@ -42,7 +41,7 @@ const LIBRARY = "https://github.com/appxshell/ui";
 
 /**
  * With a `frame` the page is the window: it draws the title bar and the sidebar. Without one it is embedded, and its
- * sidebar's material takes the color of whatever it stands on.
+ * sidebar takes the color of whatever it stands on.
  */
 export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
   const book = createDaybook();
@@ -54,6 +53,9 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
   const twoColumns = () => column() >= ROOM_FOR_TWO_COLUMNS;
   const threeColumns = () => column() >= ROOM_FOR_THREE_COLUMNS;
   const narrow = () => column() < 560;
+  /** A phone's own page searches in a bar that floats over its foot, within reach of a thumb. */
+  const floating = () => props.frame !== undefined && !platform.desktop && narrow();
+  const searching = () => floating() && book.query().trim() !== "";
 
   const scrolled = signal(false);
   const navigating = signal(false);
@@ -124,6 +126,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
   const Navigation = (place: { onHide?: () => void }) => (
     <Sidebar
       frame={props.frame}
+      search={!floating()}
       onHide={place.onHide}
       book={book}
       syncing={syncing()}
@@ -159,19 +162,12 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
       onLayout={({ bounds }) => width.set(bounds.size.width)}
     >
       <If when={wide()}>
-        <Dock open={sidebarOpen()} framed={props.frame !== undefined}>
+        <Dock open={sidebarOpen()}>
           <Navigation onHide={toggleSidebar} />
         </Dock>
       </If>
 
-      <View
-        testID="home-content"
-        class={
-          props.frame && windowBackdrop() !== "none"
-            ? "bg-layer-base-bg relative min-w-0 flex-1"
-            : "bg-background relative min-w-0 flex-1"
-        }
-      >
+      <View testID="home-content" class="bg-background relative min-w-0 flex-1">
         <Scroll
           testID="home-scroll"
           class="flex-1"
@@ -184,7 +180,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             style={{
               maxWidth: 1960,
               paddingTop: BAR + 4,
-              paddingBottom: 40,
+              paddingBottom: floating() ? 120 : 40,
               paddingHorizontal: narrow() ? 12 : 24,
             }}
           >
@@ -192,12 +188,16 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
               when={twoColumns()}
               else={
                 <>
-                  <Timer />
+                  <If when={!searching()}>
+                    <Timer />
+                  </If>
                   <Tasks />
-                  <ProgressCard book={book} />
-                  <ScheduleCard loading={syncing()} />
-                  <Reminders />
-                  <NoteCard />
+                  <If when={!searching()}>
+                    <ProgressCard book={book} />
+                    <ScheduleCard loading={syncing()} />
+                    <Reminders />
+                    <NoteCard />
+                  </If>
                 </>
               }
             >
@@ -247,9 +247,9 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             </View>
           </View>
         </Scroll>
-        <ProgressiveBlur edge="bottom" class="absolute inset-x-0 bottom-0" style={{ height: 40 }} />
+        <ProgressiveBlur edge="bottom" class="absolute inset-x-0 bottom-0" style={{ height: floating() ? 120 : 40 }} />
 
-        {/* The bar's material fades in once content passes under it */}
+        {/* The bar fades in once content passes under it */}
         <View
           class="pointer-events-none absolute inset-x-0 top-0"
           style={{ height: BAR, opacity: scrolled() ? 1 : 0, ...motion("fast", "enter", "opacity") }}
@@ -285,20 +285,50 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
                 onPress={() => toast.info(t("14:20 提醒你", "Reminder set for 14:20"))}
               />
             </Popover>
-            <TooltipTrigger
-              label={t("新待办", "New task")}
-              shortcut={platform.desktop ? keymap.label(NEW_TASK) : undefined}
-            >
-              <Button
-                testID="home-new"
-                variant="primary"
+            <If when={!floating()}>
+              <TooltipTrigger
                 label={t("新待办", "New task")}
-                icon={<Icon name="plus" size={14} />}
-                onPress={() => focusDraft()}
-              />
-            </TooltipTrigger>
+                shortcut={platform.desktop ? keymap.label(NEW_TASK) : undefined}
+              >
+                <Button
+                  testID="home-new"
+                  variant="primary"
+                  label={t("新待办", "New task")}
+                  icon={<Icon name="plus" size={14} />}
+                  onPress={() => focusDraft()}
+                />
+              </TooltipTrigger>
+            </If>
           </View>
         </BarRow>
+        <If when={floating()}>
+          <View
+            testID="home-foot"
+            class="absolute inset-x-0 bottom-0 flex-row items-center gap-2 px-3 pt-2"
+            style={{ marginBottom: "env(keyboard-inset-height)", paddingBottom: "env(safe-area-inset-bottom)" }}
+          >
+            <TextField
+              testID="home-search"
+              glass
+              clearable
+              class="min-w-0 flex-1"
+              accessibilityLabel={t("搜索待办", "Search tasks")}
+              placeholder={t("搜索", "Search")}
+              returnKeyType="search"
+              leading={<Icon name="search" size={16} tone="muted" />}
+              value={book.query()}
+              onChange={({ value }) => book.query.set(value)}
+            />
+            <IconButton
+              testID="home-new"
+              glass
+              variant="primary"
+              accessibilityLabel={t("新待办", "New task")}
+              icon={<Icon name="plus" size={18} />}
+              onPress={() => focusDraft()}
+            />
+          </View>
+        </If>
       </View>
 
       <Sheet

@@ -23,11 +23,10 @@ import {
   containerPadding,
   cx,
   fontWeightFor,
+  type Glass,
   grabberMetrics,
   iconSize,
-  InsideTranslucent,
   look,
-  OverlayMaterial,
   sheetChromeProps,
   titleBarInset,
   uiString,
@@ -65,13 +64,14 @@ export type SheetProps = {
   /** Width in points for `"left"` / `"right"` side sheets (default 360). */
   width?: number;
   accessibilityLabel?: string;
+  /** Draws the sheet as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 export function Sheet(props: SheetProps) {
-  const insideTranslucent = InsideTranslucent();
   const innerOpen = signal(untracked(() => props.defaultOpen ?? false));
   const isControlled = () => props.open !== undefined && props.open !== null;
   const openState = () => (isControlled() ? Boolean(props.open) : innerOpen());
@@ -81,8 +81,8 @@ export function Sheet(props: SheetProps) {
   };
   const side = (): SheetSide => props.side ?? "bottom";
   const isVerticalEdge = () => side() === "bottom" || side() === "top";
-  const chrome = computed(() => sheetChromeProps(side(), insideTranslucent()));
-  const part = (name: SheetPart) => look(sheetLook, name, { translucent: chrome().translucent });
+  const chrome = computed(() => sheetChromeProps(side(), props.glass));
+  const part = (name: SheetPart) => look(sheetLook, name, {});
   const insets = safeAreaInsets();
 
   const sizeStyle = (): ViewStyle => {
@@ -142,49 +142,53 @@ export function Sheet(props: SheetProps) {
       backdropClass={part("backdrop")}
       backdropStyle={chrome().scrimStyle}
       popupClass={cx(part("panel"), props.class)}
-      popupStyle={[{ ...chrome().panelStyle, ...sizeStyle() }, props.style ?? null]}
+      popupStyle={[
+        {
+          ...chrome().panelStyle,
+          ...sizeStyle(),
+        },
+        props.style ?? null,
+      ]}
       footer={props.footer}
       footerClass={part("footer")}
     >
-      <OverlayMaterial translucent={chrome().translucent}>
-        <If when={Boolean(props.title) || Boolean(props.description) || (props.closeButton ?? true)}>
-          <View class={part("header")}>
-            <View class={part("headerText")}>
-              <If when={props.title}>
-                <Text
-                  role="header"
-                  accessibilityLevel={2}
-                  class={part("title")}
-                  style={{ fontWeight: fontWeightFor("title") }}
-                >
-                  {props.title}
-                </Text>
-              </If>
-              <If when={props.description}>
-                <Text class={part("description")}>{props.description}</Text>
-              </If>
-            </View>
-            <If when={props.closeButton ?? true}>
-              <IconButton
-                variant="ghost"
-                class={part("close")}
-                style={besideHeading("text-title")}
-                accessibilityLabel={uiString("close")}
-                icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-                testID={props.testID === undefined ? undefined : props.testID + "-close"}
-                {...bindPress(() => setOpen(false, "cancel"))}
-              />
+      <If when={Boolean(props.title) || Boolean(props.description) || (props.closeButton ?? true)}>
+        <View class={part("header")}>
+          <View class={part("headerText")}>
+            <If when={props.title}>
+              <Text
+                role="header"
+                accessibilityLevel={2}
+                class={part("title")}
+                style={{ fontWeight: fontWeightFor("title") }}
+              >
+                {props.title}
+              </Text>
+            </If>
+            <If when={props.description}>
+              <Text class={part("description")}>{props.description}</Text>
             </If>
           </View>
-        </If>
-        <If when={props.children}>
-          {(body) => (
-            <View class={part("body")} style={isVerticalEdge() ? undefined : { flex: 1 }}>
-              {body()}
-            </View>
-          )}
-        </If>
-      </OverlayMaterial>
+          <If when={props.closeButton ?? true}>
+            <IconButton
+              variant="ghost"
+              class={part("close")}
+              style={besideHeading("text-title")}
+              accessibilityLabel={uiString("close")}
+              icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+              testID={props.testID === undefined ? undefined : props.testID + "-close"}
+              {...bindPress(() => setOpen(false, "cancel"))}
+            />
+          </If>
+        </View>
+      </If>
+      <If when={props.children}>
+        {(body) => (
+          <View class={part("body")} style={isVerticalEdge() ? undefined : { flex: 1 }}>
+            {body()}
+          </View>
+        )}
+      </If>
     </BaseSheet>
   );
 }

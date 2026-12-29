@@ -1,8 +1,8 @@
-// Badges across tones under the theme in storage. CSS paints a glass whose fill the tests can read.
+// Badges across tones under the theme in storage.
 
 import { mount, signal, Storage, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, applyTheme, Badge } from "xshell-ui";
+import { applyTheme, Badge } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 import winui from "xshell-ui/themes/winui";
@@ -10,7 +10,6 @@ import winui from "xshell-ui/themes/winui";
 function Fixture() {
   const ready = signal(false);
   void Storage.getItem("theme").then((name) => {
-    applyPreferences({ material: { backend: "css" } });
     applyTheme(name === "apple" ? apple : name === "winui" ? winui : shellUi);
     ready.set(true);
   });

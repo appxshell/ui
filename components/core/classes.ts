@@ -14,6 +14,48 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
   return out;
 }
 
+/** The size and line height of each step of the type scale. */
+export const TYPE = {
+  caption: "text-(length:--text-caption) leading-(--text-caption--line-height)",
+  detail: "text-(length:--text-detail) leading-(--text-detail--line-height)",
+  body: "text-(length:--text-body) leading-(--text-body--line-height)",
+  label: "text-(length:--text-label) leading-(--text-label--line-height)",
+  title: "text-(length:--text-title) leading-(--text-title--line-height)",
+  headline: "text-(length:--text-headline) leading-(--text-headline--line-height)",
+  display: "text-(length:--text-display) leading-(--text-display--line-height)",
+} as const;
+
+/** The fill and the line of the `float` and `modal` layers, and of a track that a plate moves in. */
+export const FLOAT_SURFACE = "bg-layer-float-bg border-layer-float-border border-(length:--stroke-hairline)";
+export const MODAL_SURFACE = "bg-layer-modal-bg border-layer-modal-border border-(length:--stroke-control)";
+export const TRACK_SURFACE = "bg-muted border-border border-(length:--stroke-hairline)";
+
+/** The heading and the actions of a dialog and of a sheet. */
+export const MODAL_PARTS = {
+  header: "flex-row items-start justify-between gap-(--space-control-gap)",
+  headerText: "flex-1 gap-(--space-part-gap)",
+  title: cx(TYPE.title, "text-foreground"),
+  description: cx("text-muted-foreground text-pretty", TYPE.body),
+  footer: "flex-row flex-wrap items-center justify-end gap-(--space-control-gap) pt-(--space-control-gap)",
+} as const;
+
+/** The two texts of a popover and of a toast. */
+export const FLOAT_TEXT = {
+  title: cx(TYPE.label, "text-popover-foreground"),
+  description: cx("text-muted-foreground text-pretty", TYPE.detail),
+} as const;
+
+/** What a checkbox, radio, switch or list row is called, and the line under it. */
+export const ROW_TEXT = {
+  label: cx("text-foreground select-none", TYPE.body),
+  description: cx("text-muted-foreground select-none", TYPE.detail),
+} as const;
+
+/** The row in an entry field of one line, and the value of one that opens a list or a calendar. */
+export const FIELD_LAYOUT = "flex-row items-center gap-(--space-control-gap) px-(--space-field-x) py-px";
+export const FIELD_VALUE = cx("text-foreground flex-1 select-none", TYPE.body);
+export const FIELD_PLACEHOLDER = cx("text-muted-foreground flex-1 select-none", TYPE.body);
+
 /** Shared abnormal state classes (P1-6). */
 export const STATE_DISABLED = "disabled:opacity-50";
 export const STATE_BUSY = "aria-busy:opacity-70";
@@ -23,20 +65,70 @@ export const STATE_DRAGGING = "data-dragging:opacity-40";
 export const POINTER_FILL = "hover:bg-accent active:bg-accent-active";
 
 /** Heading of a group of rows in a menu or a list of options; the inset at the sides is that of the rows. */
-export const POPUP_HEADING =
-  "pt-(--space-control-gap) pb-(--space-part-gap) text-(length:--text-caption) leading-(--text-caption--line-height) text-muted-foreground";
+export const POPUP_HEADING = cx("text-muted-foreground pt-(--space-control-gap) pb-(--space-part-gap)", TYPE.caption);
 
-/** The bar a finger drags a bottom sheet by. Translucent, so that it shows on a solid sheet and on a material. */
+/** The bar a finger drags a bottom sheet by. Translucent, so that it shows on a sheet of any color. */
 export const GRABBER_BAR = "rounded-full bg-muted-foreground/40";
-
-/** Secondary text in a field (a placeholder, a separator): muted text is made for the page, not for a picture. */
-export function fieldHintClass(glass: boolean): string {
-  return glass ? "text-foreground/75" : "text-muted-foreground";
-}
 
 /** Corner curve class driven explicitly by `controls.cornerCurve`. */
 export function cornerClass(c: ResolvedControls): string {
   return c.cornerCurve === "circular" ? "" : "corner-squircle";
+}
+
+/** How round a surface is: not at all, as a control, as a container, or as a dialog. */
+export type SurfaceRadius = "none" | "control" | "container" | "modal";
+
+const RADIUS: Record<SurfaceRadius, string> = {
+  none: "",
+  control: "rounded-(--radius)",
+  container: "rounded-(--radius-container)",
+  modal: "rounded-(--radius-modal)",
+};
+
+/** The corners of a card, panel or overlay. */
+export function surfaceCornerClass(c: ResolvedControls, radius: SurfaceRadius): string {
+  return cx(RADIUS[radius], radius !== "none" && cornerClass(c));
+}
+
+/** The panel of a menu, a list of options or a calendar. */
+export function popupClass(c: ResolvedControls): string {
+  return cx("p-(--space-popup)", FLOAT_SURFACE, surfaceCornerClass(c, "container"));
+}
+
+/** The content of a button or a toggle: an icon at the start takes less room beside it, and a ghost less on both sides. */
+export function buttonContentClasses(o: { ghost: boolean; iconOnly?: boolean; hasIcon?: boolean }): string {
+  return cx(
+    "flex-row items-center justify-center gap-(--space-control-gap)",
+    !o.iconOnly &&
+      (o.ghost
+        ? "px-(--space-control-x)"
+        : o.hasIcon
+          ? "pr-(--space-button-x) pl-(--space-button-icon-x)"
+          : "px-(--space-button-x)"),
+  );
+}
+
+/** The items of a group of checkboxes or radios. */
+export function choiceItemsClass(orientation: "vertical" | "horizontal" | undefined): string {
+  return cx(orientation === "horizontal" ? "flex-row flex-wrap items-center" : "flex-col", "gap-(--space-control-gap)");
+}
+
+/** A checkbox, radio or switch with its label. */
+export function choiceRowClass(c: ResolvedControls, invalid = false): string {
+  return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, invalid), STATE_DISABLED);
+}
+
+/** A checkbox or radio as a card, which shows by its edge and its fill that it is chosen. */
+export function choiceCardClass(c: ResolvedControls, o: { chosen: boolean; invalid?: boolean }): string {
+  return cx(
+    "group flex-row items-start gap-(--space-control-gap) p-(--space-container)",
+    "border-(length:--stroke-control)",
+    surfaceCornerClass(c, "container"),
+    o.invalid ? "border-destructive" : o.chosen ? "border-primary bg-selection" : "border-line hover:bg-accent",
+    focusClasses(c, o.invalid),
+    "motion-safe:active:scale-(--press-scale)",
+    STATE_DISABLED,
+  );
 }
 
 /** Label dim class on press driven explicitly by `controls.dimLabelOnPress`. */
@@ -50,11 +142,11 @@ export function fieldCornerClass(multiline = false): string {
 }
 
 /**
- * Whether a field one types in answers the pointer: a glass one does, and WinUI's. Apple's and Material's keep still;
- * only their triggers, which open a list or a calendar, change.
+ * Whether a field one types in answers the pointer: only WinUI's does. In the other themes only triggers, which open a
+ * list or a calendar, change.
  */
 export function fieldHovers(c: ResolvedControls): boolean {
-  return c.material !== "none" || c.fieldEdge === "bevel-underline";
+  return c.fieldEdge === "bevel-underline";
 }
 
 /** Shared entry field border & surface geometry obeying `controls.fieldEdge`. */
@@ -87,11 +179,6 @@ export function fieldEdgeClasses(
     opts.hover && POINTER_FILL,
     opts.invalid ? "border-destructive" : "border-line-strong",
   );
-}
-
-/** The surface of an entry field on glass, whose line comes with the material (`resolveControlMaterial`). */
-export function fieldGlassClasses(c: ResolvedControls, multiline = false): string {
-  return cx("overflow-hidden bg-transparent", fieldCornerClass(multiline), cornerClass(c));
 }
 
 /**

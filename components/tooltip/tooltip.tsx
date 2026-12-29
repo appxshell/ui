@@ -4,7 +4,7 @@
 import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Tooltip as BaseTooltip, type TooltipProps as BaseTooltipProps } from "nsh/base";
 
-import { cx, InsideTranslucent, look, OverlayMaterial, tooltipChromeProps } from "../core";
+import { cx, type Glass, look, tooltipChromeProps } from "../core";
 import { tooltipLook, type TooltipPart } from "./look";
 
 export type TooltipProps = {
@@ -23,15 +23,16 @@ export type TooltipProps = {
   offset?: number;
   delay?: number;
   disabled?: boolean;
+  /** Draws the bubble as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 export function Tooltip(props: TooltipProps) {
-  const insideTranslucent = InsideTranslucent();
-  const chrome = computed(() => tooltipChromeProps(insideTranslucent()));
-  const part = (name: TooltipPart) => look(tooltipLook, name, { translucent: chrome().translucent });
+  const chrome = computed(() => tooltipChromeProps(props.glass));
+  const part = (name: TooltipPart) => look(tooltipLook, name, {});
 
   return (
     <BaseTooltip
@@ -48,23 +49,20 @@ export function Tooltip(props: TooltipProps) {
       style={[{ maxWidth: 260, ...chrome().style }, props.style ?? null]}
       startingStyle={chrome().startingStyle}
       endingStyle={chrome().endingStyle}
-      {...chrome().hostProps}
     >
-      <OverlayMaterial translucent={chrome().translucent}>
-        <If
-          when={props.children}
-          else={
-            <>
-              <Text class={part("label")}>{props.label ?? ""}</Text>
-              <If when={props.shortcut}>
-                <Text class={part("shortcut")}>{props.shortcut}</Text>
-              </If>
-            </>
-          }
-        >
-          {(body) => <>{body()}</>}
-        </If>
-      </OverlayMaterial>
+      <If
+        when={props.children}
+        else={
+          <>
+            <Text class={part("label")}>{props.label ?? ""}</Text>
+            <If when={props.shortcut}>
+              <Text class={part("shortcut")}>{props.shortcut}</Text>
+            </If>
+          </>
+        }
+      >
+        {(body) => <>{body()}</>}
+      </If>
     </BaseTooltip>
   );
 }
@@ -92,6 +90,7 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
           offset={props.offset}
           delay={props.delay}
           disabled={props.disabled}
+          glass={props.glass}
           class={props.class}
           style={props.style}
           testID={props.testID}

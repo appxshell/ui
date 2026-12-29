@@ -9,11 +9,11 @@ smaller with fewer dependencies; a larger one says why.
 | button            | yes         | shadcn-nsh's file also holds icon-only and link sizes, group joins, press stretch and a pending spinner; none of that is in the spec for v0           |
 | text-field        | yes         | shadcn-nsh's Input also has soft and ghost variants, a reject shake and grow-to-fit; its field look also serves Select and DatePicker                 |
 | list-row          | yes         | Compared with shadcn-nsh's Item, which also covers reordering, media and several layouts                                                              |
-| card              | yes         | Replaces shadcn-nsh's Card and its content surface roles; its material is the theme's                                                                 |
-| panel             | —           | New atom for a pane of material: window chrome with an `edge`, floating tools, or text on a picture                                                   |
+| card              | yes         | Replaces shadcn-nsh's Card and its content surface roles; its look is the theme's                                                                     |
+| panel             | —           | New atom for a pane of window chrome: docked with an `edge`, or free for floating tools                                                               |
 | text              | —           | New atom owning the 7-step shared type scale, semantic tones, monospace and tabular numerals                                                          |
 | separator         | yes         | Pure hairline divider reading `stroke-hairline` and `line`                                                                                            |
-| badge             | yes         | Neutral and semantic status pills with tabular numerals; larger because the `soft` ones can be glass                                                  |
+| badge             | yes         | Neutral and semantic status pills with tabular numerals                                                                                               |
 | spinner           | yes         | Status region sized by `icon-*` tokens; larger because it draws three forms: ring, spokes and arc                                                     |
 | switch            | yes         | Track and thumb drawn from the theme's `controls.switch`, or the system's own switch                                                                  |
 | checkbox          | yes         | Wraps `nsh/base` Checkbox with checked, indeterminate and invalid states; larger because it draws its mark stroke by stroke and holds its label       |
@@ -32,7 +32,7 @@ smaller with fewer dependencies; a larger one says why.
 | date-time-field   | yes         | Wraps `nsh/base` TimeField for time and DatePicker for dates; larger because it holds the popup calendar, which shadcn-nsh keeps in its own component |
 | shortcut-input    | —           | New atom wrapping `nsh/base` ShortcutInput with `fieldEdge`, `FieldContext` inheritance and haptic capture                                            |
 | tooltip           | yes         | Wraps `nsh/base` Tooltip with desktop hover and focus hints and an optional shortcut badge                                                            |
-| popover           | yes         | Wraps `nsh/base` Popover with the theme's `float` material, an entrance and an optional header                                                        |
+| popover           | yes         | Wraps `nsh/base` Popover with the theme's `float` layer, an entrance and an optional header                                                           |
 | menu              | yes         | `Menu`, `ContextMenu`, `Submenu`, `MenuItem`, `MenuLabel` and `MenuSeparator`, following `menuSelectedMark` and `menuHighlight`                       |
 | dialog            | yes         | Wraps `nsh/base` Dialog with dialog and alertdialog semantics and the theme's own entrance                                                            |
 | sheet             | yes         | Wraps `nsh/base` Sheet for edge-docked drawers and swipeable bottom sheets with grabber and safe-area insets                                          |

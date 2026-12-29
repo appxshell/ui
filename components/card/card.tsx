@@ -1,7 +1,4 @@
-// Card: a group of content on the content layer. Where the theme names a material for the
-// layer, ui draws it in CSS on the card's own view: cards are many and scroll, and a shader or a system view in each
-// would cost the most. It keeps the density of its recipe, because a card is paper to read on, and the controls on it
-// keep their own material.
+// Card: a group of content on the content layer, solid so that it is paper to read on, with the light and shadow of its theme.
 
 import { type JSX, type StyleProp, View, type ViewStyle } from "nsh";
 
@@ -9,19 +6,22 @@ import {
   cx,
   type DragDropProps,
   type FileDropProps,
-  InsideTranslucent,
+  type Glass,
+  glassSurface,
+  layerSurface,
   look,
-  resolveSurface,
-  surfaceCornerRadius,
+  type SurfaceRadius,
 } from "../core";
-import { cardLook, type CardRadius } from "./look";
+import { cardLook } from "./look";
 
 export type CardProps = DragDropProps &
   FileDropProps & {
     /** Corner radius preset (default `"container"`). */
-    radius?: CardRadius;
+    radius?: SurfaceRadius;
     /** Draw the edge line (default `true`). */
     bordered?: boolean;
+    /** Draws the card as glass, which only suits one that lies over other content. */
+    glass?: Glass;
     class?: string;
     style?: StyleProp<ViewStyle>;
     children?: JSX.Element;
@@ -30,32 +30,22 @@ export type CardProps = DragDropProps &
   };
 
 export function Card(props: CardProps) {
-  const nested = InsideTranslucent();
   const radius = () => props.radius ?? "container";
   const containerClass = () =>
     look(cardLook, "container", {
       radius: radius(),
       bordered: props.bordered ?? true,
     });
-  const layerStyle = () =>
-    resolveSurface({
-      layer: "content",
-      scope: { backend: "css" },
-      intensity: "regular",
-      singleView: true,
-      styleOnly: true,
-      rim: false,
-      // A card in a material lies flat in it.
-      elevation: !nested(),
-      cornerRadius: surfaceCornerRadius(radius()),
-      nested: nested(),
-    }).style;
   return (
     <View
       accessibilityLabel={props.accessibilityLabel}
       testID={props.testID}
       class={cx(containerClass(), props.class)}
-      style={[layerStyle(), props.style ?? null]}
+      style={[
+        layerSurface("content"),
+        glassSurface(props.glass, { shadow: "content", keepsEdge: props.bordered === false })?.style ?? null,
+        props.style ?? null,
+      ]}
       dragValue={props.dragValue}
       dragPreview={props.dragPreview}
       canDrop={props.canDrop}

@@ -9,6 +9,19 @@ test("1. displays selected label and placeholder across variants", async () => {
   expect(app.enabled("id:disabled")).toBe(false);
 });
 
+test("1b. an open trigger keeps its resting fill under the pointer", async () => {
+  const app = await open("./select.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:selected tokyo");
+  const fill = () => app.viewStyle("role:combobox[Relay region]")?.backgroundColor;
+  const rest = fill();
+  expect(rest).toBeDefined();
+  await app.press("id:main");
+  await app.waitFor("text:Frankfurt · eu-central-1");
+  await app.hover("role:combobox[Relay region]");
+  await app.wait(400);
+  expect(fill()).toEqual(rest);
+});
+
 test("2. opens popup, reports placement, and filters items by keywords", async () => {
   const app = await open("./select.fixture.tsx", { platform: "macos" });
   await app.waitFor("text:selected tokyo");

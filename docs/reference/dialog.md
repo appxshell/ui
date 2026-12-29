@@ -4,7 +4,7 @@ Centered modal overlay wrapping `nsh/base` `Dialog` (`xshell-ui`).
 
 ## Usage
 
-Present focused modal tasks (`role="dialog"`) or urgent/destructive confirmations (`role="alertdialog"`) with backdrop scrim, focus trapping, Escape dismissal, and theme-calibrated `modal` material.
+Present focused modal tasks (`role="dialog"`) or urgent/destructive confirmations (`role="alertdialog"`) with backdrop scrim, focus trapping, and Escape dismissal.
 
 Search terms: modal, alert dialog, confirmation, popup dialog.
 
@@ -32,6 +32,7 @@ Search terms: modal, alert dialog, confirmation, popup dialog.
 | `closeButton`              | `boolean`                                                        | `role !== "alertdialog"` | Shows top-right close `IconButton`.                                                    |
 | `closeOnEscape`            | `boolean`                                                        | `true`                   | Allows Escape dismissal.                                                               |
 | `closeOnBackdropPress`     | `boolean`                                                        | `role !== "alertdialog"` | Allows dismissing by pressing the scrim.                                               |
+| `glass`                    | `boolean \| "clear"`                                             | `false`                  | Draws the dialog as glass.                                                             |
 | `class`, `style`, `testID` | —                                                                | —                        | Styling and test hooks (`<testID>-panel`, `<testID>-close`).                           |
 
 ## Examples

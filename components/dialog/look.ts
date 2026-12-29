@@ -1,16 +1,12 @@
 // Dialog's look: centered modal container, scrim backdrop, header, body and action footer from tokens.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx } from "../core";
+import { cx, MODAL_PARTS, MODAL_SURFACE, surfaceCornerClass } from "../core";
 
 export type DialogPart =
   "backdrop" | "center" | "panel" | "header" | "headerText" | "title" | "description" | "close" | "body" | "footer";
 
-export type DialogLookOptions = {
-  translucent: boolean;
-};
-
-export function dialogLook(part: DialogPart, o: DialogLookOptions, c: ResolvedControls): string {
+export function dialogLook(part: DialogPart, _o: Record<string, never>, c: ResolvedControls): string {
   switch (part) {
     case "backdrop":
       return "absolute inset-0";
@@ -19,25 +15,22 @@ export function dialogLook(part: DialogPart, o: DialogLookOptions, c: ResolvedCo
     case "panel":
       return cx(
         "w-full gap-(--space-container-gap) p-(--space-container)",
-        o.translucent
-          ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
-          : "bg-layer-modal-bg border-layer-modal-border border-(length:--stroke-control)",
-        "rounded-(--radius-modal)",
-        cornerClass(c),
+        MODAL_SURFACE,
+        surfaceCornerClass(c, "modal"),
       );
     case "header":
-      return "flex-row items-start justify-between gap-(--space-control-gap)";
+      return MODAL_PARTS.header;
     case "headerText":
-      return "flex-1 gap-(--space-part-gap)";
+      return MODAL_PARTS.headerText;
     case "title":
-      return "text-(length:--text-title) leading-(--text-title--line-height) text-foreground";
+      return MODAL_PARTS.title;
     case "description":
-      return "text-pretty text-(length:--text-body) leading-(--text-body--line-height) text-muted-foreground";
+      return MODAL_PARTS.description;
     case "close":
       return "rounded-full";
     case "body":
       return "gap-(--space-control-gap)";
     case "footer":
-      return "flex-row flex-wrap items-center justify-end gap-(--space-control-gap) pt-(--space-control-gap)";
+      return MODAL_PARTS.footer;
   }
 }

@@ -2,7 +2,7 @@
 // thumb obeying `controls.slider`, and optional tabular value readout.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, focusClasses, STATE_DISABLED } from "../core";
+import { cx, focusClasses, STATE_DISABLED, TYPE } from "../core";
 
 export type SliderPart =
   "container" | "rail" | "groove" | "slider" | "track" | "indicator" | "range" | "thumb" | "value";
@@ -11,7 +11,7 @@ export type SliderLookOptions = { orientation: SliderOrientation };
 
 export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedControls): string {
   const vertical = o.orientation === "vertical";
-  const style = c.slider?.style ?? "default";
+  const style = c.slider.style;
   switch (part) {
     case "container":
       return cx(
@@ -49,7 +49,8 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
     case "value":
       return cx(
         vertical ? "text-center" : "min-w-(--control-lg) text-end",
-        "text-muted-foreground text-(length:--text-detail) leading-(--text-detail--line-height) tabular-nums",
+        "text-muted-foreground tabular-nums",
+        TYPE.detail,
       );
   }
 }
