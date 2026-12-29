@@ -155,7 +155,8 @@ type ResolveSurfaceOptions = {
   styleOnly?: boolean;
   /**
    * The host is a single view without room for ui's blur, sheen or shader layers inside (default: a popup). CSS then
-   * blurs on that view itself.
+   * blurs on that view itself. Its look draws the edge line, so the material adds no rim of its own; on system glass,
+   * which brings an edge, that line goes away.
    */
   singleView?: boolean;
   /** Whether the surface sits inside the main window (`"view"`, default) or a separate popup window (`"popup"`). */
@@ -811,7 +812,6 @@ export function tooltipChromeProps(nested?: boolean): TooltipChromeProps {
     transitionDuration: tooltipDuration,
     transitionTimingFunction: "ease-out",
   };
-  const sheen = surface.translucent ? materialSheen(mode === "dark", surface.material) : undefined;
   return {
     translucent: surface.translucent,
     style: {
@@ -821,7 +821,7 @@ export function tooltipChromeProps(nested?: boolean): TooltipChromeProps {
         : !surface.translucent && paint.border !== undefined
           ? { borderColor: paint.border }
           : {}),
-      ...(shadow || sheen ? { boxShadow: combineShadow(sheen, shadow) } : {}),
+      ...(shadow ? { boxShadow: shadow } : {}),
       ...transition,
     },
     startingStyle: starting,
@@ -1032,7 +1032,8 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const ownSpec = resolveMaterialIntensity(preset, materialSpec(preset), intensity);
   const spec = options.blur === undefined ? ownSpec : withBlur(ownSpec, options.blur);
   const sat = dark ? spec.darkSat : spec.lightSat;
-  const sheen = materialSheen(dark, preset);
+  // A single view has the edge line of its look. A rim right inside it would read as a second edge.
+  const sheen = singleView ? undefined : materialSheen(dark, preset);
   const { fill } = options;
   const filled = fill === undefined ? undefined : fillPaint(fill);
   const derivedFace = recipe?.face?.[mode];
@@ -1160,6 +1161,7 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
           ...baseStyle,
           glassEffect: effect,
           glassTintColor: nativeGlassTint,
+          ...(singleView ? { borderWidth: 0 } : {}),
           ...(wash ? { backgroundColor: wash } : filled),
           backdropFilter: cssMaterial.backdropFilter,
         },
@@ -1387,9 +1389,10 @@ export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const hostImages = [cssSheenOverlayStyle ? undefined : cssMaterial.backgroundImage, filled?.backgroundImage]
     .filter(Boolean)
     .join(", ");
-  const hostBoxShadow = separateMaskedBackdrop
-    ? cssElevationShadow
-    : combineShadow(cssMaterial.rimShadow, cssElevationShadow);
+  const hostBoxShadow =
+    singleView || separateMaskedBackdrop
+      ? cssElevationShadow
+      : combineShadow(cssMaterial.rimShadow, cssElevationShadow);
   const activeStyle: ViewStyle | undefined = interactive
     ? {
         ...glassSwell(),

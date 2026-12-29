@@ -448,6 +448,8 @@ chooses its color (decision 0015):
   changes, and on Windows, Linux and Android each glass view takes its own picture, so a control that
   repeats in a long list is `ghost`.
 - No material on material: any layer that appears inside a material layer is solid.
+- **One edge per overlay:** Dialog, Sheet, Toast, Tooltip and popups draw one line in `glass-rim`, and their material adds no
+  rim inside it.
 - Overlays on system glass draw no background, edge line or shadow of their own, only content, matching what the system
   does on iOS 26 and macOS 26.
 - Hover and selected backgrounds on a material are lighter than on a solid layer, so the glass does not turn into one
