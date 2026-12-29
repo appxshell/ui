@@ -5,7 +5,6 @@
 import { BASE_CSS_VARS, BASE_MODES, SIZE_FLOORS } from "./base";
 import { contrast, cssFunction, mix, parseColor } from "./color";
 import {
-  type ColorFinish,
   COMPONENT_OVERRIDES,
   CONTRAST_MIN,
   CONTRAST_PAIRS,
@@ -13,7 +12,6 @@ import {
   type FaceRecipe,
   MATERIALS,
   NSH_KEPT,
-  type PartFinish,
   REQUIRED_COLORS,
   SPEC_VERSION,
   SYNTAX_KEYS,
@@ -194,23 +192,11 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     checkEnum("slider.thumbInteraction", ctl.slider?.thumbInteraction, ["scale", "lift", "ring"]);
     checkEnum("choice.radioDotInteraction", ctl.choice?.radioDotInteraction, ["none", "settle", "scale"]);
 
-    checkPaint("ui.controls.scrimColor", ctl.scrimColor);
     checkShadow("ui.controls.tooltipShadow.light", ctl.tooltipShadow?.light);
     checkShadow("ui.controls.tooltipShadow.dark", ctl.tooltipShadow?.dark);
-    checkShadow("ui.controls.glassSheen.clear.light", ctl.glassSheen?.clear?.light);
-    checkShadow("ui.controls.glassSheen.clear.dark", ctl.glassSheen?.clear?.dark);
-    checkShadow("ui.controls.glassSheen.regular.light", ctl.glassSheen?.regular?.light);
-    checkShadow("ui.controls.glassSheen.regular.dark", ctl.glassSheen?.regular?.dark);
     for (const mode of ["light", "dark"] as const) {
       checkPaint(`ui.controls.focusDouble.${mode}.inner`, ctl.focusDouble?.[mode]?.inner);
       checkPaint(`ui.controls.focusDouble.${mode}.outer`, ctl.focusDouble?.[mode]?.outer);
-      checkPaint(`ui.controls.switch.trackOff.${mode}`, ctl.switch?.trackOff?.[mode]);
-      checkPaint(`ui.controls.switch.thumbOff.${mode}`, ctl.switch?.thumbOff?.[mode]);
-      checkShadow(`ui.controls.switch.thumbShadow.${mode}`, ctl.switch?.thumbShadow?.[mode]);
-      checkPaint(`ui.controls.slider.trackFill.${mode}`, ctl.slider?.trackFill?.[mode]);
-      checkPaint(`ui.controls.slider.thumbFill.${mode}`, ctl.slider?.thumbFill?.[mode]);
-      checkPaint(`ui.controls.slider.thumbBorder.${mode}`, ctl.slider?.thumbBorder?.[mode]);
-      checkShadow(`ui.controls.slider.thumbShadow.${mode}`, ctl.slider?.thumbShadow?.[mode]);
     }
     if (ctl.materials) {
       const allowedPresets = MATERIAL_PRESETS as readonly string[];
@@ -267,44 +253,22 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         checkEnum(`materials.${preset}.macosMaterial`, spec.macosMaterial, MACOS_BACKDROP_MATERIALS);
       }
     }
-    for (const [name, finish] of Object.entries(ctl.finishes ?? {})) {
-      if (!["filled", "track", "knob"].includes(name)) {
-        errors.push({
-          check: "format",
-          message: `ui.controls.finishes.${name}: not one of filled, track, knob`,
-        });
-        continue;
-      }
-      for (const mode of ["light", "dark"] as const) {
-        const recipe: ColorFinish & PartFinish = finish?.[mode] ?? {};
-        const where = `ui.controls.finishes.${name}.${mode}`;
-        checkPaint(`${where}.background`, recipe.background);
-        checkPaint(`${where}.small`, recipe.small);
-        checkPaint(`${where}.border`, recipe.border);
-        checkShadow(`${where}.shadow`, recipe.shadow);
-        const glass: unknown = recipe.glass;
-        if (glass !== undefined && (typeof glass !== "number" || !(glass > 0 && glass <= 1)))
-          errors.push({ check: "format", message: `${where}.glass must be in (0, 1]` });
-      }
-    }
-    for (const mode of ["light", "dark"] as const) {
-      for (const [name, value] of Object.entries(ctl.glassFills?.[mode] ?? {})) {
-        const where = `ui.controls.glassFills.${mode}.${name}`;
-        if (name === "status") {
-          if (typeof value !== "number" || !(value > 0 && value <= 1))
-            errors.push({ check: "format", message: `${where} must be in (0, 1]` });
-        } else if (["neutral", "field", "fieldLine", "track"].includes(name)) checkPaint(where, value);
-        else errors.push({ check: "format", message: `${where}: not one of neutral, field, fieldLine, track, status` });
-      }
-    }
     if (ctl.faces) {
-      for (const slot of ["well", "card", "segmentedTrack", "segmentedPlate", "textField"] as const) {
+      const surfaces = ["card", "segmentedTrack", "segmentedPlate", "knob"] as const;
+      const interactive = ["primary", "secondary", "trigger", "ghost"] as const;
+      const known: readonly string[] = [...surfaces, ...interactive];
+      for (const name of Object.keys(ctl.faces)) {
+        if (!known.includes(name)) {
+          errors.push({ check: "format", message: `ui.controls.faces.${name} is not one of ${known.join(", ")}` });
+        }
+      }
+      for (const slot of surfaces) {
         const entry = ctl.faces[slot];
         if (!entry) continue;
         checkRecipe(`ui.controls.faces.${slot}.light`, entry.light);
         checkRecipe(`ui.controls.faces.${slot}.dark`, entry.dark);
       }
-      for (const slot of ["primary", "destructive", "secondary", "trigger", "ghost", "listRow"] as const) {
+      for (const slot of interactive) {
         const entry = ctl.faces[slot];
         if (!entry) continue;
         for (const mode of ["light", "dark"] as const) {
@@ -333,24 +297,17 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     });
   }
   for (const [layer, settings] of Object.entries(file.ui.layers ?? {})) {
-    const named = (["material", "popupMaterial", "sideMaterial"] as const).flatMap(
-      (field): [string, string | undefined][] => {
-        const value = settings?.[field];
-        return typeof value === "object" && value !== null
-          ? [
-              [`${field}.light`, value.light],
-              [`${field}.dark`, value.dark],
-            ]
-          : [[field, value]];
-      },
-    );
-    for (const [field, owner, why] of [
-      ["popupMaterial", "float", "only float has popups"],
-      ["sideMaterial", "chrome", "only chrome has sidebars"],
-    ] as const) {
-      if (layer !== owner && settings?.[field] !== undefined)
-        errors.push({ check: "format", message: `ui.layers.${layer}.${field}: ${why}` });
-    }
+    const named = (["material", "sideMaterial"] as const).flatMap((field): [string, string | undefined][] => {
+      const value = settings?.[field];
+      return typeof value === "object" && value !== null
+        ? [
+            [`${field}.light`, value.light],
+            [`${field}.dark`, value.dark],
+          ]
+        : [[field, value]];
+    });
+    if (layer !== "chrome" && settings?.sideMaterial !== undefined)
+      errors.push({ check: "format", message: `ui.layers.${layer}.sideMaterial: only chrome has sidebars` });
     for (const [key, name] of named) {
       if (name !== undefined && !(MATERIALS as readonly string[]).includes(name)) {
         errors.push({
@@ -365,11 +322,13 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         });
       }
     }
-    const border = settings?.border;
-    if (typeof border === "string") checkPaint(`ui.layers.${layer}.border`, border);
-    else if (border && typeof border === "object") {
-      checkPaint(`ui.layers.${layer}.border.light`, border.light);
-      checkPaint(`ui.layers.${layer}.border.dark`, border.dark);
+    for (const field of ["tint", "border"] as const) {
+      const paint = settings?.[field];
+      if (typeof paint === "string") checkPaint(`ui.layers.${layer}.${field}`, paint);
+      else if (paint && typeof paint === "object") {
+        checkPaint(`ui.layers.${layer}.${field}.light`, paint.light);
+        checkPaint(`ui.layers.${layer}.${field}.dark`, paint.dark);
+      }
     }
     const shadow = settings?.shadow;
     if (typeof shadow === "string") checkShadow(`ui.layers.${layer}.shadow`, shadow);

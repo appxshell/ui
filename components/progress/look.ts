@@ -27,7 +27,7 @@ export function progressLook(part: ProgressPart, o: ProgressLookOptions, _c: Res
     case "label":
       return "flex-1 text-(length:--text-detail) leading-(--text-detail--line-height) text-foreground";
     case "value":
-      return "text-end text-(length:--text-detail) leading-(--text-detail--line-height) font-mono tabular-nums text-muted-foreground";
+      return "text-end text-(length:--text-detail) leading-(--text-detail--line-height) tabular-nums text-muted-foreground";
     case "barWrap":
       return "relative w-full";
     case "dualOverlay":
@@ -35,7 +35,7 @@ export function progressLook(part: ProgressPart, o: ProgressLookOptions, _c: Res
     case "container":
       return "w-full gap-(--space-part-gap)";
     case "track":
-      return "w-full overflow-hidden rounded-full bg-muted";
+      return "w-full overflow-hidden rounded-full bg-groove";
     case "fill":
       return cx("h-full rounded-full", TONE_FILL[o.tone]);
   }

@@ -11,7 +11,6 @@ import {
   currentControls,
   cx,
   FieldContext,
-  fieldFill,
   fieldFocusWithinStyle,
   fieldHovers,
   fieldRadius,
@@ -74,7 +73,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
     });
   const fieldState = computed(() =>
     material.ownFill({
-      fill: fieldFill(currentControls()),
+      fill: "field",
       interactive: fieldHovers(currentControls()),
       state: controlStateStyles("text-field", { invalid: invalid() }),
     }),

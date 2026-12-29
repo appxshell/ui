@@ -15,13 +15,13 @@ material, which is a property of where a pane sits and no reason for two compone
 
 1. **Shell UI's layers each have their own look,** the same in both appearances:
 
-   | Layer     | Drawn with                                                                          |
-   | --------- | ----------------------------------------------------------------------------------- |
-   | `base`    | The window's `sidebar` backdrop, the system material `linen` copies on macOS        |
-   | `content` | `mica`                                                                              |
-   | `chrome`  | `mist`                                                                              |
-   | `modal`   | `frost`                                                                             |
-   | `float`   | `pearl` for Menu, Select, Popover and the calendar; `acrylic` for Tooltip and Toast |
+   | Layer     | Drawn with                                                                   |
+   | --------- | ---------------------------------------------------------------------------- |
+   | `base`    | The window's `sidebar` backdrop, the system material `linen` copies on macOS |
+   | `content` | `mica`                                                                       |
+   | `chrome`  | `mist`                                                                       |
+   | `modal`   | `frost`                                                                      |
+   | `float`   | `frost`                                                                      |
 
 2. **`base` still takes no `material`.** What lies behind the page is the window, so its material is
    `ui.window.backdrop`. A theme lets it through with a translucent `layer-base-bg`. `content` takes one, which amends
@@ -45,9 +45,10 @@ material, which is a property of where a pane sits and no reason for two compone
 
 ## Why
 
-`float` holds two kinds of things. A popup is a pane people work in, so it is the bright one; a tooltip or toast is small text on
-anything, so it is denser. `ui.layers.float.popupMaterial` names the first where it differs. A theme that extends another and
-names only `material` changes both, so that it never keeps a parent's popups by accident.
+Overlays share the `frost` of modals. Popups were `pearl` and tooltips and toasts `acrylic` before; both came out brighter than
+the warm page and its cards, and `linen`, tried in their place, was too dark.
+
+A card is `mica` in the warmth of the page (`ui.layers.content.tint`): the neutral tone of the material looked gray on it.
 
 The dark page covers 75% of the window's backdrop, because at 50% it came out in the very tone of `mica`.
 
@@ -68,7 +69,8 @@ Decision 0016 turned down `tint` on controls because their variant chooses the c
 under it is its caller's, so the caller is the one who can pick a color that suits it.
 
 macOS has one material for a title bar and another for a sidebar. With one `chrome.material` the Apple theme drew both as a
-popover, so `chrome` got `sideMaterial`, as `float` has `popupMaterial`. Its `float` named no material and took
+popover, so `chrome` got `sideMaterial`. A theme that extends another and names only `material` changes both, so that
+it never keeps a parent's sidebars by accident. Apple's `float` named no material and took
 the base theme's, a page header in light and a sidebar in dark; it is `glass` now, which the system draws for its own popovers.
 
 WinUI and Material follow their systems' own values. WinUI's navigation pane is clear and shows Mica, whose fallback is a plain

@@ -17,9 +17,6 @@ const CONTROLS = [
   "badge",
 ] as const;
 
-const TRACKS: ReadonlySet<string> = new Set(["segmented", "group"]);
-const FIELDS: ReadonlySet<string> = new Set(["field-container", "time-container", "date", "shortcut-container"]);
-
 async function fixture(mode: Mode = "glass", colorScheme: Scheme = "light") {
   const app = await open("./control-material.fixture.tsx", {
     storage: { mode },
@@ -60,12 +57,8 @@ test("3. the theme's own fill is frosted on a page, and the veil the theme wrote
   const [light, dark] = await Promise.all([fixture("own"), fixture("own", "dark")]);
   for (const app of [light, dark]) {
     for (const id of CONTROLS) {
-      // The theme writes opaque fields, and an opaque track in dark: an opaque fill stays as written.
-      const opaque = FIELDS.has(id) || (app === dark && TRACKS.has(id));
-      expect(alpha(fill(app, "page-" + id))).toBeCloseTo(opaque ? 1 : 0.7, 1);
-      const nested = alpha(fill(app, "nested-" + id));
-      if (opaque) expect(nested).toBe(1);
-      else expect(nested).toBeLessThan(0.3);
+      expect(alpha(fill(app, "page-" + id))).toBeCloseTo(0.7, 1);
+      expect(alpha(fill(app, "nested-" + id))).toBeLessThan(0.5);
     }
   }
 });
@@ -98,20 +91,12 @@ test("7. every control still takes its input", async () => {
 });
 
 test("8. cover sets the opacity of a control's fill, on glass and in the theme's own fill", async () => {
-  const modes = [
-    ["glass", 0.72],
-    ["own", 1],
-  ] as const;
-  const cases = await Promise.all(
-    modes.flatMap(([mode, edge]) =>
-      (["light", "dark"] as const).map(async (scheme) => ({ app: await fixture(mode, scheme), edge })),
-    ),
+  const apps = await Promise.all(
+    (["glass", "own"] as const).flatMap((mode) => [fixture(mode, "light"), fixture(mode, "dark")]),
   );
-  for (const { app, edge } of cases) {
-    for (const id of CONTROLS) {
-      // On glass a fill is thinner at the edge, which is the part the background color paints; a track is even.
-      expect(alpha(fill(app, "covered-" + id))).toBeCloseTo(TRACKS.has(id) ? 0.4 : 0.4 * edge, 1);
-    }
+  for (const app of apps) {
+    // A quiet fill is even up to its edge; only the color of a primary or destructive button thins there.
+    for (const id of CONTROLS) expect(alpha(fill(app, "covered-" + id))).toBeCloseTo(0.4, 2);
     // What is selected or pressed must stay readable, so it ignores the cover.
     expect(alpha(fill(app, "covered-pressed"))).toBeGreaterThan(0.6);
   }

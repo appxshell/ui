@@ -38,8 +38,8 @@ are the platform's own. The label, description and error are Field's (a later at
 ## Looks
 
 - Height is `control-md` (pointer vs touch sizing from the active theme); multiline grows with its text from that height.
-- Where the theme's controls are glass (`controls.material`), glass with a tone of its own and, with a `glassFills.fieldLine`,
-  a thin line. Elsewhere `fieldEdge: "box"` draws four edges in `input`, or in the theme's own `faces.textField`, with `input-radius`
+- Where the theme's controls are glass (`controls.material`), glass filled with `field` and edged with
+  `line-strong`. Elsewhere `fieldEdge: "box"` draws the same fill and line without glass, with `input-radius`
   (`textarea-radius` for several lines);
   `bevel-underline` makes the bottom one stronger, and `filled-underline` draws only that one.
 - Hover, where the theme's fields answer the pointer, is that of a select trigger.

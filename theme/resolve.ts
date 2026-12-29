@@ -19,7 +19,6 @@ import {
   type AppearanceValue,
   CONTRAST_MIN,
   type ControlFaces,
-  type ControlFinishes,
   type ControlsSettings,
   type CssVars,
   type CssVarSection,
@@ -30,6 +29,8 @@ import {
   type LayerSettings,
   type Material,
   type Motion,
+  type SyntaxGroup,
+  type SyntaxStyle,
   TERMINAL_COLORS,
   type ThemeFile,
   type WindowBackdrop,
@@ -75,9 +76,8 @@ export type ResolvedTheme = {
   adjustments: string[];
 };
 
-/** The settings of a layer that name a material: its own, and those of the parts that may differ from it. */
-type MaterialField = "material" | PartMaterialField;
-type PartMaterialField = "popupMaterial" | "sideMaterial";
+/** The settings of a layer that name a material: its own, and that of a sidebar, which may differ from it. */
+type MaterialField = "material" | "sideMaterial";
 
 type ModePair<T> = { light?: T; dark?: T };
 
@@ -138,29 +138,14 @@ function mergeFaces(base: ControlFaces | undefined, override: ControlFaces | und
   if (!override) return base;
   if (!base) return { ...override };
   return {
-    well: mergeModeObject(base.well, override.well),
     primary: mergeInteractiveModes(base.primary, override.primary),
-    destructive: mergeInteractiveModes(base.destructive, override.destructive),
     secondary: mergeInteractiveModes(base.secondary, override.secondary),
     trigger: mergeInteractiveModes(base.trigger, override.trigger),
     ghost: mergeInteractiveModes(base.ghost, override.ghost),
-    listRow: mergeInteractiveModes(base.listRow, override.listRow),
     card: mergeModeObject(base.card, override.card),
     segmentedTrack: mergeModeObject(base.segmentedTrack, override.segmentedTrack),
     segmentedPlate: mergeModeObject(base.segmentedPlate, override.segmentedPlate),
-    textField: mergeModeObject(base.textField, override.textField),
-  };
-}
-
-function mergeFinishes(
-  base: ControlFinishes | undefined,
-  override: ControlFinishes | undefined,
-): ControlFinishes | undefined {
-  if (!override) return base;
-  return {
-    filled: mergeModeObject(base?.filled, override.filled),
-    track: mergeModeObject(base?.track, override.track),
-    knob: mergeModeObject(base?.knob, override.knob),
+    knob: mergeModeObject(base.knob, override.knob),
   };
 }
 
@@ -171,14 +156,6 @@ function mergeControls(base: ControlsSettings | undefined, override: ControlsSet
     ...override,
     focusDouble: mergeModeObject(base?.focusDouble, override.focusDouble),
     tooltipShadow: mergeModePair(base?.tooltipShadow, override.tooltipShadow),
-    finishes: mergeFinishes(base?.finishes, override.finishes),
-    glassFills: mergeModeObject(base?.glassFills, override.glassFills),
-    glassSheen: override.glassSheen
-      ? {
-          clear: mergeModePair(base?.glassSheen?.clear, override.glassSheen.clear),
-          regular: mergeModePair(base?.glassSheen?.regular, override.glassSheen.regular),
-        }
-      : base?.glassSheen,
     materials: override.materials
       ? Object.fromEntries(
           MATERIAL_PRESETS.filter((k) => Boolean(base?.materials?.[k]) || Boolean(override.materials?.[k])).map((k) => [
@@ -199,9 +176,6 @@ function mergeControls(base: ControlsSettings | undefined, override: ControlsSet
           thumbScale: override.switch.thumbScale
             ? { ...base?.switch?.thumbScale, ...override.switch.thumbScale }
             : base?.switch?.thumbScale,
-          trackOff: mergeModePair(base?.switch?.trackOff, override.switch.trackOff),
-          thumbOff: mergeModePair(base?.switch?.thumbOff, override.switch.thumbOff),
-          thumbShadow: mergeModePair(base?.switch?.thumbShadow, override.switch.thumbShadow),
           sizes: override.switch.sizes ? { ...base?.switch?.sizes, ...override.switch.sizes } : base?.switch?.sizes,
         }
       : base?.switch,
@@ -209,10 +183,6 @@ function mergeControls(base: ControlsSettings | undefined, override: ControlsSet
       ? {
           ...base?.slider,
           ...override.slider,
-          trackFill: mergeModePair(base?.slider?.trackFill, override.slider.trackFill),
-          thumbFill: mergeModePair(base?.slider?.thumbFill, override.slider.thumbFill),
-          thumbBorder: mergeModePair(base?.slider?.thumbBorder, override.slider.thumbBorder),
-          thumbShadow: mergeModePair(base?.slider?.thumbShadow, override.slider.thumbShadow),
           sizes: override.slider.sizes
             ? {
                 pointer: override.slider.sizes.pointer
@@ -277,15 +247,12 @@ const materialPair = (value: AppearanceValue<Material> | undefined): ModePair<Ma
 function mergeLayer(parent: LayerSettings | undefined, child: LayerSettings | undefined): LayerSettings {
   const own = materialPair(child?.material);
   const material = mergeModePair(materialPair(parent?.material), own);
-  // A child that names only the layer's material means every part of it, so the parent's exceptions end there.
-  const part = (field: PartMaterialField) => {
-    const merged = mergeModePair(
-      mergeModePair(materialPair(parent?.[field]), own && parent?.[field] ? own : undefined),
-      materialPair(child?.[field]),
-    );
-    return merged ? { [field]: merged } : {};
-  };
-  return { ...parent, ...child, ...(material ? { material } : {}), ...part("popupMaterial"), ...part("sideMaterial") };
+  // A child that names only the layer's material means its sidebars too, so the parent's exception ends there.
+  const sideMaterial = mergeModePair(
+    mergeModePair(materialPair(parent?.sideMaterial), own && parent?.sideMaterial ? own : undefined),
+    materialPair(child?.sideMaterial),
+  );
+  return { ...parent, ...child, ...(material ? { material } : {}), ...(sideMaterial ? { sideMaterial } : {}) };
 }
 
 /** `child` laid over `parent`, section by section and mode by mode. */
@@ -350,7 +317,7 @@ function deriveTerminal(theme: CssVarSection, section: CssVarSection, appearance
   const pick = (name: string) => colors.get(name);
   const base: Record<string, Rgba | undefined> = {
     black: pick("foreground"),
-    red: pick("destructive"),
+    red: pick("destructive-ink"),
     green: pick("success"),
     yellow: pick("warning"),
     blue: pick("info"),
@@ -373,6 +340,30 @@ function deriveTerminal(theme: CssVarSection, section: CssVarSection, appearance
     }
   }
   return out;
+}
+
+/** The code colors a theme left out: its secondary text for comments, and for the rest the terminal's palette. */
+function deriveSyntax(theme: CssVarSection, section: CssVarSection): CssVarSection {
+  const colors = evaluateColors(theme, section);
+  const sources: Record<string, string> = {
+    keyword: "terminal-magenta",
+    string: "terminal-green",
+    number: "terminal-yellow",
+    title: "terminal-blue",
+    attribute: "terminal-yellow",
+    type: "terminal-cyan",
+  };
+  const style = (name: string): SyntaxStyle | undefined => {
+    const color = colors.get(name);
+    return color && { color: formatOklch(toOklch(color)) };
+  };
+  const comment = style("muted-foreground");
+  const syntax: SyntaxGroup = comment ? { comment: { ...comment, font_style: "italic" } } : {};
+  for (const [key, name] of Object.entries(sources)) {
+    const from = style(name);
+    if (from) syntax[key] = from;
+  }
+  return { syntax: { ...syntax, ...section.syntax } };
 }
 
 /**
@@ -500,8 +491,8 @@ function materializeRelativeColors(theme: CssVarSection, section: CssVarSection)
 }
 
 /**
- * Resolves any `oklch(from {token} ...)` strings inside `ui.controls` (faces, focusDouble, trackOff) against evaluated
- * light/dark palettes.
+ * Resolves any `oklch(from {token} ...)` strings inside `ui.controls` (faces, focusDouble) against evaluated light/dark
+ * palettes.
  */
 function materializeControlColors(
   controls: typeof BASE_CONTROLS,
@@ -604,10 +595,13 @@ function guaranteeLegibility(
 
 /** Quiet fills a theme may write as a veil of ink, to sit on any layer. */
 const VEILS = [
+  "field",
+  "groove",
   "muted",
   "secondary",
   "accent",
   "selection",
+  "primary-subtle",
   "info-subtle",
   "success-subtle",
   "warning-subtle",
@@ -618,26 +612,18 @@ const VEILS = [
  * The veils of one appearance as the opaque colors they make on the layer nearest to them in lightness, so that a
  * control stands out from every layer and its label reads over a picture.
  */
-function flattenVeils(theme: CssVarSection, section: CssVarSection, appearance: Appearance) {
+function flattenVeils(theme: CssVarSection, section: CssVarSection, appearance: Appearance): CssVarSection {
   const colors = evaluateColors(theme, section);
   const behind = colors.get(appearance === "light" ? "chrome" : "layer-float-bg");
-  // Mixed as the renderer lays one over the other, in sRGB.
-  const flat = (color: Rgba | null | undefined) =>
-    behind && color && color.a > 0 && color.a < 1
-      ? formatOklch(toOklch(mix({ ...color, a: 1 }, behind, color.a, "srgb")))
-      : undefined;
-  return {
-    vars: Object.fromEntries(
-      VEILS.flatMap((name) => {
-        const color = flat(colors.get(name));
-        return color ? [[name, color]] : [];
-      }),
-    ),
-    recipe: (recipe: FaceRecipe | undefined): FaceRecipe | undefined => {
-      const background = recipe?.background && flat(parseColor(recipe.background, (name) => colors.get(name) ?? null));
-      return background ? { ...recipe, background } : recipe;
-    },
-  };
+  if (!behind) return {};
+  return Object.fromEntries(
+    VEILS.flatMap((name) => {
+      const color = colors.get(name);
+      if (!color || color.a <= 0 || color.a >= 1) return [];
+      // Mixed as the renderer lays one over the other, in sRGB.
+      return [[name, formatOklch(toOklch(mix({ ...color, a: 1 }, behind, color.a, "srgb")))]];
+    }),
+  );
 }
 
 /** The page and the cards as the opaque colors they make on `background`, for a look that lets nothing through. */
@@ -672,8 +658,8 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
   const sizing = options.touch ? "input-touch" : options.compact ? "density-compact" : undefined;
   if (sizing) theme = merge(theme, BASE_MODES[sizing]?.theme, modes[sizing]?.theme);
   if (options.contrastHigh) {
-    light = merge(light, modes["contrast-high"]?.light);
-    dark = merge(dark, modes["contrast-high"]?.dark);
+    light = merge(light, BASE_MODES["contrast-high"]?.light, modes["contrast-high"]?.light);
+    dark = merge(dark, BASE_MODES["contrast-high"]?.dark, modes["contrast-high"]?.dark);
   }
   if (options.systemAccent) {
     light = merge(light, { "system-accent": options.systemAccent });
@@ -687,17 +673,18 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
   light = merge(light, materializeRelativeColors(theme, light));
   dark = merge(dark, materializeRelativeColors(theme, dark));
   light = merge(light, deriveTerminal(theme, light, "light"));
+  light = merge(light, deriveSyntax(theme, light));
   dark = merge(
     dark,
     own.ui.dynamicSurface ? {} : deriveDarkLayers(theme, dark, own.cssVars.dark ?? {}),
     deriveTerminal(theme, dark, "dark"),
   );
+  dark = merge(dark, deriveSyntax(theme, dark));
   const layers = Object.fromEntries(
     LAYERS.map((l) => {
       const settings = mergeLayer(BASE_LAYERS[l], own.ui.layers?.[l]);
       const material = { light: "none", dark: "none", ...materialPair(settings.material) };
-      const part = (field: PartMaterialField) => ({ ...material, ...materialPair(settings[field]) });
-      return [l, { ...settings, material, popupMaterial: part("popupMaterial"), sideMaterial: part("sideMaterial") }];
+      return [l, { ...settings, material, sideMaterial: { ...material, ...materialPair(settings.sideMaterial) } }];
     }),
   ) as ResolvedTheme["layers"];
   delete layers.base.shadow;
@@ -706,33 +693,21 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
   if (options.contrastHigh) {
     for (const l of LAYERS) {
       layers[l].material = { light: "none", dark: "none" };
-      layers[l].popupMaterial = layers[l].material;
       layers[l].sideMaterial = layers[l].material;
       delete layers[l].border;
     }
   }
   const windowBackdrop: WindowBackdrop = options.contrastHigh ? "none" : (own.ui.window?.backdrop ?? "none");
   const translucent = (mode: Appearance) =>
-    LAYERS.some(
-      (l) =>
-        l !== "base" &&
-        [layers[l].material, layers[l].popupMaterial, layers[l].sideMaterial].some((m) => m[mode] !== "none"),
-    );
+    LAYERS.some((l) => l !== "base" && [layers[l].material, layers[l].sideMaterial].some((m) => m[mode] !== "none"));
   const deepen = options.accent !== undefined && !options.exactAccent;
   light = merge(light, guaranteeLegibility(theme, light, "light", adjustments, translucent("light"), deepen));
   dark = merge(dark, guaranteeLegibility(theme, dark, "dark", adjustments, translucent("dark"), deepen));
 
   const mergedControls = mergeControls(BASE_CONTROLS, own.ui.controls) as typeof BASE_CONTROLS;
   if (options.contrastHigh) {
-    const flatLight = flattenVeils(theme, light, "light");
-    const flatDark = flattenVeils(theme, dark, "dark");
-    light = merge(light, flatLight.vars, flattenLayers(theme, light));
-    dark = merge(dark, flatDark.vars, flattenLayers(theme, dark));
-    const track = mergedControls.faces?.segmentedTrack;
-    if (track) {
-      const segmentedTrack = { light: flatLight.recipe(track.light), dark: flatDark.recipe(track.dark) };
-      mergedControls.faces = { ...mergedControls.faces, segmentedTrack };
-    }
+    light = merge(light, flattenVeils(theme, light, "light"), flattenLayers(theme, light));
+    dark = merge(dark, flattenVeils(theme, dark, "dark"), flattenLayers(theme, dark));
   }
   // A half-transparent halo is too faint for high contrast, which draws the solid ring.
   if (options.contrastHigh && mergedControls.focusStyle === "halo") mergedControls.focusStyle = "ring";

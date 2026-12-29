@@ -15,7 +15,7 @@ changed by 1 to 5 levels of 255 on `mist` and `frost`, and by 5 on light CSS `gl
    and `frost` 3%. The rule scales what is left to see, so each material keeps its place and none turns fully opaque.
 2. **Controls follow it too.** WGSL paints a control's fill over a glass face, which turns solid by itself. CSS has no such
    face, so there the fill takes the face in: its color moves toward the glass and its alpha rises by the same rule. A
-   `cover` set by the app thickens in the same way, and so does the groove of a slider or segmented control.
+   `cover` set by the app thickens in the same way, and so does the track of a segmented control.
 3. **Everything up to 50% stays as it was,** and so does the blur along the whole range.
 4. **`glass-clear` does not change.** Its upper half already moves a lot.
 5. **Native does not change.** The system's own setting decides how thick its glass is.

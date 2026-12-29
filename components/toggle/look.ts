@@ -3,7 +3,7 @@
 import type { ResolvedControls } from "../../theme";
 import { activeLabelClass, cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED } from "../core";
 
-export type TogglePart = "group" | "container" | "face" | "label" | "icon";
+export type TogglePart = "group" | "groupFace" | "container" | "face" | "label" | "icon";
 export type ToggleVariant = "soft" | "ghost";
 export type ToggleLookOptions = {
   variant: ToggleVariant;
@@ -61,6 +61,8 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
         cornerClass(c),
         STATE_DISABLED,
       );
+    case "groupFace":
+      return "grow flex-row items-center gap-(--space-row-gap) self-stretch";
     case "container":
       return cx(
         "group",

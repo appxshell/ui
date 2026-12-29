@@ -52,13 +52,13 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 
 ### Surface hierarchy
 
-| Layer     | Role                                  | Light appearance (value & cue)                           | Dark appearance (value & cue)                                             | Material in Shell UI                                |
-| --------- | ------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------- |
-| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                    | Deep ink `L=0.155`                                                        | `sidebar` window backdrop; page 50% light, 75% dark |
-| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge   | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist`                                              |
-| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border + soft shadow | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`) + soft shadow  | `mica`                                              |
-| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`              | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `frost`                                             |
-| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`                 | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `pearl` popups, `acrylic` tooltips and toasts       |
+| Layer     | Role                                  | Light appearance (value & cue)                            | Dark appearance (value & cue)                                             | Material in Shell UI                                |
+| --------- | ------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------- |
+| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                     | Deep ink `L=0.155`                                                        | `sidebar` window backdrop; page 50% light, 75% dark |
+| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge    | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist`                                              |
+| `content` | Cards, grouped lists, reading panes   | Warm white `L=0.990`, lighter than the page + soft shadow | Raised ink `L=0.243` + soft shadow; solid `L=0.205` (+0.025)              | `mica`                                              |
+| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`               | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `frost`                                             |
+| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`                  | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `frost`                                             |
 
 ### Dark neutral ramp & control elevation principle
 
@@ -66,34 +66,54 @@ Dark themes must avoid tonal compression (where borders, muted tracks and hover 
 and **elevation inversion** (where reusing `card` as a thumb or gliding plate makes raised controls look darker than
 their sunken tracks).
 
-| Token               | Light (`h=106`) | Dark (`h=106`) | ΔL over `card` (Dark) | Role                                                    |
-| ------------------- | --------------- | -------------- | --------------------- | ------------------------------------------------------- |
-| `background`        | `0.9735`        | `0.155`        | `-0.050`              | Window canvas                                           |
-| `chrome`            | `0.958`         | `0.180`        | `-0.025`              | Bars, navigation rails                                  |
-| `card`              | `1.000`         | `0.205`        | `0.000`               | Primary content surface                                 |
-| `layer-modal-bg`    | `1.000`         | `0.238`        | `+0.033`              | Modal solid fallback                                    |
-| `popover` / `float` | `1.000`         | `0.258`        | `+0.053`              | Floating panels, popovers, menus                        |
-| `secondary`         | `0.961`         | `0.275`        | `+0.070`              | Secondary borderless button fill                        |
-| `muted`             | `0.946`         | `0.290`        | `+0.085`              | Text field fills, tracks, disabled/read-only fills      |
-| `border` / `line`   | `0.922`         | `0.310`        | `+0.105`              | Structural borders & hairlines                          |
-| `accent`            | `0.944`         | `0.325`        | `+0.120`              | Hover & active neutral wash (`+0.050` over `secondary`) |
-| `input`             | `0.640`         | `0.460`        | `+0.255`              | Interactive field & choice borders                      |
+| Token                | Light (`h=106`) | Dark (`h=106`) | ΔL over `card` (Dark) | Role                                                          |
+| -------------------- | --------------- | -------------- | --------------------- | ------------------------------------------------------------- |
+| `background`         | `0.9735`        | `0.155`        | `-0.050`              | Window canvas                                                 |
+| `chrome`             | `0.958`         | `0.180`        | `-0.025`              | Bars, navigation rails                                        |
+| `card`               | `1.000`         | `0.205`        | `0.000`               | Primary content surface                                       |
+| `layer-modal-bg`     | `1.000`         | `0.238`        | `+0.033`              | Modal solid fallback                                          |
+| `popover` / `float`  | `1.000`         | `0.258`        | `+0.053`              | Floating panels, popovers, menus                              |
+| `muted`, `secondary` | 6.5% ink        | 10% foreground | veil                  | Quiet buttons, neutral badges, read-only fields               |
+| `field`              | 4.5% ink        | 6% foreground  | veil                  | Fields, select triggers, tracks                               |
+| `groove`             | 18% ink         | 24% foreground | veil                  | Switch that is off, unfilled part of a slider or progress bar |
+| `border`, `line`     | 12% ink         | 14% foreground | veil                  | Structural borders and hairlines                              |
+| `line-strong`        | 18% ink         | 24% foreground | veil                  | Line around fields, select triggers and overlays              |
+| `accent`             | `primary` 10%   | `primary` 16%  | veil                  | Hover in the product color                                    |
+| `input`              | `0.665`         | `0.460`        | `+0.255`              | Choice borders; fields in high contrast                       |
 
-**Physical lighting rule for controls (both light and dark):** a raised knob or gliding selection plate is **always
-lighter** than its sunken track, never mapped blindly to `card`:
+**Physical lighting rule for controls (both light and dark):** a raised knob is **always lighter** than its sunken
+track, never mapped blindly to `card`. The plate of a segmented control is not raised, so the rule leaves it out:
 
-- **Switch (off state):** declared via `controls.switch.trackOff` (`L=0.90` light / `L=0.32` dark) and `thumbOff`
-  (`L=1.00` light / `L=0.92` dark). Checked state switches cleanly to `primary` + `primary-foreground`.
-- **Slider:** declared via `controls.slider.thumbFill` (`L=1.00` light / `L=0.92` dark) and `thumbBorder` (`L=0.64`
-  light / `L=0.46` dark), keeping a solid bright knob against dark grooves.
-- **SegmentedControl:** declared via `controls.faces.segmentedTrack` (recessed `L=0.160` in dark) and
-  `controls.faces.segmentedPlate` (lifted `L=0.305` in dark), ensuring active selection plates read as elevated pills in
-  both appearances.
+- **Switch, Slider, Progress:** one `groove`, a translucent gray without an edge, so the page tints it, and one knob for
+  the first two (`controls.faces.knob`): white, with a soft shadow and in light a faint 16% ink line. A switch that is on
+  is `primary` with a `primary-foreground` knob. High contrast and an invalid value draw the edge.
+  The groove of a slider runs the full width, so its ends line up with the label above and with a Progress bar.
+- **SegmentedControl, ToggleGroup:** the track is a pane of glass filled with `field` and edged with the hairline `line`,
+  inside another material as well. The plate is a flat capsule on it without edge or shadow, in `selection`
+  (`controls.faces.segmentedPlate`).
+
+### Three rules for surfaces and controls
+
+1. **All surfaces share one warmth.** Page and cards have the same hue; a card is only lighter, never whiter in tone or
+   grayer. The layer's `tint` gives a material that hue.
+2. **A control at rest is a veil of ink, not a color of its own.** Fields and tracks are 4.5% ink in light and 6% of the
+   light foreground in dark, quiet buttons 6.5% and 10%. A veil takes the tone of whatever it lies on, so the same field sits
+   well on the page, a card, a panel or a picture; a white or gray box fits only one of them.
+3. **Light goes to what rises.** Only buttons and toggles have the bright edge of the glass. Fields and tracks are flat with
+   a thin line.
+
+**State has the product color, rest has none.** What is selected or under the pointer is a veil of `primary`:
+`accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows, segments and choice cards (14%, 24%),
+`primary-subtle` for accent badges (20%, 30%), and `primary` itself for a chosen day, radio or checkbox. With `ink`, for apps
+without a product color, these veils are gray.
+
+**An action is filled, a container is outlined.** A quiet button is a fill without a line. What holds a value or other
+things (a field, a track, an unchosen choice card, an unchecked box) is told by its line, and stays clear or nearly so.
 
 ### Semantic status, terminal and syntax tuning
 
 Ink's generic status colors are tuned for zero-chroma neutral surfaces. Shell UI calibrates its own `destructive`,
-`info`, `success`, `warning`, 16 terminal ANSI colors, and code `syntax` tokens to sit harmoniously beside warm paper
+`info`, `success`, `warning` and the terminal's magenta and cyan, from which the other terminal and code colors follow, to sit harmoniously beside warm paper
 and cool indigo-ink while passing every contrast bar (4.5:1 body, 3:1 large/filled control labels, 7:1 high contrast):
 
 - **`destructive-foreground`** is always an explicit semantic token separate from `primary-foreground`, guaranteeing
@@ -149,7 +169,7 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    `layer-<layer>-border`, and under high contrast quiet fills made opaque so nothing behind shows through.
 
 **Two tiers of material** (decisions 0012 and 0013, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
-base materials. The derived ones are six backgrounds built on `glass` at 50%, from see-through to nearly opaque: `mist`, `frost`, `pearl`, `acrylic`, `linen`, `mica`. A `primary` or `destructive` button on any of them is filled with its color, solid under the label and thinner at the edge (decision 0015). Base and derived materials thin and thicken with the user's intensity. Shell UI has one for each layer, the same in both appearances (decision 0019): the window's `sidebar` backdrop behind the page, which on macOS is the system material of `linen`; `mist` bars, `frost` modals, `pearl` menus and popovers, and `acrylic` tooltips and toasts. A floating toolbar takes the `mist` of the bars. Cards are `mica` and keep its density at any intensity, because they hold what people read. Shell UI's controls are `glass`, its fields with a thin line, and a popup is a pane of its material with the same line. This is the one look of the theme (decision 0015): there is no flat or clearer form to switch to.
+base materials. The derived ones are six backgrounds built on `glass` at 50%, from see-through to nearly opaque: `mist`, `frost`, `pearl`, `acrylic`, `linen`, `mica`. A `primary` or `destructive` button on any of them is filled with its color, solid under the label and thinner at the edge (decision 0015). Base and derived materials thin and thicken with the user's intensity. Shell UI has one for each layer, the same in both appearances (decision 0019): the window's `sidebar` backdrop behind the page, which on macOS is the system material of `linen`; `mist` bars, and `frost` modals and overlays. A floating toolbar takes the `mist` of the bars. Cards are `mica` and keep its density at any intensity, because they hold what people read. Shell UI's controls are `glass`. Its fields are a thin veil with a line of 18% ink in light and 24% of the light foreground in dark, where a fainter one gets lost; inside another material they keep both. A popup is a pane of its material. This is the one look of the theme (decision 0015): there is no flat or clearer form to switch to.
 
 **Nesting rule (material is drawn once):** any `Panel` or glass control rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 
@@ -206,7 +226,8 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
 - **Standard (default)**: comfortable reading, forms, conversation panes, settings (`control-md: 32 pt` pointer,
   `44 pt` touch). Pointer sizes of controls (24 / 32 / 40), menu rows (32) and the checkbox (18) are the ones the
   Material theme uses. The radio is 18 as well and the switch 32 × 18, so all three share one height and sit quietly beside a
-  line of text. Touch sizes are Shell UI's own.
+  line of text. A chosen radio is filled with `primary` around a `primary-foreground` dot, as shadcn draws it and as a checked
+  checkbox is filled; the others are a plain ring. Touch sizes are Shell UI's own.
 - **Compact (the user's choice, pointer only)**: the whole app tightens (`control-md: 24 pt`, `space-control-x: 8 pt`,
   `space-field-x: 10 pt`, `space-button-x: 12 pt`, menu rows 24, list rows 28). Touch devices keep touch sizing to honor
   the 44 pt hit-target floor.
@@ -218,10 +239,10 @@ Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing
 | State           | Visual treatment                                                                                                                                                              | Accessibility               |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Rest            | Semantic fill or transparent on quiet surface; a field and a select trigger have a thin line in every look; other controls have no outline, only the bright edge of the glass | Default role & name         |
-| Hover           | `accent` on a quiet control; on glass a veil of the label's color, 5%, or 12% on a primary or destructive button                                                              | —                           |
+| Hover           | `accent`, a veil of `primary`, on a quiet control; `selection` on menu and select rows; on glass a veil of the label's color, 5%, or 12% on a primary or destructive button   | —                           |
 | Active / Press  | `accent-active`; a button or toggle on glass lights up and swells to 1.03, and a solid one sinks to `press-scale` (`0.97`); a field gets a denser veil and never scales       | —                           |
 | Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                                                   | Keyboard focus              |
-| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark), which hover and press leave alone; never loud solid blocks                                                     | `selected: true`            |
+| Selected        | Quiet `selection` tint (`primary` mixed 14% light / 24% dark), which hover and press leave alone; never loud solid blocks                                                     | `selected: true`            |
 | Invalid         | `destructive` border + `destructive` focus ring                                                                                                                               | `invalid: true` + described |
 | Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                                                      | `readonly`                  |
 | Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                                                                                                       | `disabled` / `busy`         |

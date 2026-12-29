@@ -29,13 +29,10 @@ export type AppearanceValue<T> = T | { light?: T; dark?: T };
 export type LayerSettings = {
   /** What the layer is drawn with; see MATERIALS. One for both appearances, or one for each. */
   material?: AppearanceValue<Material>;
-  /**
-   * On `float`: the material of Menu, Select, Popover and the calendar, where it differs from that of Tooltip and Toast
-   * (default: `material`).
-   */
-  popupMaterial?: AppearanceValue<Material>;
   /** On `chrome`: the material of a panel docked to the left or right edge, a sidebar (default: `material`). */
   sideMaterial?: AppearanceValue<Material>;
+  /** Color of the layer's own material, in place of its neutral gray and as dense as that. */
+  tint?: AppearanceValue<string>;
   /** CSS box-shadow (string or light/dark map). Every layer but base may carry one; that of chrome is a sheen. */
   shadow?: AppearanceValue<string>;
   /** Optional translucent border stroke per appearance (e.g. flyout stroke or transparent). */
@@ -101,12 +98,6 @@ export type SwitchControls = {
   edge?: { off: number; on: number };
   /** Thumb scale factors when unchecked (`off`), checked (`on`), and pressed (`press`). */
   thumbScale?: { off: number; on: number; press?: number };
-  /** Unchecked track fill override per appearance. */
-  trackOff?: { light?: string; dark?: string };
-  /** Unchecked thumb fill override per appearance (used by `style: "default"` so knobs stay raised over dark tracks). */
-  thumbOff?: { light?: string; dark?: string };
-  /** Thumb shadow override per appearance. */
-  thumbShadow?: { light?: string; dark?: string };
   /** Exact track/thumb pixel tuples (`[trackW, trackH, thumbW, thumbH]`) per input tier. */
   sizes?: {
     pointer?: SwitchSizeTuple;
@@ -119,14 +110,6 @@ export type SliderControls = {
   style?: "default" | "pill" | "ringed" | "tonal";
   /** Drag micro-interaction: `"scale"`, `"lift"`, or `"ring"`. */
   thumbInteraction?: "scale" | "lift" | "ring";
-  /** Fill of the unfilled part of the track per appearance; left out, the theme's groove. */
-  trackFill?: { light?: string; dark?: string };
-  /** Thumb fill override per appearance (used by `style: "default"` so knobs stay solid and legible in dark mode). */
-  thumbFill?: { light?: string; dark?: string };
-  /** Thumb border override per appearance (used by `style: "default"`). */
-  thumbBorder?: { light?: string; dark?: string };
-  /** Thumb shadow override per appearance. */
-  thumbShadow?: { light?: string; dark?: string };
   /** Track thickness and thumb dimensions per input tier. */
   sizes?: {
     pointer?: { track: number; thumbW: number; thumbH: number };
@@ -146,64 +129,18 @@ export type ChoiceControls = {
 };
 
 export type ControlFaces = {
-  well?: { light?: FaceRecipe; dark?: FaceRecipe };
+  /** The main button. A destructive one takes its shadows and opacities, over its own color. */
   primary?: { light?: InteractiveFace; dark?: InteractiveFace };
-  destructive?: { light?: InteractiveFace; dark?: InteractiveFace };
   secondary?: { light?: InteractiveFace; dark?: InteractiveFace };
   /** The trigger of a select. */
   trigger?: { light?: InteractiveFace; dark?: InteractiveFace };
+  /** Ghost buttons and list rows. */
   ghost?: { light?: InteractiveFace; dark?: InteractiveFace };
-  listRow?: { light?: InteractiveFace; dark?: InteractiveFace };
   card?: { light?: FaceRecipe; dark?: FaceRecipe };
   segmentedTrack?: { light?: FaceRecipe; dark?: FaceRecipe };
   segmentedPlate?: { light?: FaceRecipe; dark?: FaceRecipe };
-  textField?: { light?: FaceRecipe; dark?: FaceRecipe };
-};
-
-/** A finish over the color a component brings: its bevel, and how strong that color lies over glass. */
-export type ColorFinish = {
-  /** Bevel and drop shadow of the control. */
-  shadow?: string;
-  /** Opacity of the color at the very edge of real glass, in (0, 1]. Only `filled` thins there. */
-  glass?: number;
-};
-
-/** A finish with a color of its own. */
-export type PartFinish = {
-  /** Color of a large part: the track or the plate of a segmented control. */
-  background?: string;
-  /** Color of a small part, which needs more contrast: the track or the knob of a switch or a slider. */
-  small?: string;
-  border?: string;
-  shadow?: string;
-};
-
-/**
- * The three finishes that controls share. A component picks one by its role and holds no values of its own; a finish
- * that a theme leaves out keeps the plain tokens.
- */
-export type ControlFinishes = {
-  /** The color of an action or of a choice made: main and destructive buttons, solid badges, checked marks. */
-  filled?: { light?: ColorFinish; dark?: ColorFinish };
-
-  /** What a selection or a knob moves in. */
-  track?: { light?: PartFinish; dark?: PartFinish };
-  /** What moves in a track: the selected plate, the knob of a switch or a slider. */
-  knob?: { light?: PartFinish; dark?: PartFinish };
-};
-
-/** What fills real glass under a control without a role color, translucent so that the page still shows. */
-export type GlassFills = {
-  /** Buttons, toggles and neutral badges. */
-  neutral?: string;
-  /** Entry fields and select triggers. */
-  field?: string;
-  /** The line around them. Without one the bright edge of the glass is the only edge. */
-  fieldLine?: string;
-  /** The groove that segments, pill tabs and toggle groups sit in. */
-  track?: string;
-  /** Opacity of a badge's status color, in (0, 1]. */
-  status?: number;
+  /** The knob of a switch and of a slider; an outlined switch has a flat one. */
+  knob?: { light?: FaceRecipe; dark?: FaceRecipe };
 };
 
 export type ControlsSettings = {
@@ -237,8 +174,6 @@ export type ControlsSettings = {
   tooltipShadow?: { light?: string; dark?: string };
   /** Badge corner shape: `"control"` or `"pill"`. */
   badgeShape?: "control" | "pill";
-  /** Modal scrim backdrop color. */
-  scrimColor?: string;
   /** Dim button label ink while pressed (`TextFillColorSecondary`). */
   dimLabelOnPress?: boolean;
   /** Where SegmentedControl and pill Tabs are capsules: `"never"`, `"touch"`, or `"always"`. */
@@ -256,21 +191,12 @@ export type ControlsSettings = {
   menuSelectedMark?: "check" | "pill";
   /** Popup option row height in points for Select and Menu across pointer and touch. */
   menuRowHeight?: { pointer: number; touch: number };
-  /** Multi-layer optical glass edge sheen shadows per clarity tier and appearance. */
-  glassSheen?: {
-    clear?: { light?: string; dark?: string };
-    regular?: { light?: string; dark?: string };
-  };
   /** Optional per-theme overrides for the named material registry (`MATERIAL_REGISTRY`). */
   materials?: Partial<Record<MaterialPreset, Partial<MaterialSpec>>>;
   switch?: SwitchControls;
   slider?: SliderControls;
   choice?: ChoiceControls;
   faces?: ControlFaces;
-  /** The finishes that controls share; `switch`, `slider` and `faces` refine single parts for a platform's look. */
-  finishes?: ControlFinishes;
-  /** Fills of controls drawn as glass (`material: "glass"`). */
-  glassFills?: { light?: GlassFills; dark?: GlassFills };
 };
 
 export type Modes = {

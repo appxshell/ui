@@ -66,32 +66,27 @@ export function fieldEdgeClasses(
   const corners = fieldCornerClass(opts.multiline);
   if (c.fieldEdge === "bevel-underline") {
     return cx(
-      "bg-card border-border border-(length:--stroke-hairline)",
+      "bg-field border-border border-(length:--stroke-hairline)",
       corners,
       opts.hover && POINTER_FILL,
       "border-b-(length:--stroke-control)",
-      opts.invalid ? "border-b-destructive" : "border-b-input",
+      opts.invalid ? "border-b-destructive" : "border-b-line-strong",
     );
   }
   if (c.fieldEdge === "filled-underline") {
     return cx(
-      "bg-muted rounded-t-(--input-radius) border-b-(length:--stroke-control)",
+      "bg-field rounded-t-(--input-radius) border-b-(length:--stroke-control)",
       opts.hover && POINTER_FILL,
-      opts.invalid ? "border-b-destructive" : "border-b-input",
+      opts.invalid ? "border-b-destructive" : "border-b-line-strong",
     );
   }
   return cx(
-    "bg-card border-(length:--stroke-control)",
+    "bg-field border-(length:--stroke-control)",
     corners,
     curve,
     opts.hover && POINTER_FILL,
-    opts.invalid ? "border-destructive" : "border-input",
+    opts.invalid ? "border-destructive" : "border-line-strong",
   );
-}
-
-/** The token `fieldEdgeClasses` fills a field with. */
-export function fieldFill(c: ResolvedControls): "card" | "muted" {
-  return c.fieldEdge === "filled-underline" ? "muted" : "card";
 }
 
 /** The surface of an entry field on glass, whose line comes with the material (`resolveControlMaterial`). */

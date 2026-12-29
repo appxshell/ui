@@ -4,12 +4,12 @@ import type { MacOsBackdrop, ViewStyle, WindowsBackdrop } from "nsh";
 import { titleBar } from "nsh/desktop";
 
 import type { EnterPreset } from "../../theme";
-import { modeKey } from "./faces";
+import { modeKey, readColor } from "./faces";
 import { resolveSurface, surfaceCornerRadius } from "./material";
 import { layerPaint, type SurfaceHostProps } from "./material-plan";
 import type { ScopedMaterial } from "./material-scope";
 import { calmTransition, springMotion } from "./motion";
-import { currentControls, currentLayers, currentMotion, effectiveMotionMode } from "./theme";
+import { currentControls, currentMotion, effectiveMotionMode } from "./theme";
 
 export type PopupChromeProps = {
   translucent: boolean;
@@ -51,7 +51,6 @@ export function popupChromeProps(
   const paint = layerPaint("float", mode);
   const surface = resolveSurface({
     layer: "float",
-    material: currentLayers().float.popupMaterial[mode],
     host: "popup",
     slot,
     ...options,
@@ -68,7 +67,7 @@ export function popupChromeProps(
     },
     popupStartingStyle: starting,
     popupEndingStyle: ending,
-    scrimStyle: { backgroundColor: currentControls().scrimColor },
+    scrimStyle: { backgroundColor: readColor("scrim") },
     popupMacos: surface.hostProps?.macos,
     popupWindows: surface.hostProps?.windows,
   };
@@ -134,12 +133,11 @@ type ModalChromeProps = {
 };
 
 /**
- * Centered modal Dialog chrome & entrance physics driven by `resolveSurface()`, `controls.scrimColor`, and
+ * Centered modal Dialog chrome & entrance physics driven by `resolveSurface()`, the `scrim` token, and
  * `motion.dialogEnter`.
  */
 export function modalChromeProps(nested?: boolean): ModalChromeProps {
   const mode = modeKey();
-  const ctl = currentControls();
   const paint = layerPaint("modal", mode);
   const surface = resolveSurface({
     layer: "modal",
@@ -151,7 +149,7 @@ export function modalChromeProps(nested?: boolean): ModalChromeProps {
   const enter = currentMotion().dialogEnter;
   return {
     translucent: surface.translucent,
-    scrimStyle: { backgroundColor: ctl.scrimColor },
+    scrimStyle: { backgroundColor: readColor("scrim") },
     panelStyle: {
       ...surface.style,
       ...(!surface.translucent && paint.border !== undefined ? { borderColor: paint.border } : {}),
@@ -186,10 +184,9 @@ export function titleBarInset(edge: "top" | "bottom" | "left" | "right"): number
   return height;
 }
 
-/** Edge-docked Sheet panel chrome driven by `resolveSurface()`, the dialog radius, and `controls.scrimColor`. */
+/** Edge-docked Sheet panel chrome driven by `resolveSurface()`, the dialog radius, and the `scrim` token. */
 export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nested?: boolean): SheetChromeProps {
   const mode = modeKey();
-  const ctl = currentControls();
   const paint = layerPaint("modal", mode);
   const surface = resolveSurface({
     layer: "modal",
@@ -223,7 +220,7 @@ export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nest
 
   return {
     translucent: surface.translucent,
-    scrimStyle: { backgroundColor: ctl.scrimColor },
+    scrimStyle: { backgroundColor: readColor("scrim") },
     panelStyle: {
       ...surface.style,
       ...corners,

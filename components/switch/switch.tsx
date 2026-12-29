@@ -18,7 +18,6 @@ import {
   surfaceMotion,
   switchMetrics,
   switchThumbInteraction,
-  switchTrackStyle,
   useNativeControl,
 } from "../core";
 import { switchLook, type SwitchPart } from "./look";
@@ -65,7 +64,7 @@ export function Switch(props: SwitchProps) {
     );
   }
   const accessibleLabel = () => props.accessibilityLabel ?? (props.label ? undefined : field?.label());
-  const geom = computed(() => switchMetrics(props.checked));
+  const geom = computed(() => switchMetrics(props.checked, invalid()));
   const thumbFx = computed(() => switchThumbInteraction(props.checked, disabled()));
 
   return (
@@ -91,8 +90,6 @@ export function Switch(props: SwitchProps) {
             justifyContent: "center",
             ...surfaceMotion(),
             ...geom().track,
-            ...switchTrackStyle(props.checked),
-            ...(invalid() ? { borderWidth: Math.max(1, geom().track.borderWidth) } : {}),
           }}
           thumbStyle={{
             position: "absolute",

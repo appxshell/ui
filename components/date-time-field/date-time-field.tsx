@@ -31,7 +31,6 @@ import {
   currentControls,
   cx,
   FieldContext,
-  fieldFill,
   fieldFocusWithinStyle,
   fieldHovers,
   fieldRadius,
@@ -226,13 +225,13 @@ export function DateTimeField(props: DateTimeFieldProps) {
 
   const fieldState = () =>
     material.ownFill({
-      fill: fieldFill(currentControls()),
+      fill: "field",
       interactive: fieldHovers(currentControls()),
       state: controlStateStyles("text-field", { invalid: invalid() }),
     });
   const triggerState = () =>
     material.ownFill({
-      fill: fieldFill(currentControls()),
+      fill: "field",
       interactive: true,
       state: controlStateStyles("select-trigger", { invalid: invalid() }),
     });

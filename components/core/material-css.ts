@@ -7,7 +7,7 @@ import { type CssMaterialStyle, resolveCssMaterialStyle, resolveGlassTransfer } 
 import { parseColor } from "../../theme/color";
 import { cssGlassFace } from "../../theme/material-css";
 import { captured, materialIntensityFactor, round3, seeThrough } from "../../theme/material-optics";
-import { cornerCurve, denserOver, filledEdgeOpacity, scaleColorAlpha } from "./faces";
+import { cornerCurve, denserOver, scaleColorAlpha } from "./faces";
 import type { SurfacePlan, SurfaceRender } from "./material-plan";
 import { glassSwell, springMotion } from "./motion";
 
@@ -25,11 +25,16 @@ export const FULL_BLEED: ViewStyle = {
 export const joinLayers = (...layers: (string | undefined)[]): string | undefined =>
   layers.filter(Boolean).join(", ") || undefined;
 
-/** The fill of a control where no shader draws it: solid in the middle, thinning toward the long edges as WGSL does. */
-export function fillPaint(color: string): { backgroundColor: string; backgroundImage: string } {
+/** The fill of a control where no shader draws it: thinning toward the long edges as WGSL does, unless it is even. */
+export function fillPaint({ fill: color, fillEdge }: SurfacePlan): {
+  backgroundColor?: string;
+  backgroundImage?: string;
+} {
+  if (color === undefined) return {};
+  if (fillEdge === 1) return { backgroundColor: color };
   const [edge, near] = [scaleColorAlpha(color, 0), scaleColorAlpha(color, 0.75)];
   return {
-    backgroundColor: scaleColorAlpha(color, filledEdgeOpacity()),
+    backgroundColor: scaleColorAlpha(color, fillEdge),
     backgroundImage: `linear-gradient(to bottom, ${edge} 0%, ${near} 9%, ${color} 20%, ${color} 80%, ${near} 91%, ${edge} 100%)`,
   };
 }
@@ -66,21 +71,6 @@ function overDenseGlass(color: string, { dark, intensity }: SurfacePlan): string
   const share = 1 - seeThrough(1, intensity);
   const face = { ...parseColor(`oklch(${cssGlassFace(dark, intensity).l} 0 0)`)!, a: 1 };
   return denserOver(top, face, top.a + share * (1 - top.a));
-}
-
-/** The groove of a track: the fill over a blur, with no sheen, rim or press of its own. */
-export function drawGroove(plan: SurfacePlan): SurfaceRender {
-  const { spec, fill, dark } = plan;
-  return {
-    translucent: true,
-    material: plan.preset,
-    path: plan.path,
-    style: {
-      ...plan.baseStyle,
-      ...(fill ? { backgroundColor: overDenseGlass(fill, plan) } : {}),
-      backdropFilter: `blur(${spec.blur}px) saturate(${dark ? spec.darkSat : spec.lightSat})`,
-    },
-  };
 }
 
 /** How far along the intensity `glass-clear` is, in the curves its CSS face is fitted with. */
@@ -129,8 +119,8 @@ function clearFace(plan: SurfacePlan): string | undefined {
  * the backdrop.
  */
 export function faceColor(plan: SurfacePlan): string | undefined {
-  const { fill, wash, spec, dark, intensity, faceFill } = plan;
-  const own = fill === undefined ? wash : scaleColorAlpha(fill, filledEdgeOpacity());
+  const { fill, fillEdge, wash, spec, dark, intensity, faceFill } = plan;
+  const own = fill === undefined ? wash : scaleColorAlpha(fill, fillEdge);
   if (own) return overDenseGlass(own, plan);
   if (spec.nativeGlass === "clear") return clearFace(plan);
   const glass = cssGlassFace(dark, intensity);
@@ -140,7 +130,7 @@ export function faceColor(plan: SurfacePlan): string | undefined {
 export function drawCss(plan: SurfacePlan): SurfaceRender {
   const { spec, fill, rim, singleView, interactive, cornerRadius, dark } = plan;
   const css = cssMaterial(plan);
-  const filled = fill === undefined ? undefined : fillPaint(fill);
+  const filled = fillPaint(plan);
   const color = faceColor(plan);
   const film = addedLight(plan);
   const corner: ViewStyle = {
@@ -163,12 +153,12 @@ export function drawCss(plan: SurfacePlan): SurfaceRender {
         }
       : undefined;
   const elevation = plan.elevation ? (plan.dropShadow ?? css.outerShadow) : undefined;
-  const hostImages = joinLayers(sheen || !rim ? undefined : css.backgroundImage, filled?.backgroundImage);
+  const hostImages = joinLayers(sheen || !rim ? undefined : css.backgroundImage, filled.backgroundImage);
   const press = pressHighlight(dark);
   return {
     translucent: true,
     material: plan.preset,
-    filled: filled !== undefined,
+    filled: fill !== undefined,
     path: "css",
     style: {
       ...plan.baseStyle,
@@ -181,7 +171,7 @@ export function drawCss(plan: SurfacePlan): SurfaceRender {
     activeStyle: interactive
       ? {
           ...glassSwell(),
-          backgroundImage: joinLayers(press.glow, css.backgroundImage, filled?.backgroundImage),
+          backgroundImage: joinLayers(press.glow, css.backgroundImage, filled.backgroundImage),
           boxShadow: joinLayers(press.rim, masked ? undefined : css.rimShadow, elevation),
         }
       : undefined,

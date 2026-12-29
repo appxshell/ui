@@ -28,7 +28,8 @@ decision 0007 the label on a product color could sit at 3:1 to 4.5:1, which leav
 2. **The variant chooses the color, the material chooses how it is drawn.** There is no separate material for the button
    that has to stand out. On glass a `primary` control is filled with the product color and a `destructive` one with
    red; the other variants stay plain glass.
-3. **The fill is solid in the middle and thinner at the edge,** down to 72% of its opacity. The label sits on the same color
+3. **The fill is solid in the middle and thinner at the edge,** down to 72% of its opacity (90% under Shell UI, whose edge
+   would otherwise shine more than the controls beside it). The label sits on the same color
    as on the solid button and takes the same foreground, so its contrast does not depend on what lies behind. The page
    shows, and the glass gathers its light, along the edge.
 4. **The fill is a layer of ui's own on every backend:** in the shader on WGSL, and a background color with gradients over
@@ -37,7 +38,8 @@ decision 0007 the label on a product color could sit at 3:1 to 4.5:1, which leav
 5. **Shell UI's buttons, toggles, segmented controls and fields are capsules.** A text field of several lines takes the
    container radius instead. What takes text is told from what takes a press by the thin line around it and its own tone.
    The theme says so in `button-radius`, `input-radius`, `textarea-radius` and `ui.controls.segmentedCapsule`. In every theme the chosen segment is a plate sliding in a track. Tabs has no variant: the theme's `tabIndicator` decides, and only Apple's `pill` has a track. A track is a
-   groove, gray over a blur on every backend: the bright edge of the glass made the gap around the plate look uneven.
+   pane of glass on every backend, and the plate a flat veil on it, darker than the track in light and lighter in dark. A
+   raised white plate made the gap around it look uneven beside the bright edge of the glass; a flat one does not.
 6. **An app's product color gets as deep as its label needs.** Where the label on `primary` has less than 5:1, `primary`
    moves along OKLCH lightness until it has: 4.5:1 for body text, and room for what a material lets through. Hue stays, and
    the brand's own color does not change; only the `primary` token of the running app does. This turns around, for product
@@ -47,8 +49,8 @@ decision 0007 the label on a product color could sit at 3:1 to 4.5:1, which leav
    `glass` or have the theme's own fill (`none`, also what a theme gets that writes nothing). Only Shell UI says `glass`. ui's
    base theme gives bars, modals and overlays their materials, and a theme only names others.
 9. **Under Shell UI controls are glass without a prop.** `ghost` controls and read-only fields have no surface and stay bare.
-   Glass controls have no outline besides the edge of the glass, and a track has not even that; only a theme's
-   `glassFills.fieldLine` draws one, around fields and select triggers. Fields have no variants: on glass `soft` looked
+   Glass controls have no outline besides the edge of the glass, except for a line in
+   `line-strong` around fields and select triggers and in `line` around tracks. Fields have no variants: on glass `soft` looked
    like the default one; `ghost` did not show that its text can be edited.
 10. **Under Apple, WinUI and Material controls have the theme's own fill,** edge and shadow, as their system draws them. A
     translucent fill gets denser over a blur, so its label reads on a picture.

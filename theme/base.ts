@@ -4,22 +4,26 @@
 
 import type { ControlsSettings, CssVars, Modes, Motion, UiSection } from "./format";
 
-const derivedColors = (subtle: string, glass: string, rim: string, selection: string) => ({
+const derivedColors = (subtle: string, glass: string, rim: string, selection: string, onStatus: string) => ({
   chrome: "var(--card)",
   "card-foreground": "var(--foreground)",
   "popover-foreground": "var(--foreground)",
   "primary-ink": "var(--primary)",
   "destructive-ink": "var(--destructive)",
   "destructive-foreground": "oklch(1 0 0)",
-  "info-foreground": "oklch(1 0 0)",
-  "success-foreground": "oklch(1 0 0)",
-  "warning-foreground": "oklch(1 0 0)",
+  "info-foreground": onStatus,
+  "success-foreground": onStatus,
+  "warning-foreground": onStatus,
   "secondary-foreground": "var(--foreground)",
   "accent-foreground": "var(--foreground)",
   "accent-active": "color-mix(in oklch, var(--accent) 94%, var(--foreground))",
   selection: `color-mix(in oklch, var(--primary) ${selection}, transparent)`,
   line: "var(--border)",
+  "line-strong": "var(--input)",
+  field: "var(--card)",
+  groove: "var(--muted)",
   ring: "var(--primary-ink)",
+  "primary-subtle": "var(--selection)",
   "info-subtle": `color-mix(in oklch, var(--info) ${subtle}, transparent)`,
   "success-subtle": `color-mix(in oklch, var(--success) ${subtle}, transparent)`,
   "warning-subtle": `color-mix(in oklch, var(--warning) ${subtle}, transparent)`,
@@ -108,12 +112,17 @@ export const BASE_CSS_VARS: CssVars = {
     "duration-slow": 360,
     "duration-slower": 500,
   },
-  light: derivedColors("12%", "56%", "oklch(1 0 0 / 0.88)", "12%"),
-  dark: derivedColors("20%", "64%", "oklch(1 0 0 / 0.24)", "20%"),
+  light: derivedColors("12%", "56%", "oklch(1 0 0 / 0.88)", "12%", "oklch(1 0 0)"),
+  dark: derivedColors("20%", "64%", "oklch(1 0 0 / 0.24)", "20%", "var(--background)"),
 };
 
-/** Touch sizing and compact density, shared by every theme. */
+/** High contrast, touch sizing and compact density, shared by every theme. */
 export const BASE_MODES: Modes = {
+  // The two lines a theme may write as a veil give way to the ones that high contrast makes stronger.
+  "contrast-high": {
+    light: { line: "var(--border)", "line-strong": "var(--input)" },
+    dark: { line: "var(--border)", "line-strong": "var(--input)" },
+  },
   "input-touch": {
     theme: {
       "control-sm": "36px",
@@ -200,7 +209,6 @@ export type ResolvedControls = Required<
     | "focusStyle"
     | "tooltipSurface"
     | "badgeShape"
-    | "scrimColor"
     | "dimLabelOnPress"
     | "segmentedCapsule"
     | "progressHeight"
@@ -227,7 +235,6 @@ export const BASE_CONTROLS: ResolvedControls = {
     dark: "0 4px 16px oklch(0 0 0 / 0.38)",
   },
   badgeShape: "control",
-  scrimColor: "oklch(0 0 0 / 0.42)",
   dimLabelOnPress: false,
   segmentedCapsule: "never",
   progressHeight: { pointer: 4, touch: 6 },
@@ -235,17 +242,6 @@ export const BASE_CONTROLS: ResolvedControls = {
   menuHighlight: "accent",
   menuSelectedMark: "check",
   menuRowHeight: { pointer: 28, touch: 40 },
-  glassSheen: {
-    clear: {
-      light:
-        "inset 0 1.5px 1px oklch(1 0 0 / 0.92), inset 0 -1.5px 1px oklch(1 0 0 / 0.42), inset 0 0 24px oklch(1 0 0 / 0.28)",
-      dark: "inset 0 1px 0.5px oklch(1 0 0 / 0.34), inset 0 -1px 0.5px oklch(1 0 0 / 0.12), inset 0 0 20px oklch(1 0 0 / 0.08)",
-    },
-    regular: {
-      light: "inset 0 1px 0 oklch(1 0 0 / 0.88), inset 0 -1px 0 oklch(1 0 0 / 0.32)",
-      dark: "inset 0 1px 0 oklch(1 0 0 / 0.22), inset 0 -1px 0 oklch(1 0 0 / 0.06)",
-    },
-  },
   switch: {
     style: "default",
     thumbInteraction: "subtle",
@@ -269,35 +265,10 @@ export const BASE_CONTROLS: ResolvedControls = {
     checkboxBox: { pointer: 16, touch: 20, radiusPointer: 4, radiusTouch: 5 },
     radioOuter: { pointer: 16, touch: 20, dotPointer: 7, dotTouch: 8 },
   },
-  finishes: {
-    filled: { light: { glass: 0.72 }, dark: { glass: 0.72 } },
-  },
-  glassFills: {
-    light: {
-      neutral: "oklch(0.86 0 0 / 0.4)",
-      field: "oklch(0.88 0 0 / 0.5)",
-      track: "oklch(0.9 0 0 / 0.4)",
-      status: 0.7,
-    },
-    dark: {
-      neutral: "oklch(0.38 0 0 / 0.36)",
-      field: "oklch(0.3 0 0 / 0.4)",
-      track: "oklch(0.1 0 0 / 0.5)",
-      status: 0.7,
-    },
-  },
   faces: {
-    well: {
-      light: { shadow: "inset 0 1px 1px oklch(0 0 0 / 0.06)" },
-      dark: { shadow: "inset 0 1px 1px oklch(0 0 0 / 0.22)" },
-    },
     primary: {
       light: { rest: { shadow: "inset 0 1px 0 oklch(1 0 0 / 0.38), 0 1px 1px oklch(0 0 0 / 0.12)" } },
       dark: { rest: { shadow: "inset 0 1px 0 oklch(1 0 0 / 0.22), 0 1px 1px oklch(0 0 0 / 0.18)" } },
-    },
-    destructive: {
-      light: { rest: { borderWidth: 0, border: "transparent" } },
-      dark: { rest: { borderWidth: 0, border: "transparent" } },
     },
     secondary: {
       light: { rest: { borderWidth: 0, border: "transparent" } },

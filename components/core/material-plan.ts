@@ -66,11 +66,8 @@ export type ResolveSurfaceOptions = {
    * and thinner at the edge, over the material.
    */
   fill?: string;
-  /**
-   * The surface is a groove that something slides in, not a pane: `fill` over a blur, flat up to the edge. The bright
-   * edge of glass would take a different part of the gap around a plate on each side.
-   */
-  groove?: boolean;
+  /** Lay `fill` on evenly, for one that has no color to thin at the edge. */
+  evenFill?: boolean;
   /** The host takes a style but no platform props, so a system material could not reach it. */
   styleOnly?: boolean;
   /**
@@ -151,7 +148,7 @@ export type SurfaceRender = {
 export type SurfacePlan = Required<
   Pick<ResolveSurfaceOptions, "host" | "cornerRadius" | "interactive" | "elevation" | "rim" | "singleView">
 > &
-  Pick<ResolveSurfaceOptions, "slot" | "fill" | "groove"> & {
+  Pick<ResolveSurfaceOptions, "slot" | "fill"> & {
     path: Exclude<MaterialPath, "solid">;
     preset: MaterialPreset;
     /** The optics of the material at `intensity`, with the theme's and the caller's own values. */
@@ -159,6 +156,8 @@ export type SurfacePlan = Required<
     intensity: MaterialPreferences["intensity"];
     dark: boolean;
     baseStyle: ViewStyle;
+    /** Opacity of `fill` at the edge, as a share of what it has in the middle. */
+    fillEdge: number;
     /** The layer's shadow, unless the surface has no elevation. */
     dropShadow?: string;
     /** The face of a derived material in this appearance. */
@@ -181,14 +180,15 @@ function pickAppearance<T>(val: AppearanceValue<T> | undefined, mode: "light" | 
   return val as T;
 }
 
-/** The material, shadow and edge the theme gives a layer. */
+/** The material, its color, the shadow and the edge the theme gives a layer. */
 export function layerPaint(
   layer: Layer,
   mode: "light" | "dark",
-): { shadow?: string; border?: string; material: Material } {
+): { shadow?: string; border?: string; tint?: string; material: Material } {
   const settings = currentLayers()[layer];
   return {
     material: settings.material[mode],
+    tint: resolvePaint(pickAppearance(settings.tint, mode)),
     shadow: pickAppearance(settings?.shadow, mode),
     border: resolvePaint(pickAppearance(settings?.border, mode)),
   };
@@ -210,6 +210,9 @@ function adjustedBackend(backend: MaterialPreferences["backend"]): MaterialPrefe
 }
 
 export const clampCover = (cover: number) => Math.min(1, Math.max(0, cover));
+
+/** Opacity of a role's color at the very edge of its glass, where it thins and lets the rim show. */
+const ROLE_EDGE_ALPHA = 0.9;
 
 /** How dense a `tint` lies on `glass-clear`, which has no veil of its own to take the density from. */
 const CLEAR_TINT_COVER = 0.2;
@@ -243,7 +246,7 @@ function washColor(
  */
 export function planSurface(options: ResolveSurfaceOptions): SurfacePlan | { path: "solid"; baseStyle: ViewStyle } {
   const { layer, host = "view", slot, cornerRadius = 12, interactive = false, elevation = true, rim = true } = options;
-  const { fill, groove } = options;
+  const { fill } = options;
   const singleView = options.singleView ?? host === "popup";
   const mode = modeKey();
   const dark = mode === "dark";
@@ -261,7 +264,9 @@ export function planSurface(options: ResolveSurfaceOptions): SurfacePlan | { pat
   const intensity = options.intensity ?? settings.intensity;
   const ownSpec = resolveMaterialIntensity(preset, materialSpec(preset), intensity);
   const spec = options.blur === undefined ? ownSpec : withBlur(ownSpec, options.blur);
-  const tint = options.tint === undefined ? undefined : readTint(options.tint);
+  // The theme colors the material of the layer, not another one that a surface on it asks for.
+  const ownTint = options.tint ?? (options.material === undefined && fill === undefined ? paint.tint : undefined);
+  const tint = ownTint === undefined ? undefined : readTint(ownTint);
   const adjusted =
     options.intensity !== undefined || options.cover !== undefined || options.blur !== undefined || tint !== undefined;
 
@@ -283,8 +288,7 @@ export function planSurface(options: ResolveSurfaceOptions): SurfacePlan | { pat
       contrastHigh: isContrastHigh(),
     },
     {
-      // Native glass and WGSL always draw their edge, and a groove has none.
-      backend: groove ? "css" : adjusted ? adjustedBackend(settings.backend) : settings.backend,
+      backend: adjusted ? adjustedBackend(settings.backend) : settings.backend,
       allowShader: options.allowShader ?? !singleView,
       hostKind: host,
       spec,
@@ -309,10 +313,10 @@ export function planSurface(options: ResolveSurfaceOptions): SurfacePlan | { pat
     elevation,
     rim,
     singleView,
-    groove,
     baseStyle,
     dropShadow,
     fill,
+    fillEdge: options.evenFill ? 1 : ROLE_EDGE_ALPHA,
     face,
     faceFill,
     wash: washColor(options, { preset, intensity, dark, face, faceFill, tint }),

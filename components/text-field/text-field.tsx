@@ -25,7 +25,6 @@ import {
   currentControls,
   cx,
   FieldContext,
-  fieldFill,
   fieldFocusWithinStyle,
   fieldHovers,
   fieldInputColors,
@@ -148,7 +147,7 @@ export function TextField(props: TextFieldProps) {
 
   const fieldState = computed(() =>
     material.ownFill({
-      fill: props.readOnly ? "muted" : fieldFill(currentControls()),
+      fill: props.readOnly ? "muted" : "field",
       interactive: !props.readOnly && fieldHovers(currentControls()),
       state: controlStateStyles("text-field", { invalid: invalid(), readOnly: props.readOnly }),
     }),

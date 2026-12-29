@@ -1,7 +1,7 @@
 // A planned surface drawn in WGSL: the one shader of every material, and the uniforms that tell it which.
 
 import { resolveBlurKernel, resolveGlassTransfer } from "../../theme";
-import { filledEdgeOpacity, readColor } from "./faces";
+import { readColor } from "./faces";
 import { faceColor } from "./material-css";
 import type { SurfacePlan, SurfaceRender } from "./material-plan";
 
@@ -440,7 +440,7 @@ function floatShadow({ spec, dark, elevation, dropShadow }: SurfacePlan): string
 }
 
 export function drawShader(plan: SurfacePlan): SurfaceRender {
-  const { spec, preset, intensity, dark, rim, fill, wash } = plan;
+  const { spec, preset, intensity, dark, rim, fill, fillEdge, wash } = plan;
   const kernel = resolveBlurKernel(preset, spec.blur, intensity);
   const gaussian = kernel.sharpWeight > 0 || spec.blur >= 3.5;
   // Under a wash lies bare glass instead of the material's own face, so that a low cover lets more through.
@@ -464,7 +464,7 @@ export function drawShader(plan: SurfacePlan): SurfaceRender {
       kernel: [kernel.sharpSigma, kernel.sharpWeight, kernel.wideSigma, gaussian ? 1 : 0],
       dense: face.dense,
       fold: face.fold,
-      fill_edge: fill !== undefined ? filledEdgeOpacity() : wash ? 1 : 0,
+      fill_edge: fill !== undefined ? fillEdge : wash ? 1 : 0,
       blur: spec.blur,
       bevel: spec.bevel,
       refract: spec.refract,

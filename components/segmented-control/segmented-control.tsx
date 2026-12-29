@@ -29,7 +29,7 @@ import {
   ForegroundTokenContext,
   haptic,
   look,
-  MaterialGroove,
+  MaterialFace,
   nativeControlsModule,
   primaryAccentColor,
   segmentedMetrics,
@@ -84,12 +84,14 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
   const track = createControlMaterial(() => ({
     cover: props.cover,
     tone: "track",
-    cornerRadius: trackMetrics({ bordered: false }).radius,
+    cornerRadius: trackMetrics().radius,
     interactive: false,
   }));
   const glass = () => track.render();
-  const geometry = computed(() => trackMetrics({ bordered: !glass() }));
+  const geometry = computed(() => trackMetrics({ glass: glass() }));
   const padding = () => geometry().padding;
+  /** WGSL draws in a view that holds the segments, so the padding goes there. */
+  const inShader = () => glass()?.path === "shader";
 
   const frameX = signal<number | undefined>(undefined);
   const boxes = signal<Record<string, SegmentBox>>({});
@@ -166,18 +168,25 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
           accessibilityLabel={props.accessibilityLabel}
           testID={props.testID}
           class={cx(part("container"), props.class)}
+          {...(glass()?.hostProps ?? {})}
           style={[
             {
               borderCurve: cornerCurve(geometry().radius),
               minHeight: metrics().height,
-              padding: padding(),
+              padding: inShader() ? 0 : padding(),
               borderRadius: geometry().radius,
               ...(glass() ?? track.ownFill({ fill: "muted", state: controlStateStyles("segmented-track") })).style,
             },
             props.style ?? null,
           ]}
         >
-          <MaterialGroove material={track}>
+          <MaterialFace
+            material={track}
+            radius={() => geometry().radius}
+            class={part("face")}
+            style={{ padding: padding() }}
+            pressable
+          >
             <View
               class={part("frame")}
               style={{
@@ -258,7 +267,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
                 );
               }}
             </Each>
-          </MaterialGroove>
+          </MaterialFace>
         </ToggleGroup>
       }
     >

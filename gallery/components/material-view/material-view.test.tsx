@@ -75,3 +75,10 @@ test("9. a shader shows the material's plain fill until it has drawn", async () 
   // A headless host never draws a shader, so its first frame never comes.
   expect((await fixture()).viewStyle("id:shader")?.backgroundColor).toBeDefined();
 });
+
+test("10. the color a theme gives a layer reaches every surface on it", async () => {
+  const fills = async (theme: string) => (await fixture({ theme })).texts("id:fills").join().split("; ");
+  const tinted = /oklch\(0\.69\d* 0\.19\d* 30/;
+  for (const fill of await fills("shellui")) expect(fill).not.toMatch(tinted);
+  for (const fill of await fills("tinted")) expect(fill).toMatch(tinted);
+});

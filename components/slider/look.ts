@@ -1,10 +1,11 @@
-// Slider's look: horizontal or vertical interactive track band, inner groove indicator, filled range,
+// Slider's look: horizontal or vertical interactive track band, a groove behind it, filled range,
 // thumb obeying `controls.slider`, and optional tabular value readout.
 
 import type { ResolvedControls } from "../../theme";
 import { cx, focusClasses, STATE_DISABLED } from "../core";
 
-export type SliderPart = "container" | "slider" | "track" | "indicator" | "range" | "thumb" | "value";
+export type SliderPart =
+  "container" | "rail" | "groove" | "slider" | "track" | "indicator" | "range" | "thumb" | "value";
 export type SliderOrientation = "horizontal" | "vertical";
 export type SliderLookOptions = { orientation: SliderOrientation };
 
@@ -19,12 +20,16 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
           : "w-full flex-row items-center gap-(--space-control-gap)",
         STATE_DISABLED,
       );
+    case "rail":
+      return vertical ? "items-center" : "flex-1 justify-center";
+    case "groove":
+      return cx("bg-groove pointer-events-none absolute", vertical ? "inset-y-0" : "inset-x-0");
     case "slider":
-      return cx(vertical ? "items-center" : "flex-1", focusClasses(c));
+      return cx(vertical ? "items-center" : "w-full", focusClasses(c));
     case "track":
       return vertical ? "items-center" : "w-full justify-center";
     case "indicator":
-      return cx(vertical ? "h-full" : "w-full", style === "tonal" ? "bg-secondary" : "bg-muted");
+      return vertical ? "h-full" : "w-full";
     case "range":
       return "bg-primary";
     case "thumb":
@@ -44,7 +49,7 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
     case "value":
       return cx(
         vertical ? "text-center" : "min-w-(--control-lg) text-end",
-        "text-muted-foreground font-mono text-(length:--text-detail) leading-(--text-detail--line-height) tabular-nums",
+        "text-muted-foreground text-(length:--text-detail) leading-(--text-detail--line-height) tabular-nums",
       );
   }
 }

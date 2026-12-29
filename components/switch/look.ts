@@ -17,14 +17,14 @@ export function switchLook(part: SwitchPart, o: SwitchLookOptions, c: ResolvedCo
       return cx(
         "relative rounded-full",
         o.invalid
-          ? "bg-muted border-destructive border-(length:--stroke-control)"
+          ? "bg-groove border-destructive border-(length:--stroke-control)"
           : style === "outlined"
             ? "bg-background border-input border-(length:--stroke-control)"
             : style === "tonal"
-              ? "bg-muted border-input"
+              ? "bg-groove border-input"
               : style === "borderless"
-                ? "bg-muted"
-                : "bg-muted border-border border-(length:--stroke-hairline)",
+                ? "bg-groove"
+                : "bg-groove border-border border-(length:--stroke-hairline)",
         style === "tonal"
           ? "checked:bg-primary checked:border-transparent"
           : o.invalid

@@ -16,7 +16,6 @@ import {
   iconButtonSize,
   look,
   MaterialFace,
-  MaterialGroove,
   type OwnFillOptions,
   pressMotion,
   trackMetrics,
@@ -90,7 +89,7 @@ export function Toggle(props: ToggleProps) {
   const icon = computed(() => props.icon);
   const iconOnly = () => Boolean(icon() && !props.label);
   const inTrack = () => group?.variant() === "ghost";
-  const radius = () => (inTrack() ? trackMetrics({ bordered: false }).plateRadius : buttonRadius());
+  const radius = () => (inTrack() ? trackMetrics().plateRadius : buttonRadius());
   const material = createControlMaterial(() => ({
     cover: props.cover ?? group?.cover(),
     bare: variant() === "ghost",
@@ -209,7 +208,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
   const deselectable = () => props.deselectable ?? true;
 
   const tracked = () => variant() === "ghost";
-  const trackRadius = () => trackMetrics({ bordered: false }).radius;
+  const trackRadius = () => trackMetrics().radius;
   const track = createControlMaterial(() => ({
     cover: props.cover,
     bare: !tracked(),
@@ -217,7 +216,9 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
     cornerRadius: trackRadius(),
     interactive: false,
   }));
-  const padding = () => trackMetrics({ bordered: !track.render() }).padding;
+  const padding = () => trackMetrics({ glass: track.render() }).padding;
+  /** WGSL draws in a view that holds the toggles, so the padding goes there. */
+  const inShader = () => track.render()?.path === "shader";
   const part = (name: TogglePart) =>
     look(toggleLook, name, {
       variant: variant(),
@@ -257,13 +258,14 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
         class={cx(part("group"), props.class)}
+        {...(track.render()?.hostProps ?? {})}
         style={[
           {
             ...(tracked()
               ? {
                   borderRadius: trackRadius(),
                   borderCurve: cornerCurve(trackRadius()),
-                  padding: padding(),
+                  padding: inShader() ? 0 : padding(),
                 }
               : {}),
             ...(track.render()
@@ -275,7 +277,13 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
           props.style ?? null,
         ]}
       >
-        <MaterialGroove material={track}>
+        <MaterialFace
+          material={track}
+          radius={trackRadius}
+          class={part("groupFace")}
+          style={{ padding: padding() }}
+          pressable
+        >
           <If when={props.items} else={props.children}>
             <Each of={props.items ?? []} key={(item) => item.value}>
               {(item) => (
@@ -290,7 +298,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
               )}
             </Each>
           </If>
-        </MaterialGroove>
+        </MaterialFace>
       </BaseToggleGroup>
     </GroupContext.Provider>
   );

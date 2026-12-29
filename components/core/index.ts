@@ -8,7 +8,6 @@ export {
   cx,
   fieldCornerClass,
   fieldEdgeClasses,
-  fieldFill,
   fieldGlassClasses,
   fieldHintClass,
   fieldHovers,
@@ -31,9 +30,7 @@ export {
   fieldRestRingStyle,
   fieldTriggerFocusStyle,
   type FileDropProps,
-  filledFinish,
   focusRingStyle,
-  grooveFill,
   inputHostProps,
   type NativeControlsAdapter,
   nativeControlsModule,
@@ -70,7 +67,7 @@ export {
 } from "../../theme";
 export { type OwnFillOptions, type QuietFillToken } from "./control-material";
 export { edgeFadeMask, resolveProgressiveBlur } from "./edge-effects";
-export { chromeMaterial, resolveSurface, surfaceCornerRadius, vibrancyBlendStyle, windowSurface } from "./material";
+export { chromePaint, resolveSurface, surfaceCornerRadius, vibrancyBlendStyle, windowSurface } from "./material";
 export { type SurfaceRender } from "./material-plan";
 export { InsideTranslucent } from "./material-scope";
 export {
@@ -84,7 +81,6 @@ export {
   type ControlMaterial,
   createControlMaterial,
   MaterialFace,
-  MaterialGroove,
   MaterialScope,
   type MaterialScopeProps,
   createPopupChrome,
@@ -118,12 +114,10 @@ export {
   skeletonLineHeight,
   sliderMetrics,
   sliderThumbInteraction,
-  sliderTrackFill,
   spinnerDuration,
   spinnerKind,
   switchMetrics,
   switchThumbInteraction,
-  switchTrackStyle,
   textFieldMetrics,
   toneColorFor,
 } from "./metrics";

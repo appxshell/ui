@@ -4,9 +4,9 @@ import { platform, type ViewStyle } from "nsh";
 
 import type { Material } from "../../theme";
 import { modeKey, readPx } from "./faces";
-import { drawCss, drawGroove } from "./material-css";
+import { drawCss } from "./material-css";
 import { drawNative } from "./material-native";
-import { planSurface, type ResolveSurfaceOptions, type SurfaceRender } from "./material-plan";
+import { layerPaint, planSurface, type ResolveSurfaceOptions, type SurfaceRender } from "./material-plan";
 import { materialSettings, type ScopedMaterial } from "./material-scope";
 import { drawShader } from "./material-shader";
 import { currentLayers, isContrastHigh, windowBackdrop } from "./theme";
@@ -18,7 +18,6 @@ import { currentLayers, isContrastHigh, windowBackdrop } from "./theme";
 export function resolveSurface(options: ResolveSurfaceOptions): SurfaceRender {
   const plan = planSurface(options);
   if (plan.path === "solid") return { translucent: false, material: "none", path: "solid", style: plan.baseStyle };
-  if (plan.groove) return drawGroove(plan);
   if (plan.path === "native") return drawNative(plan);
   return plan.path === "shader" ? drawShader(plan) : drawCss(plan);
 }
@@ -32,12 +31,14 @@ export function surfaceCornerRadius(radius: "none" | "control" | "container" | "
 }
 
 /**
- * The theme's material of window chrome: that of its sidebars at the left and right edge, else that of its bars, which
- * a free `Panel` shares although it floats.
+ * The theme's material of window chrome and its color: the material of its sidebars at the left and right edge, else
+ * that of its bars, which a free `Panel` shares although it floats.
  */
-export function chromeMaterial(edge?: "top" | "bottom" | "left" | "right"): Material {
-  const { material, sideMaterial } = currentLayers().chrome;
-  return (edge === "left" || edge === "right" ? sideMaterial : material)[modeKey()];
+export function chromePaint(edge?: "top" | "bottom" | "left" | "right"): { material: Material; tint?: string } {
+  const mode = modeKey();
+  const { material, tint } = layerPaint("chrome", mode);
+  const side = edge === "left" || edge === "right";
+  return { material: side ? currentLayers().chrome.sideMaterial[mode] : material, tint };
 }
 
 /**
