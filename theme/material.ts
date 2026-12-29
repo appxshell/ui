@@ -167,15 +167,6 @@ export type MaterialSpec = {
 /** Full-strength blur radius on iOS where NSH maps blur radius to `UIBlurEffect` intensity (30pt = 100%). */
 export const IOS_BLUR_FULL_RADIUS = 30;
 
-/** Default translucent material preset for each stacking layer when a caller requests one without naming a preset. */
-export const DEFAULT_LAYER_MATERIAL: Record<Layer, MaterialPreset> = {
-  base: "mica",
-  content: "glass",
-  chrome: "mist",
-  modal: "frost",
-  float: "glass",
-};
-
 /** The two base materials at 50% intensity, calibrated against native captures. `resolveMaterialIntensity()` moves them. */
 const BASE_MATERIAL_SPECS: Record<BaseMaterial, MaterialSpec> = {
   "glass-clear": {

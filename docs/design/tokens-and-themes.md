@@ -54,8 +54,8 @@ These fields of `ui.controls` change structure. A theme that leaves one out take
 | `badgeShape`, `tooltipSurface` | The shape of a badge and the surface of a tooltip                                                                 | `control`, `pill`; `popover`, `inverse`      |
 | `spinnerKind`, `progressSweep` | How waiting is drawn                                                                                              | `ring`, `spokes`, `arc`; `pingpong`, `dual`  |
 
-The other fields are sizes, paints and finishes of single controls (`switch`, `slider`, `choice`, `faces`, `finishes`,
-`glassFills` and the like); `ControlsSettings` in `theme/format.ts` describes each. Import checks all of them. A new
+The other fields are sizes and paints of single controls (`switch`, `slider`, `choice`, `faces` and the like);
+`ControlsSettings` in `theme/format.ts` describes each. Import checks all of them. A new
 structural field adds a branch to the shared look, so the bar is: the difference is structural and cannot be expressed as
 a value.
 
@@ -90,43 +90,46 @@ The whole list lives in cssVars. How the selected item in Tabs is marked is stru
 
 ## Semantic colors
 
-There are 38 semantic colors (including `glass-rim`, `destructive-foreground`, 4 subtle status backgrounds and 5 chart
+There are 42 semantic colors (including `glass-rim`, `destructive-foreground`, 5 subtle backgrounds and 5 chart
 colors). 13 are required, and shadcn
 themes already have those 13. Every other color, when not written, is derived from other colors by the CSS expression in
 the table. These expressions are the defaults in ui's base theme, so a theme's own value wins when written, and the
 derived value follows automatically when not.
 
-| Token                                                                   | Use                                                                                                                  | When not written                                            |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `background`                                                            | Window and page background                                                                                           | Required                                                    |
-| `card`                                                                  | Cards, grouped lists, sidebar content area                                                                           | Required                                                    |
-| `popover`                                                               | Menus, Popover, dropdown lists                                                                                       | Required                                                    |
-| `muted`                                                                 | Recessed surfaces: text field fill, tracks                                                                           | Required                                                    |
-| `chrome`                                                                | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                               |
-| `glass-tint`                                                            | What glass lays over the blurred backdrop, translucent (decision 0008)                                               | `var(--background)` at 72% light, 84% dark                  |
-| `glass-rim`                                                             | Specular hairline edge drawn around optical glass surfaces (decision 0008)                                           | `oklch(1 0 0 / 60%)` light, `oklch(1 0 0 / 14%)` dark       |
-| `scrim`                                                                 | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                        |
-| `foreground`                                                            | Body text, headings, icons                                                                                           | Required                                                    |
-| `muted-foreground`                                                      | Secondary text, placeholders, descriptions                                                                           | Required                                                    |
-| `card-foreground`, `popover-foreground`                                 | Text on cards and overlays                                                                                           | `var(--foreground)`                                         |
-| `primary`                                                               | Fill of primary buttons, switches that are on, selection indicators; platform themes write `var(--system-accent, …)` | Required                                                    |
-| `primary-foreground`                                                    | Text on a `primary` fill                                                                                             | Required                                                    |
-| `primary-ink`                                                           | The accent color used as text, icons or edge lines                                                                   | `var(--primary)`                                            |
-| `secondary`                                                             | Neutral fills such as secondary buttons and tags                                                                     | Required                                                    |
-| `secondary-foreground`, `accent-foreground`                             | Text on the two fills above                                                                                          | `var(--foreground)`                                         |
-| `accent`                                                                | Background of rows, menu items and quiet controls under the pointer                                                  | Required                                                    |
-| `accent-active`                                                         | The same while pressed, one step deeper                                                                              | `color-mix(in oklch, var(--accent) 94%, var(--foreground))` |
-| `selection`                                                             | Background of the selected row                                                                                       | `color-mix(in oklch, var(--primary) 12%, transparent)`      |
-| `border`                                                                | Outer edge of containers and controls                                                                                | Required                                                    |
-| `line`                                                                  | Divider lines, table lines                                                                                           | `var(--border)`                                             |
-| `input`                                                                 | Text field edge                                                                                                      | Required                                                    |
-| `ring`                                                                  | Focus ring                                                                                                           | `var(--primary-ink)`                                        |
-| `destructive`                                                           | Fill and edge of errors and dangerous actions                                                                        | Required                                                    |
-| `destructive-ink`                                                       | The same red as text or an icon: a deep fill for white labels is too dark to read on a dark page                     | `var(--destructive)`                                        |
-| `destructive-foreground`                                                | Text on a `destructive` fill                                                                                         | `oklch(1 0 0)`                                              |
-| `info`, `success`, `warning`                                            | Info, success, warning                                                                                               | The Ink theme's values                                      |
-| `info-subtle`, `success-subtle`, `warning-subtle`, `destructive-subtle` | Subtle backgrounds of the four statuses, for banners and badges                                                      | `color-mix` of the status color, 12% in light, 20% in dark  |
-| `chart-1` to `chart-5`                                                  | Chart series colors                                                                                                  | `primary` and the four status colors, in order              |
+| Token                                                                                                                                                 | Use                                                                                                                  | When not written                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `background`                                                                                                                                          | Window and page background                                                                                           | Required                                                        |
+| `card`                                                                                                                                                | Cards, grouped lists, sidebar content area                                                                           | Required                                                        |
+| `popover`                                                                                                                                             | Menus, Popover, dropdown lists                                                                                       | Required                                                        |
+| `muted`                                                                                                                                               | Quiet surfaces: tracks of segments, read-only fields, neutral badges, skeletons                                      | Required                                                        |
+| `chrome`                                                                                                                                              | Solid color of top bars, sidebars and bottom bars when no material is available                                      | `var(--card)`                                                   |
+| `glass-tint`                                                                                                                                          | What glass lays over the blurred backdrop, translucent (decision 0008)                                               | `var(--background)` at 56% light, 64% dark                      |
+| `glass-rim`                                                                                                                                           | Specular hairline edge drawn around optical glass surfaces (decision 0008)                                           | `oklch(1 0 0 / 88%)` light, `oklch(1 0 0 / 24%)` dark           |
+| `scrim`                                                                                                                                               | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                            |
+| `foreground`                                                                                                                                          | Body text, headings, icons                                                                                           | Required                                                        |
+| `muted-foreground`                                                                                                                                    | Secondary text, placeholders, descriptions                                                                           | Required                                                        |
+| `card-foreground`, `popover-foreground`                                                                                                               | Text on cards and overlays                                                                                           | `var(--foreground)`                                             |
+| `primary`                                                                                                                                             | Fill of primary buttons, switches that are on, selection indicators; platform themes write `var(--system-accent, …)` | Required                                                        |
+| `primary-foreground`                                                                                                                                  | Text on a `primary` fill                                                                                             | Required                                                        |
+| `primary-ink`                                                                                                                                         | The accent color used as text, icons or edge lines                                                                   | `var(--primary)`                                                |
+| `secondary`                                                                                                                                           | Neutral fills such as secondary buttons and tags                                                                     | Required                                                        |
+| `secondary-foreground`, `accent-foreground`                                                                                                           | Text on the two fills above                                                                                          | `var(--foreground)`                                             |
+| `accent`                                                                                                                                              | Background of rows, menu items and quiet controls under the pointer                                                  | Required                                                        |
+| `accent-active`                                                                                                                                       | The same while pressed, one step deeper                                                                              | `color-mix(in oklch, var(--accent) 94%, var(--foreground))`     |
+| `selection`                                                                                                                                           | Background of the selected row                                                                                       | `color-mix(in oklch, var(--primary) 12%, transparent)`          |
+| `primary-subtle`                                                                                                                                      | Subtle background of the accent, for badges with the accent tone                                                     | `var(--selection)`                                              |
+| `border`                                                                                                                                              | Outer edge of containers and controls                                                                                | Required                                                        |
+| `line`                                                                                                                                                | Divider lines, table lines                                                                                           | `var(--border)`                                                 |
+| `input`                                                                                                                                               | Edge of choices: an unchecked box or radio; the line of fields in high contrast                                      | Required                                                        |
+| `line-strong`                                                                                                                                         | The line around what is filled in: text fields, select triggers; Shell UI's overlays                                 | `var(--input)`                                                  |
+| `field`                                                                                                                                               | Fill of fields and select triggers; on glass also of tracks                                                          | `var(--card)`                                                   |
+| `groove`                                                                                                                                              | The part of a switch, slider or progress bar that is not filled                                                      | `var(--muted)`                                                  |
+| `ring`                                                                                                                                                | Focus ring                                                                                                           | `var(--primary-ink)`                                            |
+| `destructive`                                                                                                                                         | Fill and edge of errors and dangerous actions                                                                        | Required                                                        |
+| `destructive-ink`                                                                                                                                     | The same red as text or an icon: a deep fill for white labels is too dark to read on a dark page                     | `var(--destructive)`                                            |
+| `destructive-foreground`                                                                                                                              | Text on a `destructive` fill                                                                                         | `oklch(1 0 0)`                                                  |
+| m=>m+row("`info-foreground`, `success-foreground`, `warning-foreground`","Text on a fill of the three","White in light, `var(--background)` in dark") | `info-subtle`, `success-subtle`, `warning-subtle`, `destructive-subtle`                                              | Subtle backgrounds of the four statuses, for banners and badges | `color-mix` of the status color, 12% in light, 20% in dark |
+| `chart-1` to `chart-5`                                                                                                                                | Chart series colors                                                                                                  | `primary` and the four status colors, in order                  |
 
 The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH components directly; ui components read
 `chrome`.
@@ -140,8 +143,12 @@ The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH co
   platforms draw it ([decision 0007](../decisions/0007-filled-control-labels.md)). An app's product color gets as deep as
   its label needs, so that the label reads in solid and in material
   ([decision 0015](../decisions/0015-filled-glass-controls.md)). They count as large text under high contrast too.
-- `background`, `card`, `popover`, `muted` and `chrome` are opaque. Translucency appears only in `selection`,
-  `*-subtle`, `scrim` and `accent`.
+- `background`, `card`, `popover` and `chrome` are opaque. `selection`, `*-subtle` and `scrim` are translucent, and a
+  theme may write its quiet fills and lines (`muted`, `secondary`, `accent`, `field`, `groove`, `border`, `line`,
+  `line-strong`) as veils of ink. High contrast makes those fills opaque.
+- **One role has one value.** A theme writes the token, and every component with that role reads it: no control has a
+  second value of its own, and a built-in theme writes nothing that it would inherit anyway. `controls.faces` holds only
+  what no token says, such as a shadow, a bevel or the opacity of a pressed button.
 - A color value is any CSS color NSH can read; built-in themes always use `oklch()`.
 - No hue appears in a name; there is no `blue`, for example. Hues appear only in a theme's values.
 
@@ -281,10 +288,10 @@ NSH cssVars cannot hold shadows and materials, so they go in the theme file's `u
   material. Import rejects a material on `base`: behind the page lies the window's backdrop. On `content` pick a nearly opaque one, because text and shapes must not
   show through a card; ui draws it at the density of its recipe, whatever the user's intensity. A theme
   can tune a named material in `ui.controls.materials`; the backend that draws it is ui's choice per host (decision 0010).
-- `popupMaterial`: on `float`, the material of Menu, Select, Popover and the calendar, where it differs from that of Tooltip
-  and Toast. Left out, they share `material`; a theme that names a new `material` and no `popupMaterial` changes both.
 - `sideMaterial`: on `chrome`, the material of a `Panel` docked to the left or right edge, where a sidebar differs from
-  a bar. Left out, it is `material`, by the same rule.
+  a bar. Left out, it is `material`; a theme that names a new `material` and no `sideMaterial` changes both.
+- `tint`: the color of the layer's material in place of its neutral gray, at the same density. Shell UI gives its cards the
+  warmth of the page with it. High contrast draws the solid color of the layer instead.
 - `border`: the edge line of the layer where it is solid, in place of `layer-<layer>-border`. High contrast ignores it. A
   translucent popup has the bright edge of the glass and no line: a line with that edge inside it looks like two panes.
 
@@ -352,7 +359,7 @@ Material have the fill their system gives them. Bars and overlays have a materia
 | Part                                                                                | Shell UI                                                           | Apple, WinUI, Material                                                         |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | Quiet buttons, toggles, soft badges                                                 | Glass with a thin gray                                             | The theme's own fill; a translucent one gets denser (0.7) over a 24-point blur |
-| Tracks: `SegmentedControl`, `ToggleGroup`, pill `Tabs`                              | A gray groove over a blur                                          | As above                                                                       |
+| Tracks: `SegmentedControl`, `ToggleGroup`, pill `Tabs`                              | Glass with a thin veil and a hairline                              | As above                                                                       |
 | `primary` and `destructive` buttons                                                 | Glass filled with the color: solid in the middle, thin at the edge | The theme's solid color                                                        |
 | Fields and select triggers                                                          | Glass with a gray of its own and a thin line                       | The theme's own field                                                          |
 | Chosen segment, pressed toggle                                                      | Solid                                                              | Solid                                                                          |
@@ -401,7 +408,7 @@ Material have the fill their system gives them. Bars and overlays have a materia
 ui's base theme gives the layers their materials: `chrome` is `mist` in light and `pearl` in dark, `modal` and `float` are
 `pearl` in light and `linen` in dark. A theme names others where its system has its own or its look asks for it: WinUI has
 `acrylic` bars and overlays, solid modals, and a sidebar that shows the window's backdrop, Mica on Windows 11 and the nearest window material on macOS, or Mica's plain color without one; Apple
-has `frost` bars and modals, `linen` sidebars and `glass` overlays, which on macOS are the system's title bar, sidebar and popover, and Shell UI `mica` cards, `mist` bars, `frost` modals, `pearl` popups, and `acrylic` tooltips and toasts (decision 0019). Material has none: its bars, modals and overlays are solid, each a tone of
+has `frost` bars and modals, `linen` sidebars and `glass` overlays, which on macOS are the system's title bar, sidebar and popover, and Shell UI `mica` cards, `mist` bars, and `frost` modals and overlays (decision 0019). Material has none: its bars, modals and overlays are solid, each a tone of
 `primary`'s hue (`ui.dynamicSurface`), as Material 3 shows elevation. A user theme that writes `none` keeps that layer solid.
 
 #### Glass controls
@@ -422,20 +429,22 @@ chooses its color (decision 0015):
   `TextField`, `DateTimeField`, `ShortcutInput` and the `soft` `Badge`. All but `Tabs` take `cover`, in every theme.
   A `ghost` control and a read-only field have no surface, so they stay bare. The glass replaces the field; what marks the choice stays solid, so the state never
   depends on the page. Text on it is `foreground`, and a placeholder 75% of it, because muted text is made for the page.
-- **Each kind has its own gray in the glass,** from `controls.glassFills` of the theme: `field` for entry fields and select
-  triggers, `neutral` for buttons, toggles and neutral badges, `track` for the groove under segments, pill tabs and
-  toggle groups. In light all three come close to an opaque gray on a plain page, so a field or button never
-  fades into it. Shell UI's `field` is lighter than that and has a line instead, `fieldLine`, so that a field does not look like a quiet button; in dark the groove is darker than the page and the others lighter.
-  A pressed toggle is `selection` over the gray it has at rest, made opaque, so it always stands out further from the page, and a badge with a status keeps its subtle color at `status` opacity.
+- **The gray in the glass is that of the theme's tokens:** `field` for entry fields, select triggers and the pane under
+  segments, pill tabs and toggle groups, `secondary` for buttons, toggles and neutral badges. Shell UI writes them as thin
+  veils of ink, or of the light foreground in dark, so a control takes the tone of what it lies on. A theme whose fills are
+  opaque gets them thinned over glass.
+  A pressed toggle is `selection` over the gray it has at rest, made opaque, so it always stands out further from the page, and a badge with a status keeps its subtle color at 70% opacity. The pointer lays `accent` over all of them.
 - **What is small, a row or a plain line takes none:** `Switch`, `Checkbox`, `Radio`, `Slider`, `Progress`, `ListRow`, line
   `Tabs` and `Link`.
-- **A track is a groove, not a pane.** It is the `track` gray over a blur, flat up to its edge, on every backend. The system's glass and the shader light their edge from above and below,
-  which would make the 3 points around the plate look narrower there than at the sides.
-- **Glass controls have no outline, but a theme can give its fields one.** The bright edge of the glass is the only one,
-  and a track has none; focus and an invalid value are drawn around it. `glassFills.fieldLine` draws a thin line around
-  entry fields and select triggers. Shell UI has it: a gray fill alone reads as a button, and over a picture it has no
-  clear shape.
-- **Inside another material a control has the theme's own fill,** because materials do not stack. The labels on a track
+- **A track is a pane of glass like the other controls,** and the plate on it is a flat veil without an edge or a shadow of
+  its own, in `selection`. The plate stands out by its tone, so
+  the bright edge of the glass does not make the 3 points around it look uneven.
+- **Buttons on glass have no outline, fields and tracks have one.** The bright edge of the glass is the only one of a
+  button; focus and an invalid value are drawn around it. A field and a select trigger have `line-strong`: a gray fill
+  alone reads as a button, and over a picture it has no clear shape. A track has the hairline `line`, because it would fade
+  into a plain page.
+- **Inside another material a control has the theme's own fill,** because materials do not stack. Shell UI's fields and
+  tracks have the same thin veil there, so the pane still shows through them. The labels on a track
   stay `foreground` there, chosen or not: the plate marks the choice, and muted text is made for the page.
 - **Use one filled button per view, as with the accent.**
 
@@ -549,15 +558,15 @@ components; ui components do not read them.
 
 ### Terminal colors
 
-| Token                                             | Use                                                                      | When not written                                                                                                                                                                           |
-| ------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `terminal-bg`                                     | Terminal background                                                      | `var(--background)`                                                                                                                                                                        |
-| `terminal-fg`                                     | Default text                                                             | `var(--foreground)`                                                                                                                                                                        |
-| `terminal-cursor`                                 | Cursor                                                                   | `var(--primary-ink)`                                                                                                                                                                       |
-| `terminal-cursor-text`                            | Text under the cursor                                                    | `var(--terminal-bg)`                                                                                                                                                                       |
-| `terminal-selection`                              | Selection background                                                     | `var(--selection)`                                                                                                                                                                         |
-| `terminal-black` … `terminal-white`               | 8 standard colors: black, red, green, yellow, blue, magenta, cyan, white | red, green, yellow, blue use `destructive`, `success`, `warning`, `info`; black and white use foreground and background; magenta and cyan are hue-rotated from the accent color and `info` |
-| `terminal-bright-black` … `terminal-bright-white` | 8 bright colors                                                          | The matching standard color with adjusted lightness: in dark, OKLCH L plus 0.12; in light, minus 0.08                                                                                      |
+| Token                                             | Use                                                                      | When not written                                                                                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `terminal-bg`                                     | Terminal background                                                      | `var(--background)`                                                                                                                                                                            |
+| `terminal-fg`                                     | Default text                                                             | `var(--foreground)`                                                                                                                                                                            |
+| `terminal-cursor`                                 | Cursor                                                                   | `var(--primary-ink)`                                                                                                                                                                           |
+| `terminal-cursor-text`                            | Text under the cursor                                                    | `var(--terminal-bg)`                                                                                                                                                                           |
+| `terminal-selection`                              | Selection background                                                     | `var(--selection)`                                                                                                                                                                             |
+| `terminal-black` … `terminal-white`               | 8 standard colors: black, red, green, yellow, blue, magenta, cyan, white | red, green, yellow, blue use `destructive-ink`, `success`, `warning`, `info`; black and white use foreground and background; magenta and cyan are hue-rotated from the accent color and `info` |
+| `terminal-bright-black` … `terminal-bright-white` | 8 bright colors                                                          | The matching standard color with adjusted lightness: in dark, OKLCH L plus 0.12; in light, minus 0.08                                                                                          |
 
 ### Code highlight colors
 
@@ -568,11 +577,11 @@ block, Editor and DiffView read it, and places where the app draws code itself r
 | Key         | Use                                  | Color when not written     |
 | ----------- | ------------------------------------ | -------------------------- |
 | `comment`   | Comments                             | `muted-foreground`, italic |
-| `keyword`   | Keywords                             | `primary-ink`              |
-| `string`    | Strings                              | `success`                  |
-| `number`    | Numbers, constants                   | `warning`                  |
-| `title`     | Function names, class names          | `info`                     |
-| `attribute` | Attributes, parameters, fields, keys | `warning`                  |
+| `keyword`   | Keywords                             | `terminal-magenta`         |
+| `string`    | Strings                              | `terminal-green`           |
+| `number`    | Numbers, constants                   | `terminal-yellow`          |
+| `title`     | Function names, class names          | `terminal-blue`            |
+| `attribute` | Attributes, parameters, fields, keys | `terminal-yellow`          |
 | `type`      | Types, built-in names, tags          | `terminal-cyan`            |
 | `operator`  | Operators written as words           | Follows `keyword`          |
 
@@ -789,13 +798,13 @@ values carried over from the matching shadcn-nsh themes. Platform themes borrow 
 follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44, and motion by NSH's five
 durations and usage. Feeling right to use comes before copying platform specs literally.
 
-| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                                         | Material                                                                                                                                                  |
-| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                                                                             | `frost` bars and modals, `linen` sidebars, `glass` overlays; system glass from macOS 26 and iOS 26                                                        |
-| WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                                                                                 | Mica behind the window, shown by the sidebar; a lighter page over it; `acrylic` bars and overlays; solid modals                                           |
-| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                                                                           | None: Material 3's container tones of the accent color, page `surface`, cards `low`, bars, sidebars and overlays `container`, modals `high`               |
-| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                                                                               | The base materials every theme starts from (`BASE_LAYERS`)                                                                                                |
-| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | `sidebar` backdrop behind a translucent page; `mica` cards, `mist` bars, `frost` modals, `pearl` popups, `acrylic` tooltips and toasts, on every platform |
+| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                                                                         | Material                                                                                                                                    |
+| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                                                                             | `frost` bars and modals, `linen` sidebars, `glass` overlays; system glass from macOS 26 and iOS 26                                          |
+| WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                                                                                 | Mica behind the window, shown by the sidebar; a lighter page over it; `acrylic` bars and overlays; solid modals                             |
+| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                                                                           | None: Material 3's container tones of the accent color, page `surface`, cards `low`, bars, sidebars and overlays `container`, modals `high` |
+| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                                                                               | The base materials every theme starts from (`BASE_LAYERS`)                                                                                  |
+| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; neutrals from the App X Shell brand colors (`ink`, `ink-muted`, `paper`, `surface-raised`, `line`); panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | `sidebar` backdrop behind a translucent page; `mica` cards, `mist` bars, `frost` modals and overlays, on every platform                     |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme meets the same completeness
 bar and is registered in this table.

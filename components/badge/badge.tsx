@@ -8,7 +8,6 @@ import {
   cornerCurve,
   createControlMaterial,
   cx,
-  filledFinish,
   fontWeightFor,
   look,
   MaterialFace,
@@ -36,7 +35,7 @@ export type BadgeProps = {
 
 const SOFT_FILL: Record<BadgeTone, QuietFillToken> = {
   neutral: "secondary",
-  accent: "selection",
+  accent: "primary-subtle",
   info: "info-subtle",
   success: "success-subtle",
   warning: "warning-subtle",
@@ -56,7 +55,7 @@ export function Badge(props: BadgeProps) {
   const glass = () => material.render();
   const ownFill = () =>
     variant() === "solid"
-      ? { style: filledFinish() }
+      ? {}
       : material.ownFill({ fill: SOFT_FILL[props.tone ?? "neutral"], state: { style: quietEdge() } });
   const options = () => ({ tone: props.tone ?? "neutral", variant: variant(), glass: Boolean(glass()) });
   const part = (name: BadgePart) => look(badgeLook, name, options());

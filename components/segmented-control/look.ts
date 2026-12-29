@@ -1,10 +1,10 @@
-// SegmentedControl's look: sunken track with a spring-gliding selection plate.
+// SegmentedControl's look: a track with a spring-gliding selection plate.
 // Concentric corners and the inset come from core/metrics.ts (`trackMetrics`), sizing from `segmentedMetrics`.
 
 import type { ResolvedControls } from "../../theme";
 import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED } from "../core";
 
-export type SegmentedControlPart = "container" | "frame" | "plate" | "segment" | "label";
+export type SegmentedControlPart = "container" | "face" | "frame" | "plate" | "segment" | "label";
 export type SegmentedControlLookOptions = {
   fill: boolean;
   hasPlate: boolean;
@@ -19,7 +19,7 @@ export function segmentedControlLook(
   o: SegmentedControlLookOptions,
   c: ResolvedControls,
 ): string {
-  const bevelPlate = Boolean(c.faces?.segmentedPlate ?? c.finishes?.knob);
+  const bevelPlate = Boolean(c.faces?.segmentedPlate);
   const curve = cornerClass(c);
   switch (part) {
     case "container":
@@ -30,6 +30,8 @@ export function segmentedControlLook(
         curve,
         STATE_DISABLED,
       );
+    case "face":
+      return "relative grow flex-row items-center gap-(--space-row-gap) self-stretch";
     case "frame":
       return "pointer-events-none absolute";
     case "plate":

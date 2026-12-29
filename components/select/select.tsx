@@ -24,7 +24,6 @@ import {
   currentControls,
   cx,
   FieldContext,
-  fieldFill,
   fieldInputColors,
   fieldRadius,
   fieldRestRingStyle,
@@ -121,7 +120,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const usePillMark = () => currentControls().menuSelectedMark === "pill";
   const triggerState = computed(() =>
     material.ownFill({
-      fill: fieldFill(currentControls()),
+      fill: "field",
       interactive: true,
       state: controlStateStyles("select-trigger", { invalid: invalid() }),
     }),

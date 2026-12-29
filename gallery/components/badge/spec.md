@@ -28,7 +28,7 @@ NSH primitive `View` and `Text`. Non-focusable static indicator for short status
 
 ## Looks
 
-- Neutral uses `secondary`; semantic tones use `*-subtle` backgrounds (`selection` for `accent`) with
+- Neutral uses `secondary`; semantic tones use `*-subtle` backgrounds (`primary-subtle` for `accent`) with
   matching semantic text.
 - Solid neutral fills with `muted-foreground`, so it is told apart from `accent` where the accent is the ink itself.
 - Soft and solid have the same height.

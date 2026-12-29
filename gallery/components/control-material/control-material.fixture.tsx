@@ -133,7 +133,7 @@ function Fixture() {
           ...shellUi.ui,
           layers: {
             ...shellUi.ui.layers,
-            float: { ...shellUi.ui.layers?.float, material: "none", popupMaterial: "none" },
+            float: { ...shellUi.ui.layers?.float, material: "none" },
           },
         },
       });

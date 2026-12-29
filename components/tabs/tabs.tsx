@@ -26,7 +26,7 @@ import {
   fontWeightFor,
   haptic,
   look,
-  MaterialGroove,
+  MaterialFace,
   springMotion,
   surfaceMotion,
   trackMetrics,
@@ -139,15 +139,17 @@ export function TabsList(props: TabsListProps) {
   const { orientation } = within(TabsContext(), "TabsList", "Tabs");
   const isPill = () => currentControls().tabIndicator === "pill";
   const vertical = () => orientation() === "vertical";
-  const trackRadius = () => trackMetrics({ bordered: false, tall: vertical() }).radius;
+  const trackRadius = () => trackMetrics({ tall: vertical() }).radius;
   const track = createControlMaterial(() => ({
     bare: !isPill(),
     tone: "track",
     cornerRadius: trackRadius(),
     interactive: false,
+    // The list draws its plate itself, outside the view that WGSL would hold the tabs in.
+    allowShader: false,
   }));
   const glass = () => track.render();
-  const geometry = () => trackMetrics({ bordered: !glass(), tall: vertical() });
+  const geometry = () => trackMetrics({ glass: glass(), tall: vertical() });
   const corners = (radius: number) => ({ borderRadius: radius, borderCurve: cornerCurve(radius) });
   const plateCorners = () => (isPill() ? corners(geometry().plateRadius) : null);
   /** Across the list the indicator keeps the track's padding; along it, it spans the tab. */
@@ -169,6 +171,7 @@ export function TabsList(props: TabsListProps) {
         accessibilityLabel={props.accessibilityLabel}
         testID={props.testID}
         class={cx(part("list"), props.class)}
+        {...(glass()?.hostProps ?? {})}
         style={[
           isPill() ? { ...corners(trackRadius()), padding: geometry().padding } : null,
           glass()
@@ -184,7 +187,9 @@ export function TabsList(props: TabsListProps) {
           ...springMotion("snappy", "transform, background-color, opacity"),
         }}
       >
-        <MaterialGroove material={track}>{props.children as never}</MaterialGroove>
+        <MaterialFace material={track} radius={trackRadius} pressable>
+          {props.children as never}
+        </MaterialFace>
       </BaseTabs>
     </ListContext.Provider>
   );

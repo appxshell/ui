@@ -95,12 +95,8 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
       return cx(
         // A row like the options below it, with their corners and, by `selectPopupMetrics`, their text inset.
         "mb-(--space-popup) w-full rounded-(--radius)",
-        "bg-muted/60 border-(length:--stroke-hairline) text-(length:--text-body)",
-        // A theme with a line around its fields draws one around this field too.
-        c.glassFills?.light?.fieldLine ? "border-input/60" : "border-border/70",
-        c.focusStyle === "halo"
-          ? "focus:bg-background focus:border-primary-ink/50"
-          : "focus:bg-background focus:border-primary-ink/70",
+        "bg-muted/60 border-line border-(length:--stroke-hairline) text-(length:--text-body)",
+        c.focusStyle === "halo" ? "focus:border-primary-ink/50" : "focus:border-primary-ink/70",
         curve,
         "text-foreground placeholder:text-muted-foreground",
       );

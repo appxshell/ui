@@ -6,7 +6,7 @@ import type { JSX, StyleProp, ViewStyle } from "nsh";
 
 import type { MaterialIntensityValue, MaterialPreset } from "../../theme";
 import {
-  chromeMaterial,
+  chromePaint,
   cx,
   isContrastHigh,
   look,
@@ -65,11 +65,12 @@ export function Panel(props: PanelProps) {
         resolveSurface({
           layer: props.edge ? "chrome" : "float",
           rim: !props.edge,
-          material: props.material ?? chromeMaterial(props.edge),
+          // The theme colors its own material, not another one that the caller names.
+          ...(props.material ? { material: props.material } : chromePaint(props.edge)),
           scope: context.scope,
           intensity: props.intensity,
           cover: props.cover,
-          tint: props.tint,
+          ...(props.tint === undefined ? {} : { tint: props.tint }),
           blur: props.blur,
           cornerRadius: surfaceCornerRadius(radius()),
           nested: context.nested,

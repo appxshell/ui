@@ -15,7 +15,7 @@ import {
   type ViewStyle,
 } from "nsh";
 
-import type { FaceRecipe, GlassFills, InteractiveFace } from "../../theme";
+import type { FaceRecipe, InteractiveFace } from "../../theme";
 import { formatOklch, mix, type Rgba, toOklch } from "../../theme/color";
 import { fieldHovers } from "./classes";
 import { currentControls, isContrastHigh } from "./theme";
@@ -295,57 +295,29 @@ export function fieldInputColors(): { caretColor: string; selectionColor: string
   return { caretColor: ink, selectionColor: ink };
 }
 
-/** The bevel of a control in the color of its role, in the theme's shared finish. */
-export function filledFinish(): ViewStyle {
-  const shadow = currentControls().finishes?.filled?.[modeKey()]?.shadow;
-  return shadow === undefined || isContrastHigh() ? {} : { boxShadow: shadow };
-}
-
 /** The edge of a quiet fill, which comes close to a gray backdrop: only high contrast draws one. */
 export function quietEdge(): ViewStyle {
   return isContrastHigh() ? { borderWidth: 1, borderColor: readColor("border") } : {};
 }
 
-/** The finish of a large track or plate. High contrast draws the plain tokens instead. */
-function partFinishStyle(name: "track" | "knob"): ViewStyle {
-  const { background, border, shadow } = currentControls().finishes?.[name]?.[modeKey()] ?? {};
-  return recipeToStyle({ background, border, shadow });
+/** Colors of the knob of a switch or a slider, which high contrast keeps: it stands out by itself. */
+export function knobFinish(): { fill?: string; border?: string; shadow?: string } {
+  const { background, border, shadow } = currentControls().faces?.knob?.[modeKey()] ?? {};
+  return { fill: resolvePaint(background), border: resolvePaint(border), shadow };
 }
 
-/** Colors of a small track or knob, which high contrast keeps: they stand out by themselves. */
-export function smallPartFinish(name: "track" | "knob"): { fill?: string; border?: string; shadow?: string } {
-  const { small, border, shadow } = currentControls().finishes?.[name]?.[modeKey()] ?? {};
-  return { fill: resolvePaint(small), border: resolvePaint(border), shadow };
+/** What a destructive button shares with the main one: all but its colors, since it has its own. */
+function withoutColors(face: InteractiveFace | undefined): InteractiveFace {
+  const finish = (recipe: FaceRecipe | undefined): FaceRecipe => ({ shadow: recipe?.shadow, opacity: recipe?.opacity });
+  return { rest: finish(face?.rest), hover: finish(face?.hover), active: finish(face?.active) };
 }
 
-/** Paint of the groove of a slider or a progress bar. */
-export function grooveFill(): ViewStyle {
-  const { fill } = smallPartFinish("track");
-  return fill ? { backgroundColor: fill } : {};
-}
-
-/** Opacity of a role color at the edge of real glass. */
-export function filledEdgeOpacity(): number {
-  return currentControls().finishes?.filled?.[modeKey()]?.glass ?? 1;
-}
-
-/** What fills real glass under a control without a role color. */
-export function glassFills(): GlassFills {
-  return currentControls().glassFills?.[modeKey()] ?? {};
-}
-
-/** Adds a finish to the resting style of a face. */
-function withFinish(props: ControlInteractionProps, finish: ViewStyle): ControlInteractionProps {
-  return Object.keys(finish).length > 0 ? { ...props, style: { ...props.style, ...finish } } : props;
-}
-
-type ControlElevationKind = "button-primary" | "button-secondary" | "well" | "card";
+type ControlElevationKind = "button-primary" | "button-secondary" | "card";
 
 /** Surface elevation & bevel stroke read directly from the active theme's `controls.faces`. */
 export function controlElevation(kind: ControlElevationKind): ViewStyle {
   const mode = modeKey();
   const faces = currentControls().faces;
-  if (kind === "well") return recipeToStyle(faces?.well?.[mode]);
   if (kind === "card") return recipeToStyle(faces?.card?.[mode]);
   if (kind === "button-primary") return recipeToStyle(faces?.primary?.[mode]?.rest);
   return recipeToStyle(faces?.secondary?.[mode]?.rest);
@@ -357,7 +329,6 @@ export type ControlInteractionKind =
   | "button-ghost"
   | "button-destructive"
   | "select-trigger"
-  | "list-row"
   | "segmented-track"
   | "segmented-plate"
   | "text-field";
@@ -391,7 +362,7 @@ function interactiveProps(
 
 /**
  * Returns native state-style recipes (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`)
- * directly from the active theme's `controls.finishes` and `controls.faces` data.
+ * directly from the active theme's `controls.faces` data.
  */
 export function controlStateStyles(
   kind: ControlInteractionKind,
@@ -403,44 +374,35 @@ export function controlStateStyles(
   const focusVisibleStyle = focusRingStyle(invalid);
 
   if (kind === "button-primary") {
-    return withFinish(interactiveProps(faces?.primary?.[mode], invalid, focusVisibleStyle), filledFinish());
+    return interactiveProps(faces?.primary?.[mode], invalid, focusVisibleStyle);
   }
   if (kind === "button-destructive") {
-    return withFinish(interactiveProps(faces?.destructive?.[mode], invalid, focusVisibleStyle), filledFinish());
+    return interactiveProps(withoutColors(faces?.primary?.[mode]), invalid, focusVisibleStyle);
   }
   if (kind === "button-secondary") {
-    return withFinish(interactiveProps(faces?.secondary?.[mode], invalid, focusVisibleStyle), quietEdge());
+    const out = interactiveProps(faces?.secondary?.[mode], invalid, focusVisibleStyle);
+    return { ...out, style: { ...out.style, ...quietEdge() } };
   }
   if (kind === "select-trigger") {
-    const out = interactiveProps(faces?.trigger?.[mode], invalid, focusVisibleStyle);
-    const well = recipeToStyle(faces?.well?.[mode]);
-    return !out.style && Object.keys(well).length > 0 ? { ...out, style: well } : out;
+    return interactiveProps(faces?.trigger?.[mode], invalid, focusVisibleStyle);
   }
   if (kind === "button-ghost") {
     return interactiveProps(faces?.ghost?.[mode], invalid, focusVisibleStyle);
   }
-  if (kind === "list-row") {
-    return interactiveProps(faces?.listRow?.[mode], invalid, focusVisibleStyle);
-  }
   if (kind === "segmented-track") {
-    const s = { ...partFinishStyle("track"), ...recipeToStyle(faces?.segmentedTrack?.[mode]) };
+    const s = recipeToStyle(faces?.segmentedTrack?.[mode]);
     return Object.keys(s).length ? { style: s } : {};
   }
   if (kind === "segmented-plate") {
-    const s = { ...partFinishStyle("knob"), ...recipeToStyle(faces?.segmentedPlate?.[mode]) };
+    const s = recipeToStyle(faces?.segmentedPlate?.[mode]);
     return Object.keys(s).length ? { style: s } : {};
   }
   if (kind === "text-field") {
     if (opts?.readOnly) return {};
-    const own = recipeToStyle(faces?.textField?.[mode], invalid);
-    const style = Object.keys(own).length > 0 ? own : recipeToStyle(faces?.well?.[mode]);
     // It stands in the same column as triggers, so the pointer gives it their fill.
     const { backgroundColor } = recipeToStyle(faces?.trigger?.[mode]?.hover);
     const hovers = backgroundColor !== undefined && fieldHovers(currentControls());
-    return {
-      ...(Object.keys(style).length ? { style } : {}),
-      ...(hovers ? { hoverStyle: { backgroundColor } } : {}),
-    };
+    return hovers ? { hoverStyle: { backgroundColor } } : {};
   }
   return { focusVisibleStyle };
 }

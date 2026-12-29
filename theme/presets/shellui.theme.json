@@ -5,28 +5,20 @@
     "version": "0.1.0",
     "spec": 1,
     "kind": "builtin",
-    "extends": "app.xshell.theme.ink",
     "license": "Apache-2.0",
+    "extends": "app.xshell.theme.ink",
     "homepage": "https://github.com/appxshell/xshell.app/tree/main/brand",
     "modes": {
       "contrast-high": {
         "light": {
           "muted-foreground": "oklch(0.35 0.006 106)",
           "border": "oklch(0.45 0.006 106)",
-          "line": "oklch(0.45 0.006 106)",
-          "input": "oklch(0.38 0.006 106)",
-          "secondary": "oklch(0.935 0.004 106)",
-          "accent": "oklch(0.935 0.004 106)",
-          "muted": "oklch(0.935 0.004 106)"
+          "input": "oklch(0.38 0.006 106)"
         },
         "dark": {
           "muted-foreground": "oklch(0.86 0.006 106)",
           "border": "oklch(0.72 0.006 106)",
-          "line": "oklch(0.72 0.006 106)",
-          "input": "oklch(0.76 0.006 106)",
-          "secondary": "oklch(0.275 0.003 106)",
-          "accent": "oklch(0.325 0.004 106)",
-          "muted": "oklch(0.29 0.0035 106)"
+          "input": "oklch(0.76 0.006 106)"
         }
       },
       "input-touch": {
@@ -52,6 +44,10 @@
     "layers": {
       "content": {
         "material": "mica",
+        "tint": {
+          "light": "oklch(0.99 0.0028 106)",
+          "dark": "oklch(0.243 0.003 106)"
+        },
         "shadow": {
           "light": "0 4px 16px oklch(0.15 0.005 106 / 0.07), 0 1px 2px oklch(0.15 0.005 106 / 0.05)",
           "dark": "0 6px 20px oklch(0 0 0 / 0.65), 0 2px 4px oklch(0 0 0 / 0.45)"
@@ -68,12 +64,8 @@
         }
       },
       "float": {
-        "material": "acrylic",
-        "popupMaterial": "pearl",
-        "border": {
-          "light": "oklch(0.215 0.004 106 / 0.24)",
-          "dark": "oklch(0.953 0.004 106 / 0.24)"
-        },
+        "material": "frost",
+        "border": "token:line-strong",
         "shadow": {
           "light": "0 8px 28px oklch(0.15 0.005 106 / 0.12), 0 1px 3px oklch(0.15 0.005 106 / 0.06)",
           "dark": "0 8px 28px oklch(0 0 0 / 0.42)"
@@ -82,9 +74,7 @@
     },
     "motion": {
       "enter": "cubic-bezier(0.23, 1, 0.32, 1)",
-      "exit": "cubic-bezier(0.4, 0, 1, 1)",
       "standard": "cubic-bezier(0.23, 1, 0.32, 1)",
-      "press": "cubic-bezier(0.22, 1, 0.36, 1)",
       "smooth": [494, 40],
       "snappy": [578, 42],
       "bouncy": [625, 37]
@@ -92,105 +82,71 @@
     "controls": {
       "material": "glass",
       "segmentedCapsule": "always",
-      "fieldEdge": "box",
-      "glassFills": {
-        "light": {
-          "field": "oklch(1 0 0 / 0.5)",
-          "fieldLine": "oklch(0.215 0.004 106 / 0.24)"
-        },
-        "dark": {
-          "field": "oklch(0.25 0.004 106 / 0.4)",
-          "fieldLine": "oklch(0.953 0.004 106 / 0.24)"
-        }
-      },
       "focusStyle": "halo",
+      "menuHighlight": "selection",
       "menuRowHeight": {
         "pointer": 32,
         "touch": 44
       },
       "switch": {
+        "edge": {
+          "off": 0,
+          "on": 0
+        },
         "sizes": {
           "pointer": [32, 18, 14, 14]
         }
       },
       "choice": {
         "checkboxBox": {
-          "pointer": 18,
-          "touch": 20,
-          "radiusPointer": 4,
-          "radiusTouch": 5
+          "pointer": 18
         },
+        "radioFilledChecked": true,
         "radioOuter": {
           "pointer": 18,
-          "touch": 20,
-          "dotPointer": 8,
-          "dotTouch": 8
+          "dotPointer": 8
         }
       },
-      "finishes": {
-        "filled": {
+      "faces": {
+        "primary": {
           "light": {
-            "shadow": "0 1px 2px oklch(0.15 0.005 106 / 0.12)"
+            "rest": {
+              "shadow": "0 1px 2px oklch(0.15 0.005 106 / 0.12)"
+            }
           },
           "dark": {
-            "shadow": "0 1px 2px oklch(0 0 0 / 0.3)"
-          }
-        },
-        "track": {
-          "light": {
-            "small": "oklch(0.215 0.004 106 / 0.14)",
-            "border": "transparent"
-          },
-          "dark": {
-            "background": "oklch(0 0 0 / 0.24)",
-            "small": "oklch(0.953 0.004 106 / 0.18)",
-            "border": "transparent"
+            "rest": {
+              "shadow": "0 1px 2px oklch(0 0 0 / 0.3)"
+            }
           }
         },
         "knob": {
           "light": {
-            "small": "oklch(1 0 0)",
-            "border": "oklch(0.215 0.004 106 / 0.2)",
-            "shadow": "0 1px 2px oklch(0.15 0.005 106 / 0.14)"
+            "border": "oklch(0.215 0.004 106 / 0.16)",
+            "shadow": "0 1px 3px oklch(0.15 0.005 106 / 0.2)"
           },
           "dark": {
-            "background": "oklch(0.953 0.004 106 / 0.16)",
-            "small": "oklch(0.92 0.004 106)",
-            "border": "oklch(1 0 0 / 0.2)",
-            "shadow": "0 1px 3px oklch(0 0 0 / 0.45)"
-          }
-        }
-      },
-      "faces": {
-        "textField": {
-          "light": {
-            "border": "oklch(0.215 0.004 106 / 0.24)"
-          },
-          "dark": {
-            "border": "oklch(0.953 0.004 106 / 0.24)"
+            "border": "transparent"
           }
         },
-        "trigger": {
+        "segmentedTrack": {
           "light": {
-            "rest": {
-              "border": "oklch(0.215 0.004 106 / 0.24)"
-            },
-            "hover": { "background": "oklch(0.95 0.003 106)" },
-            "active": { "background": "oklch(0.92 0.004 106)" }
+            "background": "token:field"
           },
           "dark": {
-            "rest": {
-              "border": "oklch(0.953 0.004 106 / 0.24)"
-            },
-            "hover": { "background": "oklch(0.26 0.003 106)" },
-            "active": { "background": "oklch(0.3 0.003 106)" }
+            "background": "token:field",
+            "border": "token:border"
           }
         },
-        "well": {
+        "segmentedPlate": {
           "light": {
+            "background": "token:selection",
+            "border": "transparent",
             "shadow": "none"
           },
           "dark": {
+            "background": "token:selection",
+            "border": "transparent",
             "shadow": "none"
           }
         }
@@ -215,9 +171,7 @@
     "light": {
       "background": "oklch(0.9735 0.0028 106)",
       "chrome": "oklch(0.958 0.0035 106)",
-      "card": "oklch(1 0 0)",
       "layer-base-bg": "color-mix(in oklch, var(--background) 50%, transparent)",
-      "popover": "oklch(1 0 0)",
       "muted": "oklch(0.215 0.004 106 / 0.065)",
       "glass-tint": "color-mix(in oklch, var(--card) 58%, transparent)",
       "glass-rim": "oklch(1 0 0 / 0.92)",
@@ -225,48 +179,27 @@
       "muted-foreground": "oklch(0.43 0.006 106)",
       "primary": "oklch(0.215 0.004 106)",
       "primary-foreground": "oklch(0.994 0.001 106)",
-      "secondary": "oklch(0.215 0.004 106 / 0.065)",
-      "accent": "oklch(0.215 0.004 106 / 0.1)",
-      "border": "oklch(0.922 0.005 106)",
-      "line": "oklch(0.215 0.004 106 / 0.11)",
+      "secondary": "var(--muted)",
+      "accent": "color-mix(in oklch, var(--primary) 10%, transparent)",
+      "selection": "color-mix(in oklch, var(--primary) 14%, transparent)",
+      "primary-subtle": "color-mix(in oklch, var(--primary) 20%, transparent)",
+      "border": "oklch(0.215 0.004 106 / 0.12)",
       "input": "oklch(0.665 0.008 98)",
       "destructive": "oklch(0.545 0.205 24)",
-      "destructive-foreground": "oklch(1 0 0)",
       "info": "oklch(0.505 0.145 252)",
       "success": "oklch(0.51 0.112 166)",
       "warning": "oklch(0.53 0.12 66)",
-      "terminal-black": "oklch(0.215 0.004 106)",
-      "terminal-red": "oklch(0.545 0.205 24)",
-      "terminal-green": "oklch(0.51 0.112 166)",
-      "terminal-yellow": "oklch(0.53 0.12 66)",
-      "terminal-blue": "oklch(0.505 0.145 252)",
       "terminal-magenta": "oklch(0.52 0.175 280)",
       "terminal-cyan": "oklch(0.53 0.105 210)",
-      "terminal-white": "oklch(0.9735 0.0028 106)",
       "syntax": {
         "comment": {
           "color": "oklch(0.48 0.006 106)",
           "font_style": "italic"
-        },
-        "keyword": {
-          "color": "oklch(0.52 0.175 280)"
-        },
-        "string": {
-          "color": "oklch(0.51 0.112 166)"
-        },
-        "number": {
-          "color": "oklch(0.53 0.12 66)"
-        },
-        "title": {
-          "color": "oklch(0.505 0.145 252)"
-        },
-        "attribute": {
-          "color": "oklch(0.53 0.12 66)"
-        },
-        "type": {
-          "color": "oklch(0.53 0.105 210)"
         }
-      }
+      },
+      "line-strong": "oklch(0.215 0.004 106 / 0.18)",
+      "field": "oklch(0.215 0.004 106 / 0.045)",
+      "groove": "oklch(0.215 0.004 106 / 0.18)"
     },
     "dark": {
       "background": "oklch(0.155 0.002 106)",
@@ -274,61 +207,36 @@
       "card": "oklch(0.205 0.0025 106)",
       "layer-base-bg": "color-mix(in oklch, var(--background) 75%, transparent)",
       "layer-modal-bg": "oklch(0.238 0.003 106)",
-      "layer-float-bg": "oklch(0.258 0.003 106)",
       "popover": "oklch(0.258 0.003 106)",
       "muted": "oklch(0.953 0.004 106 / 0.1)",
       "glass-tint": "color-mix(in oklch, var(--card) 62%, transparent)",
-      "glass-rim": "oklch(1 0 0 / 0.24)",
       "foreground": "oklch(0.953 0.004 106)",
-      "muted-foreground": "oklch(0.76 0.008 98)",
+      "muted-foreground": "oklch(0.82 0.008 98)",
       "primary": "oklch(0.953 0.004 106)",
       "primary-foreground": "oklch(0.155 0.002 106)",
-      "secondary": "oklch(0.953 0.004 106 / 0.1)",
-      "accent": "oklch(0.953 0.004 106 / 0.15)",
-      "border": "oklch(0.31 0.004 106)",
-      "line": "oklch(0.953 0.004 106 / 0.14)",
+      "secondary": "var(--muted)",
+      "accent": "color-mix(in oklch, var(--primary) 16%, transparent)",
+      "selection": "color-mix(in oklch, var(--primary) 24%, transparent)",
+      "primary-subtle": "color-mix(in oklch, var(--primary) 30%, transparent)",
+      "border": "oklch(0.953 0.004 106 / 0.14)",
       "input": "oklch(0.46 0.006 106)",
       "destructive": "oklch(0.56 0.195 24)",
       "destructive-ink": "oklch(0.72 0.16 22)",
       "destructive-foreground": "oklch(1 0 0)",
       "info": "oklch(0.74 0.135 248)",
-      "info-foreground": "oklch(0.155 0.002 106)",
       "success": "oklch(0.78 0.145 166)",
-      "success-foreground": "oklch(0.155 0.002 106)",
       "warning": "oklch(0.84 0.155 84)",
-      "warning-foreground": "oklch(0.155 0.002 106)",
-      "terminal-black": "oklch(0.155 0.002 106)",
-      "terminal-red": "oklch(0.75 0.145 20)",
-      "terminal-green": "oklch(0.78 0.145 166)",
-      "terminal-yellow": "oklch(0.84 0.155 84)",
-      "terminal-blue": "oklch(0.74 0.135 248)",
       "terminal-magenta": "oklch(0.76 0.13 282)",
       "terminal-cyan": "oklch(0.78 0.11 206)",
-      "terminal-white": "oklch(0.953 0.004 106)",
       "syntax": {
         "comment": {
           "color": "oklch(0.68 0.008 98)",
           "font_style": "italic"
-        },
-        "keyword": {
-          "color": "oklch(0.76 0.13 282)"
-        },
-        "string": {
-          "color": "oklch(0.78 0.145 166)"
-        },
-        "number": {
-          "color": "oklch(0.84 0.155 84)"
-        },
-        "title": {
-          "color": "oklch(0.74 0.135 248)"
-        },
-        "attribute": {
-          "color": "oklch(0.84 0.155 84)"
-        },
-        "type": {
-          "color": "oklch(0.78 0.11 206)"
         }
-      }
+      },
+      "line-strong": "oklch(0.953 0.004 106 / 0.24)",
+      "field": "oklch(0.953 0.004 106 / 0.06)",
+      "groove": "oklch(0.953 0.004 106 / 0.24)"
     }
   }
 }

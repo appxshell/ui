@@ -7,13 +7,22 @@ import { readColor, scaleColorAlpha } from "./faces";
 import { fillPaint, joinLayers, pressHighlight, surfaceFilter } from "./material-css";
 import { type SurfacePlan, type SurfaceRender, veilTint } from "./material-plan";
 import { glassSwell, springMotion } from "./motion";
-import { currentControls } from "./theme";
 
-/** Multi-layer optical sheen read from theme data (`controls.glassSheen`). */
-function materialSheen(dark: boolean, preset: Material): string | undefined {
-  const sheen = currentControls().glassSheen;
-  return (preset === "glass-clear" ? sheen?.clear : sheen?.regular)?.[dark ? "dark" : "light"];
-}
+/** The light on the edges of glass, which is the same under every theme: brighter where the glass is clear. */
+const SHEEN = {
+  clear: {
+    light:
+      "inset 0 1.5px 1px oklch(1 0 0 / 0.92), inset 0 -1.5px 1px oklch(1 0 0 / 0.42), inset 0 0 24px oklch(1 0 0 / 0.28)",
+    dark: "inset 0 1px 0.5px oklch(1 0 0 / 0.34), inset 0 -1px 0.5px oklch(1 0 0 / 0.12), inset 0 0 20px oklch(1 0 0 / 0.08)",
+  },
+  regular: {
+    light: "inset 0 1px 0 oklch(1 0 0 / 0.88), inset 0 -1px 0 oklch(1 0 0 / 0.32)",
+    dark: "inset 0 1px 0 oklch(1 0 0 / 0.22), inset 0 -1px 0 oklch(1 0 0 / 0.06)",
+  },
+} as const;
+
+const materialSheen = (dark: boolean, preset: Material): string =>
+  SHEEN[preset === "glass-clear" ? "clear" : "regular"][dark ? "dark" : "light"];
 
 /** A color of the material's own, thinned and thickened with the glass. */
 const veiled = (color: string, plan: SurfacePlan) => scaleColorAlpha(color, glassVeil(plan.intensity));
@@ -35,7 +44,7 @@ function liquidGlass(plan: SurfacePlan): SurfaceRender {
       // restored. A control's fill is painted over it: the system's tint turns gray in a window without focus.
       glassTintColor: fill !== undefined || wash || !face ? undefined : veiled(face.nativeTint, plan),
       ...(singleView ? { borderWidth: 0 } : {}),
-      ...(wash ? { backgroundColor: wash } : fill === undefined ? {} : fillPaint(fill)),
+      ...(wash ? { backgroundColor: wash } : fillPaint(plan)),
       backdropFilter: surfaceFilter(plan),
     },
   };
@@ -61,12 +70,12 @@ function systemBackdrop(plan: SurfacePlan): SurfaceRender {
   // A single view has the edge line of its look. A rim right inside it would read as a second edge.
   const sheen = plan.singleView || !plan.rim ? undefined : materialSheen(dark, plan.preset);
   const shadow = joinLayers(sheen, dropShadow);
-  const filled = fill === undefined ? undefined : fillPaint(fill);
+  const filled = fillPaint(plan);
   const press = pressHighlight(dark);
   return {
     translucent: true,
     material: plan.preset,
-    filled: filled !== undefined,
+    filled: fill !== undefined,
     path: "native",
     hostProps: resolvePlatformBackdrop(
       platform.os,
@@ -86,7 +95,7 @@ function systemBackdrop(plan: SurfacePlan): SurfaceRender {
     activeStyle: interactive
       ? {
           ...glassSwell(),
-          backgroundImage: filled ? `${press.glow}, ${filled.backgroundImage}` : press.glow,
+          backgroundImage: joinLayers(press.glow, filled.backgroundImage),
           boxShadow: joinLayers(press.rim, sheen, dropShadow),
         }
       : undefined,

@@ -4,7 +4,7 @@ Wraps `nsh/base` `Slider` with Pointer/Touch track and thumb geometry, spring th
 
 ## Parts
 
-`container`, `slider`, `track`, `range`, `thumb`, `value`.
+`container`, `rail`, `groove`, `slider`, `track`, `indicator`, `range`, `thumb`, `value`.
 
 ## Acceptance
 

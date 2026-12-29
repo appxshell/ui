@@ -29,11 +29,7 @@ export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: Reso
           "group flex-row items-start gap-(--space-control-gap) p-(--space-container)",
           "rounded-(--radius-container) border-(length:--stroke-control)",
           cornerClass(c),
-          o.invalid
-            ? "border-destructive bg-card"
-            : o.lit
-              ? "border-primary bg-selection"
-              : "border-border bg-card hover:bg-accent",
+          o.invalid ? "border-destructive" : o.lit ? "border-primary bg-selection" : "border-line hover:bg-accent",
           focusClasses(c, o.invalid),
           "motion-safe:active:scale-(--press-scale)",
           STATE_DISABLED,
@@ -43,11 +39,7 @@ export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: Reso
     case "box":
       return cx(
         "items-center justify-center border-(length:--stroke-control)",
-        o.invalid
-          ? "bg-background border-destructive"
-          : borderlessUnchecked
-            ? "bg-muted border-transparent"
-            : "bg-background border-input",
+        o.invalid ? "border-destructive" : borderlessUnchecked ? "bg-muted border-transparent" : "border-input",
         o.invalid
           ? "checked:bg-destructive checked:border-destructive indeterminate:bg-destructive indeterminate:border-destructive"
           : "checked:bg-primary checked:border-primary indeterminate:bg-primary indeterminate:border-primary",

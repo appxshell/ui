@@ -9,7 +9,6 @@ import {
   activeLocale,
   cx,
   fontWeightFor,
-  grooveFill,
   look,
   progressSweepDuration,
   progressSweepMode,
@@ -138,7 +137,7 @@ export function Progress(props: ProgressProps) {
         class={hasHeader() ? part("container") : cx(part("container"), props.class)}
         style={hasHeader() ? undefined : props.style}
         trackClass={part("track")}
-        trackStyle={{ height: progressTrackHeight(), ...grooveFill() }}
+        trackStyle={{ height: progressTrackHeight() }}
         indicatorClass={part("fill")}
         indicatorStyle={indicatorStyle()}
       />

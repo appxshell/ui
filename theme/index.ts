@@ -7,11 +7,8 @@ export { contrast, parseColor, type Rgba } from "./color";
 export {
   type AppearanceValue,
   type ChoiceControls,
-  type ColorFinish,
-  type GlassFills,
   COMPONENT_OVERRIDES,
   type ControlFaces,
-  type ControlFinishes,
   type ControlsSettings,
   type CssVarSection,
   type CssVars,
@@ -22,7 +19,6 @@ export {
   type Layer,
   type LayerSettings,
   type Motion,
-  type PartFinish,
   REQUIRED_COLORS,
   type SliderControls,
   SPEC_VERSION,
@@ -46,7 +42,6 @@ export {
 export {
   BASE_MATERIALS,
   type BaseMaterial,
-  DEFAULT_LAYER_MATERIAL,
   DERIVED_MATERIAL_RECIPES,
   DERIVED_MATERIALS,
   type DerivedGlassFace,

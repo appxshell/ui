@@ -5,21 +5,18 @@
     "version": "0.1.0",
     "spec": 1,
     "kind": "platform",
+    "license": "Apache-2.0",
     "platform": "windows",
     "extends": "app.xshell.theme.ink",
-    "license": "Apache-2.0",
     "modes": {
       "contrast-high": {
         "light": {
           "muted-foreground": "oklch(0.34 0 0)",
           "border": "oklch(0.42 0 0)",
-          "line": "oklch(0.42 0 0)",
           "input": "oklch(0.32 0 0)"
         },
         "dark": {
           "muted-foreground": "oklch(0.88 0 0)",
-          "border": "oklch(0.75 0 0)",
-          "line": "oklch(0.75 0 0)",
           "input": "oklch(0.84 0 0)"
         }
       },
@@ -38,9 +35,6 @@
       "backdrop": "window"
     },
     "layers": {
-      "base": {
-        "material": "none"
-      },
       "chrome": {
         "material": "acrylic",
         "sideMaterial": "none"
@@ -79,7 +73,6 @@
       "spinDuration": 1200,
       "sweepDuration": 1600,
       "tooltipDuration": 83,
-      "segmentStretch": 1,
       "popupEnter": {
         "scale": 0.98,
         "y": -6
@@ -93,7 +86,6 @@
       "cornerCurve": "circular",
       "fieldEdge": "bevel-underline",
       "listSelectedMark": "bar",
-      "tabIndicator": "line",
       "spinnerKind": "arc",
       "progressSweep": "dual",
       "focusStyle": "double",
@@ -107,16 +99,11 @@
           "outer": "token:foreground"
         }
       },
-      "tooltipSurface": "popover",
       "tooltipShadow": {
         "light": "0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
         "dark": "0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)"
       },
-      "badgeShape": "control",
-      "scrimColor": "oklch(0 0 0 / 0.302)",
       "dimLabelOnPress": true,
-      "segmentedCapsule": "never",
-      "menuHighlight": "accent",
       "menuSelectedMark": "pill",
       "menuRowHeight": {
         "pointer": 32,
@@ -138,35 +125,23 @@
       "slider": {
         "style": "ringed",
         "thumbInteraction": "ring",
-        "trackFill": {
-          "light": "oklch(0 0 0 / 0.447)",
-          "dark": "oklch(1 0 0 / 0.545)"
-        },
-        "thumbShadow": {
-          "light": "0 0 0 1px oklch(0 0 0 / 0.059)",
-          "dark": "0 0 0 1px oklch(1 0 0 / 0.071)"
-        },
         "sizes": {
           "pointer": {
-            "track": 4,
             "thumbW": 20,
             "thumbH": 20
           },
           "touch": {
-            "track": 6,
             "thumbW": 24,
             "thumbH": 24
           }
         }
       },
       "choice": {
-        "borderlessUnchecked": false,
         "radioFilledChecked": true,
         "radioDotInteraction": "scale",
         "checkboxBox": {
           "pointer": 20,
           "touch": 24,
-          "radiusPointer": 4,
           "radiusTouch": 6
         },
         "radioOuter": {
@@ -177,10 +152,6 @@
         }
       },
       "faces": {
-        "well": {
-          "light": {},
-          "dark": {}
-        },
         "primary": {
           "light": {
             "rest": {
@@ -211,32 +182,6 @@
             }
           }
         },
-        "destructive": {
-          "light": {
-            "rest": {
-              "borderWidth": 0,
-              "border": "transparent"
-            },
-            "hover": {
-              "opacity": 0.9
-            },
-            "active": {
-              "opacity": 0.82
-            }
-          },
-          "dark": {
-            "rest": {
-              "borderWidth": 0,
-              "border": "transparent"
-            },
-            "hover": {
-              "opacity": 0.9
-            },
-            "active": {
-              "opacity": 0.82
-            }
-          }
-        },
         "secondary": {
           "light": {
             "rest": {
@@ -246,18 +191,14 @@
               "borderBottom": "oklch(0 0 0 / 0.161)"
             },
             "hover": {
-              "background": "oklch(0.962 0 0)",
-              "border": "oklch(0 0 0 / 0.059)",
-              "borderBottom": "oklch(0 0 0 / 0.161)"
+              "background": "oklch(0.962 0 0)"
             },
             "active": {
               "background": "oklch(0.942 0 0)",
-              "border": "oklch(0 0 0 / 0.059)",
               "borderBottom": "oklch(0 0 0 / 0.059)"
             },
             "disabled": {
-              "background": "oklch(0.97015 0 0)",
-              "border": "oklch(0 0 0 / 0.059)"
+              "background": "oklch(0.97015 0 0)"
             }
           },
           "dark": {
@@ -268,18 +209,14 @@
               "borderTop": "oklch(1 0 0 / 0.094)"
             },
             "hover": {
-              "background": "oklch(0.366 0 0)",
-              "border": "oklch(1 0 0 / 0.071)",
-              "borderTop": "oklch(1 0 0 / 0.094)"
+              "background": "oklch(0.366 0 0)"
             },
             "active": {
               "background": "oklch(0.3 0 0)",
-              "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.071)"
             },
             "disabled": {
-              "background": "oklch(0.33 0 0)",
-              "border": "oklch(1 0 0 / 0.071)"
+              "background": "oklch(0.33 0 0)"
             }
           }
         },
@@ -292,18 +229,14 @@
               "borderBottom": "oklch(0 0 0 / 0.161)"
             },
             "hover": {
-              "background": "oklch(0.962 0 0)",
-              "border": "oklch(0 0 0 / 0.059)",
-              "borderBottom": "oklch(0 0 0 / 0.161)"
+              "background": "oklch(0.962 0 0)"
             },
             "active": {
               "background": "oklch(0.942 0 0)",
-              "border": "oklch(0 0 0 / 0.059)",
               "borderBottom": "oklch(0 0 0 / 0.059)"
             },
             "disabled": {
-              "background": "oklch(0.97015 0 0)",
-              "border": "oklch(0 0 0 / 0.059)"
+              "background": "oklch(0.97015 0 0)"
             }
           },
           "dark": {
@@ -314,40 +247,18 @@
               "borderTop": "oklch(1 0 0 / 0.094)"
             },
             "hover": {
-              "background": "oklch(0.366 0 0)",
-              "border": "oklch(1 0 0 / 0.071)",
-              "borderTop": "oklch(1 0 0 / 0.094)"
+              "background": "oklch(0.366 0 0)"
             },
             "active": {
               "background": "oklch(0.3 0 0)",
-              "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.071)"
             },
             "disabled": {
-              "background": "oklch(0.33 0 0)",
-              "border": "oklch(1 0 0 / 0.071)"
+              "background": "oklch(0.33 0 0)"
             }
           }
         },
         "ghost": {
-          "light": {
-            "hover": {
-              "background": "oklch(0 0 0 / 0.035)"
-            },
-            "active": {
-              "background": "oklch(0 0 0 / 0.024)"
-            }
-          },
-          "dark": {
-            "hover": {
-              "background": "oklch(1 0 0 / 0.059)"
-            },
-            "active": {
-              "background": "oklch(1 0 0 / 0.031)"
-            }
-          }
-        },
-        "listRow": {
           "light": {
             "hover": {
               "background": "oklch(0 0 0 / 0.035)"
@@ -375,36 +286,26 @@
             "borderTop": "oklch(1 0 0 / 0.094)"
           }
         },
-        "segmentedTrack": {
-          "light": {
-            "borderWidth": 1,
-            "border": "oklch(0 0 0 / 0.059)"
-          },
-          "dark": {
-            "borderWidth": 1,
-            "border": "oklch(1 0 0 / 0.071)"
-          }
-        },
         "segmentedPlate": {
           "light": {
-            "borderWidth": 1,
-            "border": "oklch(0 0 0 / 0.059)",
             "shadow": "none"
           },
           "dark": {
-            "borderWidth": 1,
-            "border": "oklch(1 0 0 / 0.071)",
+            "border": "token:border",
             "shadow": "none"
           }
         },
-        "textField": {
+        "knob": {
           "light": {
-            "border": "oklch(0 0 0 / 0.059)",
-            "borderBottom": "oklch(0 0 0 / 0.447)"
+            "shadow": "0 0 0 1px oklch(0 0 0 / 0.059)"
           },
           "dark": {
-            "border": "oklch(1 0 0 / 0.071)",
-            "borderBottom": "oklch(1 0 0 / 0.545)"
+            "shadow": "0 0 0 1px oklch(1 0 0 / 0.071)"
+          }
+        },
+        "segmentedTrack": {
+          "dark": {
+            "border": "token:border"
           }
         }
       }
@@ -422,7 +323,8 @@
       "duration-instant": 83,
       "duration-fast": 167,
       "duration-base": 250,
-      "duration-slow": 333
+      "duration-slow": 333,
+      "scrim": "oklch(0 0 0 / 0.302)"
     },
     "light": {
       "background": "oklch(0.98212 0 0)",
@@ -439,16 +341,15 @@
       "primary-ink": "color-mix(in oklch, var(--primary) 80%, oklch(0.18 0 0))",
       "secondary": "oklch(0.928 0 0)",
       "accent": "oklch(0.93705 0 0)",
-      "selection": "color-mix(in oklch, var(--primary) 12%, transparent)",
       "border": "oklch(0.92191 0 0)",
       "line": "oklch(0.89 0 0)",
       "input": "oklch(0.62006 0 0)",
       "ring": "oklch(0.21779 0 0)",
       "destructive": "oklch(0.53615 0.19119 30.071)",
-      "destructive-foreground": "oklch(1 0 0)",
       "info": "oklch(0.49147 0.15959 254.594)",
       "success": "oklch(0.50725 0.16489 142.658)",
-      "warning": "oklch(0.53885 0.12069 65.216)"
+      "warning": "oklch(0.53885 0.12069 65.216)",
+      "groove": "oklch(0 0 0 / 0.447)"
     },
     "dark": {
       "background": "oklch(0.2768 0 0)",
@@ -477,7 +378,8 @@
       "success": "oklch(0.75934 0.17155 141.348)",
       "success-foreground": "oklch(0 0 0)",
       "warning": "oklch(0.90397 0.18827 100.526)",
-      "warning-foreground": "oklch(0 0 0)"
+      "warning-foreground": "oklch(0 0 0)",
+      "groove": "oklch(1 0 0 / 0.545)"
     }
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { BASE_CONTROLS, BASE_CSS_VARS, BASE_LAYERS, BASE_MODES, BASE_MOTION } from "./base";
 import { APPLE, BUILT_INS, INK, MATERIAL, SHELL_UI, WINUI } from "./builtins";
 import { contrast, luminance, mix, over, parseColor, type Rgba, toOklch } from "./color";
 import { PROGRESSIVE_BLUR_LAYERS, resolveEdgeFadeMask, resolveProgressiveBlurLayers } from "./edge-mask";
@@ -7,7 +8,6 @@ import { LAYERS, type LayerSettings, type ThemeFile } from "./format";
 import {
   BASE_MATERIALS,
   type BaseMaterial,
-  DEFAULT_LAYER_MATERIAL,
   DERIVED_MATERIAL_RECIPES,
   DERIVED_MATERIALS,
   type DerivedMaterial,
@@ -142,47 +142,65 @@ describe("built-in themes", () => {
     // Healthy dark neutral separation above card
     const cardL = toOklch(card).l;
     expect(onCard(dark.get("muted")!) - cardL).toBeGreaterThanOrEqual(0.08);
-    expect(toOklch(dark.get("border")!).l - cardL).toBeGreaterThanOrEqual(0.09);
+    expect(onCard(dark.get("border")!) - cardL).toBeGreaterThanOrEqual(0.09);
     expect(onCard(dark.get("accent")!) - onCard(dark.get("secondary")!)).toBeGreaterThanOrEqual(0.04);
-    // Raised switch thumb & slider knob clearly brighter than off track / card
-    const [knob, track] = [r.controls.finishes!.knob!.dark!, r.controls.finishes!.track!.dark!];
-    expect(L(knob.small!)).toBeGreaterThan(L(track.small!) + 0.5);
-    expect(L(knob.small!)).toBeGreaterThan(cardL + 0.6);
-    // Raised segmented / pill plate brighter than recessed track
-    expect(L(knob.background!)).toBeGreaterThan(L(track.background!) + 0.1);
+    // The knob of a switch or slider is clearly brighter than its groove and the card
+    const knob = L(r.controls.faces!.knob!.dark!.background!);
+    expect(knob).toBeGreaterThan(onCard(dark.get("groove")!) + 0.4);
+    expect(knob).toBeGreaterThan(cardL + 0.6);
+    // The plate of the chosen segment is brighter than its track
+    expect(onCard(dark.get("selection")!)).toBeGreaterThan(onCard(dark.get("field")!) + 0.05);
   });
-  test("a theme changes one value of a finish and keeps the others; bad finishes are reported", () => {
-    const parent = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).controls.finishes!;
+  test("a theme changes one value of the knob and keeps the others; bad faces are reported", () => {
+    const parent = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).controls.faces!;
     const child = {
       ui: {
         ...SHELL_UI.ui,
         id: "child",
         extends: SHELL_UI.ui.id,
-        controls: { finishes: { filled: { light: { glass: 0.9 } } } },
+        controls: { faces: { knob: { light: { background: "oklch(0.98 0 0)" } } } },
       },
       cssVars: {},
     } satisfies ThemeFile;
-    const finishes = resolveTheme(child, { builtins: BUILT_INS }).controls.finishes!;
-    expect(finishes.filled!.light).toEqual({ ...parent.filled!.light, glass: 0.9 });
-    expect(finishes.filled!.dark).toEqual(parent.filled!.dark);
-    expect(finishes.knob).toEqual(parent.knob);
+    const faces = resolveTheme(child, { builtins: BUILT_INS }).controls.faces!;
+    expect(faces.knob!.light).toEqual({ ...parent.knob!.light, background: "oklch(0.98 0 0)" });
+    expect(faces.knob!.dark).toEqual(parent.knob!.dark);
+    expect(faces.primary).toEqual(parent.primary);
 
-    const fills = resolveTheme(
-      { ...child, ui: { ...child.ui, controls: { glassFills: { light: { field: "oklch(0.9 0 0 / 0.5)" } } } } },
-      { builtins: BUILT_INS },
-    ).controls.glassFills!;
-    const parentFills = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).controls.glassFills!;
-    expect(fills).toEqual({ ...parentFills, light: { ...parentFills.light, field: "oklch(0.9 0 0 / 0.5)" } });
-
-    const bad = structuredClone(child) as unknown as { ui: { controls: { finishes: unknown; glassFills?: unknown } } };
-    bad.ui.controls.glassFills = { dark: { status: 2, shiny: "oklch(0 0 0)" } };
-    bad.ui.controls.finishes = { filled: { light: { glass: 2, shadow: "0 1px 2px #000" } }, shiny: {} };
+    const bad = structuredClone(child) as unknown as { ui: { controls: { faces: unknown } } };
+    bad.ui.controls.faces = { knob: { light: { shadow: "0 1px 2px #000" } }, well: { light: {} } };
     const messages = validateTheme(JSON.stringify(bad), { builtins: BUILT_INS }).errors.map((e) => e.message);
-    expect(messages.some((m) => m.includes("finishes.filled.light.glass"))).toBe(true);
-    expect(messages.some((m) => m.includes("finishes.filled.light.shadow"))).toBe(true);
-    expect(messages.some((m) => m.includes("finishes.shiny"))).toBe(true);
-    expect(messages.some((m) => m.includes("glassFills.dark.status"))).toBe(true);
-    expect(messages.some((m) => m.includes("glassFills.dark.shiny"))).toBe(true);
+    expect(messages.some((m) => m.includes("faces.knob.light"))).toBe(true);
+    expect(messages.some((m) => m.includes("faces.well"))).toBe(true);
+  });
+  test("a built-in theme writes no value that it would inherit anyway", () => {
+    type Tree = Record<string, unknown>;
+    const isTree = (v: unknown): v is Tree => typeof v === "object" && v !== null && !Array.isArray(v);
+    // The file's own card, and presets that are written whole.
+    const whole = /^ui\.(id|name|version|spec|kind|license)$|^ui\.motion\.(popupEnter|dialogEnter)\./;
+    const repeated = (own: Tree, inherited: Tree[], path: string): string[] =>
+      Object.entries(own).flatMap(([key, value]) => {
+        const at = path + key;
+        const next = inherited.map((t) => t[key]).filter((v) => v !== undefined);
+        // A plain value of a nearer parent hides what a farther one writes for light and dark.
+        const plain = next.findIndex((v) => !isTree(v));
+        if (isTree(value)) {
+          return repeated(value, (plain < 0 ? next : next.slice(0, plain)) as Tree[], `${at}.`);
+        }
+        const from = next[0];
+        return from !== undefined && !whole.test(at) && JSON.stringify(from) === JSON.stringify(value) ? [at] : [];
+      });
+    const base: Tree = {
+      ui: { controls: BASE_CONTROLS, layers: BASE_LAYERS, motion: BASE_MOTION, modes: BASE_MODES },
+      cssVars: BASE_CSS_VARS,
+    };
+    for (const file of [INK, SHELL_UI, APPLE, WINUI, MATERIAL]) {
+      const parents = file === INK ? [base] : [INK as unknown as Tree, base];
+      expect({ theme: file.ui.name, repeated: repeated(file as unknown as Tree, parents, "") }).toEqual({
+        theme: file.ui.name,
+        repeated: [],
+      });
+    }
   });
   test("destructive-foreground stays legible independently of primary-foreground", () => {
     const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
@@ -545,7 +563,7 @@ describe("glass (decision 0008)", () => {
   test("Shell UI, Apple, and WinUI declare named optical materials per layer", () => {
     expect(LAYERS).toEqual(["base", "content", "chrome", "modal", "float"]);
     for (const mode of ["light", "dark"] as const) {
-      expect(materials(SHELL_UI, mode)).toEqual(["none", "mica", "mist", "frost", "acrylic"]);
+      expect(materials(SHELL_UI, mode)).toEqual(["none", "mica", "mist", "frost", "frost"]);
       expect(materials(APPLE, mode)).toEqual(["none", "none", "frost", "frost", "glass"]);
       expect(materials(WINUI, mode)).toEqual(["none", "none", "acrylic", "none", "acrylic"]);
     }
@@ -633,47 +651,63 @@ describe("glass (decision 0008)", () => {
     const { errors } = validateTheme(JSON.stringify(file), { builtins: BUILT_INS });
     expect(errors.map((e) => e.message).join()).toContain("ui.controls.material");
   });
-  test("a select trigger keeps an opaque fill when pointed at or pressed", () => {
-    for (const file of [SHELL_UI, APPLE, WINUI]) {
-      const trigger = resolveTheme(file, { builtins: BUILT_INS }).controls.faces?.trigger;
-      for (const mode of ["light", "dark"] as const) {
-        for (const state of ["hover", "active"] as const) {
-          const fill = trigger?.[mode]?.[state]?.background;
-          expect(fill).toBeDefined();
-          expect(fill).not.toContain("/");
-        }
+  test("a trigger with fills of its own never gets more see-through when pointed at or pressed", () => {
+    const alpha = (fill: string) => Number(/\/\s*([\d.]+)\s*\)/.exec(fill)?.[1] ?? 1);
+    for (const mode of ["light", "dark"] as const) {
+      const trigger = resolveTheme(WINUI, { builtins: BUILT_INS }).controls.faces!.trigger![mode]!;
+      let last = alpha(trigger.rest!.background!);
+      for (const state of ["hover", "active"] as const) {
+        expect(alpha(trigger[state]!.background!)).toBeGreaterThanOrEqual(last);
+        last = alpha(trigger[state]!.background!);
       }
     }
   });
-  test("Shell UI's popups are pearl, its tooltips and toasts acrylic, and high contrast turns both solid", () => {
-    const normal = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).layers.float;
-    expect(normal.material).toEqual({ light: "acrylic", dark: "acrylic" });
-    expect(normal.popupMaterial).toEqual({ light: "pearl", dark: "pearl" });
+  test("Shell UI's overlays have an edge line of their own, which high contrast leaves to the tokens", () => {
+    expect(resolveTheme(SHELL_UI, { builtins: BUILT_INS }).layers.float.border).toBeDefined();
     const high = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh: true }).layers.float;
-    expect(high.popupMaterial).toEqual({ light: "none", dark: "none" });
     expect(high.border).toBeUndefined();
   });
-  test("popups follow the layer's material unless a theme names their own", () => {
-    const popups = (float: LayerSettings) => {
+  test("Shell UI's selection and hover are veils of the product color, and its cards lie lighter than the page", () => {
+    const hue = 270;
+    const brand = `oklch(0.6 0.2 ${hue})`;
+    for (const mode of ["light", "dark"] as const) {
+      const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS, accent: { light: brand, dark: brand } });
+      const colors = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
+      for (const name of ["accent", "selection", "primary-subtle"]) {
+        const veil = toOklch(colors.get(name)!);
+        expect(veil.c).toBeGreaterThan(0.05);
+        expect(Math.abs(veil.h - hue)).toBeLessThan(8);
+      }
+      const tint = r.layers.content.tint;
+      const card = Number(/oklch\(([\d.]+)/.exec(typeof tint === "object" ? tint[mode]! : tint!)![1]);
+      expect(card).toBeGreaterThan(toOklch(colors.get("background")!).l);
+    }
+    const high = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh: true });
+    for (const mode of ["light", "dark"] as const) {
+      const colors = evaluateColors(high.cssVars.theme, high.cssVars[mode]);
+      for (const name of ["accent", "selection", "primary-subtle"]) expect(colors.get(name)!.a).toBe(1);
+    }
+  });
+  test("sidebars follow the layer's material unless a theme names their own", () => {
+    const sides = (chrome: LayerSettings) => {
       const child: ThemeFile = {
         ui: {
-          id: "dev.example.popups",
-          name: "Popups",
+          id: "dev.example.sides",
+          name: "Sides",
           version: "1.0.0",
           spec: 1,
           kind: "user",
-          extends: SHELL_UI.ui.id,
-          layers: { float },
+          extends: APPLE.ui.id,
+          layers: { chrome },
         },
         cssVars: {},
       };
-      return resolveTheme(child, { builtins: BUILT_INS }).layers.float.popupMaterial;
+      return resolveTheme(child, { builtins: BUILT_INS }).layers.chrome.sideMaterial;
     };
-    expect(popups({})).toEqual({ light: "pearl", dark: "pearl" });
-    expect(popups({ material: "frost" })).toEqual({ light: "frost", dark: "frost" });
-    expect(popups({ material: { dark: "none" } })).toEqual({ light: "pearl", dark: "none" });
-    expect(popups({ material: "frost", popupMaterial: "linen" })).toEqual({ light: "linen", dark: "linen" });
-    expect(resolveTheme(WINUI, { builtins: BUILT_INS }).layers.float.popupMaterial.light).toBe("acrylic");
+    expect(sides({})).toEqual({ light: "linen", dark: "linen" });
+    expect(sides({ material: "mist" })).toEqual({ light: "mist", dark: "mist" });
+    expect(sides({ material: { dark: "none" } })).toEqual({ light: "linen", dark: "none" });
+    expect(sides({ material: "mist", sideMaterial: "pearl" })).toEqual({ light: "pearl", dark: "pearl" });
   });
   test("Apple's bars are the system's title bar and its sidebars the system's sidebar", () => {
     const { chrome } = resolveTheme(APPLE, { builtins: BUILT_INS }).layers;
@@ -821,13 +855,6 @@ describe("unified material registry and routing (decision 0010)", () => {
   });
   test("material registry defines every preset, intensity tiers, and supports per-theme ui.controls.materials overrides", () => {
     expect(IOS_BLUR_FULL_RADIUS).toBe(30);
-    expect(DEFAULT_LAYER_MATERIAL).toEqual({
-      base: "mica",
-      content: "glass",
-      chrome: "mist",
-      modal: "frost",
-      float: "glass",
-    });
     expect([...MATERIAL_PRESETS]).toEqual([...BASE_MATERIALS, ...DERIVED_MATERIALS]);
     expect([...BASE_MATERIALS]).toEqual(["glass-clear", "glass"]);
     expect([...DERIVED_MATERIALS]).toEqual(["mist", "frost", "pearl", "acrylic", "linen", "mica"]);
@@ -1194,10 +1221,7 @@ describe("unified material registry and routing (decision 0010)", () => {
             },
           },
           switch: {
-            trackOff: { light: "oklch(0.88 0 0)" },
-          },
-          slider: {
-            trackFill: { light: "oklch(0 0 0 / 0.3)" },
+            thumbInteraction: "lift",
           },
         },
       },
@@ -1210,14 +1234,8 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(merged.controls.faces?.primary?.light?.rest).toEqual(baseWin.controls.faces?.primary?.light?.rest);
     expect(merged.controls.faces?.primary?.dark).toEqual(baseWin.controls.faces?.primary?.dark);
     expect(merged.controls.faces?.trigger).toEqual(baseWin.controls.faces?.trigger);
-    // Switch partial trackOff preserves parent dark trackOff and sizes
-    expect(merged.controls.switch?.trackOff?.light).toBe("oklch(0.88 0 0)");
-    expect(merged.controls.switch?.trackOff?.dark).toEqual(baseWin.controls.switch?.trackOff?.dark);
-    expect(merged.controls.switch?.sizes).toEqual(baseWin.controls.switch?.sizes);
-    // Slider partial trackFill preserves the parent's dark one
-    expect(merged.controls.slider?.trackFill?.light).toBe("oklch(0 0 0 / 0.3)");
-    expect(baseWin.controls.slider?.trackFill?.dark).toBeDefined();
-    expect(merged.controls.slider?.trackFill?.dark).toEqual(baseWin.controls.slider?.trackFill?.dark);
+    // One changed switch setting keeps the parent's others
+    expect(merged.controls.switch).toEqual({ ...baseWin.controls.switch, thumbInteraction: "lift" });
   });
 });
 
@@ -1275,19 +1293,19 @@ describe("import checks", () => {
       }).errors.some((e) => e.message.includes(`ui.layers.${layer}.material`));
     expect([refused("base"), refused("content")]).toEqual([true, false]);
   });
-  test("a material for popups is refused outside float, and an unknown one everywhere", () => {
-    const errors = (layer: "modal" | "float", popupMaterial: string) =>
-      validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { popupMaterial } } }), {
+  test("a layer's tint must be an OKLCH color", () => {
+    const errors = (tint: string) =>
+      validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { content: { tint } } }), {
         builtins: BUILT_INS,
-      }).errors.filter((e) => e.message.includes(`ui.layers.${layer}.popupMaterial`)).length;
-    expect([errors("modal", "pearl"), errors("float", "pearl"), errors("float", "velvet")]).toEqual([1, 0, 1]);
+      }).errors.filter((e) => e.message.includes("ui.layers.content.tint")).length;
+    expect([errors("#fff"), errors("oklch(0.99 0.003 106)")]).toEqual([1, 0]);
   });
-  test("a material for sidebars is refused outside chrome", () => {
-    const errors = (layer: "float" | "chrome") =>
-      validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { sideMaterial: "linen" } } }), {
+  test("a material for sidebars is refused outside chrome, and an unknown one everywhere", () => {
+    const errors = (layer: "float" | "chrome", sideMaterial: string) =>
+      validateTheme(user({}, { extends: SHELL_UI.ui.id, layers: { [layer]: { sideMaterial } } }), {
         builtins: BUILT_INS,
       }).errors.filter((e) => e.message.includes(`ui.layers.${layer}.sideMaterial`)).length;
-    expect([errors("float"), errors("chrome")]).toEqual([1, 0]);
+    expect([errors("float", "linen"), errors("chrome", "linen"), errors("chrome", "velvet")]).toEqual([1, 0, 1]);
   });
   test("an unknown window backdrop is refused", () => {
     const r = validateTheme(user({}, { extends: SHELL_UI.ui.id, window: { backdrop: "mica" as "window" } }), {

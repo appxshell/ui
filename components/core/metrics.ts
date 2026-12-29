@@ -4,8 +4,9 @@
 
 import { token, type ViewStyle } from "nsh";
 
-import { controlStateStyles, filledFinish, grooveFill, modeKey, smallPartFinish } from "./faces";
-import { currentControls, currentMotion, isCompactSizing, isTouchSizing } from "./theme";
+import { controlStateStyles, knobFinish } from "./faces";
+import type { SurfaceRender } from "./material-plan";
+import { currentControls, currentMotion, isCompactSizing, isContrastHigh, isTouchSizing } from "./theme";
 
 /** A token by name. ui's token names are typed against the app's theme, which need not list them. */
 const read = (name: string) => Number(token(name as Parameters<typeof token>[0]));
@@ -49,14 +50,16 @@ type SwitchGeometry = {
 
 /**
  * Switch track, thumb and travel geometry read directly from the active theme's `controls.switch`, guaranteeing
- * mathematical pixel-level centering (`top === bottom === left(off) === right(on)`).
+ * mathematical pixel-level centering (`top === bottom === left(off) === right(on)`). An invalid switch always has an
+ * edge, and so does one in high contrast.
  */
-export function switchMetrics(checked: boolean): SwitchGeometry {
+export function switchMetrics(checked: boolean, invalid = false): SwitchGeometry {
   const sw = currentControls().switch;
   const tier = isTouchSizing() ? "touch" : "pointer";
   const style = sw?.style ?? "default";
   const defaultBorder = style === "borderless" || style === "tonal" ? 0 : 1;
-  const border = sw?.edge ? (checked ? sw.edge.on : sw.edge.off) : defaultBorder;
+  const themeBorder = sw?.edge ? (checked ? sw.edge.on : sw.edge.off) : defaultBorder;
+  const border = invalid || (isContrastHigh() && style === "default") ? Math.max(1, themeBorder) : themeBorder;
   const tuple = sw?.sizes?.[tier] ?? (tier === "touch" ? [44, 24, 20, 20] : [36, 20, 16, 16]);
   const [width, height, thumbW, thumbH] = tuple;
   if (sw?.edge && sw.edge.off !== sw.edge.on) {
@@ -234,40 +237,15 @@ export function sliderMetrics() {
   };
 }
 
-/** Switch track surface overrides driven by `controls.switch` and the `track` finish. */
-export function switchTrackStyle(checked: boolean): ViewStyle {
-  const sw = currentControls().switch;
-  const style = sw?.style ?? "default";
-  const offBg = sw?.trackOff?.[modeKey()] ?? smallPartFinish("track").fill;
-  if (sw?.edge) {
-    return {
-      borderWidth: checked ? sw.edge.on : sw.edge.off,
-      ...(!checked && offBg ? { backgroundColor: offBg } : {}),
-    };
-  }
-  if (style === "borderless" || style === "tonal") {
-    return {
-      borderWidth: 0,
-      ...(!checked && offBg ? { backgroundColor: offBg } : {}),
-    };
-  }
-  if (style === "default" && offBg) {
-    return {
-      backgroundColor: checked ? token("primary") : offBg,
-      ...(checked ? filledFinish() : {}),
-    };
-  }
-  return {};
-}
-
-/** Switch thumb micro-animation classes & elevation driven by `controls.switch` and the `knob` finish. */
+/** Switch thumb micro-animation classes & elevation driven by `controls.switch` and `controls.faces.knob`. */
 export function switchThumbInteraction(checked: boolean, disabled = false): { className: string; style: ViewStyle } {
   const sw = currentControls().switch;
   const style = sw?.style ?? "default";
   const kind = sw?.thumbInteraction ?? "subtle";
-  const knob = smallPartFinish("knob");
-  const shadow = sw?.thumbShadow?.[modeKey()] ?? knob.shadow;
-  const offThumb = style === "default" ? (sw?.thumbOff?.[modeKey()] ?? knob.fill) : undefined;
+  const knob = knobFinish();
+  // The dot of an outlined switch is flat.
+  const shadow = style === "outlined" ? undefined : knob.shadow;
+  const offThumb = style === "default" ? knob.fill : undefined;
   const baseStyle: ViewStyle = {
     ...(shadow ? { boxShadow: shadow } : {}),
     ...(offThumb ? { backgroundColor: checked ? token("primary-foreground") : offThumb } : {}),
@@ -309,22 +287,15 @@ export function switchThumbInteraction(checked: boolean, disabled = false): { cl
   };
 }
 
-/** Paint of the unfilled part of a slider's track: the slider's own, else the theme's groove. */
-export function sliderTrackFill(): ViewStyle {
-  const fill = currentControls().slider?.trackFill?.[modeKey()];
-  return fill ? { backgroundColor: fill } : grooveFill();
-}
-
-/** Slider thumb micro-animation classes & elevation driven by `controls.slider` and the `knob` finish. */
+/** Slider thumb micro-animation classes & elevation driven by `controls.slider` and `controls.faces.knob`. */
 export function sliderThumbInteraction(): { className: string; style: ViewStyle } {
   const sl = currentControls().slider;
   const style = sl?.style ?? "default";
   const kind = sl?.thumbInteraction ?? "scale";
-  const mode = modeKey();
-  const knob = smallPartFinish("knob");
-  const shadow = sl?.thumbShadow?.[mode] ?? knob.shadow;
-  const fill = style === "default" ? (sl?.thumbFill?.[mode] ?? knob.fill) : undefined;
-  const border = style === "default" ? (sl?.thumbBorder?.[mode] ?? knob.border) : undefined;
+  const { shadow, ...knob } = knobFinish();
+  const fill = style === "default" ? knob.fill : undefined;
+  // High contrast draws the `input` token, which that mode makes stronger.
+  const border = style === "default" && !isContrastHigh() ? knob.border : undefined;
   const baseStyle: ViewStyle = {
     ...(shadow ? { boxShadow: shadow } : {}),
     ...(fill ? { backgroundColor: fill } : {}),
@@ -406,15 +377,16 @@ function trackEdge(): number {
 
 /**
  * Geometry shared by every track with a plate in it: SegmentedControl, a bare ToggleGroup and pill Tabs. The plate
- * keeps one distance to the track on all sides, and its corners are concentric with the track's. `bordered` is a track
- * with an edge of its own (one in the theme's own fill), whose width is part of that distance. `tall` is a vertical
- * one, which is too high for a capsule.
+ * keeps one distance to the track on all sides, and its corners are concentric with the track's. The line around the
+ * track is part of that distance: that of `glass` where a material draws it, else that of the theme's own fill. `tall`
+ * is a vertical track, which is too high for a capsule.
  */
-export function trackMetrics(o: { bordered: boolean; tall?: boolean }) {
+export function trackMetrics(o: { glass?: SurfaceRender | null; tall?: boolean } = {}) {
   const capsule = segmentedIsCapsule() && !o.tall;
   const radius = capsule ? 999 : read("radius") + 2;
+  const edge = o.glass ? (o.glass.style.borderWidth ?? 0) : trackEdge();
   return {
-    padding: TRACK_INSET - (o.bordered ? trackEdge() : 0),
+    padding: TRACK_INSET - edge,
     radius,
     plateRadius: capsule ? 999 : Math.max(0, radius - TRACK_INSET),
   };

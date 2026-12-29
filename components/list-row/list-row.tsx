@@ -72,7 +72,7 @@ export type ListRowProps = Omit<BaseButtonProps, (typeof LIST_ROW_KEYS)[number]>
 export function ListRow(props: ListRowProps) {
   const part = (name: ListRowPart) => look(listRowLook, name, {});
   const baseMinH = () => listRowMetrics(Boolean(props.subtitle)).minHeight;
-  const state = computed(() => controlStateStyles("list-row"));
+  const state = computed(() => controlStateStyles("button-ghost"));
   // A selected row keeps its fill under the pointer; one that a bar marks is as quiet as the others.
   const holdsFill = () => Boolean(props.selected) && currentControls().listSelectedMark !== "bar";
   const hasDnd = () =>

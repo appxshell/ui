@@ -14,7 +14,7 @@ export type BadgeLookOptions = {
 
 const SOFT_BG: Record<BadgeTone, string> = {
   neutral: "bg-secondary",
-  accent: "bg-selection",
+  accent: "bg-primary-subtle",
   info: "bg-info-subtle",
   success: "bg-success-subtle",
   warning: "bg-warning-subtle",

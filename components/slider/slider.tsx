@@ -17,7 +17,6 @@ import {
   look,
   sliderMetrics,
   sliderThumbInteraction,
-  sliderTrackFill,
   springMotion,
 } from "../core";
 import { sliderLook, type SliderOrientation, type SliderPart } from "./look";
@@ -73,8 +72,9 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
 
   const formatOne = (n: number) =>
     props.formatValue ? props.formatValue(n) : Math.round(n).toLocaleString(activeLocale());
+  const shownValue = (): SliderValue => props.value ?? innerValue() ?? props.min ?? 0;
   const displayValue = () => {
-    const v = props.value ?? innerValue() ?? props.defaultValue ?? props.min ?? 0;
+    const v = shownValue();
     return Array.isArray(v) ? `${formatOne(v[0])}–${formatOne(v[v.length - 1] ?? v[0])}` : formatOne(v);
   };
 
@@ -93,9 +93,16 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
     };
   };
 
-  const grooveStyle = () => {
+  const railStyle = () => {
     const g = geom();
     return vertical() ? { width: g.track.height, borderRadius: g.track.borderRadius } : g.track;
+  };
+
+  // Values map onto the indicator, which ends half a thumb short so that the thumb stays inside. The groove behind it
+  // and a range from `min` run on to the edge, in line with the label above and with a Progress bar.
+  const rangeStyle = (): ViewStyle => {
+    const reach = Array.isArray(shownValue()) ? 0 : -geom().thumb.width / 2;
+    return { ...railStyle(), ...(vertical() ? { marginBottom: reach } : { marginStart: reach }) };
   };
 
   const thumbStyle = () => {
@@ -122,38 +129,41 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
 
   return (
     <View disabled={disabled()} class={cx(part("container"), props.class)} style={props.style}>
-      <BaseSlider
-        ref={props.ref}
-        value={props.value}
-        defaultValue={props.defaultValue}
-        min={props.min ?? 0}
-        max={props.max ?? 100}
-        step={props.step ?? 1}
-        axis={orientation()}
-        disabled={disabled()}
-        renderThumb={props.renderThumb}
-        onChange={(event) => {
-          if (props.value === undefined) innerValue.set(event.value);
-          emitHaptic(event.value);
-          props.onChange?.({ value: event.value as V });
-        }}
-        onChangeEnd={(event) => {
-          props.onChangeEnd?.({ value: event.value as V });
-        }}
-        accessibilityLabel={accessibleLabel()}
-        accessibilityDescribedBy={describedBy()}
-        focusVisibleStyle={focusRingStyle()}
-        testID={props.testID}
-        class={part("slider")}
-        trackClass={part("track")}
-        trackStyle={trackStyle()}
-        indicatorClass={part("indicator")}
-        indicatorStyle={{ ...grooveStyle(), ...sliderTrackFill() }}
-        rangeClass={part("range")}
-        rangeStyle={grooveStyle()}
-        thumbClass={cx(part("thumb"), thumbFx().className)}
-        thumbStyle={thumbStyle()}
-      />
+      <View class={part("rail")}>
+        <View class={part("groove")} style={railStyle()} />
+        <BaseSlider
+          ref={props.ref}
+          value={props.value}
+          defaultValue={props.defaultValue}
+          min={props.min ?? 0}
+          max={props.max ?? 100}
+          step={props.step ?? 1}
+          axis={orientation()}
+          disabled={disabled()}
+          renderThumb={props.renderThumb}
+          onChange={(event) => {
+            if (props.value === undefined) innerValue.set(event.value);
+            emitHaptic(event.value);
+            props.onChange?.({ value: event.value as V });
+          }}
+          onChangeEnd={(event) => {
+            props.onChangeEnd?.({ value: event.value as V });
+          }}
+          accessibilityLabel={accessibleLabel()}
+          accessibilityDescribedBy={describedBy()}
+          focusVisibleStyle={focusRingStyle()}
+          testID={props.testID}
+          class={part("slider")}
+          trackClass={part("track")}
+          trackStyle={trackStyle()}
+          indicatorClass={part("indicator")}
+          indicatorStyle={railStyle()}
+          rangeClass={part("range")}
+          rangeStyle={rangeStyle()}
+          thumbClass={cx(part("thumb"), thumbFx().className)}
+          thumbStyle={thumbStyle()}
+        />
+      </View>
       <If when={props.valueVisible}>
         <Text class={part("value")}>{displayValue()}</Text>
       </If>

@@ -11,8 +11,47 @@ import {
   type PreferencesPatch,
   windowProps,
 } from "xshell-ui";
+import type { ThemeFile } from "xshell-ui/theme";
+import shellUi from "xshell-ui/themes/shellui";
 
-import { MaterialView, resolveProgressiveBlur, resolveSurface } from "../../../components/core";
+import {
+  chromePaint,
+  createPopupChrome,
+  MaterialView,
+  resolveProgressiveBlur,
+  resolveSurface,
+  toastChromeProps,
+  tooltipChromeProps,
+} from "../../../components/core";
+
+/** Shell UI with a color of its own on two layers. */
+function tintedTheme(): ThemeFile {
+  const base = shellUi;
+  const { chrome, float } = base.ui.layers ?? {};
+  const tint = "oklch(0.7 0.2 30)";
+  const layers = { ...base.ui.layers, chrome: { ...chrome, tint }, float: { ...float, tint } };
+  return { ...base, ui: { ...base.ui, id: "tinted", name: "Tinted", layers } };
+}
+
+/** The fill of everything that is drawn on the `float` and `chrome` layers. */
+function LayerFills() {
+  const [menu, popover] = [createPopupChrome("menu"), createPopupChrome("popover")];
+  const fills = () => ({
+    menu: menu().popupStyle,
+    popover: popover().popupStyle,
+    tooltip: tooltipChromeProps(false).style,
+    toast: toastChromeProps(false).style,
+    bar: resolveSurface({ layer: "chrome", ...chromePaint("top"), nested: false }).style,
+    sidebar: resolveSurface({ layer: "chrome", ...chromePaint("left"), nested: false }).style,
+  });
+  return (
+    <Text testID="fills">
+      {Object.entries(fills())
+        .map(([name, style]) => `${name}: ${JSON.stringify(style.backgroundColor)}`)
+        .join("; ")}
+    </Text>
+  );
+}
 
 function Sample(props: {
   testID: string;
@@ -44,7 +83,7 @@ function Sample(props: {
 function Fixture() {
   const ready = signal(false);
   void Storage.getItem("preferences").then((saved) => {
-    applyPreferences(JSON.parse(saved ?? "{}") as PreferencesPatch);
+    applyPreferences(JSON.parse(saved ?? "{}") as PreferencesPatch, { themes: [tintedTheme()] });
     ready.set(true);
   });
   return (
@@ -81,6 +120,7 @@ function Fixture() {
           {[undefined, 12].map((blur) => resolveSurface({ layer: "float", material: "linen", blur }).path).join(" ")}
         </Text>
         <Text>{`Edge bands ${resolveProgressiveBlur({}).layers.length}`}</Text>
+        <LayerFills />
         <Sample testID="shader" material="glass-clear" backend="shader" blur={2}>
           <Text>Shader</Text>
         </Sample>

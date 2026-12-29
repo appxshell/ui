@@ -127,14 +127,20 @@ const SOLID_TONES: ReadonlySet<ControlTone | undefined> = new Set(["selected", "
  * `MaterialFace`.
  */
 export function createControlMaterial(
-  options: () => Omit<ResolveControlMaterialOptions, "nested" | "allowShader" | "scope">,
+  options: () => Omit<ResolveControlMaterialOptions, "nested" | "scope">,
 ): ControlMaterial {
   const nested = InsideTranslucent();
   const scope = MaterialScopeContext();
   const shaderRefused = signal(false);
-  const render = computed(() =>
-    resolveControlMaterial({ ...options(), scope: scope(), nested: nested(), allowShader: !shaderRefused() }),
-  );
+  const render = computed(() => {
+    const own = options();
+    return resolveControlMaterial({
+      ...own,
+      scope: scope(),
+      nested: nested(),
+      allowShader: own.allowShader !== false && !shaderRefused(),
+    });
+  });
   return {
     render,
     overMaterial: () => render() !== null || nested(),
@@ -151,7 +157,7 @@ type MaterialFaceProps = {
   /** Corner radius of the control in points. */
   radius: () => number;
   /** Layout of the content, for the view that holds it when WGSL draws the material. */
-  class: string;
+  class?: string;
   /** Padding around the content, for a control whose padding is not a class. */
   style?: ViewStyle;
   /** The content takes presses of its own (segments, an input). Otherwise they all go to the control. */
@@ -197,16 +203,6 @@ export function MaterialFace(props: MaterialFaceProps) {
           </Shader>
         )}
       </If>
-    </InsideTranslucent.Provider>
-  );
-}
-
-/** The content of a track, whose groove is all in the style of the control itself: no backend adds a view to it. */
-export function MaterialGroove(props: { material: ControlMaterial; children?: JSX.Element }) {
-  const nested = InsideTranslucent();
-  return (
-    <InsideTranslucent.Provider value={() => Boolean(props.material.render()?.translucent) || nested()}>
-      {props.children}
     </InsideTranslucent.Provider>
   );
 }
