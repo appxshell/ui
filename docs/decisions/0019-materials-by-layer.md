@@ -1,7 +1,8 @@
 # 0019 Shell UI has a material for each layer, and Panel replaces Bar
 
-2026-12-29. Accepted. Amends [0011](0011-card-and-bar-replace-surface.md), [0014](0014-materials-per-appearance.md) and
-[0016](0016-cover-scope-and-panel.md).
+2026-12-29. Accepted. Amends [0011](0011-card-and-bar-replace-surface.md), [0014](0014-materials-per-appearance.md),
+[0016](0016-cover-scope-and-panel.md), [0010](0010-unified-material-registry.md), [0013](0013-derived-material-scale.md)
+and [0018](0018-css-before-wgsl.md).
 
 ## Context
 
@@ -42,6 +43,9 @@ material, which is a property of where a pane sits and no reason for two compone
 7. **The materials are listed from see-through to nearly opaque:** `glass-clear`, `glass`, `mist`, `frost`, `pearl`,
    `acrylic`, `linen`, `mica`. This replaces point 7 of 0014. The order is that of the light appearance; `frost` and
    `pearl` are level, and dark `linen` is a little clearer than its place.
+8. **A theme names materials and does not change them.** `ui.controls.materials` and its `preferShader` are gone: no theme used
+   them, and a name that means the same in every theme is worth more. This amends point 3 of 0010, point 6 of 0013 and
+   point 3 of 0018. WGSL stays, for hosts where CSS cannot blur and for an explicit `backend`.
 
 ## Why
 

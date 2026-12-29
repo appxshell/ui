@@ -287,7 +287,7 @@ NSH cssVars cannot hold shadows and materials, so they go in the theme file's `u
   and dark ones in dark appearance, seldom under one name. An appearance a theme leaves out keeps the parent theme's
   material. Import rejects a material on `base`: behind the page lies the window's backdrop. On `content` pick a nearly opaque one, because text and shapes must not
   show through a card; ui draws it at the density of its recipe, whatever the user's intensity. A theme
-  can tune a named material in `ui.controls.materials`; the backend that draws it is ui's choice per host (decision 0010).
+  names materials and does not change their optics; the backend that draws one is ui's choice per host (decision 0010).
 - `sideMaterial`: on `chrome`, the material of a `Panel` docked to the left or right edge, where a sidebar differs from
   a bar. Left out, it is `material`; a theme that names a new `material` and no `sideMaterial` changes both.
 - `tint`: the color of the layer's material in place of its neutral gray, at the same density. Shell UI gives its cards the
@@ -457,8 +457,8 @@ chooses its color (decision 0015):
   macOS 26 and Android 13 and later), then a `backdropFilter` blur, then ui's WGSL shader, then solid. The system comes
   first for every material but one kind: in a macOS window a derived material without a system material goes to CSS
   (decision 0014). WGSL comes last because it reads what is behind it: while something moves there, the page is pictured again
-  for every frame, at about twenty times the CPU of the other two (decision 0018). A theme that wants ui's own glass everywhere
-  sets `preferShader: true` on a material, which suits a page shown for its looks with little moving behind the glass.
+  for every frame, at about twenty times the CPU of the other two (decision 0018). A `MaterialScope` with
+  `backend: "shader"` asks for it by name, which suits a page shown for its looks with little moving behind the glass.
 - **Where glass goes:** on the few surfaces that stay in place, and on controls. List rows and `Card` have none, because they
   are many and scroll.- **System materials first:** on native a derived material draws the system material named in its face (`system`), and
   WGSL and CSS copy that material's measured color. Where the platform has none for that tone, it is `glassEffect` under a tint; in a macOS window it is CSS instead, because `regular` glass on macOS

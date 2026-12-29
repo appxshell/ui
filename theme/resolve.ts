@@ -35,7 +35,6 @@ import {
   type ThemeFile,
   type WindowBackdrop,
 } from "./format";
-import { MATERIAL_PRESETS } from "./material";
 
 export type Appearance = "light" | "dark";
 
@@ -154,16 +153,7 @@ function mergeControls(base: ControlsSettings | undefined, override: ControlsSet
   return {
     ...base,
     ...override,
-    focusDouble: mergeModeObject(base?.focusDouble, override.focusDouble),
     tooltipShadow: mergeModePair(base?.tooltipShadow, override.tooltipShadow),
-    materials: override.materials
-      ? Object.fromEntries(
-          MATERIAL_PRESETS.filter((k) => Boolean(base?.materials?.[k]) || Boolean(override.materials?.[k])).map((k) => [
-            k,
-            { ...base?.materials?.[k], ...override.materials?.[k] },
-          ]),
-        )
-      : base?.materials,
     progressHeight: override.progressHeight
       ? { ...base?.progressHeight, ...override.progressHeight }
       : base?.progressHeight,
@@ -490,10 +480,7 @@ function materializeRelativeColors(theme: CssVarSection, section: CssVarSection)
   return out;
 }
 
-/**
- * Resolves any `oklch(from {token} ...)` strings inside `ui.controls` (faces, focusDouble) against evaluated light/dark
- * palettes.
- */
+/** Resolves any `oklch(from {token} ...)` strings inside `ui.controls` (faces) against evaluated light/dark palettes. */
 function materializeControlColors(
   controls: typeof BASE_CONTROLS,
   lightColors: Map<string, Rgba>,

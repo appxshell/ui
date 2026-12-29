@@ -454,10 +454,6 @@ describe("resolution", () => {
         extends: WINUI.ui.id,
         controls: {
           spinnerKind: "ring",
-          focusDouble: {
-            light: { inner: "oklch(1 0 0)", outer: "oklch(0.52 0.18 42)" },
-            dark: { inner: "oklch(0.14 0 0)", outer: "oklch(0.8 0.14 55)" },
-          },
         },
       },
       cssVars: {},
@@ -465,7 +461,6 @@ describe("resolution", () => {
     const rCustom = resolveTheme(custom, { builtins: BUILT_INS });
     expect(rCustom.controls.spinnerKind).toBe("ring");
     expect(rCustom.controls.progressSweep).toBe("dual");
-    expect(rCustom.controls.focusDouble?.light?.outer).toBe("oklch(0.52 0.18 42)");
   });
   test("palette and controls support relative OKLCH syntax: oklch(from {primary} L calc(c * k) calc(h + d))", () => {
     const derived: ThemeFile = {
@@ -821,9 +816,6 @@ describe("unified material registry and routing (decision 0010)", () => {
       ["android", "33"],
     ] as const)
       expect(route("glass", os, version, {}, { allowShader: false, hostKind: "popup" })).toBe("native");
-    // A theme can put the shader first
-    const spec = { ...MATERIAL_REGISTRY.glass, preferShader: true };
-    expect(route("glass", "macos", "26.1", {}, { spec })).toBe("shader");
     // In a popup every derived material is native: its system material, or tinted glass where there is none
     for (const name of DERIVED_MATERIALS) {
       expect(MATERIAL_REGISTRY[name].nativeGlass).toBe("regular");
@@ -853,7 +845,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(route("glass", "linux", "6.12", { idiom: "terminal" }, { backend: "shader" })).toBe("solid");
     expect(route("glass", "macos", "26.1", { contrastHigh: true }, { backend: "native" })).toBe("solid");
   });
-  test("material registry defines every preset, intensity tiers, and supports per-theme ui.controls.materials overrides", () => {
+  test("material registry defines every preset, and intensity tiers", () => {
     expect(IOS_BLUR_FULL_RADIUS).toBe(30);
     expect([...MATERIAL_PRESETS]).toEqual([...BASE_MATERIALS, ...DERIVED_MATERIALS]);
     expect([...BASE_MATERIALS]).toEqual(["glass-clear", "glass"]);
@@ -987,27 +979,6 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(regDark1.chromaGain).toBeLessThan(regDark50.chromaGain);
     expect(regDark1.contourStrength).toBeGreaterThan(regDark50.contourStrength);
     expect(regDark50.contourStrength).toBeGreaterThan(regDark0.contourStrength);
-
-    const custom: ThemeFile = {
-      ui: {
-        id: "dev.example.custom-material",
-        name: "Custom Material",
-        version: "1.0.0",
-        spec: 1,
-        kind: "user",
-        extends: SHELL_UI.ui.id,
-        controls: {
-          materials: {
-            frost: { blur: 28, tintScale: 0.9 },
-            acrylic: { noise: 0.03 },
-          },
-        },
-      },
-      cssVars: {},
-    };
-    const resolved = resolveTheme(custom, { builtins: BUILT_INS });
-    expect(resolved.controls.materials?.frost).toEqual({ blur: 28, tintScale: 0.9 });
-    expect(resolved.controls.materials?.acrylic).toEqual({ noise: 0.03 });
   });
   test("every material follows the intensity, and a derived one gets steadily denser and blurrier (decision 0013)", () => {
     const steps = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1];
@@ -1221,7 +1192,7 @@ describe("unified material registry and routing (decision 0010)", () => {
             },
           },
           switch: {
-            thumbInteraction: "lift",
+            style: "borderless",
           },
         },
       },
@@ -1235,7 +1206,7 @@ describe("unified material registry and routing (decision 0010)", () => {
     expect(merged.controls.faces?.primary?.dark).toEqual(baseWin.controls.faces?.primary?.dark);
     expect(merged.controls.faces?.trigger).toEqual(baseWin.controls.faces?.trigger);
     // One changed switch setting keeps the parent's others
-    expect(merged.controls.switch).toEqual({ ...baseWin.controls.switch, thumbInteraction: "lift" });
+    expect(merged.controls.switch).toEqual({ ...baseWin.controls.switch, style: "borderless" });
   });
 });
 
@@ -1317,7 +1288,7 @@ describe("import checks", () => {
     const r = validateTheme(user({}, { extends: "dev.example.other" }), { builtins: BUILT_INS });
     expect(r.errors.some((e) => e.check === "completeness")).toBe(true);
   });
-  test("invalid ui.controls enums, materials ranges, and non-OKLCH face paints are rejected", () => {
+  test("invalid ui.controls enums and non-OKLCH face paints are rejected", () => {
     const bad = validateTheme(
       user(
         {},
@@ -1325,18 +1296,6 @@ describe("import checks", () => {
           extends: SHELL_UI.ui.id,
           controls: {
             menuHighlight: "neon" as "accent",
-            materials: {
-              frost: {
-                blur: -5,
-                darkGain: 3,
-                tintScale: 1.5,
-                dispersion: 2,
-                rimMode: "radial" as "diagonal",
-                rimShine: 3,
-                noise: 0.5,
-                dim: 0,
-              },
-            },
             faces: {
               card: { light: { background: "#ffffff", border: "token:does-not-exist" } },
             },
@@ -1346,14 +1305,6 @@ describe("import checks", () => {
       { builtins: BUILT_INS },
     );
     expect(bad.errors.some((e) => e.message.includes("menuHighlight"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.blur"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.darkGain"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.tintScale"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.dispersion"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.rimMode"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.rimShine"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.noise"))).toBe(true);
-    expect(bad.errors.some((e) => e.message.includes("materials.frost.dim"))).toBe(true);
     expect(bad.errors.some((e) => e.message.includes("OKLCH"))).toBe(true);
     expect(bad.errors.some((e) => e.check === "references" && e.message.includes("does-not-exist"))).toBe(true);
   });

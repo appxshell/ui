@@ -90,10 +90,11 @@ export type InteractiveFace = {
 export type SwitchSizeTuple = [trackW: number, trackH: number, thumbW: number, thumbH: number];
 
 export type SwitchControls = {
-  /** Track/thumb visual archetype: `"default"`, `"outlined"`, `"borderless"`, or `"tonal"`. */
+  /**
+   * What the track and thumb look like, and how a pressed thumb moves: `"default"` and `"tonal"` grow it a little,
+   * `"outlined"` stretches it inward, `"borderless"` lifts it. `thumbScale` replaces the movement.
+   */
   style?: "default" | "outlined" | "borderless" | "tonal";
-  /** Thumb micro-interaction: `"subtle"`, `"lift"` (glass press lift), or `"stretch"` (inward pill stretch). */
-  thumbInteraction?: "subtle" | "lift" | "stretch";
   /** Track border width in points when unchecked (`off`) vs checked (`on`). */
   edge?: { off: number; on: number };
   /** Thumb scale factors when unchecked (`off`), checked (`on`), and pressed (`press`). */
@@ -106,10 +107,11 @@ export type SwitchControls = {
 };
 
 export type SliderControls = {
-  /** Track/thumb visual archetype: `"default"`, `"pill"`, `"ringed"`, or `"tonal"`. */
+  /**
+   * What the track and thumb look like, and how a dragged thumb moves: `"default"` and `"tonal"` scale it, `"pill"`
+   * lifts it, `"ringed"` changes the width of its ring.
+   */
   style?: "default" | "pill" | "ringed" | "tonal";
-  /** Drag micro-interaction: `"scale"`, `"lift"`, or `"ring"`. */
-  thumbInteraction?: "scale" | "lift" | "ring";
   /** Track thickness and thumb dimensions per input tier. */
   sizes?: {
     pointer?: { track: number; thumbW: number; thumbH: number };
@@ -164,10 +166,8 @@ export type ControlsSettings = {
   spinnerKind?: "ring" | "spokes" | "arc";
   /** Indeterminate progress sweep pattern: `"pingpong"` or `"dual"`. */
   progressSweep?: "pingpong" | "dual";
-  /** Focus indicator archetype: `"ring"`, `"halo"`, `"double"`, or `"underline"`. */
+  /** How focus is drawn. `"double"` is a `foreground` frame with a line of `background` inside it. */
   focusStyle?: "ring" | "halo" | "double" | "underline";
-  /** Inner separator & outer stroke colors for `"double"` focus frames. */
-  focusDouble?: { light?: { inner: string; outer: string }; dark?: { inner: string; outer: string } };
   /** Tooltip bubble surface: `"popover"` (standard card) or `"inverse"` (high-contrast inverse). */
   tooltipSurface?: "popover" | "inverse";
   /** Tooltip bubble shadow per appearance. */
@@ -191,8 +191,6 @@ export type ControlsSettings = {
   menuSelectedMark?: "check" | "pill";
   /** Popup option row height in points for Select and Menu across pointer and touch. */
   menuRowHeight?: { pointer: number; touch: number };
-  /** Optional per-theme overrides for the named material registry (`MATERIAL_REGISTRY`). */
-  materials?: Partial<Record<MaterialPreset, Partial<MaterialSpec>>>;
   switch?: SwitchControls;
   slider?: SliderControls;
   choice?: ChoiceControls;

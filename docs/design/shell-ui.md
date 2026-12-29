@@ -136,7 +136,7 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    Interactive press response (`"regular interactive"` / `"clear interactive"`) activates on iOS 26+, **macOS 27+**, and
    Android 13+. One view never gets both `macos.backdrop` and `glassEffect`, because AppKit would drop the glass.
    On Windows a popup is the system's flyout blur under the material's fill.
-2. **`shader`** (after `css`, because reading the backdrop is expensive (decision 0018): in a window where CSS cannot blur, such as on Linux and Android before 12, a theme with `preferShader: true`, or an explicit `backend`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
+2. **`shader`** (after `css`, because reading the backdrop is expensive (decision 0018): in a window where CSS cannot blur, such as on Linux and Android before 12, or with an explicit `backend`): ui's WGSL optical glass shader over `sample_backdrop(uv)`:
    - Dual-layer blur on `glass` / `glass-clear`: a sharp core keeps shapes readable while a wide layer diffuses color.
      On `glass` it reaches across the face, so a vivid shape behind it tints the whole surface instead of leaving it
      gray. Toward 0% the wide layer recedes and the face turns neutral and clear; at 100% only one wide blur remains

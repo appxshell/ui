@@ -200,19 +200,13 @@ export function cornerCurve(radius = 0): "circular" | "continuous" {
 }
 
 /**
- * Keyboard `focusVisibleStyle` override for themes declaring `controls.focusStyle === "double"`, reading inner/outer
- * colors directly from `controls.focusDouble` (with `token:` palette resolution).
+ * Keyboard `focusVisibleStyle` of a theme with `controls.focusStyle: "double"`: a `foreground` frame with a line of
+ * `background` inside it, so that one of the two stands out on any color.
  */
 export function focusRingStyle(invalid = false): ViewStyle {
-  const ctl = currentControls();
-  if (ctl.focusStyle !== "double") return {};
-  const pair = ctl.focusDouble?.[modeKey()];
-  if (!pair) return {};
-  const inner = resolvePaint(pair.inner) ?? readColor("background");
-  const outer = invalid ? readColor("destructive") : (resolvePaint(pair.outer) ?? readColor("foreground"));
-  return {
-    boxShadow: `0 0 0 1px ${inner}, 0 0 0 3px ${outer}`,
-  };
+  if (currentControls().focusStyle !== "double") return {};
+  const outer = readColor(invalid ? "destructive" : "foreground");
+  return { boxShadow: `0 0 0 1px ${readColor("background")}, 0 0 0 3px ${outer}` };
 }
 
 /**

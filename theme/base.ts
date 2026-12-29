@@ -244,7 +244,6 @@ export const BASE_CONTROLS: ResolvedControls = {
   menuRowHeight: { pointer: 28, touch: 40 },
   switch: {
     style: "default",
-    thumbInteraction: "subtle",
     sizes: {
       pointer: [36, 20, 16, 16],
       touch: [44, 24, 20, 20],
@@ -252,7 +251,6 @@ export const BASE_CONTROLS: ResolvedControls = {
   },
   slider: {
     style: "default",
-    thumbInteraction: "scale",
     sizes: {
       pointer: { track: 4, thumbW: 16, thumbH: 16 },
       touch: { track: 6, thumbW: 22, thumbH: 22 },

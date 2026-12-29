@@ -89,16 +89,6 @@
       "spinnerKind": "arc",
       "progressSweep": "dual",
       "focusStyle": "double",
-      "focusDouble": {
-        "light": {
-          "inner": "oklch(1 0 0)",
-          "outer": "token:foreground"
-        },
-        "dark": {
-          "inner": "oklch(0.14479 0 0)",
-          "outer": "token:foreground"
-        }
-      },
       "tooltipShadow": {
         "light": "0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
         "dark": "0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)"
@@ -116,7 +106,6 @@
       "listRowHeight": 36,
       "switch": {
         "style": "outlined",
-        "thumbInteraction": "stretch",
         "sizes": {
           "pointer": [40, 20, 12, 12],
           "touch": [44, 22, 14, 14]
@@ -124,7 +113,6 @@
       },
       "slider": {
         "style": "ringed",
-        "thumbInteraction": "ring",
         "sizes": {
           "pointer": {
             "thumbW": 20,

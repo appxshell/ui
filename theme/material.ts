@@ -97,26 +97,22 @@ export type GlassTransferModel = {
  * Edge specular lighting geometry calibrated against Apple iOS 26 / macOS 26 (Glisse): diagonal 45° or horizontal
  * top/bottom.
  */
-export const RIM_MODES = ["diagonal", "along"] as const;
-export type RimMode = (typeof RIM_MODES)[number];
+export type RimMode = "diagonal" | "along";
 
 /** IOS `UIBlurEffectStyle` names accepted by NSH `ios.backdropMaterial`. */
-export const IOS_BACKDROP_MATERIALS = ["ultraThin", "thin", "regular", "thick", "chrome"] as const;
-export type IosBackdropMaterial = (typeof IOS_BACKDROP_MATERIALS)[number];
+export type IosBackdropMaterial = "ultraThin" | "thin" | "regular" | "thick" | "chrome";
 
 /** MacOS `NSVisualEffectMaterial` names used by named presets and semantic surface slots. */
-export const MACOS_BACKDROP_MATERIALS = [
-  "titlebar",
-  "menu",
-  "popover",
-  "sidebar",
-  "headerView",
-  "sheet",
-  "hudWindow",
-  "toolTip",
-  "underWindowBackground",
-] as const;
-export type MacOsBackdropMaterial = (typeof MACOS_BACKDROP_MATERIALS)[number];
+export type MacOsBackdropMaterial =
+  | "titlebar"
+  | "menu"
+  | "popover"
+  | "sidebar"
+  | "headerView"
+  | "sheet"
+  | "hudWindow"
+  | "toolTip"
+  | "underWindowBackground";
 
 /** Where a surface is hosted: `"view"` inside the main window, or `"popup"` in a separate popup window. */
 export type SurfaceHost = "view" | "popup";
@@ -150,8 +146,6 @@ export type MaterialSpec = {
   readonly noise: number;
   /** Backdrop brightness multiplier in CSS (`< 1` dims bright content beneath HUD surfaces; 1 = neutral). */
   readonly dim: number;
-  /** Draw with WGSL even where the system has a material for the preset (default `false`: the system comes first). */
-  readonly preferShader: boolean;
   /** NSH `glassEffect` base variant (`"clear" | "regular" | "none"`). */
   readonly nativeGlass: "clear" | "regular" | "none";
   /** IOS `UIBlurEffectStyle` paired with proportional intensity radius (`iosBlurRadius`, full at 30pt). */
@@ -182,7 +176,6 @@ const BASE_MATERIAL_SPECS: Record<BaseMaterial, MaterialSpec> = {
     rimShine: 0.6,
     noise: 0.0015,
     dim: 1,
-    preferShader: false,
     nativeGlass: "clear",
     iosMaterial: "ultraThin",
     iosBlurRadius: 22,
@@ -202,7 +195,6 @@ const BASE_MATERIAL_SPECS: Record<BaseMaterial, MaterialSpec> = {
     rimShine: 0.6,
     noise: 0.003,
     dim: 1,
-    preferShader: false,
     nativeGlass: "regular",
     iosMaterial: "regular",
     iosBlurRadius: 30,
@@ -582,7 +574,7 @@ const derivedSpec = (name: DerivedMaterial): MaterialSpec => ({
   ...DERIVED_MATERIAL_RECIPES[name].spec,
 });
 
-/** Resolved parameters of every named material. Themes may override them via `ui.controls.materials`. */
+/** Resolved parameters of every named material. */
 export const MATERIAL_REGISTRY: Record<MaterialPreset, MaterialSpec> = {
   ...BASE_MATERIAL_SPECS,
   mist: derivedSpec("mist"),
