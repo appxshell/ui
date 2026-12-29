@@ -152,10 +152,10 @@ describe("gate", () => {
     expect(checks(imported)).toContain("dependencies");
   });
 
-  test("only the material lab and the MaterialView fixture may import components/core, and nothing else by path", () => {
+  test("only the materials section and the MaterialView fixture may import components/core, and nothing else by path", () => {
     const allowed = copy();
     const source = 'import { cx } from "../../components/core";\nexport const x = cx;\n';
-    write(allowed, "gallery/sections/MaterialLabSection.tsx", source);
+    write(allowed, "gallery/sections/MaterialsSection.tsx", source);
     expect(checks(allowed)).not.toContain("dependencies");
 
     const otherFile = copy();
@@ -163,7 +163,7 @@ describe("gate", () => {
     expect(checks(otherFile)).toContain("dependencies");
 
     const otherPath = copy();
-    write(otherPath, "gallery/sections/MaterialLabSection.tsx", source.replace("components/core", "components/panel"));
+    write(otherPath, "gallery/sections/MaterialsSection.tsx", source.replace("components/core", "components/panel"));
     expect(checks(otherPath)).toContain("dependencies");
   });
 

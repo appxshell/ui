@@ -34,10 +34,8 @@ import winui from "xshell-ui/themes/winui";
 import { ActionsNavigationSection } from "./sections/ActionsNavigationSection";
 import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
 import { ChoicesSection, InputsSection } from "./sections/FormsInputsSection";
-import { MaterialLabSection } from "./sections/MaterialLabSection";
+import { MaterialsSection } from "./sections/MaterialsSection";
 import { GalleryModals, OverlaysSection } from "./sections/OverlaysSection";
-import { SystemMaterialsSection } from "./sections/SystemMaterialsSection";
-import { ThemeMaterialsSection } from "./sections/ThemeMaterialsSection";
 
 if (hasNativeControlHost()) {
   void import("nsh-system-controls")
@@ -270,15 +268,7 @@ function App() {
           </If>
 
           <If when={showSection("glass")}>
-            <ThemeMaterialsSection narrow={isNarrow()} appearance={appearance()} controllers={overlayControllers} />
-          </If>
-
-          <If when={showSection("glass")}>
-            <MaterialLabSection narrow={isNarrow()} appearance={appearance()} />
-          </If>
-
-          <If when={showSection("glass")}>
-            <SystemMaterialsSection narrow={isNarrow()} appearance={appearance()} />
+            <MaterialsSection narrow={isNarrow()} />
           </If>
         </View>
       </Scroll>
