@@ -22,17 +22,17 @@ Search terms: pressed button, toolbar toggle, filter chip, toggle group.
 
 ### `ToggleProps`
 
-| Name                                                         | Type                                    | Default  | Description                                                                                                       |
-| ------------------------------------------------------------ | --------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
-| `label`                                                      | `string`                                | —        | Visible text label (omit for icon-only toggle; provide `accessibilityLabel`).                                     |
-| `icon`                                                       | `JSX.Element`                           | —        | Optional icon.                                                                                                    |
-| `value`                                                      | `string`                                | —        | Item value when composed inside `<ToggleGroup>`.                                                                  |
-| `pressed`                                                    | `boolean`                               | `false`  | Controlled pressed state (`aria-pressed`).                                                                        |
-| `onChange`                                                   | `(event: { pressed: boolean }) => void` | —        | Runs when toggled.                                                                                                |
-| `variant`                                                    | `"soft" \| "ghost"`                     | `"soft"` | Filled button or bare toolbar look.                                                                               |
-| `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                                       | —        | State, accessibility, and styling props.                                                                          |
-| `ref`                                                        | `BaseToggleProps["ref"]`                | —        | Focuses the underlying `nsh/base` toggle (callback ref or signal).                                                |
-| `glass`                                                      | `boolean \| "clear"`                    | `false`  | Draws the toggle as glass, tinted with the main color while pressed. In a `"ghost"` group the track is the glass. |
+| Name                                                         | Type                                    | Default  | Description                                                                                                                     |
+| ------------------------------------------------------------ | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                                                      | `string`                                | —        | Visible text label (omit for icon-only toggle; provide `accessibilityLabel`).                                                   |
+| `icon`                                                       | `JSX.Element`                           | —        | Optional icon.                                                                                                                  |
+| `value`                                                      | `string`                                | —        | Item value when composed inside `<ToggleGroup>`.                                                                                |
+| `pressed`                                                    | `boolean`                               | `false`  | Controlled pressed state (`aria-pressed`).                                                                                      |
+| `onChange`                                                   | `(event: { pressed: boolean }) => void` | —        | Runs when toggled.                                                                                                              |
+| `variant`                                                    | `"soft" \| "ghost"`                     | `"soft"` | Filled button or bare toolbar look.                                                                                             |
+| `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | —                                       | —        | State, accessibility, and styling props.                                                                                        |
+| `ref`                                                        | `BaseToggleProps["ref"]`                | —        | Focuses the underlying `nsh/base` toggle (callback ref or signal).                                                              |
+| `glass`                                                      | `boolean \| "clear"`                    | `false`  | Draws the toggle as glass, with the plate of a chosen segment on it while pressed. In a `"ghost"` group the track is the glass. |
 
 Other `nsh/base` `Toggle` props pass through before `Toggle`'s own props; `pressed`, `disabled`, styling, and toggle behavior still win.
 
@@ -59,7 +59,7 @@ import { Icon, Toggle, ToggleGroup } from "xshell-ui";
   accessibilityLabel="Pin session"
   pressed={pinned()}
   onChange={({ pressed: v }) => pinned.set(v)}
-  icon={<Icon name="sparkles" size={14} tone={pinned() ? "accent" : "muted"} />}
+  icon={() => <Icon name="sparkles" size={14} />}
 />
 
 <ToggleGroup

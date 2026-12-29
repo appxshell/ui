@@ -308,16 +308,18 @@ export function mix(a: Rgba, b: Rgba, weight: number, space: "oklch" | "oklab" |
   return fromOklch({ l: ca.l * wa + cb.l * wb, c: ca.c * wa + cb.c * wb, h: ca.h + dh * wb, a: alpha });
 }
 
-/** `top` drawn over `bottom`, as an opaque color. */
+/** `top` drawn over `bottom`, which lets as much through as the two do together. */
+export function stack(top: Rgba, bottom: Rgba): Rgba {
+  const below = bottom.a * (1 - top.a);
+  const a = top.a + below;
+  if (a === 0) return bottom;
+  const blend = (t: number, b: number) => (t * top.a + b * below) / a;
+  return { r: blend(top.r, bottom.r), g: blend(top.g, bottom.g), b: blend(top.b, bottom.b), a };
+}
+
+/** `top` drawn over `bottom` on white, as an opaque color. */
 export function over(top: Rgba, bottom: Rgba): Rgba {
-  const a = top.a;
-  const base = bottom.a < 1 ? over(bottom, { r: 1, g: 1, b: 1, a: 1 }) : bottom;
-  return {
-    r: top.r * a + base.r * (1 - a),
-    g: top.g * a + base.g * (1 - a),
-    b: top.b * a + base.b * (1 - a),
-    a: 1,
-  };
+  return stack(top, stack(bottom, { r: 1, g: 1, b: 1, a: 1 }));
 }
 
 /** WCAG relative luminance of an opaque color. */

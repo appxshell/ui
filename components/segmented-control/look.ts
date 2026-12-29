@@ -41,7 +41,7 @@ export function segmentedControlLook(
         curve,
         o.fill ? "flex-1" : "shrink-0",
         POINTER_FILL,
-        o.hasPlate
+        o.hasPlate || o.glass
           ? "aria-pressed:hover:bg-transparent aria-pressed:active:bg-transparent"
           : "aria-pressed:bg-card aria-pressed:hover:bg-card aria-pressed:active:bg-card",
         focusClasses(c),

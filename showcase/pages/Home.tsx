@@ -5,17 +5,17 @@ import { cleanup, effect, keymap, platform, Scroll, signal, View } from "nsh";
 import {
   Button,
   Card,
+  createScrollEdges,
   Dialog,
   Field,
   Icon,
   IconButton,
   Link,
+  ListGroup,
   ListRow,
-  motion,
-  Panel,
   Popover,
   Progress,
-  ProgressiveBlur,
+  ScrollEdge,
   Sheet,
   Text,
   TextField,
@@ -57,7 +57,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
   const floating = () => props.frame !== undefined && !platform.desktop && narrow();
   const searching = () => floating() && book.query().trim() !== "";
 
-  const scrolled = signal(false);
+  const edges = createScrollEdges();
   const navigating = signal(false);
   const detailOpen = signal(false);
   const clearing = signal(false);
@@ -173,7 +173,8 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
           class="flex-1"
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
-          onScroll={({ offset }) => scrolled.set(offset.y > 4)}
+          ref={edges.ref}
+          onScroll={edges.onScroll}
         >
           <View
             class="w-full gap-4 self-center"
@@ -247,88 +248,89 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             </View>
           </View>
         </Scroll>
-        <ProgressiveBlur edge="bottom" class="absolute inset-x-0 bottom-0" style={{ height: floating() ? 120 : 40 }} />
-
-        {/* The bar fades in once content passes under it */}
-        <View
-          class="pointer-events-none absolute inset-x-0 top-0"
-          style={{ height: BAR, opacity: scrolled() ? 1 : 0, ...motion("fast", "enter", "opacity") }}
-        >
-          <Panel edge="top" class="flex-1" />
-        </View>
-        <BarRow framed={props.frame !== undefined} class="absolute inset-x-0 top-0 flex-row items-center">
-          <View class="min-w-0 flex-1 flex-row items-center gap-2" style={{ paddingHorizontal: narrow() ? 12 : 24 }}>
-            <If when={!docked()}>
-              <SidebarToggle open={false} testID="home-navigation" onPress={toggleSidebar} />
-            </If>
-            <Text testID="home-title" role="headline" headingLevel={1} class="min-w-0 flex-1" numberOfLines={1}>
-              {title()}
-            </Text>
-            <Popover
-              align="end"
-              minWidth={280}
-              title={t("接下来", "Coming up")}
-              description={t("设计评审在 14:30 开始", "Design review starts at 14:30")}
-              trigger={
-                <IconButton
-                  testID="home-notices"
-                  variant="ghost"
-                  icon={<Icon name="info" />}
-                  accessibilityLabel={t("提醒", "Reminders")}
-                />
-              }
-            >
-              <Button
-                testID="notice-later"
-                variant="secondary"
-                label={t("提前 10 分钟叫我", "Remind me 10 minutes before")}
-                onPress={() => toast.info(t("14:20 提醒你", "Reminder set for 14:20"))}
-              />
-            </Popover>
-            <If when={!floating()}>
-              <TooltipTrigger
-                label={t("新待办", "New task")}
-                shortcut={platform.desktop ? keymap.label(NEW_TASK) : undefined}
+        <ScrollEdge scroll={edges} testID="home-top" class="absolute inset-x-0 top-0">
+          <BarRow framed={props.frame !== undefined} class="flex-row items-center">
+            <View class="min-w-0 flex-1 flex-row items-center gap-2" style={{ paddingHorizontal: narrow() ? 12 : 24 }}>
+              <If when={!docked()}>
+                <SidebarToggle open={false} testID="home-navigation" onPress={toggleSidebar} />
+              </If>
+              <Text testID="home-title" role="headline" headingLevel={1} class="min-w-0 flex-1" numberOfLines={1}>
+                {title()}
+              </Text>
+              <Popover
+                align="end"
+                minWidth={280}
+                title={t("接下来", "Coming up")}
+                description={t("设计评审在 14:30 开始", "Design review starts at 14:30")}
+                trigger={
+                  <IconButton
+                    testID="home-notices"
+                    variant="ghost"
+                    icon={<Icon name="info" />}
+                    accessibilityLabel={t("提醒", "Reminders")}
+                  />
+                }
               >
                 <Button
-                  testID="home-new"
-                  variant="primary"
-                  label={t("新待办", "New task")}
-                  icon={<Icon name="plus" size={14} />}
-                  onPress={() => focusDraft()}
+                  testID="notice-later"
+                  variant="secondary"
+                  label={t("提前 10 分钟叫我", "Remind me 10 minutes before")}
+                  onPress={() => toast.info(t("14:20 提醒你", "Reminder set for 14:20"))}
                 />
-              </TooltipTrigger>
-            </If>
-          </View>
-        </BarRow>
-        <If when={floating()}>
-          <View
-            testID="home-foot"
-            class="absolute inset-x-0 bottom-0 flex-row items-center gap-2 px-3 pt-2"
-            style={{ marginBottom: "env(keyboard-inset-height)", paddingBottom: "env(safe-area-inset-bottom)" }}
-          >
-            <TextField
-              testID="home-search"
-              glass
-              clearable
-              class="min-w-0 flex-1"
-              accessibilityLabel={t("搜索待办", "Search tasks")}
-              placeholder={t("搜索", "Search")}
-              returnKeyType="search"
-              leading={<Icon name="search" size={16} tone="muted" />}
-              value={book.query()}
-              onChange={({ value }) => book.query.set(value)}
-            />
-            <IconButton
-              testID="home-new"
-              glass
-              variant="primary"
-              accessibilityLabel={t("新待办", "New task")}
-              icon={<Icon name="plus" size={18} />}
-              onPress={() => focusDraft()}
-            />
-          </View>
-        </If>
+              </Popover>
+              <If when={!floating()}>
+                <TooltipTrigger
+                  label={t("新待办", "New task")}
+                  shortcut={platform.desktop ? keymap.label(NEW_TASK) : undefined}
+                >
+                  <Button
+                    testID="home-new"
+                    variant="primary"
+                    label={t("新待办", "New task")}
+                    icon={<Icon name="plus" size={14} />}
+                    onPress={() => focusDraft()}
+                  />
+                </TooltipTrigger>
+              </If>
+            </View>
+          </BarRow>
+        </ScrollEdge>
+        <ScrollEdge
+          scroll={edges}
+          edge="bottom"
+          testID="home-bottom"
+          class="absolute inset-x-0 bottom-0 justify-end"
+          style={{ minHeight: floating() ? 120 : 40, marginBottom: "env(keyboard-inset-height)" }}
+        >
+          <If when={floating()}>
+            <View
+              testID="home-foot"
+              class="flex-row items-center gap-2 px-3 pt-2"
+              style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+            >
+              <TextField
+                testID="home-search"
+                glass
+                clearable
+                class="min-w-0 flex-1"
+                accessibilityLabel={t("搜索待办", "Search tasks")}
+                placeholder={t("搜索", "Search")}
+                returnKeyType="search"
+                leading={<Icon name="search" size={16} tone="muted" />}
+                value={book.query()}
+                onChange={({ value }) => book.query.set(value)}
+              />
+              <IconButton
+                testID="home-new"
+                glass
+                variant="primary"
+                accessibilityLabel={t("新待办", "New task")}
+                icon={<Icon name="plus" size={18} />}
+                onPress={() => focusDraft()}
+              />
+            </View>
+          </If>
+        </ScrollEdge>
       </View>
 
       <Sheet
@@ -372,18 +374,20 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             value={100}
             tone={syncing() ? "accent" : "success"}
           />
-          <View>
-            <ListRow
-              leading={<Icon name="monitor" size={16} tone="muted" />}
-              title={t("这台电脑", "This computer")}
-              subtitle={t("正在使用", "In use")}
-            />
-            <ListRow
-              leading={<Icon name="smartphone" size={16} tone="muted" />}
-              title={t("手机", "Phone")}
-              subtitle={t("今天 08:12 同步过", "Synced today at 08:12")}
-            />
-          </View>
+          <Card>
+            <ListGroup accessibilityLabel={t("设备", "Devices")}>
+              <ListRow
+                leading={<Icon name="monitor" size={16} tone="muted" />}
+                title={t("这台电脑", "This computer")}
+                subtitle={t("正在使用", "In use")}
+              />
+              <ListRow
+                leading={<Icon name="smartphone" size={16} tone="muted" />}
+                title={t("手机", "Phone")}
+                subtitle={t("今天 08:12 同步过", "Synced today at 08:12")}
+              />
+            </ListGroup>
+          </Card>
         </View>
       </Sheet>
       <Dialog

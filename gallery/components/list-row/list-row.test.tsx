@@ -65,19 +65,31 @@ test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {
   expect(phone.layout("id:short")?.height).toBe(48);
 });
 
-test("9. Shell UI and Apple change values only", async () => {
-  const shell = await fixture("macos", "shellui");
-  expect(shell.viewStyle("id:inbox")?.cornerRadii?.[0]).toBe(12);
-  const apple = await fixture("macos", "apple");
-  expect(apple.viewStyle("id:inbox")?.cornerRadii?.[0]).toBe(8);
-});
+for (const theme of ["shellui", "apple", "winui", "material"]) {
+  test(`9. ${theme}: a row keeps the distance of a panel, its corners are concentric and its text lines up`, async () => {
+    const app = await fixture("macos", theme);
+    const box = (id: string) => {
+      const found = app.layout(id);
+      if (!found) throw new Error(id + " is not laid out");
+      return found;
+    };
+    const [group, first, next] = [box("id:group"), box("id:inbox"), box("id:sent")];
+    expect([first.x - group.x, first.y - group.y]).toEqual([4, 4]);
+    expect(group.x + group.width - first.x - first.width).toBe(4);
+    expect(next.y - first.y - first.height).toBe(2);
+    expect(box("text:Inbox").x).toBe(box("id:heading").x);
+    const corner = (id: string) => app.viewStyle(id)?.cornerRadii?.[0] ?? 0;
+    expect(corner("id:card") - corner("id:inbox")).toBe(4);
+  });
 
-test("10. dragging a draggable ListRow onto a Card drop zone delivers its value without pressing", async () => {
-  const app = await fixture();
-  await app.drag("id:drag-src", "id:drag-dst");
-  await app.waitFor("text:dropped scout");
-  expect(app.shows("text:current inbox count 0")).toBe(true);
-});
+  test(`10. ${theme}: being selected does not move the text`, async () => {
+    const app = await fixture("macos", theme);
+    const rest = app.layout("text:Sent")?.x;
+    await app.press("id:sent");
+    await app.waitFor("text:current sent count 1");
+    expect(app.layout("text:Sent")?.x).toBe(rest);
+  });
+}
 
 test("11. ref focuses the row", async () => {
   const app = await fixture();
@@ -95,4 +107,28 @@ test("12. base press hook passes through and disabled keeps blocking", async () 
   await expect(app.press("id:disabled")).rejects.toThrow();
   await app.wait(50);
   expect(app.shows("text:ref set base 1 blocked 0")).toBe(true);
+});
+
+test("13. without onPress it is plain text: no button, no answer to the pointer", async () => {
+  const app = await fixture();
+  expect(app.accessibility("id:short")?.role).not.toBe("button");
+  await app.hover("id:short");
+  expect(app.viewStyle("id:short")?.backgroundColor).toBeUndefined();
+});
+
+test("14. a control in the row takes its own press", async () => {
+  const app = await fixture();
+  await app.press("id:task-check");
+  await app.waitFor("text:done true sync false");
+  expect(app.shows("text:current inbox count 0")).toBe(true);
+  await app.press("id:task");
+  await app.waitFor("text:current inbox count 10");
+  await app.press("id:setting-switch");
+  await app.waitFor("text:done true sync true");
+});
+
+test("15. children replace the lines and the title stays the name", async () => {
+  const app = await fixture();
+  expect(app.shows("text:Ada Lovelace")).toBe(true);
+  expect(app.accessibility("id:custom")?.name).toBe("Ada");
 });

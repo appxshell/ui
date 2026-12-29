@@ -1,5 +1,5 @@
-// The gallery: App X Shell design system workbench displaying all 25 atoms and 6 overlays
-// under a floating glass preferences bar in two rows: brand, and how the app adapts to its user.
+// The gallery: every component of the library, one section to a kind, under a floating bar of preferences in two rows:
+// brand, and how the app adapts to its user.
 
 import { batch, mount, platform, Scroll, signal, untracked, View, windowSize } from "nsh";
 import { TitleBar } from "nsh/base";
@@ -28,11 +28,15 @@ import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
 import winui from "xshell-ui/themes/winui";
 
-import { ActionsNavigationSection } from "./sections/ActionsNavigationSection";
-import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
-import { ChoicesSection, InputsSection } from "./sections/FormsInputsSection";
+import { ActionsSection } from "./sections/ActionsSection";
+import { ChoicesSection } from "./sections/ChoicesSection";
+import { FeedbackSection } from "./sections/FeedbackSection";
+import { GlassSection } from "./sections/GlassSection";
+import { InputsSection } from "./sections/InputsSection";
 import { LayersSection } from "./sections/LayersSection";
-import { GalleryModals, OverlaysSection } from "./sections/OverlaysSection";
+import { NavigationSection } from "./sections/NavigationSection";
+import { OverlaysSection } from "./sections/OverlaysSection";
+import { TypeSection } from "./sections/TypeSection";
 
 if (hasNativeControlHost()) {
   void import("nsh-system-controls")
@@ -125,21 +129,11 @@ function App() {
   const mobileTab = signal(0);
   const headerHeight = signal(isPhoneDevice ? 72 : 148);
 
-  // Shared state across Choices + Overlays sections
-  const transport = signal<"direct" | "relay" | "tor">("direct");
-  const dialogOpen = signal(false);
-  const alertOpen = signal(false);
-  const sheetSide = signal<"bottom" | "top" | "left" | "right">("right");
-  const sheetOpen = signal(false);
-
   const isNarrow = () => windowSize().width < 720;
-  const showSection = (group: "glass" | "controls" | "inputs" | "display") => {
-    if (!mobileAvailable) return true;
-    const idx = mobileTab();
-    if (idx === 0) return true;
-    if (idx === 1) return group === "controls";
-    if (idx === 2) return group === "inputs";
-    return group === "glass" || group === "display";
+  /** On a phone the tab bar shows one group of sections, or all of them. */
+  const shows = (group: "controls" | "inputs" | "display") => {
+    const chosen = MOBILE_SECTIONS[mobileTab()]?.id;
+    return !mobileAvailable || chosen === "all" || chosen === group;
   };
 
   const apply = () => {
@@ -170,15 +164,6 @@ function App() {
     apply();
   });
 
-  const overlayControllers = {
-    openDialog: () => dialogOpen.set(true),
-    openAlert: () => alertOpen.set(true),
-    openSheet: (side: "bottom" | "top" | "left" | "right") => {
-      sheetSide.set(side);
-      sheetOpen.set(true);
-    },
-  };
-
   return (
     <View class="bg-background relative min-w-0 flex-1">
       <Scroll
@@ -201,45 +186,25 @@ function App() {
               : "calc(env(safe-area-inset-bottom) + 48px)",
           }}
         >
-          <If when={showSection("controls")}>
-            <ActionsNavigationSection narrow={isNarrow()} />
+          <If when={shows("controls")}>
+            <ActionsSection />
+            <NavigationSection />
+            <ChoicesSection />
           </If>
-
-          <If when={showSection("controls")}>
-            <ChoicesSection narrow={isNarrow()} transport={transport()} onTransportChange={(v) => transport.set(v)} />
+          <If when={shows("inputs")}>
+            <InputsSection />
           </If>
-
-          <If when={showSection("inputs")}>
-            <InputsSection narrow={isNarrow()} themeLabel={THEMES[theme()].label} />
-          </If>
-
-          <If when={showSection("display")}>
-            <FeedbackDisplaySection narrow={isNarrow()} />
-          </If>
-
-          <If when={showSection("display")}>
-            <OverlaysSection
-              transport={transport()}
-              onTransportChange={(v) => transport.set(v)}
-              controllers={overlayControllers}
-            />
-          </If>
-
-          <If when={showSection("glass")}>
+          <If when={shows("display")}>
+            <View class={isNarrow() ? "gap-4" : "flex-row items-stretch gap-5"}>
+              <FeedbackSection class={isNarrow() ? undefined : "min-w-0 flex-1"} />
+              <TypeSection class={isNarrow() ? undefined : "min-w-0 flex-1"} />
+            </View>
+            <OverlaysSection />
             <LayersSection narrow={isNarrow()} />
+            <GlassSection />
           </If>
         </View>
       </Scroll>
-
-      <GalleryModals
-        dialogOpen={dialogOpen()}
-        onDialogOpenChange={(v) => dialogOpen.set(v)}
-        alertOpen={alertOpen()}
-        onAlertOpenChange={(v) => alertOpen.set(v)}
-        sheetOpen={sheetOpen()}
-        sheetSide={sheetSide()}
-        onSheetOpenChange={(v) => sheetOpen.set(v)}
-      />
 
       <ToastViewport placement={isNarrow() ? "topCenter" : "bottomRight"} />
 
@@ -297,7 +262,7 @@ function App() {
                   label="Controls"
                   pressed={mobileControlsOpen()}
                   onChange={({ pressed }) => mobileControlsOpen.set(pressed)}
-                  icon={<Icon name="settings" size={14} tone={mobileControlsOpen() ? "accent" : "muted"} />}
+                  icon={() => <Icon name="settings" size={14} />}
                 />
               </View>
             </If>

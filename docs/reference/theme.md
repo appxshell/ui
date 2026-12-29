@@ -60,10 +60,9 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 
 ### Constants & Registry (`xshell-ui`)
 
-| Name                  | Type                                       | Default | Description                                                                                           |
-| --------------------- | ------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------- |
-| `DEFAULT_PREFERENCES` | `Preferences`                              | —       | Default application preferences snapshot (`appearance: "system"`, `theme: "system"`, etc.).           |
-| `edgeFadeMask`        | `(options?: EdgeFadeOptions) => ViewStyle` | —       | OKLCH linear-gradient `maskImage` helper for horizontal/vertical edge fade on overflowing containers. |
+| Name                  | Type          | Default | Description                                                                                 |
+| --------------------- | ------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `DEFAULT_PREFERENCES` | `Preferences` | —       | Default application preferences snapshot (`appearance: "system"`, `theme: "system"`, etc.). |
 
 ### `Glass`
 

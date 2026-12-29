@@ -26,8 +26,7 @@
           "space-control-x": "14px",
           "space-field-x": "18px",
           "space-button-x": "22px",
-          "space-button-icon-x": "18px",
-          "space-item-x": "12px"
+          "space-button-icon-x": "18px"
         }
       },
       "density-compact": {

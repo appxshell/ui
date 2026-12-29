@@ -13,7 +13,7 @@ import type {
   UiSection,
 } from "./format";
 
-const derivedColors = (subtle: string, selection: string, onStatus: string) => ({
+const derivedColors = (subtle: string, selection: string, plate: string, onStatus: string) => ({
   chrome: "var(--card)",
   "card-foreground": "var(--foreground)",
   "popover-foreground": "var(--foreground)",
@@ -53,6 +53,7 @@ const derivedColors = (subtle: string, selection: string, onStatus: string) => (
   "layer-float-border": "var(--border)",
   "glass-bg": "color-mix(in oklch, var(--card) 60%, transparent)",
   "glass-border": "color-mix(in oklch, var(--foreground) 12%, transparent)",
+  "glass-plate": `color-mix(in oklch, var(--foreground) ${plate}, transparent)`,
   "terminal-bg": "var(--background)",
   "terminal-fg": "var(--foreground)",
   "terminal-cursor": "var(--primary-ink)",
@@ -91,8 +92,7 @@ export const BASE_CSS_VARS: CssVars = {
     "space-row-gap": "2px",
     "space-part-gap": "4px",
     "space-control-gap": "8px",
-    "space-item-inset": "4px",
-    "space-item-x": "8px",
+    "space-item-x": "calc(var(--space-container) - var(--space-popup))",
     "space-popup": "4px",
     "space-menu-x": "calc(var(--space-field-x) - var(--space-popup))",
     "space-container": "12px",
@@ -120,8 +120,8 @@ export const BASE_CSS_VARS: CssVars = {
     "duration-slow": 360,
     "duration-slower": 500,
   },
-  light: derivedColors("12%", "12%", "oklch(1 0 0)"),
-  dark: derivedColors("20%", "20%", "var(--background)"),
+  light: derivedColors("12%", "12%", "11%", "oklch(1 0 0)"),
+  dark: derivedColors("20%", "20%", "22%", "var(--background)"),
 };
 
 const STRONG_LINES: CssVarSection = {
@@ -148,7 +148,6 @@ export const BASE_MODES: Modes = {
       "space-control-x": "12px",
       "space-button-x": "18px",
       "space-button-icon-x": "14px",
-      "space-item-inset": "8px",
       "text-caption": "12px",
       "text-detail": "13px",
       "text-detail--line-height": "20px",
@@ -220,7 +219,6 @@ export const BASE_CONTROLS: ResolvedControls = {
   cornerCurve: "continuous",
   fieldEdge: "box",
   listSelectedMark: "tint",
-  tabIndicator: "line",
   spinnerKind: "ring",
   progressSweep: "pingpong",
   focusStyle: "ring",

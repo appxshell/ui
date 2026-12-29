@@ -31,6 +31,7 @@ import {
   haptic,
   look,
   nativeControlsModule,
+  plateFinish,
   primaryAccentColor,
   segmentedMetrics,
   segmentedStretchScale,
@@ -81,7 +82,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
     (props.native ?? useNativeControl("segmented")) ? (nativeControlsModule()?.SegmentedControl ?? null) : null;
   const metrics = computed(() => segmentedMetrics());
 
-  const geometry = computed(() => trackMetrics());
+  const geometry = computed(() => trackMetrics({ glass: props.glass }));
   const padding = () => geometry().padding;
 
   const frameX = signal<number | undefined>(undefined);
@@ -191,7 +192,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
                   width: plate()?.width ?? 0,
                   borderRadius: geometry().plateRadius,
                   transform: [{ translateX: plateX }, { scaleX: plateStretch }],
-                  ...controlStateStyles("segmented-plate").style,
+                  ...plateFinish(props.glass),
                 }}
               />
             </If>

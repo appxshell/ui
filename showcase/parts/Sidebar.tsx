@@ -5,6 +5,7 @@ import {
   Icon,
   IconButton,
   type IconName,
+  ListGroup,
   ListRow,
   Separator,
   Spinner,
@@ -71,7 +72,7 @@ export function Sidebar(props: {
     />
   );
   return (
-    <View testID="sidebar" class="min-h-0 flex-1 gap-2 pb-2">
+    <View testID="sidebar" class="min-h-0 flex-1 gap-2">
       <BarRow framed={props.frame !== undefined && props.onHide !== undefined} class="flex-row items-center">
         <View class="flex-1 flex-row items-center gap-2 pr-2 pl-4">
           <Icon name="calendar" size={18} tone="accent" />
@@ -95,10 +96,12 @@ export function Sidebar(props: {
         </View>
       </If>
       <Scroll class="min-h-0 flex-1">
-        <Row scope="today" id="today" title={t("今天", "Today")} icon="clock" />
-        <Row scope="upcoming" id="upcoming" title={t("接下来", "Upcoming")} icon="calendar" />
-        <Row scope="all" id="all" title={t("全部", "All")} icon="check" />
-        <View class="flex-row items-center justify-between pt-3 pr-3 pl-4">
+        <ListGroup accessibilityLabel={t("日期", "Dates")}>
+          <Row scope="today" id="today" title={t("今天", "Today")} icon="clock" />
+          <Row scope="upcoming" id="upcoming" title={t("接下来", "Upcoming")} icon="calendar" />
+          <Row scope="all" id="all" title={t("全部", "All")} icon="check" />
+        </ListGroup>
+        <View class="flex-row items-center justify-between pt-2 pr-3 pl-4">
           <Text role="caption" tone="muted">
             {t("项目", "Projects")}
           </Text>
@@ -112,43 +115,47 @@ export function Sidebar(props: {
             />
           </TooltipTrigger>
         </View>
-        <Each of={props.book.projects()} key={(project) => project.id}>
-          {(project) => (
-            <Row
-              scope={{ project: project().id }}
-              id={project().id}
-              title={say(project().name)}
-              icon={project().icon}
-            />
-          )}
-        </Each>
+        <ListGroup accessibilityLabel={t("项目", "Projects")}>
+          <Each of={props.book.projects()} key={(project) => project.id}>
+            {(project) => (
+              <Row
+                scope={{ project: project().id }}
+                id={project().id}
+                title={say(project().name)}
+                icon={project().icon}
+              />
+            )}
+          </Each>
+        </ListGroup>
       </Scroll>
       <Separator />
-      <ListRow
-        testID="sync"
-        leading={
-          <If when={props.syncing} else={<Icon name="check" size={16} tone="success" />}>
-            <Spinner size={16} accessibilityLabel={t("正在同步", "Syncing")} />
-          </If>
-        }
-        title={props.syncing ? t("正在同步", "Syncing") : t("已同步", "Synced")}
-        subtitle={t("两台设备", "Two devices")}
-        onPress={props.onSync}
-      />
-      <If when={props.frame}>
-        {(frame) => (
-          <View class="flex-row items-center gap-1 pr-3">
-            <ListRow
-              testID="open-website"
-              class="min-w-0 flex-1"
-              leading={<Icon name="external-link" size={16} tone="muted" />}
-              title={t("Daybook 官网", "Daybook website")}
-              onPress={() => frame().onLeave()}
-            />
-            {frame().settings("sidebar")}
-          </View>
-        )}
-      </If>
+      <ListGroup>
+        <ListRow
+          testID="sync"
+          leading={
+            <If when={props.syncing} else={<Icon name="check" size={16} tone="success" />}>
+              <Spinner size={16} accessibilityLabel={t("正在同步", "Syncing")} />
+            </If>
+          }
+          title={props.syncing ? t("正在同步", "Syncing") : t("已同步", "Synced")}
+          subtitle={t("两台设备", "Two devices")}
+          onPress={props.onSync}
+        />
+        <If when={props.frame}>
+          {(frame) => (
+            <View class="flex-row items-center gap-1">
+              <ListRow
+                testID="open-website"
+                class="min-w-0 flex-1"
+                leading={<Icon name="external-link" size={16} tone="muted" />}
+                title={t("Daybook 官网", "Daybook website")}
+                onPress={() => frame().onLeave()}
+              />
+              {frame().settings("sidebar")}
+            </View>
+          )}
+        </If>
+      </ListGroup>
     </View>
   );
 }

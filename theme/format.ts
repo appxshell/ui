@@ -145,13 +145,8 @@ export type ControlsSettings = {
    * `"filled-underline"` (muted fill + bottom line).
    */
   fieldEdge?: "box" | "bevel-underline" | "filled-underline";
-  /**
-   * ListRow selection marker: `"tint"` (soft selection wash), `"bar"` (leading accent indicator), or `"capsule"`
-   * (pill-shaped row).
-   */
-  listSelectedMark?: "tint" | "bar" | "capsule";
-  /** Tabs indicator archetype: `"line"`, `"pill"`, or `"fill"`. */
-  tabIndicator?: "line" | "pill" | "fill";
+  /** ListRow selection marker: `"tint"` (soft selection wash) or `"bar"` (leading accent indicator). */
+  listSelectedMark?: "tint" | "bar";
   /** Activity indicator visual form: `"ring"`, `"spokes"` (12-spoke daisy), or `"arc"` (open arc). */
   spinnerKind?: "ring" | "spokes" | "arc";
   /** Indeterminate progress sweep pattern: `"pingpong"` or `"dual"`. */
@@ -166,7 +161,7 @@ export type ControlsSettings = {
   badgeShape?: "control" | "pill";
   /** Dim button label ink while pressed (`TextFillColorSecondary`). */
   dimLabelOnPress?: boolean;
-  /** Where SegmentedControl and pill Tabs are capsules: `"never"`, `"touch"`, or `"always"`. */
+  /** Where SegmentedControl and ToggleGroup are capsules: `"never"`, `"touch"`, or `"always"`. */
   segmentedCapsule?: "never" | "touch" | "always";
   /** Progress bar track thickness in points across pointer & touch. */
   progressHeight?: { pointer?: number; touch?: number };

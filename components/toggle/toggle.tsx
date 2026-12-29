@@ -16,6 +16,7 @@ import {
   haptic,
   hitSlopFor,
   iconButtonSize,
+  isGlass,
   look,
   pressMotion,
   trackMetrics,
@@ -26,7 +27,7 @@ type ToggleGroupCtx = {
   values: () => readonly string[];
   toggle: (value: string, pressed: boolean) => void;
   variant: () => ToggleVariant;
-  /** The glass of each toggle, in a group without a track. */
+  /** The glass of the track, or of each toggle in a group without one. */
   glass: () => Glass | undefined;
   disabled: () => boolean;
 };
@@ -43,7 +44,10 @@ type ToggleOwnProps = {
   onChange?: (event: { pressed: boolean }) => void;
   /** Visual variant: `"soft"` (default) or `"ghost"` (bare toolbar). */
   variant?: ToggleVariant;
-  /** Draws the toggle as glass, tinted with the main color while pressed. In a `"ghost"` group the track is the glass. */
+  /**
+   * Draws the toggle as glass, with the plate of a chosen segment on it while pressed. In a `"ghost"` group the track
+   * is the glass.
+   */
   glass?: Glass;
   icon?: JSX.Element;
   disabled?: boolean;
@@ -95,7 +99,7 @@ export function Toggle(props: ToggleProps) {
     iconOnly: iconOnly(),
     hasIcon: Boolean(icon()),
     inTrack: inTrack(),
-    glass: glass() !== null,
+    glass: onGlass(),
     swells: glass()?.swells,
   });
   const part = (name: TogglePart) => look(toggleLook, name, options());
@@ -104,11 +108,16 @@ export function Toggle(props: ToggleProps) {
     inTrack()
       ? null
       : glassSurface(props.glass ?? group?.glass(), {
-          tint: pressed() ? "primary" : undefined,
+          chosen: pressed(),
           interactive: true,
         }),
   );
-  const iconToken = () => (glass() && pressed() ? "primary-foreground" : "foreground");
+  /** It is glass, or lies in a track of glass. */
+  const onGlass = () => isGlass(props.glass ?? group?.glass());
+  const iconToken = () => {
+    if (onGlass()) return "foreground";
+    return pressed() ? "primary-ink" : "secondary-foreground";
+  };
   // A soft toggle is a secondary button that stays down, so it has that button's face.
   const state = computed(() => ({
     ...controlStateStyles(variant() === "soft" ? "button-secondary" : "button-ghost", {
@@ -206,8 +215,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
   const deselectable = () => props.deselectable ?? true;
 
   const tracked = () => variant() === "ghost";
-  const trackRadius = () => trackMetrics().radius;
-  const padding = () => trackMetrics().padding;
+  const geometry = () => trackMetrics({ glass: props.glass });
   const part = (name: TogglePart) =>
     look(toggleLook, name, {
       variant: variant(),
@@ -249,9 +257,9 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         style={[
           tracked()
             ? {
-                borderRadius: trackRadius(),
-                borderCurve: cornerCurve(trackRadius()),
-                padding: padding(),
+                borderRadius: geometry().radius,
+                borderCurve: cornerCurve(geometry().radius),
+                padding: geometry().padding,
                 ...controlStateStyles("segmented-track").style,
                 ...glassSurface(props.glass)?.style,
               }

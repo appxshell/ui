@@ -1,6 +1,6 @@
 # ui.xshell
 
-ui.xshell is App X Shell's shared NSH component and theme library (25 atoms, 6 overlays, 4 built-in themes).
+ui.xshell is App X Shell's shared NSH component and theme library (24 atoms, 6 overlays, 4 built-in themes).
 
 Before changing anything, load the organization's skills (`bunx skills add appxshell/skills` and
 `bunx skills add longbridge/nsh`). Organization-wide rules (branches, commits, PRs, languages, releases, names) live
@@ -40,7 +40,7 @@ no `Switch`/`Checkbox.invalid`, no control `size` enum variants, and reference s
   choice cards are `card`, semantic tones share `neutral | muted | accent | info | success | warning | destructive`, and
   direction is always `orientation`.
 - Micro-animations follow one contract: color/surface feedback uses `surfaceMotion()` (popup menu/select rows highlight
-  instantaneously), tactile controls with `--press-scale` use `pressMotion()` (fields, select triggers, list rows, tabs,
+  instantaneously), tactile controls with `--press-scale` use `pressMotion()` (fields, select triggers, list rows,
   menu items, segments and links never scale on press; the system's own glass swells where a solid control sinks), and geometric/overlay motion uses `springMotion()` /
   `animateSpring()`, always honoring `reduceMotion()`.
 - All colors across themes, tokens, shadows and core styles use OKLCH (`oklch(...)`, `color-mix(in oklch, ...)`, or

@@ -8,6 +8,7 @@ import {
   DateTimeField,
   Field,
   FieldSet,
+  ListGroup,
   ListRow,
   Progress,
   SegmentedControl,
@@ -63,7 +64,7 @@ export function ScheduleCard(props: { loading: boolean }) {
   const events = () => EVENTS.filter((event) => event.day === day());
   return (
     <Card testID="schedule-card">
-      <View class="gap-2 pt-4 pb-2">
+      <View class="gap-2 pt-4">
         <View class="flex-row items-center justify-between gap-2 px-4">
           <CardTitle>{t("日程", "Schedule")}</CardTitle>
           <SegmentedControl
@@ -87,7 +88,7 @@ export function ScheduleCard(props: { loading: boolean }) {
             </View>
           }
         >
-          <View class="px-0.5">
+          <ListGroup accessibilityLabel={t("日程", "Schedule")}>
             <Each of={events()} key={(event) => event.id}>
               {(event) => (
                 <ListRow
@@ -101,7 +102,7 @@ export function ScheduleCard(props: { loading: boolean }) {
                 />
               )}
             </Each>
-          </View>
+          </ListGroup>
         </If>
       </View>
     </Card>

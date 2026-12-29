@@ -17,7 +17,6 @@
           "space-control-x": "16px",
           "space-button-x": "24px",
           "space-button-icon-x": "16px",
-          "space-item-inset": "0px",
           "hit-min": "48px"
         }
       },
@@ -62,8 +61,6 @@
     "controls": {
       "cornerCurve": "circular",
       "fieldEdge": "filled-underline",
-      "listSelectedMark": "capsule",
-      "tabIndicator": "fill",
       "focusStyle": "underline",
       "tooltipSurface": "inverse",
       "tooltipShadow": {
@@ -166,6 +163,24 @@
               "background": "oklch(1 0 0 / 0.12)"
             }
           }
+        },
+        "segmentedTrack": {
+          "dark": {
+            "background": "token:muted",
+            "border": "token:border"
+          }
+        },
+        "segmentedPlate": {
+          "light": {
+            "background": "token:selection",
+            "borderWidth": 0,
+            "shadow": "none"
+          },
+          "dark": {
+            "background": "token:selection",
+            "borderWidth": 0,
+            "shadow": "none"
+          }
         }
       }
     }
@@ -182,8 +197,6 @@
       "space-control-x": "12px",
       "space-button-x": "16px",
       "space-button-icon-x": "12px",
-      "space-item-inset": "0px",
-      "space-item-x": "12px",
       "space-container": "16px",
       "font-weight-title": 500,
       "press-scale": 1,
@@ -201,7 +214,8 @@
       "success": "oklch(0.46701 0.12465 148.199)",
       "warning": "oklch(0.4917 0.11532 59.988)",
       "groove": "var(--muted)",
-      "field": "var(--muted)"
+      "field": "var(--muted)",
+      "glass-plate": "color-mix(in oklch, var(--primary) 22%, transparent)"
     },
     "dark": {
       "primary": "var(--system-accent, oklch(0.83493 0.09457 298.018))",
@@ -215,7 +229,8 @@
       "warning": "oklch(0.83272 0.14292 74.076)",
       "warning-foreground": "oklch(0.28 0.08 74)",
       "groove": "var(--muted)",
-      "field": "var(--muted)"
+      "field": "var(--muted)",
+      "glass-plate": "color-mix(in oklch, var(--primary) 34%, transparent)"
     }
   }
 }

@@ -1,8 +1,8 @@
-// The three controls that slide a plate in a track, with the first or the last item chosen ("pick" in storage).
+// The controls that seat a plate in a track, with the first or the last item chosen ("pick" in storage).
 
 import { mount, signal, Storage, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, SegmentedControl, Tabs, TabsList, TabsTab, ToggleGroup } from "xshell-ui";
+import { applyTheme, SegmentedControl, ToggleGroup } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
@@ -27,22 +27,9 @@ function Fixture() {
       <View class="bg-background flex-1 items-start gap-3 p-4">
         <SegmentedControl testID="segmented" items={ITEMS} value={pick()} />
         <ToggleGroup testID="group" items={ITEMS} value={[pick()]} />
-        <Tabs value={pick()}>
-          <TabsList testID="tabs">
-            <Each of={ITEMS} key={(item) => item.value}>
-              {(item) => <TabsTab testID={"tabs-" + item().value} value={item().value} label={item().label} />}
-            </Each>
-          </TabsList>
-        </Tabs>
         <View class="gap-3 p-2">
           <SegmentedControl testID="glass-segmented" glass items={ITEMS} value="first" />
-          <Tabs value="first">
-            <TabsList testID="glass-tabs" glass>
-              <Each of={ITEMS} key={(item) => item.value}>
-                {(item) => <TabsTab value={item().value} label={item().label} />}
-              </Each>
-            </TabsList>
-          </Tabs>
+          <ToggleGroup testID="glass-group" glass items={ITEMS} value={["first"]} />
         </View>
       </View>
     </If>

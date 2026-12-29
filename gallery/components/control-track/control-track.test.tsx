@@ -1,5 +1,4 @@
 // A plate keeps the same distance to its track on every side, and its corners are concentric with the track's.
-// Tabs draws a track under Apple only; the other themes mark the chosen tab with a line or a fill.
 
 import { type App, expect, open, test } from "nsh/test";
 
@@ -30,20 +29,41 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
     test(`${theme}, ${sizing}: the plate sits evenly in its track`, async () => {
       const app = await open("./control-track.fixture.tsx", { storage: { theme, sizing }, platform: "macos" });
       await app.waitFor("id:segmented-plate");
-      for (const track of theme === "apple" ? ["segmented", "group", "tabs"] : ["segmented", "group"]) {
+      for (const track of ["segmented", "group"]) {
         expectSeated(app, track);
         expect(app.viewStyle(`id:${track}`)?.backgroundColor).toBeDefined();
+      }
+    });
+
+    test(`${theme}, ${sizing}: the tracks of glass are one height`, async () => {
+      const app = await open("./control-track.fixture.tsx", { storage: { theme, sizing }, platform: "macos" });
+      await app.waitFor("id:glass-segmented-plate");
+      for (const track of ["glass-segmented", "glass-group"]) {
+        expectSeated(app, track);
+        expect(app.layout(`id:${track}`)?.height).toBe(app.layout("id:segmented")?.height);
       }
     });
   }
 }
 
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`material, ${colorScheme}: a chosen segment has the color of a pressed toggle`, async () => {
+    const app = await open("./control-track.fixture.tsx", {
+      storage: { theme: "material" },
+      platform: "macos",
+      colorScheme,
+    });
+    await app.waitFor("id:segmented-plate");
+    const chosen = app.viewStyle("id:group-first")?.backgroundColor;
+    expect(chosen).toBeDefined();
+    expect(app.viewStyle("id:segmented-plate")?.backgroundColor).toEqual(chosen);
+  });
+}
+
 test("in a track of glass every label is as dark as the chosen one", async () => {
   const app = await open("./control-track.fixture.tsx", { storage: { theme: "apple" }, platform: "macos" });
   await app.waitFor("id:glass-segmented-plate");
-  for (const track of ["glass-segmented", "glass-tabs"]) {
-    const chosen = app.spanStyle(`id:${track} >> text:First`).color;
-    expect(chosen).toBeDefined();
-    expect(app.spanStyle(`id:${track} >> text:Last`).color).toEqual(chosen);
-  }
+  const chosen = app.spanStyle("id:glass-segmented >> text:First").color;
+  expect(chosen).toBeDefined();
+  expect(app.spanStyle("id:glass-segmented >> text:Last").color).toEqual(chosen);
 });

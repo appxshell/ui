@@ -5,6 +5,7 @@
 import { token, type ViewStyle } from "nsh";
 
 import { controlStateStyles, knobFinish, readColor, readNumber } from "./faces";
+import { type Glass, glassSurface } from "./glass";
 import { currentControls, currentMotion, isCompactSizing, isContrastHigh, isTouchSizing } from "./theme";
 
 /** How far presses count past a standard control so its hit target reaches `hit-min`. */
@@ -342,22 +343,22 @@ function segmentedIsCapsule(): boolean {
 /** Distance from the outer edge of a track to the plate inside it, the same on all four sides. */
 const TRACK_INSET = 3;
 
-/** Width of the edge the theme gives a solid track, which may be none. */
-function trackEdge(): number {
-  const width = controlStateStyles("segmented-track").style?.borderWidth;
+/** Width of the edge of a track, which may be none: the one glass draws, else the theme's. */
+function trackEdge(glass: Glass | undefined): number {
+  const width = glassSurface(glass)?.style.borderWidth ?? controlStateStyles("segmented-track").style?.borderWidth;
   return typeof width === "number" ? width : readNumber("stroke-hairline");
 }
 
 /**
- * Geometry shared by every track with a plate in it: SegmentedControl, a bare ToggleGroup and pill Tabs. The plate
- * keeps one distance to the track on all sides, and its corners are concentric with the track's. The line around the
- * track is part of that distance. `tall` is a vertical track, which is too high for a capsule.
+ * Geometry shared by every track with a plate in it: SegmentedControl and a bare ToggleGroup. The plate keeps one
+ * distance to the track on all sides, and its corners are concentric with the track's. The line around the track is
+ * part of that distance.
  */
-export function trackMetrics(o: { tall?: boolean } = {}) {
-  const capsule = segmentedIsCapsule() && !o.tall;
+export function trackMetrics(o: { glass?: Glass } = {}) {
+  const capsule = segmentedIsCapsule();
   const radius = capsule ? 999 : readNumber("radius") + 2;
   return {
-    padding: TRACK_INSET - trackEdge(),
+    padding: TRACK_INSET - trackEdge(o.glass),
     radius,
     plateRadius: capsule ? 999 : Math.max(0, radius - TRACK_INSET),
   };

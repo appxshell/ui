@@ -176,8 +176,7 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     };
     checkEnum("cornerCurve", ctl.cornerCurve, ["continuous", "circular"]);
     checkEnum("fieldEdge", ctl.fieldEdge, ["box", "bevel-underline", "filled-underline"]);
-    checkEnum("listSelectedMark", ctl.listSelectedMark, ["tint", "bar", "capsule"]);
-    checkEnum("tabIndicator", ctl.tabIndicator, ["line", "pill", "fill"]);
+    checkEnum("listSelectedMark", ctl.listSelectedMark, ["tint", "bar"]);
     checkEnum("spinnerKind", ctl.spinnerKind, ["ring", "spokes", "arc"]);
     checkEnum("progressSweep", ctl.progressSweep, ["pingpong", "dual"]);
     checkEnum("focusStyle", ctl.focusStyle, ["ring", "halo", "double", "underline"]);

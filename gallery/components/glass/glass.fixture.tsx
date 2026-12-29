@@ -24,9 +24,6 @@ import {
   ShortcutInput,
   Slider,
   Switch,
-  Tabs,
-  TabsList,
-  TabsTab,
   TextField,
   Toast,
   Toggle,
@@ -74,12 +71,6 @@ function Fixture() {
         <Toggle testID="toggle-on" glass={on()} variant="soft" pressed label="Pin" />
         <ToggleGroup testID="toggle-group" glass={on()} items={ITEMS} value={["one"]} />
         <SegmentedControl testID="segmented" glass={on()} items={ITEMS} value="one" />
-        <Tabs value="one">
-          <TabsList testID="tabs" glass={on()}>
-            <TabsTab value="one" label="One" />
-            <TabsTab value="two" label="Two" />
-          </TabsList>
-        </Tabs>
         <TextField testID="text-field" glass={on()} accessibilityLabel="Name" />
         <Field label="Port" error="Not a number">
           <TextField testID="text-field-invalid" glass={on()} />

@@ -32,21 +32,19 @@ export const ATOMS = [
   "list-row",
   "separator",
   "progress",
-  "progressive-blur",
+  "scroll-edge",
   "spinner",
   "badge",
   "skeleton",
   "card",
   "panel",
-  "tabs",
 ] as const;
 export const OVERLAYS = ["popover", "menu", "tooltip", "toast", "dialog", "sheet"] as const;
-const CAPS = { atoms: 25, overlays: 6 };
+const CAPS = { atoms: 24, overlays: 6 };
 
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
   "classes.ts",
-  "edge-effects.ts",
   "faces.ts",
   "glass.ts",
   "index.ts",
@@ -55,6 +53,7 @@ const CORE_FILES = new Set([
   "metrics.ts",
   "motion.ts",
   "overlay-chrome.ts",
+  "scroll-shade.ts",
   "strings.ts",
   "theme.ts",
 ]);

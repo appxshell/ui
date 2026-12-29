@@ -20,8 +20,8 @@ Search terms: panel, bar, title bar, toolbar, header, sidebar, navigation rail, 
 | Need                                          | Use instead                                         |
 | --------------------------------------------- | --------------------------------------------------- |
 | Grouping content on a page                    | `Card`                                              |
-| Content that fades out at a scroll edge       | `ProgressiveBlur`                                   |
-| Switching between views                       | `Tabs` or `SegmentedControl`, placed in a `Panel`   |
+| Controls over content that scrolls under them | `ScrollEdge`                                        |
+| Switching between views                       | `SegmentedControl`, placed in a `Panel`             |
 | Content that opens above the page             | `Popover`, `Dialog` or `Sheet`                      |
 | One button or field that floats over the page | `Button`, `IconButton` or `TextField`, with `glass` |
 

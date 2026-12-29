@@ -31,7 +31,6 @@ const SURFACES = [
   "toggle-on",
   "toggle-group",
   "segmented",
-  "tabs",
   "text-field-container",
   "text-field-invalid-container",
   "shortcut-container",
@@ -46,7 +45,7 @@ const SURFACES = [
 ];
 
 /** Those that show their own color. */
-const TINTED = new Set(["toggle-on", "badge-success"]);
+const TINTED = new Set(["badge-success"]);
 
 for (const theme of ["shellui", "apple", "winui", "material"]) {
   test(`${theme}: glass is translucent on every component, and clear glass more so`, async () => {
@@ -68,12 +67,22 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
   });
 }
 
-test("a pressed toggle and a badge with a tone keep their color in glass", async () => {
+test("a badge with a tone keeps its color in glass", async () => {
   const app = await fixture({ glass: "true" });
   const color = (id: string) => fill(app, id).slice(0, 7);
-  expect(color("toggle-on")).not.toBe(color("toggle"));
   expect(color("badge-success")).not.toBe(color("badge"));
 });
+
+for (const theme of ["shellui", "apple", "winui", "material"]) {
+  test(`${theme}: in a track of glass a chosen segment and a pressed toggle are the same veil`, async () => {
+    const app = await fixture({ theme, glass: "true" });
+    const plate = fill(app, "segmented-plate");
+    expect(alpha(plate) > 0 && alpha(plate) < 0.5).toBe(true);
+    expect(fill(app, "toggle-group-one")).toBe(plate);
+    // Alone it is glass itself, so the veil adds to that.
+    expect(alpha(fill(app, "toggle-on"))).toBeGreaterThan(alpha(fill(app, "toggle")));
+  });
+}
 
 test("a field with an error keeps its edge in glass", async () => {
   const [plain, glass] = [await fixture({}), await fixture({ glass: "true" })];

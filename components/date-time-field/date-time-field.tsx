@@ -24,6 +24,7 @@ import {
 
 import {
   activeLocale,
+  buttonRadius,
   cornerCurve,
   cx,
   FieldContext,
@@ -317,7 +318,7 @@ export function DateTimeField(props: DateTimeFieldProps) {
       monthClass={part("calendarMonth")}
       rowClass={part("calendarRow")}
       itemClass={part("day")}
-      itemStyle={{ borderCurve: cornerCurve() }}
+      itemStyle={{ borderCurve: cornerCurve(buttonRadius()) }}
       renderItem={renderCalendarItem}
       previousAccessibilityLabel={uiString("previousMonth")}
       nextAccessibilityLabel={uiString("nextMonth")}
