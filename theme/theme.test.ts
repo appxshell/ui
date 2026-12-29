@@ -550,6 +550,19 @@ describe("glass (decision 0008)", () => {
       expect(materials(WINUI, mode)[4]).toBe("acrylic");
     }
   });
+  test("Material has no materials: bars, modals and overlays are solid tones of the primary's hue", () => {
+    const resolved = resolveTheme(MATERIAL, { builtins: BUILT_INS });
+    for (const mode of ["light", "dark"] as const) {
+      expect(materials(MATERIAL, mode)).toEqual(["none", "none", "none", "none", "none"]);
+      const colors = evaluateColors(resolved.cssVars.theme, resolved.cssVars[mode]);
+      const hue = toOklch(colors.get("primary")!).h;
+      for (const token of ["chrome", "layer-modal-bg", "layer-float-bg"]) {
+        const tone = toOklch(colors.get(token)!);
+        expect(tone.c).toBeGreaterThan(0.01);
+        expect(Math.abs(tone.h - hue)).toBeLessThan(2);
+      }
+    }
+  });
   test("a material for one appearance keeps the parent's for the other (decision 0014)", () => {
     const child: ThemeFile = {
       ui: {

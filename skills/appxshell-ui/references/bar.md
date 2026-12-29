@@ -8,7 +8,7 @@ Window chrome on the chrome layer (`Bar`), and the edge-fading blur that content
 ## Usage
 
 - **`Bar`** holds navigation and tools: top bars, sidebars, bottom bars and floating toolbars. The theme picks its
-  material (`mist` under Shell UI in light appearance and `pearl` in dark, `mist` under Apple; WinUI and Material take the same as Shell UI), so `Bar` names none; `cover` and `blur` adjust it. It draws
+  material (`mist` under Shell UI in light appearance and `pearl` in dark, `mist` under Apple; WinUI takes the same as Shell UI, and Material is solid), so `Bar` names none; `cover` and `blur` adjust it. It draws
   solid inside another translucent component and under high contrast.
 - **`ProgressiveBlur`** ramps blur along one edge, in place of a bar with a hard edge. Bound to a `scrollView` ref it
   uses iOS 26's own scroll-edge effect, and it falls back to a theme-tinted scrim where the host cannot blur.
