@@ -74,9 +74,6 @@ with a hardcoded 16pt corner radius. That split left two problems:
    - The shader honors the alpha of `sample_backdrop`. On the web the picture is clipped by scroll views, so a surface out
      of sight, or one scrolling in before its next frame, reads transparent; the missing part stays see-through under the
      tint instead of flashing black. Blur at the edge of the picture keeps at least half its taps and stays opaque.
-   - The shader path casts no elevation shadow on iOS. NSH pictures the whole window on the main thread for each frame in
-     which anything moves, and Core Graphics blurs every `boxShadow` on screen again in each picture. On the simulator,
-     scrolling a list of shadowed glass cards took 973 ms per step against 346 ms without shadows.
    - Separate luminance/chroma face transfer (`resolveGlassTransfer`:
      `emission + T · (Y + L · Y(1-Y)) + G · (backdrop - Y)`): `glass` at 50% is fitted on native captures as a dense face with low `T` and high `G` (light `0.215` /
      `0.55`, jointly on three themes; dark `0.36` / `0.85`), so backdrop shapes read as tints. Over-range colors

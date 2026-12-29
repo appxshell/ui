@@ -107,29 +107,29 @@ layer, whose theme settings decide its background, border, shadow and material. 
 _Avoid_: tier, z-index, elevation level, nesting depth
 
 **Card**:
-An opaque content group on the content layer, or a recessed well (`variant="inset"`) inside one.
+A content group on the content layer.
 _Avoid_: surface, panel
 
-**Bar**:
-Window chrome on the chrome layer, docked to an edge or floating, in the theme's chrome material. `cover` and `blur` adjust it.
-_Avoid_: surface, toolbar (one use of a bar)
-
 **Panel**:
-A pane of material on a picture or video that holds text and controls. The one component whose caller names the material
-(decision 0016).
-_Avoid_: glass card, card (which is opaque), surface
+A pane of material that holds text and controls. With an `edge` it is window chrome: a title bar, sidebar or bottom bar in the
+theme's chrome material. Without one it floats in the same material, and its caller may name another (decisions 0016 and 0019).
+_Avoid_: bar (as a component name), glass card, card, surface
 
 **Material**:
 How a layer's or control's translucent backdrop is drawn: a base or derived material, routed across Native, CSS, WGSL,
-or solid fallback. The theme picks it for the chrome, modal and float layers, and the caller for a `Panel`; controls name none:
+or solid fallback. The theme picks it for the content, chrome, modal and float layers, and the caller for a `Panel`; controls name none:
 the theme draws them in `glass` or with its own fill (`controls.material`, decision 0015). Distinct from desktop OS window-level `Window.backdrop`.
 
 **Material scope**:
 A region with an intensity or backend of its own, set by `MaterialScope`. Popups opened from it follow it; Dialog, Sheet, Toast and Tooltip follow the app.
 
 **Cover**:
-How much of what lies behind a control, bar or panel is covered, 0 to 1 (`cover`). Left out, each part has its own default.
+How much of what lies behind a control or panel is covered, 0 to 1 (`cover`). Left out, each part has its own default.
 _Avoid_: opacity (which also fades the content), tint strength
+
+**Tint**:
+The color of what covers, when a `Panel` sets its own (`tint`). Cover is its opacity.
+_Avoid_: accent (the product color), fill (of a control)
 
 **Base material**:
 `glass` or `glass-clear`: the calibrated optical foundation, moved by the user's intensity (decision 0012).
@@ -138,7 +138,7 @@ _Avoid_: clarity, glass mode
 
 **Derived material**:
 A named material built on `glass` at 50% intensity, thinner and thicker with the user's intensity. The six are
-`mist`, `linen`, `frost`, `pearl`, `acrylic` and `mica` (decisions 0013 and 0014).
+`mist`, `frost`, `pearl`, `acrylic`, `linen` and `mica`, from see-through to nearly opaque (decisions 0013, 0014 and 0019).
 _Avoid_: fixed material, preset (for the tier), specialty material
 
 **Filled control**:

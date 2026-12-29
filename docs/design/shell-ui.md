@@ -26,8 +26,9 @@ Three ideas hold the whole visual language together across apps, sites and tooli
    - Unlike plain Gaussian blur, Shell UI's glass combines four parts: softened backdrop blur, a contrast-guaranteed
      paper/ink `glass-tint`, a 1-point specular rim (`glass-rim`) catching the edge, and gentle shadow separation on
      floating planes.
-   - Content cards (`content`) and the window canvas (`base`) stay opaque so reading, writing, terminal sessions and
-     diffs remain razor sharp.
+   - The window canvas (`base`) is a translucent fill over the window's own material. Content cards (`content`) are
+     `mica`: nearly opaque, with a trace of the color behind them and never its shapes or text. A terminal or a diff
+     paints `bg-background` under itself (decision 0019).
 3. **One Product Seal (90% ink and paper, 10% solid product color).**
    - Each shell carries exactly one solid product color from `brand/products.json` of `appxshell/xshell.app` (no
      gradients, never two product colors in one view).
@@ -51,13 +52,13 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 
 ### Surface hierarchy
 
-| Layer     | Role                                  | Light appearance (value & cue)                         | Dark appearance (value & cue)                                             | Material in Shell UI        |
-| --------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- | --------------------------- |
-| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                  | Deep ink `L=0.155`                                                        | `none` (solid)              |
-| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist` light, `pearl` dark  |
-| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border             | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`)                | `none` (solid)              |
-| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`            | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `pearl` light, `linen` dark |
-| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`               | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `pearl` light, `linen` dark |
+| Layer     | Role                                  | Light appearance (value & cue)                           | Dark appearance (value & cue)                                             | Material in Shell UI                                |
+| --------- | ------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------- |
+| `base`    | Window canvas, workspace backdrop     | Warm paper `L=0.9735`                                    | Deep ink `L=0.155`                                                        | `sidebar` window backdrop; page 50% light, 75% dark |
+| `chrome`  | Sidebars, title bars, bottom toolbars | Warm paper glass (`glass-tint` 58% card) + `line` edge   | Ink glass (`glass-tint` 62% card) + `line` edge; solid `L=0.180` (+0.025) | `mist`                                              |
+| `content` | Cards, grouped lists, reading panes   | Crisp white `L=1.000` + warm `line` border + soft shadow | Raised ink `L=0.205` (+0.025) + crisp `border` (`L=0.310`) + soft shadow  | `mica`                                              |
+| `modal`   | Dialogs, sheets (above `scrim`)       | Paper glass + soft ink shadow + `glass-rim`              | Ink glass + deep shadow + `glass-rim`; solid `L=0.238` (+0.033)           | `frost`                                             |
+| `float`   | Popovers, menus, toasts, tooltips     | Paper glass + crisp shadow + `glass-rim`                 | Ink glass + crisp shadow + `glass-rim`; solid `L=0.258` (+0.020)          | `pearl` popups, `acrylic` tooltips and toasts       |
 
 ### Dark neutral ramp & control elevation principle
 
@@ -73,7 +74,7 @@ their sunken tracks).
 | `layer-modal-bg`    | `1.000`         | `0.238`        | `+0.033`              | Modal solid fallback                                    |
 | `popover` / `float` | `1.000`         | `0.258`        | `+0.053`              | Floating panels, popovers, menus                        |
 | `secondary`         | `0.961`         | `0.275`        | `+0.070`              | Secondary borderless button fill                        |
-| `muted`             | `0.946`         | `0.290`        | `+0.085`              | Recessed wells, disabled/read-only fills                |
+| `muted`             | `0.946`         | `0.290`        | `+0.085`              | Text field fills, tracks, disabled/read-only fills      |
 | `border` / `line`   | `0.922`         | `0.310`        | `+0.105`              | Structural borders & hairlines                          |
 | `accent`            | `0.944`         | `0.325`        | `+0.120`              | Hover & active neutral wash (`+0.050` over `secondary`) |
 | `input`             | `0.640`         | `0.460`        | `+0.255`              | Interactive field & choice borders                      |
@@ -127,8 +128,8 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    - Quarter-circle edge lens: the perimeter samples inward along the rounded-box normal, up to `refract` points at the
      silhouette and easing to zero at `bevel` points, almost flat at 100%. The center stays at 1:1; `glass` bends its
      two long edges slightly further so they catch color from inside the face.
-   - Appearance-aware saturation lift (`1.65×` light, `≤ 1.42×` dark) so paper and ink never turn muddy gray or neon.
-   - Straight-alpha composition of `glass-tint`, thinned by the material's own veil strength (`tintScale`).
+   - The face of the material: the light it adds, plus what it lets through of the backdrop's luminance and, separately,
+     of its color. Every material sets its own values in both appearances. A `fill`, `tint` or `cover` goes over that face.
    - 1-point directional specular rim (`glass-rim`), strongest along the top edge and softer along the remaining sides,
      giving crisp optical thickness without heavy borders. Light `glass` draws it as a clean white hairline along the
      top and bottom edges, with no dark contour.
@@ -139,23 +140,24 @@ Shell UI's glass runs through four deterministic paths chosen once per host by `
    - **iOS**: fixed `backdropFilter: "blur(30px)"` (30 pt = 100% `UIBlurEffect` intensity on NSH), with thickness driven
      exclusively by `ios.backdropMaterial` (`ultraThin`, `thin`, `regular`, `thick`, `chrome`).
    - **macOS**: semantic `NSVisualEffectMaterial` (`menu`, `popover`, `toolTip`, `sheet`, `headerView`, `sidebar`, `titlebar`,
-     `hudWindow`, `underWindowBackground`); separate popup windows (`host: "popup"`) and window-chrome slots (`sidebar`,
-     `titlebar`) use `blending: "behindWindow", state: "active"`, while in-window panels use `withinWindow`.
+     `hudWindow`, `underWindowBackground`); separate popup windows (`host: "popup"`) use
+     `blending: "behindWindow", state: "active"`, while everything in a window uses `withinWindow`: the desktop shows
+     through the window's own backdrop.
    - **Windows**: `windows.backdrop = { material: "blur" }` on popup hosts when the preset enables `windowsBlur`; in-window
      panels use `backdropFilter`, over window-level Mica where the window has it.
 4. **`solid`** (in-app high contrast, the terminal, or a host that cannot even blur; never a look to choose): opaque `layer-<layer>-bg` +
    `layer-<layer>-border`, and under high contrast quiet fills made opaque so nothing behind shows through.
 
 **Two tiers of material** (decisions 0012 and 0013, defined in [Layers and materials](tokens-and-themes.md#layers-and-materials)): `glass` and `glass-clear` are the
-base materials. The derived ones are six backgrounds built on `glass` at 50%, `mist` to `mica`. A `primary` or `destructive` button on any of them is filled with its color, solid under the label and thinner at the edge (decision 0015). Base and derived materials thin and thicken with the user's intensity. Shell UI picks one per appearance (decision 0014), each a system material on macOS: bars are `mist` in light and `pearl` in dark appearance, modals and overlays `pearl` in light and `linen` in dark. In light appearance a bar is a step darker than the page and what floats is brighter than it; in dark appearance each step up is lighter: card, bar, then modal and overlay. Shell UI's controls are `glass`, its fields with a thin line, and a popup is a pane of its material with the same line. This is the one look of the theme (decision 0015): there is no flat or clearer form to switch to.
+base materials. The derived ones are six backgrounds built on `glass` at 50%, from see-through to nearly opaque: `mist`, `frost`, `pearl`, `acrylic`, `linen`, `mica`. A `primary` or `destructive` button on any of them is filled with its color, solid under the label and thinner at the edge (decision 0015). Base and derived materials thin and thicken with the user's intensity. Shell UI has one for each layer, the same in both appearances (decision 0019): the window's `sidebar` backdrop behind the page, which on macOS is the system material of `linen`; `mist` bars, `frost` modals, `pearl` menus and popovers, and `acrylic` tooltips and toasts. A floating toolbar takes the `mist` of the bars. Cards are `mica` and keep its density at any intensity, because they hold what people read. Shell UI's controls are `glass`, its fields with a thin line, and a popup is a pane of its material with the same line. This is the one look of the theme (decision 0015): there is no flat or clearer form to switch to.
 
-**Nesting rule (material is drawn once):** any `Bar`, `Panel` or glass control rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
+**Nesting rule (material is drawn once):** any `Panel` or glass control rendered inside an active translucent material—including inside built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Toast`)—automatically degrades to `solid`, preventing muddy double-blur stacks.
 
 **Who draws which layer:**
 
-- **Built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `Tooltip`, `Toast`)** own their `modal` / `float` material internally via the unified `resolveSurface()` pipeline; apps never wrap them in a `<Card>` or `<Bar>`.
-- **Page regions** use `<Bar>` for window chrome and `<Card>` for content groups, with `<Card variant="inset">` for recessed wells (never adding a 6th `layer`). The root view takes `bg-layer-base-bg`. Neither component names a material: the theme decides (decision 0011).
-- **On pictures and video** use `<Panel>`, the one component that takes a `material` by name, with `cover` for how much of the picture it hides (decision 0016).
+- **Built-in overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `Tooltip`, `Toast`)** own their `modal` / `float` material internally via the unified `resolveSurface()` pipeline; apps never wrap them in a `<Card>` or `<Panel>`.
+- **Page regions** use `<Panel edge>` for window chrome and `<Card>` for content groups (never adding a 6th `layer`). The page takes `bg-layer-base-bg` over the window's backdrop, and `bg-background` where there is none. None of them names a material: the theme decides (decisions 0011 and 0019).
+- **On pictures and video** use `<Panel>` without an `edge`, which takes a `material` by name, with `cover` for how much of the picture it hides (decision 0016).
 - **Interactive atoms (`Button`, `TextField`, `Switch`, `ListRow`, …)** sit on them and draw no layer of their own.
 
 ## 5. Geometry, typography and density
@@ -173,7 +175,7 @@ r_inner = max(0, r_outer - padding)
 | `button-radius`    | 999     | 999   | 999     | Buttons and Toggles are capsules; an icon button is a circle |
 | `input-radius`     | 999     | 999   | 999     | Text fields, Select, date and shortcut entry are capsules    |
 | `segmentedCapsule` | 999     | 999   | 999     | SegmentedControl, ToggleGroup: track and plate, 3 pt apart   |
-| `radius-container` | 16 pt   | 22 pt | 12 pt   | Cards, Popovers, Menus, Toasts, floating bars                |
+| `radius-container` | 16 pt   | 22 pt | 12 pt   | Cards, Popovers, Menus, Toasts, Panels                       |
 | `radius-modal`     | 16 pt   | 22 pt | 12 pt   | Dialogs, Sheets                                              |
 | `textarea-radius`  | 16 pt   | 22 pt | 12 pt   | A text field of several lines, which no capsule fits         |
 | `radius`           | 12 pt   | 18 pt | 8 pt    | Menu rows, ListRows, days, Tooltips (`inset = 4 pt`)         |

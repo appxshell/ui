@@ -3,22 +3,19 @@
 
 import { computed, type JSX, Shader, signal, type StyleProp, View, type ViewStyle } from "nsh";
 
-import { type ControlInteractionProps, cornerCurve } from "./faces";
 import {
   type ControlTone,
-  InsideTranslucent,
-  MaterialScopeContext,
   type OwnFillOptions,
-  type PopupChromeProps,
-  popupChromeProps,
   resolveControlMaterial,
   type ResolveControlMaterialOptions,
   resolveOwnFill,
-  type ScopedMaterial,
-  SURFACE_MATERIAL_WGSL,
-  type SurfaceRender,
-} from "./material";
+} from "./control-material";
+import { type ControlInteractionProps, cornerCurve } from "./faces";
+import type { SurfaceRender } from "./material-plan";
+import { InsideTranslucent, MaterialScopeContext, type ScopedMaterial } from "./material-scope";
+import { SURFACE_MATERIAL_WGSL } from "./material-shader";
 import { createPressGlow } from "./motion";
+import { type PopupChromeProps, popupChromeProps } from "./overlay-chrome";
 
 type MaterialResolveContext = {
   /** Whether a translucent ancestor already draws a material: pass it to `resolveSurface({ nested })`. */
@@ -32,9 +29,9 @@ type MaterialResolveContext = {
 export type MaterialScopeProps = ScopedMaterial & { children?: JSX.Element };
 
 /**
- * Material settings for one region: every control, `Bar` and `Panel` inside follows them instead of the app's. A field
- * left out follows the scope around it, then `Preferences.material`. Popups opened from the region follow it too;
- * Dialog, Sheet, Toast and Tooltip follow the app.
+ * Material settings for one region: every control and `Panel` inside follows them instead of the app's. A field left
+ * out follows the scope around it, then `Preferences.material`. Popups opened from the region follow it too; Dialog,
+ * Sheet, Toast and Tooltip follow the app.
  */
 export function MaterialScope(props: MaterialScopeProps) {
   const outer = MaterialScopeContext();
@@ -251,9 +248,7 @@ export function MaterialView(props: MaterialViewProps) {
             {...render().hostProps}
           >
             <MaterialBackdrop render={render()} />
-            <If when={render().setsInsideTranslucent ?? true} else={props.children}>
-              <InsideTranslucent.Provider value={ALWAYS_TRANSLUCENT}>{props.children}</InsideTranslucent.Provider>
-            </If>
+            <InsideTranslucent.Provider value={ALWAYS_TRANSLUCENT}>{props.children}</InsideTranslucent.Provider>
           </View>
         </If>
       }

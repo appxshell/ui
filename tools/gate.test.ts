@@ -163,7 +163,7 @@ describe("gate", () => {
     expect(checks(otherFile)).toContain("dependencies");
 
     const otherPath = copy();
-    write(otherPath, "gallery/sections/MaterialLabSection.tsx", source.replace("components/core", "components/bar"));
+    write(otherPath, "gallery/sections/MaterialLabSection.tsx", source.replace("components/core", "components/panel"));
     expect(checks(otherPath)).toContain("dependencies");
   });
 

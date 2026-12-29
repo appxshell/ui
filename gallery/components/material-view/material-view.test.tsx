@@ -1,4 +1,4 @@
-// MaterialView, the internal renderer behind Bar and the material lab, on every backend, with the controls that take a
+// MaterialView, the internal renderer behind Panel and the material lab, on every backend, with the controls that take a
 // material.
 
 import { expect, open, test } from "nsh/test";
@@ -48,7 +48,7 @@ test("5. a system theme blurs its layers and leaves controls in its own fill", a
   const solid = app.viewStyle("id:solid")?.backgroundColor;
   expect(app.viewStyle("id:theme-layer")?.backgroundColor).toBeDefined();
   expect(app.viewStyle("id:theme-layer")?.backgroundColor).not.toEqual(solid);
-  expect(app.viewStyle("id:theme-layer")).toEqual(app.viewStyle("id:css-pearl"));
+  expect(app.viewStyle("id:theme-layer")).toEqual(app.viewStyle("id:css-glass"));
   // Glass would differ here: one button is in a scope drawn by CSS, the other is drawn by the system.
   const system = await fixture({ theme: "apple" });
   expect(system.viewStyle("id:button")?.backgroundColor).toBeDefined();

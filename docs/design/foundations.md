@@ -80,7 +80,7 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
   `radius` (12).
 - **Corner curve:** continuous curvature (`corner-squircle` / `borderCurve: "continuous"`) on all rectangular boxes;
   circular on capsules, dots and spinners.
-- **Hairlines:** dividers (`Separator`, `chrome` edges) use `stroke-hairline` (1 pt, or 0.5 pt under Apple). Controls and
+- **Hairlines:** dividers (`Separator`, the edge of a bar) use `stroke-hairline` (1 pt, or 0.5 pt under Apple). Controls and
   cards use `stroke-control` (1 pt). A theme with materials makes `line` translucent, so that it shows on glass too, and
   opaque under high contrast.
 - **What stands beside a heading is level with its first line.** The close button of a dialog, a sheet or a toast is
@@ -91,10 +91,10 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 Five fixed layers from bottom to top: `base` → `content` → `chrome` → `modal` → `float`.
 
 - **Light appearance** distinguishes layers with crisp borders (`line` / `border`), surface tint contrast (`background`
-  vs `card`), and shadows exclusively on `modal` and `float`.
+  vs `card`), and shadows on `modal` and `float`. A theme may give `content` a smaller one, as Shell UI does.
 - **Dark appearance** distinguishes layers primarily through OKLCH lightness steps (+0.02 to +0.03 per step above
   `base`), keeping shadows restrained so surfaces never look muddy.
-- **Materials never stack:** any `Bar`, `Panel`, overlay or glass control inside an active material degrades to opaque `solid`.
+- **Materials never stack:** any `Panel`, overlay or glass control inside an active material degrades to opaque `solid`.
 
 ## 6. Icons, copy and numeric formatting
 

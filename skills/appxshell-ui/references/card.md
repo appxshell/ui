@@ -2,28 +2,28 @@
 
 # Card
 
-Opaque group of reading content on the content layer, or a recessed well inside one, wrapping NSH `View` (`xshell-ui`).
+Group of reading content on the content layer, wrapping NSH `View` (`xshell-ui`).
 
 ## Usage
 
-- **`variant="default"`** groups related content, such as a settings block or a summary.
-- **`variant="inset"`** draws a recessed muted well inside a card, such as a code block or a preview area.
+Groups related content, such as a settings block or a summary.
 
-A card is always opaque, in every theme, so text on it stays legible. It takes no material; for a block of glass on a picture use
-`Panel`. The window's root
-background is no card: give the root `View` the class `bg-layer-base-bg`.
+The theme picks the material: Shell UI's cards are `mica`, nearly opaque with a trace of the color behind them, at any
+`Preferences.material.intensity`. Those of the other themes are solid, and so is every card under high contrast, inside
+another material and where the host cannot blur. Shell UI's cards also cast a soft shadow, except inside another material. A card takes no `material` prop, so use `Panel` for a block on a picture.
+The window's root background is no card: see [theme](theme.md).
 
-Search terms: card, panel, group, well, inset, container, surface, drop zone.
+Search terms: card, panel, group, container, surface, drop zone.
 
 ## When not to use
 
-| Need                                                  | Use instead                            |
-| ----------------------------------------------------- | -------------------------------------- |
-| A block of glass on a picture or video                | `Panel`                                |
-| Top bars, sidebars, bottom bars and floating toolbars | `Bar`                                  |
-| Content that opens above the page                     | `Dialog`, `Sheet`, `Popover` or `Menu` |
-| The window's root background                          | A `View` with `bg-layer-base-bg`       |
-| Spacing without a visible group                       | Flex `gap-*` classes                   |
+| Need                                                  | Use instead                                         |
+| ----------------------------------------------------- | --------------------------------------------------- |
+| A block of glass on a picture or video                | `Panel`                                             |
+| Top bars, sidebars, bottom bars and floating toolbars | `Panel`                                             |
+| Content that opens above the page                     | `Dialog`, `Sheet`, `Popover` or `Menu`              |
+| The window's root background                          | `windowProps()` and a `View`, see [theme](theme.md) |
+| Spacing without a visible group                       | Flex `gap-*` classes                                |
 
 ## API
 
@@ -31,7 +31,6 @@ Search terms: card, panel, group, well, inset, container, surface, drop zone.
 
 | Name                                                                                        | Type                                            | Default       | Description                                                                                             |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
-| `variant`                                                                                   | `"default" \| "inset"`                          | `"default"`   | Content group, or recessed muted well.                                                                  |
 | `radius`                                                                                    | `"none" \| "control" \| "container" \| "modal"` | `"container"` | Corner radius preset.                                                                                   |
 | `bordered`                                                                                  | `boolean`                                       | `true`        | Draws the edge line.                                                                                    |
 | `dragValue`, `dragPreview`, `canDrop`, `onDragEnter`, `onDragOver`, `onDragLeave`, `onDrop` | `ViewProps`                                     | —             | In-app drag source and drop zone (`data-dragging:` dims to 40%, `data-drag-over:` highlights the edge). |
@@ -45,8 +44,6 @@ import { Card, Text } from "xshell-ui";
 
 <Card class="p-(--space-container)">
   <Text role="title">Connection</Text>
-  <Card variant="inset" class="mt-3 p-3">
-    <Text mono>ssh dev@host</Text>
-  </Card>
+  <Text mono>ssh dev@host</Text>
 </Card>;
 ```

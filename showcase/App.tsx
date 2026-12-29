@@ -4,7 +4,7 @@
 
 import { effect, mount, signal, View, windowSize } from "nsh";
 import { currentWindow, isAvailable as desktopAvailable } from "nsh/desktop";
-import { ToastViewport, windowBackdrop } from "xshell-ui";
+import { ToastViewport, windowBackdrop, windowProps } from "xshell-ui";
 
 import { accentPicture } from "./lib/picture";
 import { accentColor } from "./lib/themes";
@@ -16,30 +16,22 @@ import { createLook, LookButton } from "./parts/Look";
 function App() {
   const page = signal<"home" | "landing">("home");
   const look = createLook();
-  /** The window's own material is a native one: with WGSL or CSS chosen, the sidebar draws its material itself. */
-  const backdrop = () => (look.backend() === "shader" || look.backend() === "css" ? "none" : windowBackdrop());
   if (desktopAvailable) {
     const win = currentWindow();
-    effect(() => win.set({ backdrop: backdrop() }));
+    effect(() => win.set(windowProps()));
   }
   const picture = () => accentPicture(accentColor(look.accent(), look.theme()));
   const settings: WindowFrame["settings"] = (place) => (
     <LookButton look={look} align={place === "sidebar" ? "start" : "end"} onPicture={place === "field"} />
   );
-  /** Where the system draws the window's backdrop, the sidebar lets it through; elsewhere the page is painted. */
-  const painted = () => !desktopAvailable || backdrop() === "none";
-
   const frame = (next: "home" | "landing"): WindowFrame => ({
     settings,
-    get seeThrough() {
-      return !painted();
-    },
     onLeave: () => page.set(next),
   });
 
   return (
     <View
-      class={painted() ? "bg-background min-h-0 min-w-0 flex-1" : "min-h-0 min-w-0 flex-1"}
+      class={windowBackdrop() === "none" ? "bg-background min-h-0 min-w-0 flex-1" : "min-h-0 min-w-0 flex-1"}
       style={{ paddingTop: desktopAvailable ? 0 : "env(safe-area-inset-top)" }}
     >
       <If when={page() === "home"} else={<Landing picture={picture()} frame={frame("home")} />}>

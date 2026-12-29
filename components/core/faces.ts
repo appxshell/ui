@@ -16,6 +16,7 @@ import {
 } from "nsh";
 
 import type { FaceRecipe, GlassFills, InteractiveFace } from "../../theme";
+import { formatOklch, mix, type Rgba, toOklch } from "../../theme/color";
 import { fieldHovers } from "./classes";
 import { currentControls, isContrastHigh } from "./theme";
 
@@ -38,6 +39,12 @@ export function setRef<T>(ref: T | ((node: T) => void) | undefined, node: T): vo
 
 /** Reads a resolved CSS token value from NSH. */
 export const readColor = (name: string) => String(token(name as Parameters<typeof token>[0]));
+
+/** Reads a resolved length token in points. */
+export const readPx = (name: string, fallback: number): number => {
+  const n = Number.parseFloat(String(token(name as Parameters<typeof token>[0])));
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+};
 
 /** Current light/dark appearance key. */
 export const modeKey = (): "light" | "dark" => (colorScheme() === "dark" ? "dark" : "light");
@@ -89,6 +96,15 @@ export function setColorAlpha(color: string, alpha: number): string {
     .toString(16)
     .padStart(2, "0");
   return `#${hex[1]}${nextA}`;
+}
+
+/**
+ * `top` made denser, up to `alpha`, in the tone it has over `layer`: mixed in sRGB, as the renderer lays one over the
+ * other.
+ */
+export function denserOver(top: Rgba, layer: Rgba, alpha: number): string {
+  const tone = mix({ ...top, a: 1 }, layer, top.a / alpha, "srgb");
+  return setColorAlpha(formatOklch(toOklch({ ...tone, a: 1 })), alpha);
 }
 
 /** In high contrast the colors and shadows of a face give way to the plain tokens, which that mode makes stronger. */

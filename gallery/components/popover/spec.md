@@ -4,7 +4,7 @@ Wraps `nsh/base` `Popover` on the `float` layer with optional header (`title`, `
 
 ## Parts
 
-- `popup`: anchored float surface with glass/acrylic chrome and spring entrance.
+- `popup`: anchored float surface in the theme's material for popups and spring entrance.
 - `header`, `title`, `description`: optional heading block.
 - `body`: interactive popover content.
 

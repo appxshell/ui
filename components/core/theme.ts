@@ -153,6 +153,7 @@ const contrastHighSignal = signal(false);
 const touchSizingSignal = signal(defaultTouch());
 const compactSizingSignal = signal(false);
 const nativeControlsSignal = signal(false);
+const nativeControlsSupportedSignal = signal(false);
 
 const preferencesSignal = signal<Preferences>(DEFAULT_PREFERENCES);
 const localePrefSignal = signal<string>("system");
@@ -182,8 +183,8 @@ export const currentMotion = () => motionSignal();
 /** Resolved per-layer material/border/shadow settings from the active theme. */
 export const currentLayers = () => layersSignal();
 
-/** Resolved window-level backdrop setting from the active theme. */
-export const currentWindowBackdrop = () => windowBackdropSignal();
+/** The system material behind the window under the active theme, or `"none"` where the window is opaque. */
+export const windowBackdrop = (): WindowBackdrop => windowBackdropSignal();
 
 /** Whether the in-app high contrast preference is active. */
 export const isContrastHigh = () => contrastHighSignal();
@@ -231,6 +232,12 @@ export function useNativeControl(kind: NativeControlKind): boolean {
 export const hasNativeControlHost = () =>
   (platform.os === "ios" || platform.os === "android") && platform.idiom !== "terminal";
 
+/**
+ * Whether the active theme draws with this host's native controls, whether or not `ApplyOptions.nativeControls` turns
+ * them off: the host has some, and the theme is its own.
+ */
+export const supportsNativeControls = () => nativeControlsSupportedSignal();
+
 /** What pressing a Field's label does to its control: toggles it, or focuses its element. */
 export type FieldTarget = { press: () => void } | { element: () => { focus(): void } | null | undefined };
 
@@ -253,8 +260,8 @@ export const FieldContext = context<FieldContextValue | null>(null);
 export const ForegroundTokenContext = context<(() => string) | null>(null);
 
 /**
- * System accent color applies only when the active theme is this host's own platform theme. Previewing or selecting
- * WinUI or Material on macOS must show that theme's own palette, not macOS blue.
+ * Whether the theme is this host's own platform theme: only then do the system's accent color and native controls
+ * apply. Previewing or selecting WinUI or Material on macOS must show that theme's own palette, not macOS blue.
  */
 function matchesHostPlatform(file: ThemeFile): boolean {
   if (file.ui.kind !== "platform") return false;
@@ -321,18 +328,25 @@ function drawsWindowBackdrop(contrastHigh: boolean): boolean {
 }
 
 /** The backdrop that draws `material` behind a window, or `"none"` where the host draws none. */
-export function windowMaterialBackdrop(material: WindowMaterial): WindowBackdrop {
+function windowMaterialBackdrop(material: WindowMaterial): WindowBackdrop {
   return drawsWindowBackdrop(contrastHighSignal()) ? WINDOW_MATERIAL_BACKDROPS[material] : "none";
+}
+
+/**
+ * Prop bag for NSH `<Window {...windowProps()}>`: the active theme's backdrop, or the system's own material behind the
+ * whole window when `material` names one (on Windows 11 the real Mica and Acrylic).
+ */
+export function windowProps(material?: WindowMaterial): { backdrop: WindowBackdrop } {
+  return { backdrop: material ? windowMaterialBackdrop(material) : windowBackdrop() };
 }
 
 function effectiveWindowBackdrop(resolved: ResolvedTheme, contrastHigh: boolean): WindowBackdrop {
   if (!drawsWindowBackdrop(contrastHigh)) return "none";
-  const requested = resolved.window.backdrop ?? "none";
-  if (requested === "none") return "none";
-  if (resolved.platform === "windows" && platform.os !== "windows") return "none";
-  if (resolved.platform === "apple" && platform.os !== "macos") return "none";
-  if (resolved.platform === "android") return "none";
-  return requested;
+  // Only the system draws one, so an app that chose WGSL or CSS for its materials has none.
+  const backend = preferredMaterialBackend();
+  if (backend === "shader" || backend === "css") return "none";
+  // Every theme's backdrop on every desktop: the host draws it with the nearest material of its own.
+  return resolved.window.backdrop ?? "none";
 }
 
 /**
@@ -345,9 +359,10 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
     const contrastHigh = options.contrastHigh ?? false;
     const touch = options.touch ?? defaultTouch();
     const compact = !touch && (options.compact ?? false);
-    const supportsNativeControls = hasNativeControlHost() && matchesHostPlatform(file);
-    const nativeControls = (options.nativeControls ?? true) && supportsNativeControls;
-    const sysAccent = matchesHostPlatform(file) ? accentColor() : null;
+    const ownPlatform = matchesHostPlatform(file);
+    const nativeSupported = hasNativeControlHost() && ownPlatform;
+    const nativeControls = (options.nativeControls ?? true) && nativeSupported;
+    const sysAccent = ownPlatform ? accentColor() : null;
     const entry = resolveCached(
       file,
       options.accent,
@@ -368,6 +383,7 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
       if (contrastHighSignal() !== contrastHigh) contrastHighSignal.set(contrastHigh);
       if (touchSizingSignal() !== touch) touchSizingSignal.set(touch);
       if (compactSizingSignal() !== compact) compactSizingSignal.set(compact);
+      if (nativeControlsSupportedSignal() !== nativeSupported) nativeControlsSupportedSignal.set(nativeSupported);
       if (nativeControlsSignal() !== nativeControls) nativeControlsSignal.set(nativeControls);
       if (entry.controlsKey !== lastControlsKey) {
         lastControlsKey = entry.controlsKey;
@@ -415,7 +431,7 @@ function findThemeByKey(key: string, extra?: readonly ThemeFile[]): ThemeFile {
 /**
  * Updates global UI preferences in a single reactive `batch()`, synchronizing appearance (`setColorScheme`), active
  * theme & accent (`applyTheme`), contrast, density, locale, motion strength, haptics, and optical material defaults
- * across every `<Bar>`, overlay, and material-enabled control.
+ * across every `Panel`, overlay, and material-enabled control.
  */
 export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPreferencesOptions = {}): Preferences {
   return untracked(() => {

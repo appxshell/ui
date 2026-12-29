@@ -41,7 +41,7 @@
     },
     "window": { "backdrop": "sidebar" },
     "layers": {
-      "chrome": { "material": "mist" },
+      "chrome": { "material": "frost", "sideMaterial": "linen" },
       "modal": {
         "material": "frost",
         "border": "transparent",
@@ -51,6 +51,7 @@
         }
       },
       "float": {
+        "material": "glass",
         "border": "transparent",
         "shadow": {
           "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",

@@ -4,13 +4,13 @@
 import { signal, View } from "nsh";
 import {
   Badge,
-  Bar,
   Button,
   Card,
   Icon,
   IconButton,
   Link,
   ListRow,
+  Panel,
   Progress,
   SegmentedControl,
   Separator,
@@ -68,7 +68,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
   return (
     <View class={props.narrow ? "gap-4" : "flex-row flex-wrap gap-4"}>
       <Scene picture="meadow" class={props.narrow ? "" : "self-start"}>
-        <Bar placement="floating" class="py-(--space-popup)">
+        <Panel class="py-(--space-popup)">
           <View class={props.narrow ? "w-full gap-2" : "w-72 gap-2"}>
             <View class="flex-row items-center justify-between px-3 pt-1">
               <Text role="caption" tone="muted">
@@ -140,7 +140,7 @@ export function ActionsNavigationSection(props: { narrow: boolean }) {
               </View>
             </View>
           </View>
-        </Bar>
+        </Panel>
       </Scene>
 
       <View class={props.narrow ? "w-full gap-4" : "min-w-80 flex-1 gap-4"}>

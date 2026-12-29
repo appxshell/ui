@@ -2,7 +2,9 @@
 // refraction visible.
 
 import { type JSX, View } from "nsh";
-import { Card, Text } from "xshell-ui";
+import { Text } from "xshell-ui";
+
+import { Plate } from "./Plate";
 
 /** Shared backdrop target combining crisp text, monospace rulers, stripes and vivid shapes beneath material cards. */
 export function MaterialStage(props: { label: string; narrow: boolean; children: JSX.Element }) {
@@ -11,7 +13,7 @@ export function MaterialStage(props: { label: string; narrow: boolean; children:
       <Text role="caption" tone="muted">
         {props.label}
       </Text>
-      <Card variant="inset" radius="modal" class="relative overflow-hidden">
+      <Plate radius="modal" class="relative overflow-hidden">
         <View class="pointer-events-none absolute inset-0 justify-between px-5 py-3">
           <View class="flex-row items-center justify-between gap-2">
             <Text role="caption" mono tabular tone="muted" numberOfLines={1}>
@@ -71,7 +73,7 @@ export function MaterialStage(props: { label: string; narrow: boolean; children:
         >
           {props.children}
         </View>
-      </Card>
+      </Plate>
     </View>
   );
 }

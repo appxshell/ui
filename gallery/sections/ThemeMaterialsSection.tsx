@@ -3,11 +3,11 @@
 
 import { platform, shadersAvailable, View } from "nsh";
 import {
-  Bar,
   Button,
   Card,
   Menu,
   MenuItem,
+  Panel,
   Popover,
   ProgressiveBlur,
   type ProgressiveBlurEdge,
@@ -20,6 +20,7 @@ import {
 import { GlassControls } from "./GlassControls";
 import { MaterialStage } from "./MaterialStage";
 import type { OverlayControllers } from "./OverlaysSection";
+import { Plate } from "./Plate";
 
 const PROGRESSIVE_DEMO_EDGES: readonly {
   edge: ProgressiveBlurEdge;
@@ -64,7 +65,7 @@ export function ThemeMaterialsSection(props: {
       <View class="gap-4">
         <View class="gap-0.5">
           <Text role="title" headingLevel={2}>
-            09 · Materials in Use: Bar · Card · Overlays · Controls
+            09 · Materials in Use: Panel · Card · Overlays · Controls
           </Text>
           <Text role="caption" mono tabular tone="muted">
             Host: {platform.os} {platform.version} · Shader: {shadersAvailable() ? "GPU WGSL" : "Off"} · Window
@@ -85,24 +86,24 @@ export function ThemeMaterialsSection(props: {
                 <View class="bg-destructive size-10 rounded-full" />
                 <View class="bg-success size-10 rounded-(--radius-container)" />
               </View>
-              <Bar testID="material-bar-top" class="px-3 py-2">
+              <Panel testID="material-bar-top" edge="top" class="px-3 py-2">
                 <View class="flex-row items-center justify-between gap-2">
-                  <Text role="label">Bar · top</Text>
+                  <Text role="label">Panel · top edge</Text>
                   <Text role="caption" tone="muted">
                     chrome layer
                   </Text>
                 </View>
-              </Bar>
+              </Panel>
             </View>
             <View class={props.narrow ? "gap-3" : "flex-row items-stretch gap-3"}>
-              <Bar placement="left" class={props.narrow ? "p-3" : "w-44 p-3"}>
+              <Panel edge="left" class={props.narrow ? "p-3" : "w-44 p-3"}>
                 <View class="gap-1">
-                  <Text role="label">Bar · left</Text>
+                  <Text role="label">Panel · left edge</Text>
                   <Text role="caption" tone="muted">
                     Sidebar
                   </Text>
                 </View>
-              </Bar>
+              </Panel>
               <Card
                 testID="material-card"
                 class={props.narrow ? "p-(--space-container)" : "w-80 p-(--space-container)"}
@@ -110,18 +111,15 @@ export function ThemeMaterialsSection(props: {
                 <View class="gap-2">
                   <Text role="label">Card</Text>
                   <Text role="caption" tone="muted">
-                    Reading content stays opaque in every theme.
+                    Mica under Shell UI, solid elsewhere.
                   </Text>
-                  <Card variant="inset" class="p-(--space-control-x)">
-                    <Text role="caption">Card · inset</Text>
-                  </Card>
                 </View>
               </Card>
               <View class="min-w-0 flex-1 justify-center gap-3">
                 <View class="flex-row flex-wrap items-center justify-center gap-2.5">
-                  <Bar placement="floating" class="px-3 py-2">
-                    <Text role="label">Bar · floating</Text>
-                  </Bar>
+                  <Panel class="px-3 py-2">
+                    <Text role="label">Panel · floating</Text>
+                  </Panel>
                   <Button label="Button" />
                 </View>
                 <View class="flex-row flex-wrap items-center justify-center gap-2.5">
@@ -167,7 +165,7 @@ export function ThemeMaterialsSection(props: {
             <Each of={PROGRESSIVE_DEMO_EDGES} key={(item) => item.edge}>
               {(item) => (
                 <View class={props.narrow ? "w-full" : "min-w-56 flex-1"}>
-                  <Card variant="inset" radius="modal" class="relative h-36 overflow-hidden">
+                  <Plate radius="modal" class="relative h-36 overflow-hidden">
                     <View class="pointer-events-none absolute inset-0 justify-between p-3">
                       <View class="flex-row items-center justify-between">
                         <View class="bg-primary size-9 rounded-full" />
@@ -201,7 +199,7 @@ export function ThemeMaterialsSection(props: {
                         </Text>
                       </View>
                     </ProgressiveBlur>
-                  </Card>
+                  </Plate>
                 </View>
               )}
             </Each>

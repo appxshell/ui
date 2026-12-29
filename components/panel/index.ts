@@ -1,2 +1,2 @@
 export { Panel, type PanelProps } from "./panel";
-export type { PanelPart, PanelRadius } from "./look";
+export type { PanelEdge, PanelPart, PanelRadius } from "./look";

@@ -3,7 +3,6 @@
 
 import { cleanup, effect, keymap, platform, Scroll, signal, View } from "nsh";
 import {
-  Bar,
   Button,
   Card,
   Dialog,
@@ -13,6 +12,7 @@ import {
   Link,
   ListRow,
   motion,
+  Panel,
   Popover,
   Progress,
   ProgressiveBlur,
@@ -21,6 +21,7 @@ import {
   TextField,
   toast,
   TooltipTrigger,
+  windowBackdrop,
 } from "xshell-ui";
 
 import { createDaybook, type Task } from "../lib/daybook";
@@ -158,12 +159,19 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
       onLayout={({ bounds }) => width.set(bounds.size.width)}
     >
       <If when={wide()}>
-        <Dock open={sidebarOpen()} seeThrough={props.frame?.seeThrough ?? false}>
+        <Dock open={sidebarOpen()} framed={props.frame !== undefined}>
           <Navigation onHide={toggleSidebar} />
         </Dock>
       </If>
 
-      <View testID="home-content" class="bg-background relative min-w-0 flex-1">
+      <View
+        testID="home-content"
+        class={
+          props.frame && windowBackdrop() !== "none"
+            ? "bg-layer-base-bg relative min-w-0 flex-1"
+            : "bg-background relative min-w-0 flex-1"
+        }
+      >
         <Scroll
           testID="home-scroll"
           class="flex-1"
@@ -246,7 +254,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
           class="pointer-events-none absolute inset-x-0 top-0"
           style={{ height: BAR, opacity: scrolled() ? 1 : 0, ...motion("fast", "enter", "opacity") }}
         >
-          <Bar class="flex-1" />
+          <Panel edge="top" class="flex-1" />
         </View>
         <BarRow framed={props.frame !== undefined} class="absolute inset-x-0 top-0 flex-row items-center">
           <View class="min-w-0 flex-1 flex-row items-center gap-2" style={{ paddingHorizontal: narrow() ? 12 : 24 }}>

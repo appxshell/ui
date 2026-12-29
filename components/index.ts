@@ -2,7 +2,6 @@
 // Apps import components from here only.
 
 export * from "./badge";
-export * from "./bar";
 export * from "./button";
 export * from "./card";
 export * from "./checkbox";
@@ -62,6 +61,7 @@ export {
   type SpringRole,
   type SpringSpec,
   springSpec,
+  supportsNativeControls,
   type MaterialIntensityValue,
   windowBackdrop,
   type WindowMaterial,
@@ -77,6 +77,7 @@ export * from "./menu";
 export * from "./panel";
 export * from "./popover";
 export * from "./progress";
+export * from "./progressive-blur";
 export * from "./radio";
 export * from "./segmented-control";
 export * from "./select";

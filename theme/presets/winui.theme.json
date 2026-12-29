@@ -42,12 +42,11 @@
         "material": "none"
       },
       "chrome": {
-        "shadow": {
-          "light": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
-          "dark": "inset 0 1px 0 oklch(1 0 0 / 0.09)"
-        }
+        "material": "acrylic",
+        "sideMaterial": "none"
       },
       "modal": {
+        "material": "none",
         "border": {
           "light": "oklch(0 0 0 / 0.059)",
           "dark": "oklch(0 0 0 / 0.22)"
@@ -263,23 +262,23 @@
           },
           "dark": {
             "rest": {
-              "background": "token:card",
+              "background": "oklch(0.35 0 0)",
               "borderWidth": 1,
               "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.094)"
             },
             "hover": {
-              "background": "oklch(0.31 0 0)",
+              "background": "oklch(0.366 0 0)",
               "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.094)"
             },
             "active": {
-              "background": "oklch(0.22 0 0)",
+              "background": "oklch(0.3 0 0)",
               "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.071)"
             },
             "disabled": {
-              "background": "oklch(0.28502 0 0)",
+              "background": "oklch(0.33 0 0)",
               "border": "oklch(1 0 0 / 0.071)"
             }
           }
@@ -309,23 +308,23 @@
           },
           "dark": {
             "rest": {
-              "background": "token:card",
+              "background": "oklch(0.35 0 0)",
               "borderWidth": 1,
               "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.094)"
             },
             "hover": {
-              "background": "oklch(0.31 0 0)",
+              "background": "oklch(0.366 0 0)",
               "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.094)"
             },
             "active": {
-              "background": "oklch(0.22 0 0)",
+              "background": "oklch(0.3 0 0)",
               "border": "oklch(1 0 0 / 0.071)",
               "borderTop": "oklch(1 0 0 / 0.071)"
             },
             "disabled": {
-              "background": "oklch(0.28502 0 0)",
+              "background": "oklch(0.33 0 0)",
               "border": "oklch(1 0 0 / 0.071)"
             }
           }
@@ -426,9 +425,11 @@
       "duration-slow": 333
     },
     "light": {
-      "background": "oklch(0.96415 0 0)",
-      "chrome": "oklch(0.93911 0 0)",
-      "card": "oklch(0.98809 0 0)",
+      "background": "oklch(0.98212 0 0)",
+      "layer-base-bg": "oklch(1 0 0 / 0.5)",
+      "chrome": "oklch(0.96415 0 0)",
+      "card": "oklch(0.994 0 0)",
+      "layer-modal-bg": "oklch(1 0 0)",
       "popover": "oklch(0.98212 0 0)",
       "muted": "oklch(0.94912 0 0)",
       "foreground": "oklch(0.21779 0 0)",
@@ -450,10 +451,11 @@
       "warning": "oklch(0.53885 0.12069 65.216)"
     },
     "dark": {
-      "background": "oklch(0.24353 0 0)",
-      "chrome": "oklch(0.2178 0 0)",
-      "card": "oklch(0.28908 0 0)",
-      "layer-modal-bg": "oklch(0.268 0 0)",
+      "background": "oklch(0.2768 0 0)",
+      "layer-base-bg": "oklch(0.3485 0 0 / 0.3)",
+      "chrome": "oklch(0.24353 0 0)",
+      "card": "oklch(0.3211 0 0)",
+      "layer-modal-bg": "oklch(0.28908 0 0)",
       "popover": "oklch(0.29313 0 0)",
       "muted": "oklch(0.22645 0 0)",
       "foreground": "oklch(1 0 0)",
@@ -461,11 +463,11 @@
       "primary": "var(--system-accent, oklch(0.80403 0.12199 230.822))",
       "primary-foreground": "oklch(0 0 0)",
       "primary-ink": "color-mix(in oklch, var(--primary) 88%, white)",
-      "secondary": "oklch(0.32 0 0)",
-      "accent": "oklch(0.31714 0 0)",
+      "secondary": "oklch(0.355 0 0)",
+      "accent": "oklch(0.366 0 0)",
       "selection": "color-mix(in oklch, var(--primary) 18%, transparent)",
-      "border": "oklch(0.30919 0 0)",
-      "line": "oklch(0.36 0 0)",
+      "border": "oklch(0.345 0 0)",
+      "line": "oklch(0.385 0 0)",
       "input": "oklch(0.68622 0 0)",
       "ring": "oklch(1 0 0)",
       "destructive": "oklch(0.79111 0.12251 13.299)",

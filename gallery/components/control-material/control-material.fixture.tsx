@@ -8,7 +8,6 @@ import {
   applyPreferences,
   applyTheme,
   Badge,
-  Bar,
   Button,
   DateTimeField,
   MaterialScope,
@@ -132,7 +131,10 @@ function Fixture() {
         ...shellUi,
         ui: {
           ...shellUi.ui,
-          layers: { ...shellUi.ui.layers, float: { ...shellUi.ui.layers?.float, material: "none" } },
+          layers: {
+            ...shellUi.ui.layers,
+            float: { ...shellUi.ui.layers?.float, material: "none", popupMaterial: "none" },
+          },
         },
       });
     }
@@ -148,9 +150,9 @@ function Fixture() {
           <Surfaces id="in" />
         </MaterialScope>
         <Surfaces id="out" />
-        <Bar placement="floating" class="p-2">
+        <Panel class="p-2">
           <ControlSet id="nested" cover={0.9} />
-        </Bar>
+        </Panel>
       </View>
     </If>
   );

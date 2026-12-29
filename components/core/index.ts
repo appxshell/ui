@@ -44,14 +44,12 @@ export {
 } from "./faces";
 export { look, type Look } from "./look";
 export {
-  edgeFadeMask,
-  type EdgeFadeOptions,
-  InsideTranslucent,
-  type Material,
   BASE_MATERIALS,
   type BaseMaterial,
   DERIVED_MATERIALS,
   type DerivedMaterial,
+  type EdgeFadeOptions,
+  type Material,
   MATERIAL_INTENSITIES,
   MATERIAL_INTENSITY_FACTOR,
   MATERIAL_PRESETS,
@@ -59,32 +57,29 @@ export {
   type MaterialBackend,
   type MaterialIntensity,
   materialIntensityFactor,
+  type MaterialIntensityValue,
   type MaterialPath,
   type MaterialPreset,
   type MaterialSpec,
-  modalChromeProps,
   PROGRESSIVE_BLUR_LAYERS,
   type ProgressiveBlurEdge,
-  type OwnFillOptions,
-  type QuietFillToken,
   resolveCssBlurRadius,
   resolveMaterialIntensity,
-  resolveProgressiveBlur,
-  resolveSurface,
-  sheetChromeProps,
-  surfaceCornerRadius,
   type SurfaceHost,
-  type MaterialIntensityValue,
-  type SurfaceRender,
   type SurfaceSlot,
+} from "../../theme";
+export { type OwnFillOptions, type QuietFillToken } from "./control-material";
+export { edgeFadeMask, resolveProgressiveBlur } from "./edge-effects";
+export { chromeMaterial, resolveSurface, surfaceCornerRadius, vibrancyBlendStyle, windowSurface } from "./material";
+export { type SurfaceRender } from "./material-plan";
+export { InsideTranslucent } from "./material-scope";
+export {
+  modalChromeProps,
+  sheetChromeProps,
   titleBarInset,
   toastChromeProps,
   tooltipChromeProps,
-  vibrancyBlendStyle,
-  windowBackdrop,
-  windowProps,
-} from "./material";
-export type { WindowMaterial } from "./theme";
+} from "./overlay-chrome";
 export {
   type ControlMaterial,
   createControlMaterial,
@@ -181,5 +176,10 @@ export {
   type Preferences,
   type PreferencesPatch,
   resetPreferences,
+  isContrastHigh,
+  supportsNativeControls,
   useNativeControl,
+  windowBackdrop,
+  type WindowMaterial,
+  windowProps,
 } from "./theme";

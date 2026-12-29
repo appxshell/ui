@@ -47,16 +47,29 @@
       }
     },
     "window": {
-      "backdrop": "window"
+      "backdrop": "sidebar"
     },
     "layers": {
+      "content": {
+        "material": "mica",
+        "shadow": {
+          "light": "0 4px 16px oklch(0.15 0.005 106 / 0.07), 0 1px 2px oklch(0.15 0.005 106 / 0.05)",
+          "dark": "0 6px 20px oklch(0 0 0 / 0.65), 0 2px 4px oklch(0 0 0 / 0.45)"
+        }
+      },
+      "chrome": {
+        "material": "mist"
+      },
       "modal": {
+        "material": "frost",
         "shadow": {
           "light": "0 16px 48px oklch(0.15 0.005 106 / 0.16), 0 0 0 1px oklch(0.15 0.005 106 / 0.06)",
           "dark": "0 16px 48px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.08)"
         }
       },
       "float": {
+        "material": "acrylic",
+        "popupMaterial": "pearl",
         "border": {
           "light": "oklch(0.215 0.004 106 / 0.24)",
           "dark": "oklch(0.953 0.004 106 / 0.24)"
@@ -203,6 +216,7 @@
       "background": "oklch(0.9735 0.0028 106)",
       "chrome": "oklch(0.958 0.0035 106)",
       "card": "oklch(1 0 0)",
+      "layer-base-bg": "color-mix(in oklch, var(--background) 50%, transparent)",
       "popover": "oklch(1 0 0)",
       "muted": "oklch(0.215 0.004 106 / 0.065)",
       "glass-tint": "color-mix(in oklch, var(--card) 58%, transparent)",
@@ -258,6 +272,7 @@
       "background": "oklch(0.155 0.002 106)",
       "chrome": "oklch(0.18 0.002 106)",
       "card": "oklch(0.205 0.0025 106)",
+      "layer-base-bg": "color-mix(in oklch, var(--background) 75%, transparent)",
       "layer-modal-bg": "oklch(0.238 0.003 106)",
       "layer-float-bg": "oklch(0.258 0.003 106)",
       "popover": "oklch(0.258 0.003 106)",
