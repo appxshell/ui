@@ -124,16 +124,17 @@ for (const theme of Object.keys(HEIGHTS)) {
       expect((select.find((n) => n.type === "text")?.frame.x ?? 0) - (valueX ?? 0)).toBe(OPTION_INDENT[theme] ?? 0);
       expect([search?.x, search?.width, search?.height]).toEqual([option?.x, option?.width, option?.height]);
       const inset = (option?.x ?? 0) - (select[0]?.frame.x ?? 0);
-      const corner = app.viewStyle("role:option[Beta]")?.cornerRadii;
       await app.keyboard.press("escape");
       await app.waitFor("role:option[Beta]", { state: "gone" });
 
       await app.press("id:date");
       await app.waitFor("role:button[2026-01-20]");
       const calendar = popup(app)[0]?.frame.x ?? 0;
-      // The first day of a row lies against the padding of the panel, with the corners of an option.
+      // The first day of a row lies against the padding of the panel, with the corners of a button.
       expect((app.layout("role:button[2026-01-04]")?.x ?? 0) - calendar).toBe(inset);
-      expect(app.viewStyle("role:button[2026-01-20]")?.cornerRadii).toEqual(corner);
+      expect(app.viewStyle("role:button[2026-01-20]")?.cornerRadii).toEqual(
+        app.viewStyle("id:icon-button")?.cornerRadii,
+      );
     });
   }
 }

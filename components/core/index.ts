@@ -56,10 +56,9 @@ export {
   registerNativeControls,
 } from "./faces";
 export { look, type Look } from "./look";
-export { type EdgeFadeOptions, type ProgressiveBlurEdge } from "../../theme";
-export { edgeFadeMask, resolveProgressiveBlur } from "./edge-effects";
-export { fieldStateStyles, type Glass, glassSurface, isGlass } from "./glass";
-export { chromeSurface, layerSurface } from "./layers";
+export { fieldStateStyles, type Glass, glassSurface, isGlass, plateFinish } from "./glass";
+export { chromeSurface, FULL_BLEED, layerSurface } from "./layers";
+export { nativeScrollEdge, type ScrollEdgeSide, scrollShade } from "./scroll-shade";
 export {
   modalChromeProps,
   popupChromeProps,

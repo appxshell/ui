@@ -26,8 +26,7 @@
           "control-md": "40px",
           "space-button-x": "16px",
           "space-button-icon-x": "12px",
-          "space-container": "16px",
-          "space-item-x": "12px"
+          "space-container": "16px"
         }
       }
     },
@@ -287,7 +286,6 @@
       "radius": "4px",
       "control-md": "32px",
       "control-lg": "40px",
-      "space-item-x": "11px",
       "space-container-gap": "8px",
       "font-weight-label": 400,
       "press-scale": 1,

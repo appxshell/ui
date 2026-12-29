@@ -44,11 +44,10 @@ These fields of `ui.controls` change structure. A theme that leaves one out take
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | `fieldEdge`                    | Whether a text field draws four edges, a card with a stronger bottom line, or a gray fill with only a bottom line | `box`, `bevel-underline`, `filled-underline` |
 | `focusStyle`                   | How focus is drawn                                                                                                | `ring`, `halo`, `double`, `underline`        |
-| `listSelectedMark`             | How the current `ListRow` is marked                                                                               | `tint`, `bar`, `capsule`                     |
+| `listSelectedMark`             | How the current `ListRow` is marked                                                                               | `tint`, `bar`                                |
 | `menuSelectedMark`             | How the selected item in Menu and Select lists is marked                                                          | `check`, `pill`                              |
 | `menuHighlight`                | The fill of the active row in Menu and Select lists                                                               | `accent`, `selection`, `primary`             |
-| `tabIndicator`                 | How the selected item in Tabs is marked                                                                           | `line`, `pill`, `fill`                       |
-| `segmentedCapsule`             | Where SegmentedControl and pill Tabs are capsules                                                                 | `never`, `touch`, `always`                   |
+| `segmentedCapsule`             | Where SegmentedControl and ToggleGroup are capsules                                                               | `never`, `touch`, `always`                   |
 | `cornerCurve`                  | The curve of corners                                                                                              | `continuous`, `circular`                     |
 | `badgeShape`, `tooltipSurface` | The shape of a badge and the surface of a tooltip                                                                 | `control`, `pill`; `popover`, `inverse`      |
 | `spinnerKind`, `progressSweep` | How waiting is drawn                                                                                              | `ring`, `spokes`, `arc`; `pingpong`, `dual`  |
@@ -84,12 +83,12 @@ recognized: import warns and ignores it. Card, Popover, menus and Dialog have no
 | `focus-ring-width` | Focus ring width                                          | `2`                   |
 | `press-scale`      | Scale when pressed                                        | `0.97`                |
 
-The whole list lives in cssVars. How the selected item in Tabs is marked is structure, so it is not on this list; it is
-`ui.controls.tabIndicator`.
+The whole list lives in cssVars. How the current list row is marked is structure, so it is not on this list; it is
+`ui.controls.listSelectedMark`.
 
 ## Semantic colors
 
-There are 42 semantic colors (including `glass-border`, `destructive-foreground`, 5 subtle backgrounds and 5 chart
+There are 43 semantic colors (including `glass-border`, `destructive-foreground`, 5 subtle backgrounds and 5 chart
 colors). 13 are required, and shadcn
 themes already have those 13. Every other color, when not written, is derived from other colors by the CSS expression in
 the table. These expressions are the defaults in ui's base theme, so a theme's own value wins when written, and the
@@ -104,6 +103,7 @@ derived value follows automatically when not.
 | `chrome`                                                                | Solid color of top bars, sidebars and bottom bars, where nothing blurs what lies behind them                         | `var(--card)`                                               |
 | `glass-bg`                                                              | Fill of glass without a color of its own, translucent; drawn over the blur where the host has no glass               | `card` at 60%                                               |
 | `glass-border`                                                          | The line around that glass                                                                                           | `foreground` at 12%                                         |
+| `glass-plate`                                                           | The plate that marks what is chosen in a track of glass                                                              | `foreground` at 11%, 22% in dark                            |
 | `scrim`                                                                 | Scrim under modals, shared by light and dark                                                                         | `oklch(0 0 0 / 40%)`                                        |
 | `foreground`                                                            | Body text, headings, icons                                                                                           | Required                                                    |
 | `muted-foreground`                                                      | Secondary text, placeholders, descriptions                                                                           | Required                                                    |
@@ -160,31 +160,31 @@ theme file's `input-touch` mode. Lengths are in points, as in NSH.
 
 ### Size and spacing
 
-| Token                                      | Use                                                                                                           | Pointer initial value                             | Touch initial value                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------- |
-| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                                                  | 24 / 28 / 32                                      | 36 / 44 / 48                                      |
-| `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                                              | 12 / 16 / 20                                      | 16 / 20 / 24                                      |
-| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller                               | No limit                                          | 44, the same in every theme                       |
-| `space-row-gap`                            | Between lines or rows that read as one: a label and its description, the rows of a menu, the parts of a track | 2                                                 | 2                                                 |
-| `space-part-gap`                           | Between the parts of one thing: a label and its control, a heading and its text, separate toggles             | 4                                                 | 4                                                 |
-| `space-control-gap`                        | Between things side by side: an icon and its label, the buttons of a footer                                   | 8                                                 | 8                                                 |
-| `space-control-x`                          | Input, ghost control, tab and segment horizontal padding                                                      | 10                                                | 12                                                |
-| `space-field-x`                            | Text field, select box, date and shortcut entry horizontal padding                                            | `var(--space-control-x)`                          | `var(--space-control-x)`                          |
-| `space-button-x` / `space-button-icon-x`   | Filled button horizontal padding (pure label / optical start with icon)                                       | 12 / 10                                           | 18 / 14                                           |
-| `space-item-inset` / `space-item-x`        | List row: background to list edge, background to text                                                         | 4 / 8                                             | 8 / 8                                             |
-| `space-popup`                              | Edge of a menu, option list or calendar to its rows                                                           | 4                                                 | 4                                                 |
-| `space-menu-x`                             | Row of a menu or Select popup: background to text                                                             | `calc(var(--space-field-x) - var(--space-popup))` | `calc(var(--space-field-x) - var(--space-popup))` |
-| `space-container` / `space-container-gap`  | Padding of cards and groups, spacing between children                                                         | 12 / 12                                           | 12 / 12                                           |
+| Token                                      | Use                                                                                                           | Pointer initial value                               | Touch initial value                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                                                  | 24 / 28 / 32                                        | 36 / 44 / 48                                        |
+| `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                                              | 12 / 16 / 20                                        | 16 / 20 / 24                                        |
+| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller                               | No limit                                            | 44, the same in every theme                         |
+| `space-row-gap`                            | Between lines or rows that read as one: a label and its description, the rows of a menu, the parts of a track | 2                                                   | 2                                                   |
+| `space-part-gap`                           | Between the parts of one thing: a label and its control, a heading and its text, separate toggles             | 4                                                   | 4                                                   |
+| `space-control-gap`                        | Between things side by side: an icon and its label, the buttons of a footer                                   | 8                                                   | 8                                                   |
+| `space-control-x`                          | Input, ghost control and segment horizontal padding                                                           | 10                                                  | 12                                                  |
+| `space-field-x`                            | Text field, select box, date and shortcut entry horizontal padding                                            | `var(--space-control-x)`                            | `var(--space-control-x)`                            |
+| `space-button-x` / `space-button-icon-x`   | Filled button horizontal padding (pure label / optical start with icon)                                       | 12 / 10                                             | 18 / 14                                             |
+| `space-item-x`                             | List row: background to text, so that the text lines up with the heading of the container                     | `calc(var(--space-container) - var(--space-popup))` | `calc(var(--space-container) - var(--space-popup))` |
+| `space-popup`                              | Edge of a menu, option list, calendar or group of list rows to its rows                                       | 4                                                   | 4                                                   |
+| `space-menu-x`                             | Row of a menu or Select popup: background to text                                                             | `calc(var(--space-field-x) - var(--space-popup))`   | `calc(var(--space-field-x) - var(--space-popup))`   |
+| `space-container` / `space-container-gap`  | Padding of cards and groups, spacing between children                                                         | 12 / 12                                             | 12 / 12                                             |
 
 A look file writes no spacing as a number: it takes one of these tokens, by the relation between the two parts, and the
 gate blocks anything else. The four gaps are the same in every theme and sizing, but for `space-container-gap`, which
 compact density and WinUI tighten. Pages use NSH's spacing steps (`gap-2`, `p-3`, 4 points per step) for their own layout.
 
 A control height is the outer height: the border is part of it, so a control with an edge is exactly as tall as one
-without. A group that draws a track (SegmentedControl, ToggleGroup, pill Tabs) is itself `control-md` tall, and the
+without. A group that draws a track (SegmentedControl, ToggleGroup) is itself `control-md` tall, and the
 parts inside it are smaller. The plate in a track sits 3 points from its outer edge on all four sides, whatever the width
-of the track's own border, and its corners are concentric: both are capsules, or the plate's radius is the track's less 3.
-The three controls share these numbers in every theme, in both looks and both input tiers (`trackMetrics`).
+of the track's own border or of the line around glass, and its corners are concentric: both are capsules, or the plate's radius is the track's less 3.
+Both controls share these numbers in every theme, in both looks and both input tiers (`trackMetrics`).
 
 The default is standard density. Compact is the user's choice for the whole app (`Preferences.density: "compact"`), so
 controls that sit side by side always share one height. Its values are in the `density-compact` mode: control heights
@@ -195,13 +195,13 @@ tablet keeps touch sizing under it.
 
 ### Corner radius and stroke
 
-| Token              | Use                                                                                                                                                                                                | Initial value                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `radius`           | The one radius a theme writes, for what lies in a panel: menu rows, list rows, days, Tooltip, square badges; buttons and fields that are no capsules. NSH's `rounded-*` steps are computed from it | 8                                          |
-| `radius-container` | Panels: Card, Panel, Popover, menus, Toast                                                                                                                                                         | `calc(var(--radius) + var(--space-popup))` |
-| `radius-modal`     | Dialog, Sheet                                                                                                                                                                                      | `var(--radius-container)`                  |
-| `stroke-hairline`  | Divider lines                                                                                                                                                                                      | 1; Apple theme 0.5                         |
-| `stroke-control`   | Control edges                                                                                                                                                                                      | 1                                          |
+| Token              | Use                                                                                                                                                                                          | Initial value                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `radius`           | The one radius a theme writes, for what lies in a panel: menu rows, list rows, Tooltip, square badges; buttons and fields that are no capsules. NSH's `rounded-*` steps are computed from it | 8                                          |
+| `radius-container` | Panels: Card, Panel, Popover, menus, Toast                                                                                                                                                   | `calc(var(--radius) + var(--space-popup))` |
+| `radius-modal`     | Dialog, Sheet                                                                                                                                                                                | `var(--radius-container)`                  |
+| `stroke-hairline`  | Divider lines                                                                                                                                                                                | 1; Apple theme 0.5                         |
+| `stroke-control`   | Control edges                                                                                                                                                                                | 1                                          |
 
 A theme writes `radius` and the rest follows, so that parts that touch or hold each other have corners that match:
 
@@ -210,6 +210,9 @@ A theme writes `radius` and the rest follows, so that parts that touch or hold e
   button that opens it, half its height, and keeps it when touch or compact sizing changes that height. Shell UI and
   Material do this everywhere, and Apple under touch.
 - **Where they are not, `radius` is the number of the system,** the same in every sizing: WinUI, and Apple under pointer.
+- **A row and a button differ in shape.** What runs across a panel, a menu row or an option, has `radius` and follows the panel's
+  corner. What stands alone and is pressed, a button, a Toggle or a day of the calendar, has `button-radius`: round where the theme's
+  buttons are capsules, and the corner of a button elsewhere.
 - **`radius-modal` is written only where a system has a larger one:** Material, and Apple under pointer.
 
 A built-in theme writes a size only where it differs from the initial value, so a number in a theme file is always a
@@ -318,10 +321,13 @@ component that has a fill ([decision 0020](../decisions/0020-layers-and-glass.md
 - **Glass goes on the few parts that float.** Do not put it on a row of a long list, nor glass on glass.
 - **At most a dozen blurs on one screen.** NSH 0.11.1 on Android records what lies behind each blur with the blurs before it, so the
   work doubles with each one: 12 are fine, 24 take about a second to draw, and about 40 end the app with no memory left. Every blur counts:
-  a component with `glass`, a translucent `Panel` and each band of a `ProgressiveBlur`.
+  a component with `glass`, a translucent `Panel` and each of the 3 bands of a `ScrollEdge`.
 - **What a border says stays:** the red line of an error, the edge of a chosen card and the divider of a docked panel are drawn on
   glass too.
 - **On a track of glass every label has `foreground`,** chosen or not, because muted text is made for the page.
+- **What is chosen on glass is a veil,** `glass-plate`, which lets the glass through: the plate of a SegmentedControl
+  and a pressed toggle, alone or in a group. Under Material it is a veil of `primary`. Glass in the main color is for the
+  main button and for marks such as a Switch, so a toggle that is on never looks like the main button.
 - **High contrast and a terminal ignore it.**
 - **Without a fill there is no `glass`:** `Text`, `Icon`, `Link`, `Separator`, `Spinner`, `Skeleton`, `Field`.
 
@@ -335,6 +341,21 @@ One place, `components/core/glass.ts`, knows what the host can do:
 
 The blur is that of the theme's window chrome, or 24 points where it has none. Clear glass blurs by 8 points and has 45% of
 the opacity. Android's glass stays light in a dark app, so there glass without a color is tinted with `glass-bg`.
+
+#### Blur and materials, by what shows through
+
+| What shows through         | Drawn by                     | Who decides                              |
+| -------------------------- | ---------------------------- | ---------------------------------------- |
+| The desktop                | `backdrop` of NSH's `Window` | The app; off by default                  |
+| The page, behind a bar     | `Panel` with an `edge`       | The theme's `chrome` layer               |
+| Content that scrolls away  | `ScrollEdge`                 | The theme's `chrome` layer, and the host |
+| What lies behind a control | `glass`                      | The app, on the few parts that float     |
+
+- **`ScrollEdge` follows the `chrome` layer and has no token of its own.** With a `filter` there it blurs, more toward the
+  edge; without one, on a host that cannot blur and under high contrast it fades to the page's color. iOS 26 draws its own.
+- **One blur per place.** A `ScrollEdge` takes the place of a `Panel` over the same content, never lies under one.
+- **Components never set `macos={{ backdrop }}` or `windows={{ backdrop }}`.** They draw one platform each, and the macOS one
+  covers glass and blur ([decision 0022](../decisions/0022-scroll-edge.md)).
 
 ### Motion
 

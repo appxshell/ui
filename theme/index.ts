@@ -28,12 +28,5 @@ export {
   type ThemeFile,
   type UiSection,
 } from "./format";
-export {
-  type EdgeFadeOptions,
-  type ProgressiveBlurEdge,
-  type ProgressiveBlurLayer,
-  resolveEdgeFadeMask,
-  resolveProgressiveBlurLayers,
-} from "./edge-mask";
 export { type Accent, type Appearance, type ResolvedTheme, type ResolveOptions, resolveTheme } from "./resolve";
 export { type Finding, type ValidationResult, validateTheme } from "./validate";

@@ -33,7 +33,7 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 | `caption`  | 11 / 16           | 12 / 16         | 400 (or 500 badge)  | Badges, timestamps, metadata tags                   |
 | `detail`   | 12 / 16           | 13 / 20         | 400                 | Subtitles, field descriptions, table details        |
 | `body`     | 13 / 20           | 15 / 20         | 400                 | Paragraphs, rows, menu items, options, field values |
-| `label`    | 14 / 20           | 15 / 20         | `font-weight-label` | Buttons, form labels, tabs, segments                |
+| `label`    | 14 / 20           | 15 / 20         | `font-weight-label` | Buttons, form labels, segments                      |
 | `title`    | 16 / 24           | 16 / 24         | `font-weight-title` | Card headings, dialog titles, section titles        |
 | `headline` | 20 / 28           | 22 / 28         | `font-weight-title` | Screen headers, page titles                         |
 | `display`  | 26 / 32           | 28 / 36         | `font-weight-title` | Empty states, hero readouts                         |
@@ -41,7 +41,7 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 ### Rules
 
 - **A row to read is `body`, a control to press is `label`.** Menu items, options and list rows are lists of text;
-  buttons, tabs and segments are controls. The heading of a group in a menu or a list of options is `caption` in
+  buttons and segments are controls. The heading of a group in a menu or a list of options is `caption` in
   `muted-foreground`, in every popup.
 - **CJK fallback table (fixed across themes):** macOS/iOS → `PingFang SC`, `Hiragino Sans GB`; Windows →
   `Microsoft YaHei UI`; Android/Linux/Web → `Noto Sans CJK SC`, `Source Han Sans SC`.

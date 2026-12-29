@@ -31,9 +31,7 @@
           "space-control-x": "14px",
           "space-button-x": "20px",
           "space-button-icon-x": "16px",
-          "space-container": "16px",
-          "space-item-inset": "0px",
-          "space-item-x": "16px"
+          "space-container": "16px"
         }
       }
     },
@@ -72,7 +70,6 @@
       }
     },
     "controls": {
-      "tabIndicator": "pill",
       "spinnerKind": "spokes",
       "focusStyle": "halo",
       "tooltipShadow": {

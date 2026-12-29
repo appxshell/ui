@@ -4,7 +4,7 @@
 import { platform, type ViewStyle } from "nsh";
 
 import type { Layer } from "../../theme";
-import { formatOklch, parseColor, toOklch } from "../../theme/color";
+import { formatOklch, parseColor, stack, toOklch } from "../../theme/color";
 import { type ControlInteractionProps, controlStateStyles, readColor } from "./faces";
 import { layerPaint, onPage, osVersion, supportsCssBlur } from "./layers";
 import { isContrastHigh } from "./theme";
@@ -18,6 +18,8 @@ export type Glass = boolean | "clear";
 type GlassOptions = {
   /** The token of the fill the glass takes on, when the component has a colored one. */
   tint?: string;
+  /** What it stands for is on, so the plate of a chosen segment lies on the whole of it, whatever the pointer does. */
+  chosen?: boolean;
   /** The glass answers to a press by itself, where the host can. */
   interactive?: boolean;
   /** The border of the component says something, such as an error or a choice, so it stays as it is. */
@@ -62,6 +64,12 @@ function withAlpha(color: string, factor: number): string {
   return parsed ? formatOklch(toOklch({ ...parsed, a: Math.min(1, parsed.a * factor) })) : color;
 }
 
+/** A translucent color with the plate of what is chosen over it. */
+function underPlate(color: string): string {
+  const [plate, below] = [parseColor(readColor("glass-plate")), parseColor(color)];
+  return plate && below ? formatOklch(toOklch(stack(plate, below))) : color;
+}
+
 const veil = (percent: number): ViewStyle => ({
   backgroundColor: withAlpha(readColor("foreground"), percent / 100),
 });
@@ -81,18 +89,19 @@ export function glassSurface(glass: Glass | undefined, options: GlassOptions = {
     const reacts = platform.os !== "macos" || osVersion() >= 27;
     // Android's glass stays light in a dark app, so there the theme's own color makes it follow.
     const shade = tint ?? (platform.os === "android" ? plain : undefined);
+    const plate = { backgroundColor: readColor("glass-plate") };
     return {
       swells: Boolean(options.interactive) && reacts,
       style: {
         glassEffect: options.interactive ? `${effect} interactive` : effect,
         ...(shade ? { glassTintColor: shade } : {}),
         // What a view paints itself lies over its glass.
-        backgroundColor: "transparent",
+        ...(options.chosen ? plate : { backgroundColor: "transparent" }),
         ...(options.keepsEdge ? {} : { borderColor: "transparent" }),
         boxShadow: "none",
       },
-      hoverStyle: veil(6),
-      activeStyle: veil(10),
+      hoverStyle: options.chosen ? plate : veil(6),
+      activeStyle: options.chosen ? plate : veil(10),
     };
   }
 
@@ -100,7 +109,11 @@ export function glassSurface(glass: Glass | undefined, options: GlassOptions = {
   const { shadow = "chrome" } = options;
   const blurs = supportsCssBlur();
   const fill = (state: keyof typeof TINT_ALPHA): ViewStyle => {
-    const color = tint ? withAlpha(tint, TINT_ALPHA[state]) : withAlpha(plain, PLAIN_ALPHA[state]);
+    const color = options.chosen
+      ? underPlate(plain)
+      : tint
+        ? withAlpha(tint, TINT_ALPHA[state])
+        : withAlpha(plain, PLAIN_ALPHA[state]);
     return { backgroundColor: blurs ? color : onPage(color) };
   };
   return {
@@ -114,6 +127,15 @@ export function glassSurface(glass: Glass | undefined, options: GlassOptions = {
     hoverStyle: fill("hover"),
     activeStyle: fill("active"),
   };
+}
+
+/**
+ * The plate that marks what is chosen in a track: the theme's own, or on glass a flat veil that lets the glass through.
+ * A solid one would look like a patch on it.
+ */
+export function plateFinish(glass: Glass | undefined): ViewStyle {
+  if (!isGlass(glass)) return controlStateStyles("segmented-plate").style ?? {};
+  return { backgroundColor: readColor("glass-plate"), borderWidth: 0, boxShadow: "none" };
 }
 
 /**

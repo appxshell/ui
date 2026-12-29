@@ -1,4 +1,4 @@
-// xshell-ui: all 25 atoms, 6 overlays, motion primitives, and applying a theme.
+// xshell-ui: all 24 atoms, 6 overlays, motion primitives, and applying a theme.
 // Apps import components from here only.
 
 export * from "./badge";
@@ -21,8 +21,6 @@ export {
   DEFAULT_PREFERENCES,
   type DensityPreference,
   type Duration,
-  edgeFadeMask,
-  type EdgeFadeOptions,
   effectiveMotionMode,
   type Glass,
   haptic,
@@ -54,8 +52,8 @@ export * from "./menu";
 export * from "./panel";
 export * from "./popover";
 export * from "./progress";
-export * from "./progressive-blur";
 export * from "./radio";
+export * from "./scroll-edge";
 export * from "./segmented-control";
 export * from "./select";
 export * from "./separator";
@@ -65,7 +63,6 @@ export * from "./skeleton";
 export * from "./slider";
 export * from "./spinner";
 export * from "./switch";
-export * from "./tabs";
 export * from "./text";
 export * from "./text-field";
 export * from "./toast";

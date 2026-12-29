@@ -20,7 +20,7 @@ export type ToggleLookOptions = {
   hasIcon?: boolean;
   /** True inside a group that draws a track: the track sets the height and the toggle fills it. */
   inTrack?: boolean;
-  /** It is glass, which takes on the main color while pressed. */
+  /** It is glass, or lies in a track of glass. */
   glass?: boolean;
   /** It is glass that grows under a press. */
   swells?: boolean;
@@ -35,15 +35,16 @@ function surface(o: ToggleLookOptions): string {
   return cx(
     o.variant === "ghost" ? "bg-transparent" : "bg-secondary",
     POINTER_FILL,
-    "aria-pressed:bg-selection aria-pressed:hover:bg-selection aria-pressed:active:bg-selection",
+    // On glass it has the plate of a chosen segment.
+    o.glass
+      ? "aria-pressed:bg-glass-plate aria-pressed:hover:bg-glass-plate aria-pressed:active:bg-glass-plate"
+      : "aria-pressed:bg-selection aria-pressed:hover:bg-selection aria-pressed:active:bg-selection",
   );
 }
 
+// On a picture words in the main color are hard to tell from what lies behind.
 const textColor = (o: ToggleLookOptions) =>
-  cx(
-    "text-secondary-foreground",
-    o.glass ? "group-aria-pressed:text-primary-foreground" : "group-aria-pressed:text-primary-ink",
-  );
+  o.glass ? "text-foreground" : "text-secondary-foreground group-aria-pressed:text-primary-ink";
 
 export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedControls): string {
   switch (part) {

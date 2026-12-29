@@ -77,7 +77,7 @@ Where the host cannot blur, and under high contrast, a bar is solid. The numbers
 **State has the product color, rest has none.** What is selected or under the pointer is a veil of `primary`:
 `accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows and choice cards (12%, 20%),
 `primary-subtle` for accent badges (20%, 30%), and `primary` itself for a chosen day, radio, checkbox and a switch that is on. With `ink`, for apps
-without a product color, these veils are gray. A chosen segment is told by its raised plate.
+without a product color, these veils are gray. A chosen segment is told by its raised plate, or on glass by a flat veil.
 
 ### Semantic status, terminal and syntax tuning
 
@@ -141,7 +141,7 @@ r_inner = max(0, r_outer - padding)
 | `radius-container` | 16 pt   | 22 pt | 12 pt   | Cards, Popovers, Menus, Toasts, Panels                       |
 | `radius-modal`     | 16 pt   | 22 pt | 12 pt   | Dialogs, Sheets                                              |
 | `textarea-radius`  | 16 pt   | 22 pt | 12 pt   | A text field of several lines, which no capsule fits         |
-| `radius`           | 12 pt   | 18 pt | 8 pt    | Menu rows, ListRows, days, Tooltips (`inset = 4 pt`)         |
+| `radius`           | 12 pt   | 18 pt | 8 pt    | Menu rows, ListRows, Tooltips (`inset = 4 pt`)               |
 
 A capsule of `control-md` has a corner of half its height, and a panel takes the same one. Only `radius` is written, as
 `calc(var(--control-md) / 2 - var(--space-popup))`; the others follow from it, so a panel matches the button beside it in every sizing.

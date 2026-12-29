@@ -50,7 +50,7 @@ test("3. a project needs a name, and clearing asks first", async () => {
   await app.waitFor("id:scope-project-4");
 
   await app.press("id:scope-today");
-  await app.press("id:task-tabs-done");
+  await app.press("id:task-state-done");
   await app.waitFor("id:task-8");
   await app.press("id:task-more");
   await app.press("id:clear-done");

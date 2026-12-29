@@ -17,4 +17,4 @@ Time entry wraps `nsh/base` `TimeField`; date and dateTime entry wrap `nsh/base`
 7. Locale-aware display with the app languages listed in `nsh.json`: `zh-CN` shows `2026年12月24日` and Chinese weekday names in the calendar, while `en-GB` shows `24 Dec 2026` / `24 Dec 2026, 02:30 PM`.
 8. External `mode` and `value` changes update the rendered date trigger and time entry.
 9. The Field label focuses the date trigger and its keyboard activation opens the popup; time mode has no label focus target.
-10. The days have the corners of a menu row and lie 4 points inside the panel, as rows do (`control-height` tests).
+10. The days have the corners of a button, so they are circles where buttons are capsules, and lie 4 points inside the panel, as rows do (`control-height` tests).

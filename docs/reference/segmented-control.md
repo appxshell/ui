@@ -4,7 +4,7 @@ Single-selection gliding-plate control wrapping `nsh/base` `ToggleGroup` with op
 
 ## Usage
 
-Switch between 2–5 compact mutually exclusive modes, views, or filter states inside toolbars and inspectors.
+Switch between 2–5 mutually exclusive modes, filters, or views of a page; the app shows the content of the chosen view.
 
 In every theme the chosen segment is a plate sliding in a track. An `Icon` takes the color of its segment's label when `icon` is a function, as in `icon: () => <Icon name="sun" />`, and the `Icon` has no `tone`.
 
@@ -12,10 +12,10 @@ Search terms: segmented bar, mode switcher, pill switcher.
 
 ## When not to use
 
-| Need                              | Use instead                |
-| --------------------------------- | -------------------------- |
-| Top-level page/section navigation | `Tabs`                     |
-| Multi-select toolbar toggles      | `ToggleGroup` (`multiple`) |
+| Need                          | Use instead                |
+| ----------------------------- | -------------------------- |
+| Many tabs that open and close | nsh/base `Tabs` in the app |
+| Multi-select toolbar toggles  | `ToggleGroup` (`multiple`) |
 
 ## API
 

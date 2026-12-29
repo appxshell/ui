@@ -8,7 +8,7 @@ smaller with fewer dependencies; a larger one says why.
 | ----------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | button            | yes         | shadcn-nsh's file also holds icon-only and link sizes, group joins, press stretch and a pending spinner; none of that is in the spec for v0           |
 | text-field        | yes         | shadcn-nsh's Input also has soft and ghost variants, a reject shake and grow-to-fit; its field look also serves Select and DatePicker                 |
-| list-row          | yes         | Compared with shadcn-nsh's Item, which also covers reordering, media and several layouts                                                              |
+| list-row          | yes         | Compared with shadcn-nsh's Item, which also covers reordering, media and several layouts; also holds `ListGroup`                                      |
 | card              | yes         | Replaces shadcn-nsh's Card and its content surface roles; its look is the theme's                                                                     |
 | panel             | —           | New atom for a pane of window chrome: docked with an `edge`, or free for floating tools                                                               |
 | text              | —           | New atom owning the 7-step shared type scale, semantic tones, monospace and tabular numerals                                                          |
@@ -19,9 +19,8 @@ smaller with fewer dependencies; a larger one says why.
 | checkbox          | yes         | Wraps `nsh/base` Checkbox with checked, indeterminate and invalid states; larger because it draws its mark stroke by stroke and holds its label       |
 | toggle            | yes         | Two-state pressed control for toolbars; larger because it also holds `ToggleGroup`                                                                    |
 | segmented-control | yes         | Wraps `ToggleGroup` + `Toggle` as a plate sliding in a track, in every theme                                                                          |
-| tabs              | yes         | Wraps `Tabs` + `Tab` and adds `TabsList` and `TabsPanel`; the indicator follows `tabIndicator`                                                        |
 | progress          | yes         | Linear determinate and indeterminate bar; larger because it draws both sweeps, `pingpong` and `dual`                                                  |
-| progressive-blur  | —           | New atom for the edge that content scrolls out under                                                                                                  |
+| scroll-edge       | —           | New atom for the edge that content scrolls out under                                                                                                  |
 | field             | yes         | Associates label, description and error via `accessibilityDescribedBy`                                                                                |
 | icon              | yes         | Built-in 24x24 Canvas vector glyphs + custom paths with semantic tones and Pointer/Touch icon steps                                                   |
 | link              | yes         | Wraps `nsh/base` Link with default, quiet, current and visited looks plus growing underline and external nudge                                        |

@@ -39,7 +39,7 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 ## 2. Keyboard, focus and IME rules
 
 - **Full keyboard reachability:** every interactive control is reachable via Tab (or arrow keys inside roving-focus
-  groups: RadioGroup, Tabs, SegmentedControl, Menu, Toolbar).
+  groups: RadioGroup, SegmentedControl, Menu, Toolbar).
 - **Single Tab stop per group:** roving-focus groups take one Tab stop; arrows move focus inside the group.
 - **IME composition protection:** Return never submits a `TextField` while an IME composition session is active (handled
   by `nsh/base` `Input`).

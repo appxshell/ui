@@ -99,7 +99,7 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
       return cx("select-none", "text-muted-foreground", TYPE.caption);
     case "day":
       return cx(
-        "group h-(--control-md) min-w-(--control-md) shrink-0 items-center justify-center rounded-(--radius) select-none",
+        "group h-(--control-md) min-w-(--control-md) shrink-0 items-center justify-center rounded-(--button-radius) select-none",
         "text-foreground",
         TYPE.body,
         POINTER_FILL,

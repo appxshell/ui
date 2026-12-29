@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import { BASE_CONTROLS, BASE_CSS_VARS, BASE_LAYERS, BASE_MODES, BASE_MOTION } from "./base";
 import { APPLE, BUILT_INS, INK, MATERIAL, SHELL_UI, WINUI } from "./builtins";
 import { contrast, luminance, mix, parseColor, type Rgba, toOklch } from "./color";
-import { PROGRESSIVE_BLUR_LAYERS, resolveEdgeFadeMask, resolveProgressiveBlurLayers } from "./edge-mask";
 import { type InteractiveFace, LAYERS, type LayerSettings, type ThemeFile } from "./format";
 import { evaluateColors, resolveTheme } from "./resolve";
 import { validateTheme } from "./validate";
@@ -52,9 +51,8 @@ describe("built-in themes", () => {
       "tint",
       "tint",
       "bar",
-      "capsule",
+      "tint",
     ]);
-    expect([s.tabIndicator, a.tabIndicator, w.tabIndicator, m.tabIndicator]).toEqual(["line", "pill", "line", "fill"]);
     expect(s.segmentedCapsule).toBe("always");
   });
   test("a theme writes one radius and its panels follow, from the control height where buttons are capsules", () => {
@@ -696,23 +694,7 @@ describe("layers (decision 0020)", () => {
   });
 });
 
-describe("edge masks and inheritance", () => {
-  test("a progressive blur is 5 bands of doubling radius, and an edge fade is one OKLCH gradient", () => {
-    const topBands = resolveProgressiveBlurLayers("top", 20);
-    expect(topBands).toHaveLength(PROGRESSIVE_BLUR_LAYERS);
-    expect(topBands.map((b) => b.blur)).toEqual([1.25, 2.5, 5, 10, 20]);
-    expect(topBands[0]?.maskImage).toBe("linear-gradient(to top, oklch(0 0 0 / 0) 0%, oklch(0 0 0) 20%)");
-    expect(topBands[4]?.maskImage).toBe("linear-gradient(to top, oklch(0 0 0 / 0) 80%, oklch(0 0 0) 100%)");
-    const bottomBands = resolveProgressiveBlurLayers("bottom", 16);
-    expect(bottomBands[0]?.maskImage).toContain("to bottom");
-    expect(bottomBands[4]?.blur).toBe(16);
-    expect(resolveEdgeFadeMask()).toBe(
-      "linear-gradient(90deg, oklch(0 0 0 / 0) 0%, oklch(0 0 0) 10%, oklch(0 0 0) calc(100% - 10%), oklch(0 0 0 / 0) 100%)",
-    );
-    expect(resolveEdgeFadeMask({ axis: "vertical", edges: "end", size: "24px" })).toBe(
-      "linear-gradient(180deg, oklch(0 0 0) 0%, oklch(0 0 0) calc(100% - 24px), oklch(0 0 0 / 0) 100%)",
-    );
-  });
+describe("inheritance", () => {
   test("extending a theme deep-merges nested ui.controls faces and switch overrides without losing parent keys", () => {
     const custom: ThemeFile = {
       ui: {

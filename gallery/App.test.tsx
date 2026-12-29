@@ -3,7 +3,7 @@
 
 import { expect, open, test } from "nsh/test";
 
-test("1. desktop gallery renders all 25 atoms and switches across all axes", async () => {
+test("1. desktop gallery renders every section and switches across all axes", async () => {
   const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
   await app.waitFor("text:Save");
   const desktopHeight = app.layout("id:demo-primary")?.height ?? 0;
@@ -36,18 +36,44 @@ test("1. desktop gallery renders all 25 atoms and switches across all axes", asy
   await app.press("id:nav-locale-zh-CN");
   await app.press("id:nav-appearance-dark");
   await app.press("id:nav-contrast");
-  expect(app.shows("id:button-on-picture")).toBe(true);
   expect(app.shows("id:demo-shortcut")).toBe(true);
-  expect(app.shows("text:3 unread")).toBe(true);
-  expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
-  expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);
-  expect(app.shows("id:controls-on-pictures")).toBe(true);
-  expect(app.shows("id:glass-buttons")).toBe(true);
-  await app.press("text:Fields");
-  await app.waitFor("id:glass-fields");
-  await app.press("text:Marks");
-  await app.waitFor("id:glass-marks");
-  expect(app.shows("text:09 · Layers: Panel · Card · Glass")).toBe(true);
+  expect(app.shows("text:Sync tasks")).toBe(true);
+  expect(app.shows("text:Actions: Button · Toggle · Link")).toBe(true);
+  expect(app.shows("text:Choices: Switch · Checkbox · Radio · Slider")).toBe(true);
+  expect(app.shows("text:Layers: Panel · Card · ScrollEdge")).toBe(true);
+});
+
+test("4. without glass a button is drawn as everywhere else, and with glass otherwise", async () => {
+  const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
+  await app.waitFor("id:glass-primary");
+  const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
+  expect(fill("glass-primary")).not.toBe(fill("demo-primary"));
+  await app.press("id:glass-look-none");
+  await app.waitUntil(() => fill("glass-primary") === fill("demo-primary"));
+  await app.press("id:glass-ground-gray");
+  await app.press("id:glass-look-clear");
+  await app.waitUntil(() => fill("glass-primary") !== fill("demo-primary"));
+});
+
+for (const group of ["choices", "fields", "status"]) {
+  test(`4. the ${group} show in each look`, async () => {
+    const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
+    await app.waitFor(`id:glass-group-${group}`);
+    await app.press(`id:glass-group-${group}`);
+    await app.waitFor(`id:glass-${group}`);
+    await app.press("id:glass-look-clear");
+    await app.press("id:glass-look-none");
+    expect(app.shows(`id:glass-${group}`)).toBe(true);
+  });
+}
+
+test("5. a dialog opened from a section covers the window", async () => {
+  const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
+  await app.waitFor("id:open-dialog");
+  await app.press("id:open-dialog");
+  await app.waitFor("text:Trust this host?");
+  await app.press("text:Cancel");
+  await app.waitUntil(() => !app.shows("text:Trust this host?"));
 });
 
 test("2. mobile iOS gallery boots in touch sizing with no horizontal overflow", async () => {
