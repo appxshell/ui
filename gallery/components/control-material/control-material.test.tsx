@@ -156,7 +156,7 @@ test("12. the intensity of a scope reaches a menu and a panel in it", async () =
   expect(scoped!.panel).not.toBe(outside!.panel);
 });
 
-test("13. a popup is edged by its glass, not by the line of the fields", async () => {
+test("13. a popup has one edge line, that of its glass and not that of the fields", async () => {
   const app = await fixture();
   await app.press("id:menu-out");
   await app.waitFor("text:Rename");
@@ -164,5 +164,6 @@ test("13. a popup is edged by its glass, not by the line of the fields", async (
   const field = app.viewStyle("id:page-field-container");
   expect(field?.borderColors).toBeDefined();
   expect(menu?.borderColors).not.toEqual(field?.borderColors);
-  expect(JSON.stringify(menu?.boxShadow)).toContain('"inset":true');
+  expect(menu?.borderWidths?.every((width) => width > 0)).toBe(true);
+  expect(JSON.stringify(menu?.boxShadow)).not.toContain('"inset":true');
 });
