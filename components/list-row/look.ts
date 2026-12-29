@@ -1,7 +1,7 @@
 // ListRow's look: list row obeying `controls.listSelectedMark` (`tint`, `bar`, or `capsule`).
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED, STATE_DRAGGING } from "../core";
+import { cornerClass, cx, focusClasses, POINTER_FILL, ROW_TEXT, STATE_DISABLED, STATE_DRAGGING } from "../core";
 
 export type ListRowPart =
   "dragWrap" | "container" | "indicator" | "leading" | "content" | "title" | "subtitle" | "trailing" | "accessory";
@@ -34,9 +34,9 @@ export function listRowLook(part: ListRowPart, _o: Record<string, never>, c: Res
     case "content":
       return "flex-1 justify-center";
     case "title":
-      return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return ROW_TEXT.label;
     case "subtitle":
-      return "select-none text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return ROW_TEXT.description;
     case "leading":
     case "trailing":
     case "accessory":

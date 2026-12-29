@@ -8,8 +8,6 @@ import {
   createAnimatedValue,
   Easing,
   effect,
-  type MouseEvent as NshMouseEvent,
-  type PressEvent,
   signal,
   token,
   untracked,
@@ -116,7 +114,10 @@ export function animateSpring(value: AnimatedValue, target: number, role: Spring
     return Promise.resolve({ finished: true });
   }
   if (mode === "reduced") {
-    return value.timing(target, { duration: durationOf("instant"), easing: Easing.out(Easing.cubic) });
+    return value.timing(target, {
+      duration: durationOf("instant"),
+      easing: Easing.out(Easing.cubic),
+    });
   }
   return value.spring(target, springSpec(role));
 }
@@ -296,91 +297,4 @@ export function bindPress(fn: (() => void) | undefined): { onPress: () => void }
       fn?.();
     },
   };
-}
-
-/** How far glass swells under a press, as the system's own interactive glass does. A solid control sinks instead. */
-const GLASS_SWELL = 1.03;
-
-/** The pressed size of glass, for every backend that ui draws itself. Nothing when the user asks for less motion. */
-export function glassSwell(): ViewStyle {
-  return effectiveMotionMode() === "full" ? { transform: [{ scale: GLASS_SWELL }] } : {};
-}
-
-/**
- * Drives interactive liquid press response on WGSL surfaces using native `AnimatedValue`s: hue-preserving internal
- * press glow (`L' = L^(1/(1+glow))`) from the pointer coordinate plus subtle spring swell (`1.03×`), matching native
- * `glassEffect: "... interactive"`. Static (`enabled() === false`) surfaces stay motionless with zero overhead.
- */
-export function createPressGlow(enabled: () => boolean) {
-  const amount = createAnimatedValue(0);
-  const scale = createAnimatedValue(1);
-  const x = createAnimatedValue(-1);
-  const y = createAnimatedValue(-1);
-  let holding = false;
-
-  const down = (e: PressEvent) => {
-    const mode = effectiveMotionMode();
-    if (!enabled() || mode === "none") return;
-    holding = true;
-    x.set(e.position.x);
-    y.set(e.position.y);
-    void amount.timing(1.35, { duration: durationOf("fast"), easing: Easing.out(Easing.cubic) });
-    if (mode === "full") {
-      void animateSpring(scale, GLASS_SWELL, "snappy");
-    }
-  };
-
-  const release = () => {
-    if (!holding) return;
-    holding = false;
-    const mode = effectiveMotionMode();
-    if (mode === "none") {
-      amount.set(0);
-      scale.set(1);
-      return;
-    }
-    void amount.timing(0, { duration: durationOf("slow"), easing: Easing.out(Easing.cubic) });
-    if (mode === "full") {
-      void animateSpring(scale, 1, "snappy");
-    }
-  };
-
-  const move = (e: NshMouseEvent) => {
-    if (!holding || !enabled() || effectiveMotionMode() === "none") return;
-    if (e.pressedButton === null) {
-      release();
-      return;
-    }
-    x.set(e.position.x);
-    y.set(e.position.y);
-  };
-
-  effect(() => {
-    if (!enabled()) {
-      holding = false;
-      amount.set(0);
-      scale.set(1);
-    }
-  });
-
-  cleanup(() => {
-    holding = false;
-    void amount.stop();
-    void scale.stop();
-  });
-
-  const pressProps = () =>
-    enabled()
-      ? {
-          onPressDown: down,
-          onMouseMove: move,
-          onPressUp: release,
-          onMouseLeave: release,
-        }
-      : {};
-
-  const swellStyle = (): ViewStyle | undefined =>
-    enabled() && effectiveMotionMode() === "full" ? { transform: [{ scale }] } : undefined;
-
-  return { amount, x, y, pressProps, swellStyle };
 }

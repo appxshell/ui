@@ -1,27 +1,21 @@
 // The chrome of the overlays: the surface of each on its layer, its scrim, and how it comes and goes.
 
-import type { MacOsBackdrop, ViewStyle, WindowsBackdrop } from "nsh";
+import type { ViewStyle } from "nsh";
 import { titleBar } from "nsh/desktop";
 
 import type { EnterPreset } from "../../theme";
 import { modeKey, readColor } from "./faces";
-import { resolveSurface, surfaceCornerRadius } from "./material";
-import { layerPaint, type SurfaceHostProps } from "./material-plan";
-import type { ScopedMaterial } from "./material-scope";
+import { type Glass, glassSurface, isGlass } from "./glass";
+import { layerSurface, surfaceCornerRadius } from "./layers";
 import { calmTransition, springMotion } from "./motion";
 import { currentControls, currentMotion, effectiveMotionMode } from "./theme";
 
-export type PopupChromeProps = {
-  translucent: boolean;
-  /** The settings the popup is drawn with, for the `OverlayMaterial` around its content. */
-  scope: ScopedMaterial;
-  popupStyle: ViewStyle;
-  popupStartingStyle?: ViewStyle;
-  popupEndingStyle?: ViewStyle;
-  scrimStyle: ViewStyle;
-  popupMacos?: { backdrop?: MacOsBackdrop };
-  popupWindows?: { backdrop?: WindowsBackdrop };
-};
+/** The panel of an overlay on its layer or as glass, whose content never sets its least width. */
+const overlaySurface = (layer: "modal" | "float", glass: Glass | undefined, tint?: string): ViewStyle => ({
+  minWidth: 0,
+  ...layerSurface(layer),
+  ...glassSurface(glass, { shadow: layer, tint })?.style,
+});
 
 /**
  * What a popup grows from and what it leaves to. It leaves half as far as it came, so closing reads as the quicker of
@@ -39,65 +33,36 @@ function enterStates(enter: EnterPreset): { starting?: ViewStyle; ending?: ViewS
   return { starting: away(1), ending: away(0.5) };
 }
 
-/**
- * Native popup / flyout surface material, elevation shadow, and entrance/exit choreography driven by
- * `resolveSurface()`. Components get it from `createPopupChrome()`, which reads the settings around them.
- */
-export function popupChromeProps(
-  slot: "popover" | "menu",
-  options: { scope: ScopedMaterial; nested: boolean },
-): PopupChromeProps {
-  const mode = modeKey();
-  const paint = layerPaint("float", mode);
-  const surface = resolveSurface({
-    layer: "float",
-    host: "popup",
-    slot,
-    ...options,
-  });
-  const line = surface.translucent ? undefined : paint.border;
+type PopupChromeProps = {
+  popupStyle: ViewStyle;
+  popupStartingStyle?: ViewStyle;
+  popupEndingStyle?: ViewStyle;
+  scrimStyle: ViewStyle;
+};
+
+/** The surface of a popup or menu, its scrim, and its entrance and exit from `motion.popupEnter`. */
+export function popupChromeProps(glass?: Glass): PopupChromeProps {
   const { starting, ending } = enterStates(currentMotion().popupEnter);
   return {
-    translucent: surface.translucent,
-    scope: options.scope,
-    popupStyle: {
-      ...surface.style,
-      ...(line === undefined ? {} : { borderColor: line }),
-      ...springMotion("smooth", "opacity, transform"),
-    },
+    popupStyle: { ...overlaySurface("float", glass), ...springMotion("smooth", "opacity, transform") },
     popupStartingStyle: starting,
     popupEndingStyle: ending,
     scrimStyle: { backgroundColor: readColor("scrim") },
-    popupMacos: surface.hostProps?.macos,
-    popupWindows: surface.hostProps?.windows,
   };
 }
 
 type TooltipChromeProps = {
-  translucent: boolean;
   style: ViewStyle;
   startingStyle?: ViewStyle;
   endingStyle?: ViewStyle;
-  hostProps?: SurfaceHostProps;
 };
 
 /**
- * Tooltip bubble chrome & entrance/exit motion driven by `resolveSurface()`, `controls.tooltipShadow` and
- * `motion.tooltipDuration`.
+ * The bubble of a tooltip, with `controls.tooltipShadow` and `motion.tooltipDuration`. As glass an inverse bubble keeps
+ * its dark color, which its light label needs.
  */
-export function tooltipChromeProps(nested?: boolean): TooltipChromeProps {
-  const mode = modeKey();
+export function tooltipChromeProps(glass?: Glass): TooltipChromeProps {
   const ctl = currentControls();
-  const inverse = ctl.tooltipSurface === "inverse";
-  const paint = layerPaint("float", mode);
-  const surface = resolveSurface({
-    layer: "float",
-    host: "popup",
-    slot: "tooltip",
-    material: inverse ? "none" : undefined,
-    nested,
-  });
-  const shadow = ctl.tooltipShadow?.[mode] ?? paint.shadow;
   const { popupEnter, tooltipDuration } = currentMotion();
   // A tooltip opens on any side of its owner, so it grows in place.
   const { starting, ending } = enterStates({ scale: popupEnter.scale });
@@ -107,66 +72,35 @@ export function tooltipChromeProps(nested?: boolean): TooltipChromeProps {
     transitionTimingFunction: "ease-out",
   };
   return {
-    translucent: surface.translucent,
     style: {
-      ...surface.style,
-      ...(inverse
-        ? { borderColor: "transparent" }
-        : !surface.translucent && paint.border !== undefined
-          ? { borderColor: paint.border }
-          : {}),
-      ...(shadow ? { boxShadow: shadow } : {}),
+      ...overlaySurface("float", glass, ctl.tooltipSurface === "inverse" ? "foreground" : undefined),
+      ...(isGlass(glass) ? {} : { boxShadow: ctl.tooltipShadow[modeKey()] }),
       ...transition,
     },
     startingStyle: starting,
     endingStyle: ending,
-    hostProps: surface.hostProps,
   };
 }
 
 type ModalChromeProps = {
-  translucent: boolean;
   scrimStyle: ViewStyle;
   panelStyle: ViewStyle;
-  hostProps?: SurfaceHostProps;
   enterFrom: Required<EnterPreset>;
 };
 
-/**
- * Centered modal Dialog chrome & entrance physics driven by `resolveSurface()`, the `scrim` token, and
- * `motion.dialogEnter`.
- */
-export function modalChromeProps(nested?: boolean): ModalChromeProps {
-  const mode = modeKey();
-  const paint = layerPaint("modal", mode);
-  const surface = resolveSurface({
-    layer: "modal",
-    host: "view",
-    slot: "sheet",
-    singleView: true,
-    nested,
-  });
-  const enter = currentMotion().dialogEnter;
+/** The panel of a centered Dialog, its scrim, and its entrance from `motion.dialogEnter`. */
+export function modalChromeProps(glass?: Glass): ModalChromeProps {
+  const { scale = 1, y = 0 } = currentMotion().dialogEnter;
   return {
-    translucent: surface.translucent,
     scrimStyle: { backgroundColor: readColor("scrim") },
-    panelStyle: {
-      ...surface.style,
-      ...(!surface.translucent && paint.border !== undefined ? { borderColor: paint.border } : {}),
-    },
-    hostProps: surface.hostProps,
-    enterFrom: {
-      scale: enter.scale ?? 1,
-      y: enter.y ?? 0,
-    },
+    panelStyle: overlaySurface("modal", glass),
+    enterFrom: { scale, y },
   };
 }
 
 type SheetChromeProps = {
-  translucent: boolean;
   scrimStyle: ViewStyle;
   panelStyle: ViewStyle;
-  hostProps?: SurfaceHostProps;
 };
 
 /**
@@ -184,26 +118,25 @@ export function titleBarInset(edge: "top" | "bottom" | "left" | "right"): number
   return height;
 }
 
-/** Edge-docked Sheet panel chrome driven by `resolveSurface()`, the dialog radius, and the `scrim` token. */
-export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nested?: boolean): SheetChromeProps {
-  const mode = modeKey();
-  const paint = layerPaint("modal", mode);
-  const surface = resolveSurface({
-    layer: "modal",
-    host: "view",
-    slot: "sheet",
-    // NSH's Sheet passes no platform props to its panel
-    styleOnly: true,
-    singleView: true,
-    nested,
-  });
+/** The panel of a Sheet at an edge, with the dialog radius on the corners away from that edge, and its scrim. */
+export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", glass?: Glass): SheetChromeProps {
   const r = surfaceCornerRadius("modal");
   const barInset = titleBarInset(side);
   const corners: ViewStyle =
     side === "bottom"
-      ? { borderTopLeftRadius: r, borderTopRightRadius: r, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
+      ? {
+          borderTopLeftRadius: r,
+          borderTopRightRadius: r,
+          borderBottomLeftRadius: 0,
+          borderBottomRightRadius: 0,
+        }
       : side === "top"
-        ? { borderBottomLeftRadius: r, borderBottomRightRadius: r, borderTopLeftRadius: 0, borderTopRightRadius: 0 }
+        ? {
+            borderBottomLeftRadius: r,
+            borderBottomRightRadius: r,
+            borderTopLeftRadius: 0,
+            borderTopRightRadius: 0,
+          }
         : side === "right"
           ? {
               borderTopLeftRadius: r,
@@ -219,41 +152,12 @@ export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", nest
             };
 
   return {
-    translucent: surface.translucent,
     scrimStyle: { backgroundColor: readColor("scrim") },
-    panelStyle: {
-      ...surface.style,
-      ...corners,
-      ...(!surface.translucent && paint.border !== undefined ? { borderColor: paint.border } : {}),
-    },
-    hostProps: surface.hostProps,
+    panelStyle: { ...overlaySurface("modal", glass), ...corners },
   };
 }
 
-type ToastChromeProps = {
-  translucent: boolean;
-  style: ViewStyle;
-  hostProps?: SurfaceHostProps;
-};
-
-/** Floating Toast notification chrome & spring entrance/exit driven by `resolveSurface()` and `motion.smooth`. */
-export function toastChromeProps(nested?: boolean): ToastChromeProps {
-  const mode = modeKey();
-  const paint = layerPaint("float", mode);
-  const surface = resolveSurface({
-    layer: "float",
-    host: "view",
-    slot: "toast",
-    singleView: true,
-    nested,
-  });
-  return {
-    translucent: surface.translucent,
-    style: {
-      ...surface.style,
-      ...(!surface.translucent && paint.border !== undefined ? { borderColor: paint.border } : {}),
-      ...springMotion("smooth", "opacity, transform"),
-    },
-    hostProps: surface.hostProps,
-  };
+/** The surface of a toast and the spring it comes and goes with. */
+export function toastChromeProps(glass?: Glass): ViewStyle {
+  return { ...overlaySurface("float", glass), ...springMotion("smooth", "opacity, transform") };
 }

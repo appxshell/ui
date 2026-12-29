@@ -1,6 +1,6 @@
 # 0008 Shell UI carries one glass to every platform
 
-2026-12-19. Superseded by [0010](0010-unified-material-registry.md).
+2026-12-19. Superseded by [0010](0010-unified-material-registry.md), then by [0020](0020-layers-and-glass.md).
 
 ## Context
 

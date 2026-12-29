@@ -1,6 +1,7 @@
 # 0016 cover and MaterialScope replace the material prop, and Panel names a material
 
-2026-12-28. Accepted. Amends [0015](0015-filled-glass-controls.md) and [0011](0011-card-and-bar-replace-surface.md).
+2026-12-28. Superseded by [0020](0020-layers-and-glass.md).
+Amends [0015](0015-filled-glass-controls.md) and [0011](0011-card-and-bar-replace-surface.md).
 Amended by [0019](0019-materials-by-layer.md): a `Panel` with an `edge` is window chrome and replaces `Bar`,
 a `Panel` also takes `intensity` and `tint`, and with any amount of its own, `cover` included, ui draws it itself.
 

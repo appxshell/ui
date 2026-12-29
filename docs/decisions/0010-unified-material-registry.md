@@ -1,6 +1,7 @@
 # 0010 Unified named material registry and WGSL Uber-Shader
 
-2026-12-23. Accepted. Supersedes [0008](0008-shell-ui-glass.md). Amended by
+2026-12-23. Superseded by [0020](0020-layers-and-glass.md).
+Supersedes [0008](0008-shell-ui-glass.md). Amended by
 [0011](0011-card-and-bar-replace-surface.md): `<Surface>` is gone, and only `<Button>` and `<IconButton>` take `material`.
 Amended by [0012](0012-base-and-fixed-materials.md): `clarity` is gone. Amended by [0013](0013-derived-material-scale.md):
 the other named materials are built on `glass` and follow `intensity` with it. Amended by

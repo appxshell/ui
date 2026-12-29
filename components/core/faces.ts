@@ -16,7 +16,6 @@ import {
 } from "nsh";
 
 import type { FaceRecipe, InteractiveFace } from "../../theme";
-import { formatOklch, mix, type Rgba, toOklch } from "../../theme/color";
 import { fieldHovers } from "./classes";
 import { currentControls, isContrastHigh } from "./theme";
 
@@ -40,17 +39,14 @@ export function setRef<T>(ref: T | ((node: T) => void) | undefined, node: T): vo
 /** Reads a resolved CSS token value from NSH. */
 export const readColor = (name: string) => String(token(name as Parameters<typeof token>[0]));
 
-/** Reads a resolved length token in points. */
-export const readPx = (name: string, fallback: number): number => {
-  const n = Number.parseFloat(String(token(name as Parameters<typeof token>[0])));
-  return Number.isFinite(n) && n >= 0 ? n : fallback;
-};
+/** Reads a resolved length in points, or a weight. */
+export const readNumber = (name: string) => Number(token(name as Parameters<typeof token>[0]));
 
 /** Current light/dark appearance key. */
 export const modeKey = (): "light" | "dark" => (colorScheme() === "dark" ? "dark" : "light");
 
 /** Resolves a theme paint value supporting `"token:<name>"` indirection. */
-export function resolvePaint(value: string | undefined): string | undefined {
+function resolvePaint(value: string | undefined): string | undefined {
   if (value === undefined) return undefined;
   return value.startsWith("token:") ? readColor(value.slice(6)) : value;
 }
@@ -79,40 +75,17 @@ export function scaleColorAlpha(color: string, factor: number): string {
 }
 
 /**
- * Sets the absolute alpha channel (`0..1`) of a resolved runtime color string returned by NSH `token()`, keeping its
- * hue/chroma/lightness intact across `oklch(...)` and `#rrggbb[aa]` outputs.
+ * In high contrast the colors and shadows of a face give way to the plain tokens, which that mode makes stronger, and a
+ * face that a theme leaves without a line gets one.
  */
-export function setColorAlpha(color: string, alpha: number): string {
-  const clamped = Math.min(1, Math.max(0, alpha));
-  const trimmed = color.trim();
-  const oklch = /^oklch\(\s*([^/)]+?)(?:\s*\/\s*[0-9.]+%?)?\s*\)$/i.exec(trimmed);
-  if (oklch?.[1]) {
-    const nextA = Math.round(clamped * 1000) / 1000;
-    return `oklch(${oklch[1].trim()} / ${nextA})`;
-  }
-  const hex = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(trimmed);
-  if (!hex) return color;
-  const nextA = Math.round(clamped * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return `#${hex[1]}${nextA}`;
-}
-
-/**
- * `top` made denser, up to `alpha`, in the tone it has over `layer`: mixed in sRGB, as the renderer lays one over the
- * other.
- */
-export function denserOver(top: Rgba, layer: Rgba, alpha: number): string {
-  const tone = mix({ ...top, a: 1 }, layer, top.a / alpha, "srgb");
-  return setColorAlpha(formatOklch(toOklch({ ...tone, a: 1 })), alpha);
-}
-
-/** In high contrast the colors and shadows of a face give way to the plain tokens, which that mode makes stronger. */
 function recipeToStyle(recipe: FaceRecipe | undefined, invalid = false): ViewStyle {
   if (!recipe) return {};
   const out: ViewStyle = {};
   if (isContrastHigh()) {
-    if (recipe.borderWidth !== undefined) out.borderWidth = recipe.borderWidth;
+    if (recipe.borderWidth !== undefined) {
+      out.borderWidth = Math.max(1, recipe.borderWidth);
+      out.borderColor = readColor(invalid ? "destructive" : "border");
+    }
     if (recipe.opacity !== undefined) out.opacity = recipe.opacity;
     return out;
   }
@@ -296,26 +269,31 @@ export function quietEdge(): ViewStyle {
 
 /** Colors of the knob of a switch or a slider, which high contrast keeps: it stands out by itself. */
 export function knobFinish(): { fill?: string; border?: string; shadow?: string } {
-  const { background, border, shadow } = currentControls().faces?.knob?.[modeKey()] ?? {};
+  const { background, border, shadow } = currentControls().faces.knob?.[modeKey()] ?? {};
   return { fill: resolvePaint(background), border: resolvePaint(border), shadow };
 }
 
 /** What a destructive button shares with the main one: all but its colors, since it has its own. */
 function withoutColors(face: InteractiveFace | undefined): InteractiveFace {
-  const finish = (recipe: FaceRecipe | undefined): FaceRecipe => ({ shadow: recipe?.shadow, opacity: recipe?.opacity });
+  const finish = (recipe: FaceRecipe | undefined): FaceRecipe => ({
+    shadow: recipe?.shadow,
+    opacity: recipe?.opacity,
+  });
   return { rest: finish(face?.rest), hover: finish(face?.hover), active: finish(face?.active) };
 }
 
-type ControlElevationKind = "button-primary" | "button-secondary" | "card";
-
-/** Surface elevation & bevel stroke read directly from the active theme's `controls.faces`. */
-export function controlElevation(kind: ControlElevationKind): ViewStyle {
-  const mode = modeKey();
+/**
+ * The light in what is hollow, and on a small mark that is filled. The line of a filled mark has the color of its fill,
+ * so it goes: the light would lie inside it.
+ */
+export function markFinish(filled: boolean): ViewStyle {
   const faces = currentControls().faces;
-  if (kind === "card") return recipeToStyle(faces?.card?.[mode]);
-  if (kind === "button-primary") return recipeToStyle(faces?.primary?.[mode]?.rest);
-  return recipeToStyle(faces?.secondary?.[mode]?.rest);
+  const style = recipeToStyle((filled ? faces.mark : faces.groove)?.[modeKey()]);
+  return filled && style.boxShadow ? { ...style, borderWidth: 0 } : style;
 }
+
+/** The edge and shadow of a card, from `controls.faces.card`, for a choice card. */
+export const cardFinish = (): ViewStyle => recipeToStyle(currentControls().faces.card?.[modeKey()]);
 
 export type ControlInteractionKind =
   | "button-primary"
@@ -354,13 +332,21 @@ function interactiveProps(
   };
 }
 
+function heldProps({ style, focusVisibleStyle }: ControlInteractionProps): ControlInteractionProps {
+  const { backgroundColor: _, boxShadow: __, ...edge } = style ?? {};
+  return { style: edge, focusVisibleStyle };
+}
+
 /**
  * Returns native state-style recipes (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`)
- * directly from the active theme's `controls.faces` data.
+ * directly from the active theme's `controls.faces` data. A `held` button stays down (its menu is open, its toggle is
+ * on): a class gives it one fill whatever the pointer does, and the line stays, so that nothing moves. It has no light
+ * or shadow, because it is not raised; light on its darker fill would also look like a gap at the top. A `held` select
+ * trigger keeps the fill it has at rest, so that it matches the list it opened.
  */
 export function controlStateStyles(
   kind: ControlInteractionKind,
-  opts?: { invalid?: boolean; readOnly?: boolean; expanded?: boolean },
+  opts?: { invalid?: boolean; readOnly?: boolean; held?: boolean },
 ): ControlInteractionProps {
   const mode = modeKey();
   const faces = currentControls().faces;
@@ -368,35 +354,40 @@ export function controlStateStyles(
   const focusVisibleStyle = focusRingStyle(invalid);
 
   if (kind === "button-primary") {
-    return interactiveProps(faces?.primary?.[mode], invalid, focusVisibleStyle);
+    return interactiveProps(faces.primary?.[mode], invalid, focusVisibleStyle);
   }
   if (kind === "button-destructive") {
-    return interactiveProps(withoutColors(faces?.primary?.[mode]), invalid, focusVisibleStyle);
+    return interactiveProps(withoutColors(faces.primary?.[mode]), invalid, focusVisibleStyle);
   }
   if (kind === "button-secondary") {
-    const out = interactiveProps(faces?.secondary?.[mode], invalid, focusVisibleStyle);
-    return { ...out, style: { ...out.style, ...quietEdge() } };
+    const out = interactiveProps(faces.secondary?.[mode], invalid, focusVisibleStyle);
+    const edged = { ...out, style: { ...out.style, ...quietEdge() } };
+    return opts?.held ? heldProps(edged) : edged;
   }
+  const field = recipeToStyle(faces.field?.[mode], invalid);
   if (kind === "select-trigger") {
-    return interactiveProps(faces?.trigger?.[mode], invalid, focusVisibleStyle);
+    const out = interactiveProps(faces.trigger?.[mode], invalid, focusVisibleStyle);
+    const style = { ...field, ...out.style };
+    return opts?.held ? { style, focusVisibleStyle } : { ...out, style };
   }
   if (kind === "button-ghost") {
-    return interactiveProps(faces?.ghost?.[mode], invalid, focusVisibleStyle);
+    const out = interactiveProps(faces.ghost?.[mode], invalid, focusVisibleStyle);
+    return opts?.held ? heldProps(out) : out;
   }
   if (kind === "segmented-track") {
-    const s = recipeToStyle(faces?.segmentedTrack?.[mode]);
+    const s = recipeToStyle(faces.segmentedTrack?.[mode]);
     return Object.keys(s).length ? { style: s } : {};
   }
   if (kind === "segmented-plate") {
-    const s = recipeToStyle(faces?.segmentedPlate?.[mode]);
+    const s = recipeToStyle(faces.segmentedPlate?.[mode]);
     return Object.keys(s).length ? { style: s } : {};
   }
   if (kind === "text-field") {
     if (opts?.readOnly) return {};
     // It stands in the same column as triggers, so the pointer gives it their fill.
-    const { backgroundColor } = recipeToStyle(faces?.trigger?.[mode]?.hover);
+    const { backgroundColor } = recipeToStyle(faces.trigger?.[mode]?.hover);
     const hovers = backgroundColor !== undefined && fieldHovers(currentControls());
-    return hovers ? { hoverStyle: { backgroundColor } } : {};
+    return { style: field, ...(hovers ? { hoverStyle: { backgroundColor } } : {}) };
   }
   return { focusVisibleStyle };
 }

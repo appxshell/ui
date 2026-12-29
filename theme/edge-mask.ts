@@ -1,6 +1,6 @@
 // What happens to content at an edge it scrolls under: a blur that grows toward the edge, or a fade.
 
-import { round3 } from "./material-optics";
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Edge that carries the strongest blur in `<ProgressiveBlur>`. */
 export type ProgressiveBlurEdge = "top" | "bottom" | "left" | "right";

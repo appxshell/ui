@@ -115,3 +115,31 @@ test("12. Button base props pass through while disabled and busy still block pre
   await app.wait(50);
   expect(app.shows("text:refs set set icon 0 base 1 blocked 0")).toBe(true);
 });
+
+test("13. glass is translucent in the color of its variant, and clear glass lets more through", async () => {
+  const app = await fixture();
+  const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor ?? "";
+  const alpha = (color: string) => Number.parseInt(color.slice(7, 9) || "ff", 16) / 255;
+  for (const id of ["glass", "glass-primary", "glass-clear"]) expect(alpha(fill(id))).toBeLessThan(0.95);
+  expect(alpha(fill("primary"))).toBe(1);
+  expect(fill("glass-primary")).not.toBe(fill("glass"));
+  expect(alpha(fill("glass-clear"))).toBeLessThan(alpha(fill("glass")));
+});
+
+test("14. high contrast gives glass its solid fill back", async () => {
+  const app = await fixture();
+  await app.press("id:contrast");
+  await app.wait(300);
+  expect(app.viewStyle("id:glass-primary")?.backgroundColor).toBe(app.viewStyle("id:primary")?.backgroundColor);
+  expect(app.viewStyle("id:glass")?.backgroundColor).toBe(app.viewStyle("id:secondary")?.backgroundColor);
+});
+
+for (const theme of ["shellui", "apple"])
+  test(`15. ${theme}: no line around a button at rest, and one around a quiet button in high contrast`, async () => {
+    const app = await fixture(theme);
+    const line = (id: string) =>
+      Math.max(...Object.values(app.viewStyle(`id:${id}`)?.borderWidths ?? {}).map(Number), 0);
+    expect(["primary", "secondary", "destructive"].map(line)).toEqual([0, 0, 0]);
+    await app.press("id:contrast");
+    await app.waitUntil(() => line("secondary") === 1);
+  });

@@ -2,10 +2,6 @@
 // and adapts its shell cleanly for phone viewports.
 
 import { expect, open, test } from "nsh/test";
-import { BASE_MATERIALS, DERIVED_MATERIALS } from "xshell-ui/theme";
-
-/** The rows of the material matrix. */
-const MATERIAL_ROWS = [...BASE_MATERIALS, ...DERIVED_MATERIALS];
 
 test("1. desktop gallery renders all 25 atoms and switches across all axes", async () => {
   const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920 });
@@ -27,35 +23,15 @@ test("1. desktop gallery renders all 25 atoms and switches across all axes", asy
   await app.press("id:nav-theme-apple");
   await app.press("id:nav-theme-shellui");
   await app.press("id:nav-product-dsh");
-  // A primary button of glass takes the product's color
-  const fill = () => app.viewStyle("id:filled-save-css")?.backgroundColor;
+  // A primary button takes the product's color, and so does the glass of one
+  const fill = () => ["demo-primary", "glass-primary"].map((id) => app.viewStyle(`id:${id}`)?.backgroundColor);
   const onDsh = fill();
-  expect(onDsh).toBeDefined();
+  expect(onDsh).not.toContain(undefined);
   await app.press("id:nav-product-notes");
-  await app.waitUntil(() => fill() !== onDsh);
+  await app.waitUntil(() => fill().every((color, i) => color !== onDsh[i]));
   await app.press("id:nav-product-dsh");
-  await app.waitUntil(() => fill() === onDsh);
-  // The panel playground draws what is picked and shows the code for it
-  const code = () => app.texts("id:playground-code").join("");
-  expect(code()).toBe('<Panel material="frost">');
-  await app.press("id:playground-mist");
-  await app.press("id:playground-tint-blue");
-  await app.waitUntil(() => code().startsWith('<Panel material="mist" tint="'));
-  await app.press("id:playground-reset");
-  await app.press("id:playground-theme");
-  await app.waitUntil(() => code() === "<Panel>");
-  // One slider in the preferences bar moves every material on the page
-  const parameters = () => MATERIAL_ROWS.map((name) => app.texts(`id:material-row-${name}`).join());
-  const regular = parameters();
+  await app.waitUntil(() => fill().every((color, i) => color === onDsh[i]));
   await app.press("id:nav-appearance-light");
-  // The bar comes last in focus order, so go backwards until the slider has the focus and takes the key
-  const endOfSlider = async (stops: number): Promise<void> => {
-    await app.keyboard.press("shift+tab");
-    await app.keyboard.press("end");
-    if (stops > 1 && parameters()[0] === regular[0]) await endOfSlider(stops - 1);
-  };
-  await endOfSlider(12);
-  for (const [i, row] of parameters().entries()) expect(row).not.toBe(regular[i]);
   await app.press("id:nav-motion-reduced");
   await app.press("id:nav-locale-zh-CN");
   await app.press("id:nav-appearance-dark");
@@ -65,8 +41,13 @@ test("1. desktop gallery renders all 25 atoms and switches across all axes", asy
   expect(app.shows("text:3 unread")).toBe(true);
   expect(app.shows("text:02 · Actions: Button · Toggle · Link")).toBe(true);
   expect(app.shows("text:04 · Choices & Range: Switch · Checkbox · Radio · Slider")).toBe(true);
-  for (const name of MATERIAL_ROWS) expect(app.shows(`id:material-row-${name}`)).toBe(true);
-  expect(app.shows("text:09 · Materials: Layers · Controls · Panel · Backends")).toBe(true);
+  expect(app.shows("id:controls-on-pictures")).toBe(true);
+  expect(app.shows("id:glass-buttons")).toBe(true);
+  await app.press("text:Fields");
+  await app.waitFor("id:glass-fields");
+  await app.press("text:Marks");
+  await app.waitFor("id:glass-marks");
+  expect(app.shows("text:09 · Layers: Panel · Card · Glass")).toBe(true);
 });
 
 test("2. mobile iOS gallery boots in touch sizing with no horizontal overflow", async () => {
@@ -82,9 +63,6 @@ test("2. mobile iOS gallery boots in touch sizing with no horizontal overflow", 
   const controls = app.layout("id:nav-mobile-controls")!;
   expect(badge.x + badge.width).toBeLessThanOrEqual(controls.x);
   expect(controls.x + controls.width).toBeLessThanOrEqual(scrollWidth);
-
-  // Intensity stays in reach while the drawer is closed.
-  expect(app.shows("id:nav-intensity")).toBe(true);
 
   // Theme & Appearance controls live inside the expandable Controls drawer on mobile.
   await app.press("id:nav-mobile-controls");

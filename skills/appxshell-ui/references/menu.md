@@ -6,7 +6,7 @@ Command menus (`Menu`, `ContextMenu`, `MenuItem`, `MenuLabel`, `MenuSeparator`, 
 
 ## Usage
 
-Present anchored dropdown command menus or right-click/long-press context menus with keyboard navigation, shortcuts, checkable/radio items, submenus, and automatic `float` popup material.
+Present anchored dropdown command menus or right-click/long-press context menus with keyboard navigation, shortcuts, checkable/radio items, submenus, and the theme's popup surface.
 
 Search terms: dropdown menu, context menu, right-click menu, submenu, action menu.
 
@@ -31,6 +31,7 @@ Search terms: dropdown menu, context menu, right-click menu, submenu, action men
 | `offset`, `margin`                                            | `number`                        | `4` / `8`              | Gap from trigger and viewport margin.                                                                           |
 | `minWidth`                                                    | `number`                        | `180`                  | Minimum popup width in points.                                                                                  |
 | `onOpenChange`, `onOpen`, `onClose`, `onCancel`, `onPosition` | callbacks                       | —                      | Lifecycle and placement callbacks (`onPosition` reports `{ placement, bounds, available }`).                    |
+| `glass`                                                       | `boolean \| "clear"`            | `false`                | Draws the menu as glass.                                                                                        |
 | `class`, `style`, `testID`                                    | —                               | —                      | Popup styling and test hooks.                                                                                   |
 
 ### `MenuItemProps`

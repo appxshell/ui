@@ -1,15 +1,14 @@
 // Badge's look: soft and solid semantic pills for statuses, counts and categories.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx } from "../core";
+import { cornerClass, cx, TYPE } from "../core";
 
-export type BadgePart = "container" | "face" | "label";
+export type BadgePart = "container" | "label";
 export type BadgeTone = "neutral" | "accent" | "info" | "success" | "warning" | "destructive";
 export type BadgeVariant = "soft" | "solid";
 export type BadgeLookOptions = {
   tone: BadgeTone;
   variant: BadgeVariant;
-  /** A material draws the surface. */ glass: boolean;
 };
 
 const SOFT_BG: Record<BadgeTone, string> = {
@@ -48,22 +47,23 @@ const SOLID_TEXT: Record<BadgeTone, string> = {
   destructive: "text-destructive-foreground",
 };
 
+const fill = (o: BadgeLookOptions) => (o.variant === "solid" ? SOLID_BG : SOFT_BG)[o.tone];
+
+/** The token a glass badge is tinted with; a plain one has no tint. */
+export function badgeTint(o: BadgeLookOptions): string | undefined {
+  return o.variant === "soft" && o.tone === "neutral" ? undefined : fill(o).slice("bg-".length);
+}
+
 export function badgeLook(part: BadgePart, o: BadgeLookOptions, c: ResolvedControls): string {
   const pill = c.badgeShape === "pill";
   switch (part) {
     case "container":
       return cx(
         "flex-row items-center self-start",
-        o.glass && "overflow-hidden bg-transparent",
         pill ? "rounded-full" : cx("rounded-(--radius)", cornerClass(c)),
-        !o.glass && (o.variant === "solid" ? SOLID_BG[o.tone] : SOFT_BG[o.tone]),
+        fill(o),
       );
-    case "face":
-      return "grow flex-row items-center self-stretch";
     case "label":
-      return cx(
-        "text-(length:--text-caption) leading-(--text-caption--line-height) select-none",
-        o.variant === "solid" ? SOLID_TEXT[o.tone] : TINTED_TEXT[o.tone],
-      );
+      return cx("select-none", TYPE.caption, o.variant === "solid" ? SOLID_TEXT[o.tone] : TINTED_TEXT[o.tone]);
   }
 }

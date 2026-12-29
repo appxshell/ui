@@ -1,24 +1,13 @@
-// Showcase page 2: Daybook's home page on the web, at display intensity. The accent may fill a whole picture and every
-// material may be a large block, but the ink, the corner ratio, the light from above and the motion curves stay those of
+// Showcase page 2: Daybook's home page on the web, at display intensity. The accent may fill a whole picture,
+// but the ink, the corner ratio, the light from above and the motion curves stay those of
 // page 1. Daybook is a made-up product, and the page says so.
 
 import { type JSX, Scroll, type ScrollRef, signal, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
-import {
-  Button,
-  Card,
-  effectiveMotionMode,
-  MATERIAL_PRESETS,
-  type MaterialPreset,
-  motion,
-  Panel,
-  Text,
-  toast,
-  Toggle,
-} from "xshell-ui";
+import { Button, Card, effectiveMotionMode, motion, Panel, Text, toast } from "xshell-ui";
 
-import { type Copy, isChinese, say, t } from "../lib/locale";
+import { isChinese, t } from "../lib/locale";
 import { type AccentPicture, ON_FIELD, ON_FIELD_MUTED } from "../lib/picture";
 import { NoteCard, ScheduleCard } from "../parts/DayCards";
 import { createFocus, FocusPanel } from "../parts/FocusPanel";
@@ -76,17 +65,10 @@ function Section(props: { narrow: boolean; children: JSX.Element; onTop?: (y: nu
   );
 }
 
-function Slab(props: {
-  material: MaterialPreset;
-  text: string;
-  detail: string;
-  left: number;
-  width: number;
-  shift: number;
-}) {
+function Slab(props: { text: string; detail: string; left: number; width: number; shift: number }) {
   return (
     <View style={{ marginLeft: props.left, width: props.width, transform: [{ translateY: props.shift }] }}>
-      <Panel material={props.material} radius="modal" style={{ boxShadow: "0 24px 48px oklch(0.15 0.005 106 / 0.28)" }}>
+      <Panel radius="modal" style={{ boxShadow: "0 24px 48px oklch(0.15 0.005 106 / 0.28)" }}>
         <View class="flex-row items-center gap-3 px-5 py-4">
           <Text role="title" numberOfLines={1} class="min-w-0 flex-1">
             {props.text}
@@ -100,7 +82,7 @@ function Slab(props: {
   );
 }
 
-/** The product's picture: one day, each part of it a block of material standing in the accent's light. */
+/** The product's picture: one day, each part of it a pane standing in the accent's light. */
 function Day(props: { picture: AccentPicture; narrow: boolean; width: number; offset: number }) {
   const unit = () => (props.narrow ? props.width : Math.min(props.width, 560));
   const shift = (depth: number) => (effectiveMotionMode() === "full" ? -Math.min(props.offset, 900) * depth : 0);
@@ -120,7 +102,6 @@ function Day(props: { picture: AccentPicture; narrow: boolean; width: number; of
       />
       <View class={props.narrow ? "gap-3" : "gap-5"}>
         <Slab
-          material="frost"
           text={t("团队晨会", "Team stand-up")}
           detail="10:00"
           left={unit() * 0.22}
@@ -128,7 +109,6 @@ function Day(props: { picture: AccentPicture; narrow: boolean; width: number; of
           shift={shift(0.16)}
         />
         <Slab
-          material="glass"
           text={t("写完季度总结", "Quarterly review")}
           detail={t("专注 25 分钟", "25 min focus")}
           left={0}
@@ -136,7 +116,6 @@ function Day(props: { picture: AccentPicture; narrow: boolean; width: number; of
           shift={shift(0.12)}
         />
         <Slab
-          material="acrylic"
           text={t("设计评审", "Design review")}
           detail="14:30"
           left={unit() * 0.12}
@@ -144,66 +123,12 @@ function Day(props: { picture: AccentPicture; narrow: boolean; width: number; of
           shift={shift(0.08)}
         />
         <Slab
-          material="linen"
           text={t("和朋友吃饭", "Dinner with friends")}
           detail="19:00"
           left={unit() * 0.04}
           width={block()}
           shift={shift(0.04)}
         />
-      </View>
-    </View>
-  );
-}
-
-/** The covers a daybook can have. `wordless` ones carry no words: they pass too much of the picture through. */
-const COVERS: Record<MaterialPreset, { look: Copy; wordless?: true }> = {
-  "glass-clear": {
-    look: ["最通透，后面的光看得清清楚楚。", "The clearest. The light behind stays sharp."],
-    wordless: true,
-  },
-  glass: { look: ["磨砂玻璃，光变得柔和。", "Frosted glass that softens the light."] },
-  pearl: { look: ["最亮，像珍珠一样干净。", "The brightest, clean as a pearl."] },
-  acrylic: { look: ["清爽轻薄，透一点颜色。", "Light and thin, with a hint of color."] },
-  frost: { look: ["细腻的霜面，字最好读。", "A fine frost that is easy to read on."] },
-  mica: { look: ["沉稳平整，颜色很淡。", "Steady and even, with very little color."] },
-  mist: { look: ["像隔着一层薄雾。", "Like looking through a thin mist."] },
-  linen: { look: ["柔和的中灰，像亚麻布。", "A soft mid gray, like linen."] },
-};
-
-function Cover(props: { picture: AccentPicture; material: MaterialPreset; narrow: boolean }) {
-  return (
-    <View class="gap-5">
-      <View
-        class="relative w-full items-center justify-center overflow-hidden"
-        style={{ height: props.narrow ? 320 : 460, borderRadius: 24, ...props.picture.field }}
-      >
-        <View class="absolute inset-0 flex-row items-center justify-center" style={{ gap: props.narrow ? 0 : 60 }}>
-          <View
-            class="rounded-full"
-            style={{ width: props.narrow ? 180 : 300, height: props.narrow ? 180 : 300, ...props.picture.glow }}
-          />
-          <View
-            class="rounded-full"
-            style={{ width: props.narrow ? 120 : 200, height: props.narrow ? 120 : 200, backgroundColor: ON_FIELD }}
-          />
-        </View>
-        <Panel testID="page-cover" material={props.material} radius="modal" style={{ width: "72%", maxWidth: 560 }}>
-          <View class="justify-between p-6" style={{ height: props.narrow ? 160 : 240 }}>
-            <If when={!COVERS[props.material].wordless}>
-              <Text role="display">{t("六月", "June")}</Text>
-              <Text role="label">Daybook</Text>
-            </If>
-          </View>
-        </Panel>
-      </View>
-      <View class="gap-1">
-        <Text role="headline" headingLevel={3}>
-          {props.material}
-        </Text>
-        <Text role="title" tone="muted" testID="page-cover-look" style={{ fontWeight: 400 }}>
-          {say(COVERS[props.material].look)}
-        </Text>
       </View>
     </View>
   );
@@ -231,7 +156,6 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
   const size = signal({ width: 0, height: 0 });
   const offset = signal(0);
   const demoTop = signal(0);
-  const material = signal<MaterialPreset>("frost");
   const focus = createFocus(() => toast.success(t("时间到，歇一会儿", "Time's up, take a break")));
   let page: ScrollRef | null = null;
 
@@ -357,29 +281,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
           />
         </Section>
 
-        {/* 4 · Covers: every material, large */}
-        <Section testID="page-covers" narrow={narrow()}>
-          <View class="gap-4">
-            <Heading level={2} size={sectionSize()}>
-              {t("挑一个喜欢的封面。", "Pick a cover you like.")}
-            </Heading>
-            <View class="flex-row flex-wrap gap-2">
-              <Each of={MATERIAL_PRESETS} key={(name) => name}>
-                {(name) => (
-                  <Toggle
-                    testID={`page-cover-${name()}`}
-                    label={name()}
-                    pressed={material() === name()}
-                    onChange={() => material.set(name())}
-                  />
-                )}
-              </Each>
-            </View>
-          </View>
-          <Cover picture={props.picture} material={material()} narrow={narrow()} />
-        </Section>
-
-        {/* 5 · Smaller features, each shown by the app's own part */}
+        {/* 4 · Smaller features, each shown by the app's own part */}
         <Section testID="page-features" narrow={narrow()}>
           <View class={narrow() ? "gap-4" : "flex-row gap-4"}>
             <Tile
@@ -399,7 +301,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
           </View>
         </Section>
 
-        {/* 6 · Close */}
+        {/* 5 · Close */}
         <View style={{ height: narrow() ? 96 : 144 }} />
         <View
           testID="page-close"

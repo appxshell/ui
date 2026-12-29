@@ -3,21 +3,22 @@
 
 import type { ResolvedControls } from "../../theme";
 import {
-  cornerClass,
   cx,
+  FIELD_LAYOUT,
+  FIELD_PLACEHOLDER,
+  FIELD_VALUE,
   fieldEdgeClasses,
-  fieldGlassClasses,
-  fieldHintClass,
   fieldHovers,
   focusClasses,
   POINTER_FILL,
+  popupClass,
   STATE_DISABLED,
+  TYPE,
 } from "../core";
 
 export type DateTimeFieldPart =
   | "container"
   | "trigger"
-  | "face"
   | "segment"
   | "separator"
   | "popupSeparator"
@@ -39,61 +40,44 @@ export type DateTimeFieldPart =
   | "dayLabel";
 export type DateTimeFieldLookOptions = {
   invalid: boolean;
-  /** Whether the popup is. */
-  translucent: boolean;
-  /** A material draws the field. */
-  glass: boolean;
-  /** The WGSL shader draws it: its view holds the content, so the layout moves to `face`. */
-  shader: boolean;
+  open: boolean;
 };
-
-const FIELD_LAYOUT = "flex-row items-center gap-(--space-control-gap) px-(--space-field-x) py-px";
 
 export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "container":
       return cx(
         "min-h-(--control-md) self-start",
-        o.shader ? "flex-row" : FIELD_LAYOUT,
-        o.glass ? fieldGlassClasses(c) : fieldEdgeClasses(c, { invalid: o.invalid, hover: fieldHovers(c) }),
+        FIELD_LAYOUT,
+        fieldEdgeClasses(c, { invalid: o.invalid, hover: fieldHovers(c) }),
         STATE_DISABLED,
       );
     case "trigger":
       return cx(
         "min-h-(--control-md) self-start",
-        o.shader ? "flex-row" : FIELD_LAYOUT,
-        o.glass ? fieldGlassClasses(c) : fieldEdgeClasses(c, { invalid: o.invalid, hover: true }),
+        FIELD_LAYOUT,
+        fieldEdgeClasses(c, { invalid: o.invalid, hover: !o.open }),
         STATE_DISABLED,
       );
-    case "face":
-      return cx("grow self-stretch", FIELD_LAYOUT);
     case "segment":
       return cx(
         "rounded-(--radius) px-(--space-part-gap) font-mono tabular-nums",
-        "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
+        "text-foreground",
+        TYPE.body,
         "focus:bg-primary focus:text-primary-foreground",
       );
     case "separator":
-      return fieldHintClass(o.glass);
+      return "text-muted-foreground";
     case "popupSeparator":
       return "text-muted-foreground";
     case "leading":
-      return cx("items-center justify-center", o.glass ? "text-foreground" : "text-muted-foreground");
+      return cx("items-center justify-center", "text-muted-foreground");
     case "value":
-      return "select-none flex-1 text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return FIELD_VALUE;
     case "placeholder":
-      return cx(
-        "flex-1 text-(length:--text-body) leading-(--text-body--line-height) select-none",
-        fieldHintClass(o.glass),
-      );
+      return FIELD_PLACEHOLDER;
     case "popup":
-      return cx(
-        "rounded-(--radius-container) p-(--space-popup)",
-        o.translucent
-          ? "border-glass-rim overflow-hidden border-(length:--stroke-hairline)"
-          : "bg-popover border-border border-(length:--stroke-hairline)",
-        cornerClass(c),
-      );
+      return popupClass(c);
     case "backdrop":
       return "absolute inset-0";
     case "calendar":
@@ -110,16 +94,14 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
     case "timeField":
       return "flex-row items-center";
     case "timeLabel":
-      return "text-(length:--text-label) leading-(--text-label--line-height) text-muted-foreground";
+      return cx("text-muted-foreground", TYPE.label);
     case "weekday":
-      return cx(
-        "select-none",
-        "text-muted-foreground text-(length:--text-caption) leading-(--text-caption--line-height)",
-      );
+      return cx("select-none", "text-muted-foreground", TYPE.caption);
     case "day":
       return cx(
         "group h-(--control-md) min-w-(--control-md) shrink-0 items-center justify-center rounded-(--radius) select-none",
-        "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
+        "text-foreground",
+        TYPE.body,
         POINTER_FILL,
         // `DatePicker` takes no focus style for a day, so the double frame, which is one, becomes a plain ring here.
         c.focusStyle === "double"
@@ -133,7 +115,8 @@ export function dateTimeFieldLook(part: DateTimeFieldPart, o: DateTimeFieldLookO
     case "dayLabel":
       return cx(
         "select-none",
-        "text-foreground text-(length:--text-body) leading-(--text-body--line-height)",
+        "text-foreground",
+        TYPE.body,
         "group-selected:text-primary-foreground",
         "group-data-outside:text-muted-foreground/60",
       );

@@ -1,10 +1,10 @@
-// Popover: nsh/base Popover wrapping an anchored float layer with platform-calibrated glass, shadow,
+// Popover: nsh/base Popover wrapping an anchored float layer with its theme's shadow,
 // entrance/exit choreography, and optional title/description header.
 
-import { type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Popover as BasePopover, type PopoverProps as BasePopoverProps } from "nsh/base";
 
-import { createPopupChrome, cx, fontWeightFor, look, OverlayMaterial } from "../core";
+import { cx, fontWeightFor, type Glass, look, popupChromeProps } from "../core";
 import { popoverLook, type PopoverPart } from "./look";
 
 export type PopoverProps = {
@@ -36,14 +36,16 @@ export type PopoverProps = {
   minWidth?: number;
   /** Optional maximum width in points (default 340). */
   maxWidth?: number;
+  /** Draws the panel as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 export function Popover(props: PopoverProps) {
-  const chrome = createPopupChrome("popover");
-  const part = (name: PopoverPart) => look(popoverLook, name, { translucent: chrome().translucent });
+  const chrome = computed(() => popupChromeProps(props.glass));
+  const part = (name: PopoverPart) => look(popoverLook, name, {});
 
   return (
     <BasePopover
@@ -74,29 +76,25 @@ export function Popover(props: PopoverProps) {
       ]}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
-      popupMacos={chrome().popupMacos}
-      popupWindows={chrome().popupWindows}
     >
-      <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
-        <If when={Boolean(props.title) || Boolean(props.description)}>
-          <View class={part("header")}>
-            <If when={props.title}>
-              <Text
-                role="header"
-                accessibilityLevel={2}
-                class={part("title")}
-                style={{ fontWeight: fontWeightFor("title") }}
-              >
-                {props.title}
-              </Text>
-            </If>
-            <If when={props.description}>
-              <Text class={part("description")}>{props.description}</Text>
-            </If>
-          </View>
-        </If>
-        <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
-      </OverlayMaterial>
+      <If when={Boolean(props.title) || Boolean(props.description)}>
+        <View class={part("header")}>
+          <If when={props.title}>
+            <Text
+              role="header"
+              accessibilityLevel={2}
+              class={part("title")}
+              style={{ fontWeight: fontWeightFor("title") }}
+            >
+              {props.title}
+            </Text>
+          </If>
+          <If when={props.description}>
+            <Text class={part("description")}>{props.description}</Text>
+          </If>
+        </View>
+      </If>
+      <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
     </BasePopover>
   );
 }

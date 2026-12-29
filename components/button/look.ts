@@ -1,9 +1,19 @@
 // Button's look: classes for Button and IconButton across 4 variants, expanded and busy states.
 
 import type { ResolvedControls } from "../../theme";
-import { activeLabelClass, cornerClass, cx, focusClasses, POINTER_FILL, STATE_BUSY, STATE_DISABLED } from "../core";
+import {
+  activeLabelClass,
+  buttonContentClasses,
+  cornerClass,
+  cx,
+  focusClasses,
+  POINTER_FILL,
+  STATE_BUSY,
+  STATE_DISABLED,
+  TYPE,
+} from "../core";
 
-export type ButtonPart = "container" | "face" | "label" | "icon" | "spinnerOverlay";
+export type ButtonPart = "container" | "label" | "icon" | "spinnerOverlay";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
 export type ButtonLookOptions = {
   variant: ButtonVariant;
@@ -12,31 +22,13 @@ export type ButtonLookOptions = {
   hasIcon?: boolean;
   disabled?: boolean;
   busy?: boolean;
-  /** True when a material is actively rendering the button's background. */
-  translucent?: boolean;
-  /** True when that material is filled with the variant's color, so the text is that of the solid button. */
-  filled?: boolean;
-  /** True when the WGSL shader draws the background: its view holds the content, so the padding moves to `face`. */
-  shader?: boolean;
+  /** It is glass, whose label stands on whatever is behind. */
+  glass?: boolean;
+  /** It is glass that grows under a press. */
+  swells?: boolean;
 };
 
-function horizontalPadding(o: ButtonLookOptions): string {
-  if (o.iconOnly) return "";
-  if (o.variant === "ghost") return "px-(--space-control-x)";
-  if (o.hasIcon) return "pl-(--space-button-icon-x) pr-(--space-button-x)";
-  return "px-(--space-button-x)";
-}
-
-function contentLayout(o: ButtonLookOptions): string {
-  return cx(
-    "flex-row items-center justify-center gap-(--space-control-gap)",
-    horizontalPadding(o),
-    !o.iconOnly && "py-px",
-  );
-}
-
 function fill(o: ButtonLookOptions): string {
-  if (o.translucent) return "bg-transparent overflow-hidden";
   switch (o.variant) {
     case "primary":
       return "bg-primary hover:bg-primary/90 active:bg-primary/80";
@@ -56,32 +48,26 @@ const TEXT_COLOR: Record<ButtonVariant, string> = {
   destructive: "text-destructive-foreground",
 };
 
-function textColor(o: ButtonLookOptions): string {
-  return o.translucent && !o.filled ? "text-foreground" : TEXT_COLOR[o.variant];
-}
+/** The accent of a ghost label is made to read on the page, not on glass. */
+const textColor = (o: ButtonLookOptions) => TEXT_COLOR[o.glass && o.variant === "ghost" ? "secondary" : o.variant];
 
 export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "container":
       return cx(
         "group relative",
-        o.shader ? "flex-row" : contentLayout(o),
+        buttonContentClasses({ ...o, ghost: o.variant === "ghost" }),
+        !o.iconOnly && "py-px",
         o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md)",
         "rounded-(--button-radius)",
         cornerClass(c),
         fill(o),
         focusClasses(c),
-        !o.busy && !o.translucent && "motion-safe:active:scale-(--press-scale)",
+        !o.busy && !o.swells && "motion-safe:active:scale-(--press-scale)",
         o.busy && !o.disabled ? STATE_BUSY : STATE_DISABLED,
       );
-    case "face":
-      return cx("grow self-stretch", contentLayout(o));
     case "label":
-      return cx(
-        "text-(length:--text-label) leading-(--text-label--line-height) select-none",
-        textColor(o),
-        activeLabelClass(c),
-      );
+      return cx("select-none", TYPE.label, textColor(o), activeLabelClass(c));
     case "icon":
       return cx("size-(--icon-md) items-center justify-center", textColor(o), activeLabelClass(c));
     case "spinnerOverlay":

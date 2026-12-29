@@ -1,15 +1,30 @@
 // ui's core helpers: reading the theme and switches, joining classes, shared focus/state helpers,
-// choosing the look, layer backdrop/glass resolution, motion and metrics. The caps check keeps this
+// choosing the look, the surface of each layer, motion and metrics. The caps check keeps this
 // folder's file list fixed; a new file needs a reviewer's approval.
 
 export {
   activeLabelClass,
+  buttonContentClasses,
+  choiceCardClass,
+  choiceItemsClass,
+  choiceRowClass,
   cornerClass,
   cx,
+  FIELD_LAYOUT,
+  FIELD_PLACEHOLDER,
+  FIELD_VALUE,
   fieldCornerClass,
+  FLOAT_SURFACE,
+  FLOAT_TEXT,
+  MODAL_PARTS,
+  MODAL_SURFACE,
+  popupClass,
+  ROW_TEXT,
+  surfaceCornerClass,
+  type SurfaceRadius,
+  TRACK_SURFACE,
+  TYPE,
   fieldEdgeClasses,
-  fieldGlassClasses,
-  fieldHintClass,
   fieldHovers,
   focusClasses,
   GRABBER_BAR,
@@ -20,7 +35,7 @@ export {
   STATE_DRAGGING,
 } from "./classes";
 export {
-  controlElevation,
+  cardFinish,
   type ControlInteractionKind,
   controlStateStyles,
   cornerCurve,
@@ -32,6 +47,7 @@ export {
   type FileDropProps,
   focusRingStyle,
   inputHostProps,
+  markFinish,
   type NativeControlsAdapter,
   nativeControlsModule,
   primaryAccentColor,
@@ -40,57 +56,21 @@ export {
   registerNativeControls,
 } from "./faces";
 export { look, type Look } from "./look";
-export {
-  BASE_MATERIALS,
-  type BaseMaterial,
-  DERIVED_MATERIALS,
-  type DerivedMaterial,
-  type EdgeFadeOptions,
-  type Material,
-  MATERIAL_INTENSITIES,
-  MATERIAL_INTENSITY_FACTOR,
-  MATERIAL_PRESETS,
-  MATERIAL_REGISTRY,
-  type MaterialBackend,
-  type MaterialIntensity,
-  materialIntensityFactor,
-  type MaterialIntensityValue,
-  type MaterialPath,
-  type MaterialPreset,
-  type MaterialSpec,
-  PROGRESSIVE_BLUR_LAYERS,
-  type ProgressiveBlurEdge,
-  resolveCssBlurRadius,
-  resolveMaterialIntensity,
-  type SurfaceHost,
-  type SurfaceSlot,
-} from "../../theme";
-export { type OwnFillOptions, type QuietFillToken } from "./control-material";
+export { type EdgeFadeOptions, type ProgressiveBlurEdge } from "../../theme";
 export { edgeFadeMask, resolveProgressiveBlur } from "./edge-effects";
-export { chromePaint, resolveSurface, surfaceCornerRadius, vibrancyBlendStyle, windowSurface } from "./material";
-export { type SurfaceRender } from "./material-plan";
-export { InsideTranslucent } from "./material-scope";
+export { fieldStateStyles, type Glass, glassSurface, isGlass } from "./glass";
+export { chromeSurface, layerSurface } from "./layers";
 export {
   modalChromeProps,
+  popupChromeProps,
   sheetChromeProps,
   titleBarInset,
   toastChromeProps,
   tooltipChromeProps,
 } from "./overlay-chrome";
 export {
-  type ControlMaterial,
-  createControlMaterial,
-  MaterialFace,
-  MaterialScope,
-  type MaterialScopeProps,
-  createPopupChrome,
-  OverlayMaterial,
-  MaterialView,
-} from "./material-view";
-export {
   badgeMetrics,
   besideHeading,
-  badgeRadius,
   buttonRadius,
   checkboxMetrics,
   fieldRadius,
@@ -118,7 +98,7 @@ export {
   spinnerKind,
   switchMetrics,
   switchThumbInteraction,
-  textFieldMetrics,
+  bodyFontSize,
   toneColorFor,
 } from "./metrics";
 export {
@@ -156,7 +136,6 @@ export {
   currentDensity,
   currentPreferences,
   currentTheme,
-  DEFAULT_MATERIAL_PREFERENCES,
   DEFAULT_PREFERENCES,
   type DensityPreference,
   effectiveMotionMode,
@@ -165,7 +144,6 @@ export {
   ForegroundTokenContext,
   hasNativeControlHost,
   isHapticsEnabled,
-  type MaterialPreferences,
   type MotionPreference,
   type Preferences,
   type PreferencesPatch,
@@ -173,7 +151,4 @@ export {
   isContrastHigh,
   supportsNativeControls,
   useNativeControl,
-  windowBackdrop,
-  type WindowMaterial,
-  windowProps,
 } from "./theme";

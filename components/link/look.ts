@@ -1,7 +1,7 @@
 // Link's look: accent and muted link styles with growing hover underline and external nudge.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
+import { cornerClass, cx, focusClasses, STATE_DISABLED, TYPE } from "../core";
 
 export type LinkPart = "container" | "label" | "underline" | "hoverline" | "icon";
 export type LinkVariant = "default" | "muted";
@@ -28,7 +28,7 @@ export function linkLook(part: LinkPart, o: LinkLookOptions, c: ResolvedControls
         STATE_DISABLED,
       );
     case "label":
-      return cx("text-(length:--text-body) leading-(--text-body--line-height) select-none", TONE[o.variant]);
+      return cx("select-none", TYPE.body, TONE[o.variant]);
     case "underline":
       return cx("absolute right-0 bottom-0 left-0 h-(--stroke-hairline) opacity-35", LINE_BG[o.variant]);
     case "hoverline":

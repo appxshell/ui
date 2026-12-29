@@ -18,7 +18,7 @@ formatting, type-aware linting, type checking, and tests in one config file with
 _Avoid_: custom press, focus, key handling, or behavior packages
 
 **Runtime theme**: NSH `cssVars` applied via `setTheme`, paired with typed `ui` sections (`layers`, `motion`,
-`controls`, `window`) in `.theme.json`
+`controls`) in `.theme.json`
 _Avoid_: custom CSS-in-JS runtimes, non-OKLCH color literals (`#hex`, `rgb()`, `rgba()`, `hsl()`)
 
 **Distribution**: one TSX nshm installed via `nsh add github:appxshell/ui` (`xshell-ui` in `nsh.json`)
@@ -39,9 +39,7 @@ flowchart LR
 - A module imports only modules to its left; nothing imports `gallery/`, `showcase/`, `tools/`, or `skills/`.
 - `theme/` is pure TypeScript with zero NSH imports.
 - `kit/`, `gallery/` and `showcase/` import ui only through the export names declared in `nsh.json`, never by relative
-  internal path. The exceptions import `components/core` for the internal renderer (decision 0011): the gallery's material
-  lab and the `MaterialView` fixture, which show and test it, and the showcase's `lib/drawn-by.ts`, which
-  names the backend that draws a material.
+  internal path.
 - Within `components/`, atoms and overlays compose one another only through public props.
 - `components/` and `theme/` never import native capability packages (such as `nsh-system-controls`); host apps register
   them through `registerNativeControls()`.
@@ -52,12 +50,12 @@ flowchart LR
 nsh.json                    package name (`xshell-ui`), version, NSH range, public export table
 package.json                Bun entry points (`prepare`, `check`, `fix`, `test`) and pinned `engines.nsh`
 bunfig.toml                 organization Bun settings (`[run]`, `[fmt]`, `[lint]` with `typeAware` & `typeCheck`)
-theme/                      pure theme module: format, resolution, validation, glass path, presets
+theme/                      pure theme module: format, resolution, validation, presets
   presets/<id>.theme.json   built-in theme definitions (`ink` base; `shellui`, `apple`, `winui`, `material`)
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
 components/                 main entry (`xshell-ui`): 25 atoms, 6 overlays, core helpers
-  core/                     fixed helper list enforced by the gate (`CORE_FILES`): looks, faces, motion, text, theme state, and the material files under [Seams](#seams)
+  core/                     fixed helper list enforced by the gate (`CORE_FILES`): looks, faces, motion, text, theme state, layers and glass
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
     look.ts                 pure function `(part, options, controls: ResolvedControls) => string`
@@ -69,9 +67,9 @@ gallery/                    NSH workbench app consuming `xshell-ui` by public ex
   COMPARISON.md             how each component differs from its shadcn-nsh counterpart
   components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`
 showcase/                   NSH app of whole pages that check the design language, by public export names
-  App.tsx                   the window: which page fills it, and the system material behind it
-  pages/                    the sample product's home (working intensity) and its website (display intensity)
-  parts/, lib/              what both pages share: window frame, look settings, timer, tasks and day cards, sample data, trial theme, name of the backend in use, two languages
+  App.tsx                   the window: which page fills it, and the settings that switch its look
+  pages/                    the sample product's home and its website
+  parts/, lib/              what both pages share: window frame, look settings, timer, tasks and day cards, sample data, trial theme, two languages
 skills/                     agent skills shipped with this repository (`npx skills add appxshell/ui`)
   appxshell-ui/             hand-written `SKILL.md` + generated `references/` synced from `docs/reference/`
 tools/                      gate (`gate.ts`), theme generator (`theme-build.ts`), reference/skill generator (`docs-build.ts`)
@@ -88,28 +86,16 @@ docs/                       architecture, glossary, decisions, design specs, and
 theme names in component code
 _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
-**Layer & control material** (`theme/material*.ts` + `components/core/material*.ts`):
-maps the two base materials (`glass`, `glass-clear`) and the ones derived from `glass` (one entry each in
-`DERIVED_MATERIAL_RECIPES`), all moved by intensity, the theme's material per layer (`Panel`, overlays) or the one a free `Panel` names, the `cover` of the
-controls that are glass where the theme says so (`controls.material`; `Button` to `Badge`, resolved by `createControlMaterial()` and drawn by `MaterialFace`), the nearest `MaterialScope`, global `Preferences.material`, and host (`view` vs `popup`) to the best available
-backend. `resolveSurface()` decides; the internal `MaterialView` draws it.
+**Layers** (`components/core/layers.ts`): turns the theme's color, blur and shadow of a layer into styles. The only file that
+asks whether a host can blur; one that cannot gets the color the layer makes on the page
+_Adapters_: `Panel` and `Card` directly, overlays through `components/core/overlay-chrome.ts`
 
-| File                                                   | Holds                                                                      |
-| ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `theme/material.ts`                                    | names, types and the recipe of every material: the numbers to tune         |
-| `theme/material-optics.ts`                             | how the intensity moves blur, veil and face                                |
-| `theme/material-backend.ts`                            | which backend and system material a host can draw                          |
-| `theme/material-css.ts`, `theme/edge-mask.ts`          | CSS values of a material; masks of progressive blur and edge fades         |
-| `components/core/material.ts`                          | `resolveSurface()`: plans a surface, then hands it to one backend          |
-| `components/core/material-plan.ts`                     | everything decided before a backend draws: material, color, corner, shadow |
-| `components/core/material-{native,css,shader}.ts`      | one backend each                                                           |
-| `components/core/material-scope.ts`                    | the nearest `MaterialScope`                                                |
-| `components/core/material-view.tsx`                    | the view that draws a resolved surface                                     |
-| `components/core/{control-material,overlay-chrome}.ts` | the material of controls; the chrome of popups, modals, sheets and toasts  |
-| `components/core/edge-effects.ts`                      | progressive blur and edge fades next to a scroll view                      |
+**Glass** (`components/core/glass.ts`): `glassSurface(glass, options)` gives the styles of any component whose app asked for
+`glass`, or null when it keeps its own fill (decision 0020). The only file that asks for the host's own glass
+_Adapters_, in the order they are tried: NSH `glassEffect`, CSS `backdropFilter`, the solid color it makes on the page
 
-_Adapters_, in the order they are tried: native `glassEffect` / window `backdrop`, CSS `backdropFilter`, unified WGSL
-Uber-Shader (`SURFACE_MATERIAL_WGSL`), opaque solid fallback
+**Scroll edges** (`components/core/edge-effects.ts` + `theme/edge-mask.ts`): progressive blur and edge fades next to a scroll view
+_Adapters_: iOS 26's scroll edge effect, stacked `backdropFilter` bands with masks
 
 **Native controls** (`components/core/faces.ts`): allows an atom to delegate to an OS-native mobile control behind the
 same props while keeping `xshell-ui` free of native dependencies
@@ -130,8 +116,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 `tools/gate.ts` enforces these conventions on every `bun run check` and PR:
 
 - **Layout**: rejects unlisted top-level folders or unknown root files.
-- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/`, `gallery/` and `showcase/` (the materials section of the gallery, the
-  `MaterialView` fixture and the showcase's `lib/drawn-by.ts` may import `components/core`), and forbids
+- **Dependencies**: enforces left-to-right module arrows, export-only imports from `kit/`, `gallery/` and `showcase/`, and forbids
   importing `nsh-system-controls` inside `theme/` or `components/`.
 - **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.

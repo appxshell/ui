@@ -16,15 +16,15 @@ NSH primitive `View` and `Text`. Non-focusable static indicator for short status
 
 ## Props
 
-| Prop                 | Type                                                                         | Default         |
-| -------------------- | ---------------------------------------------------------------------------- | --------------- |
-| `label`              | `string`                                                                     | required        |
-| `variant`            | `"soft" \| "solid"`                                                          | `"soft"`        |
-| `tone`               | `"neutral" \| "accent" \| "info" \| "success" \| "warning" \| "destructive"` | `"neutral"`     |
-| `cover`              | `number` (`0..1`)                                                            | the theme's own |
-| `tabular`            | `boolean`                                                                    | `true`          |
-| `accessibilityLabel` | `string`                                                                     | none            |
-| `testID`             | `string`                                                                     | none            |
+| Prop                 | Type                                                                         | Default     |
+| -------------------- | ---------------------------------------------------------------------------- | ----------- |
+| `label`              | `string`                                                                     | required    |
+| `variant`            | `"soft" \| "solid"`                                                          | `"soft"`    |
+| `tone`               | `"neutral" \| "accent" \| "info" \| "success" \| "warning" \| "destructive"` | `"neutral"` |
+| `glass`              | `boolean \| "clear"`                                                         | `false`     |
+| `tabular`            | `boolean`                                                                    | `true`      |
+| `accessibilityLabel` | `string`                                                                     | none        |
+| `testID`             | `string`                                                                     | none        |
 
 ## Looks
 

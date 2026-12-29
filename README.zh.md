@@ -6,7 +6,7 @@
 
 App X Shell 各个应用共用的界面组件和主题。同一份应用代码，在 macOS、iOS、Windows、Android、Linux 和 Web 上用起来都像那个平台自己的应用；用户还可以换主题，或者导入自己的主题。
 
-ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验参考，不是起点。当前已完成完整设计体系文档、四套内置主题（Shell UI、Apple、WinUI、Material）与数据驱动的 `ui.controls` 结构配置、跨平台 Optical Glass 材质管道，以及全部 25 个原子组件与 6 个浮层，还没有发布。在 ui.xshell 可用之前，App X Shell 的应用继续用 shadcn-nsh。
+ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验参考，不是起点。当前已完成完整设计体系文档、四套内置主题（Shell UI、Apple、WinUI、Material）与数据驱动的 `ui.controls` 结构配置、各组件可选的玻璃材质（`glass`），以及全部 25 个原子组件与 6 个浮层，还没有发布。在 ui.xshell 可用之前，App X Shell 的应用继续用 shadcn-nsh。
 
 ## 里面有什么
 
@@ -20,7 +20,7 @@ ui.xshell 为 [NSH](https://nsh.dev) 从头编写，shadcn-nsh 只作为经验�
 
 - [API 参考](docs/reference/README.md)：公开组件与主题的 Props、类型、默认值与可运行示例（同时自动生成 `skills/appxshell-ui` Agent 技能）
 - [设计总纲](docs/design/README.md)：目标、原则，以及各平台上「原生调性」指什么
-- [Shell UI 与品牌视觉语言](docs/design/shell-ui.md)：纸墨克制、光学玻璃、单色印章与组织一致的品牌气质
+- [Shell UI 与品牌视觉语言](docs/design/shell-ui.md)：纸墨克制、玻璃、单色印章与组织一致的品牌气质
 - [视觉基础](docs/design/foundations.md)：色彩、7 级字阶与 CJK 回退、同心圆角、5 层海拔与双密度
 - [交互、动效与浮层](docs/design/interaction-and-motion.md)：8 态矩阵、键盘与 IME、动效编排、浮层选型与无障碍
 - [令牌与主题](docs/design/tokens-and-themes.md)：令牌、主题文件、导入与校验

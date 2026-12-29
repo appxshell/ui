@@ -17,23 +17,21 @@ import {
 import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/base";
 
 import {
-  controlStateStyles,
   cornerCurve,
-  createControlMaterial,
-  createPopupChrome,
   currentControls,
   cx,
   FieldContext,
   fieldInputColors,
   fieldRadius,
   fieldRestRingStyle,
+  fieldStateStyles,
   fieldTriggerFocusStyle,
   fontWeightFor,
+  type Glass,
   haptic,
   iconSize,
   look,
-  MaterialFace,
-  OverlayMaterial,
+  popupChromeProps,
   selectPopupMetrics,
   setRef,
   springMotion,
@@ -64,8 +62,6 @@ export type SelectProps<T extends string = string> = {
   /** Fires when the desktop dropdown popup is placed, with its effective placement, frame bounds, and available size. */
   onPosition?: BaseSelectProps["onPosition"];
   placeholder?: string;
-  /** How much of what lies behind the control is covered, `0..1` (default: what its color needs to be read). */
-  cover?: number;
   /** Enables a filter search field inside the popup list. */
   searchable?: boolean;
   /** Placeholder copy for the popup search field (default `"Search…"`). */
@@ -81,6 +77,8 @@ export type SelectProps<T extends string = string> = {
   ref?: BaseSelectProps["ref"];
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
+  /** Draws the field and its list as glass; under a `"clear"` field the list is not clear. An error keeps its red edge. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -100,30 +98,17 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   if (field) cleanup(field.register({ element: triggerRef }));
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
-  const chrome = createPopupChrome("menu");
-  const material = createControlMaterial(() => ({
-    cover: props.cover,
-    tone: "field",
-    invalid: invalid(),
-    cornerRadius: fieldRadius(),
-    interactive: !disabled(),
-  }));
-  const glass = () => material.render();
+  // What holds much text takes glass that is not clear.
+  const chrome = computed(() => popupChromeProps(Boolean(props.glass)));
   const options = () => ({
-    glass: Boolean(glass()),
-    shader: glass()?.path === "shader",
     invalid: invalid(),
-    translucent: chrome().translucent,
+    open: open(),
   });
   const part = (name: SelectPart) => look(selectLook, name, options());
   const popupDims = computed(() => selectPopupMetrics());
   const usePillMark = () => currentControls().menuSelectedMark === "pill";
   const triggerState = computed(() =>
-    material.ownFill({
-      fill: "field",
-      interactive: true,
-      state: controlStateStyles("select-trigger", { invalid: invalid() }),
-    }),
+    fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
   );
 
   const baseItems = () =>
@@ -168,8 +153,6 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       popupStyle={chrome().popupStyle}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
-      popupMacos={chrome().popupMacos}
-      popupWindows={chrome().popupWindows}
       backdropClass={part("backdrop")}
       backdropStyle={chrome().scrimStyle}
       searchClass={part("search")}
@@ -182,26 +165,24 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       itemClass={part("item")}
       itemStyle={{ borderCurve: cornerCurve() }}
       renderItem={(item) => (
-        <OverlayMaterial translucent={chrome().translucent} scope={chrome().scope}>
-          <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight, ...popupDims().rowInset }}>
-            <If when={usePillMark()}>
-              <View class={part("itemPill")} />
-            </If>
-            <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
-              {item.title}
-            </Text>
-            <If when={!usePillMark()}>
-              <View class={part("itemCheck")}>
-                <View class={part("itemCheckRest")}>
-                  <Icon name="check" size={iconSize("sm")} tone="accent" />
-                </View>
-                <View class={part("itemCheckFocused")}>
-                  <Icon name="check" size={iconSize("sm")} tone="inverse" />
-                </View>
+        <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight, ...popupDims().rowInset }}>
+          <If when={usePillMark()}>
+            <View class={part("itemPill")} />
+          </If>
+          <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
+            {item.title}
+          </Text>
+          <If when={!usePillMark()}>
+            <View class={part("itemCheck")}>
+              <View class={part("itemCheckRest")}>
+                <Icon name="check" size={iconSize("sm")} tone="accent" />
               </View>
-            </If>
-          </View>
-        </OverlayMaterial>
+              <View class={part("itemCheckFocused")}>
+                <Icon name="check" size={iconSize("sm")} tone="inverse" />
+              </View>
+            </View>
+          </If>
+        </View>
       )}
       renderGroup={(group) => (
         <Text class={part("groupHeader")} style={{ ...popupDims().rowInset, fontWeight: fontWeightFor("label") }}>
@@ -220,42 +201,39 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
           accessibilityDescribedBy={describedBy()}
           accessibilityState={{ invalid: invalid(), disabled: disabled() }}
           class={cx(part("trigger"), props.class)}
-          {...(glass()?.hostProps ?? {})}
-          hoverStyle={(glass() ?? triggerState()).hoverStyle}
-          activeStyle={(glass() ?? triggerState()).activeStyle}
+          hoverStyle={triggerState().hoverStyle}
+          activeStyle={triggerState().activeStyle}
           focusVisibleStyle={fieldTriggerFocusStyle(invalid())}
           style={[
             {
               borderCurve: cornerCurve(fieldRadius()),
-              ...(glass() ?? triggerState()).style,
+              ...triggerState().style,
               ...fieldRestRingStyle(invalid()),
               ...surfaceMotion(),
             },
             props.style ?? null,
           ]}
         >
-          <MaterialFace material={material} radius={() => fieldRadius()} class={part("face")}>
-            <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
-            <Text
-              class={selectedItem() ? part("value") : part("placeholder")}
-              style={{
-                fontWeight: selectedItem() ? fontWeightFor("label") : undefined,
-                numberOfLines: 1,
-              }}
-            >
-              {selectedItem()?.label ?? props.placeholder ?? uiString("select")}
-            </Text>
-            <View
-              class={part("chevronWrap")}
-              style={{
-                opacity: showClear() ? 0 : 1,
-                transform: [{ rotate: open() ? "180deg" : "0deg" }],
-                ...springMotion("snappy", "transform"),
-              }}
-            >
-              <Icon name="chevron-down" size={iconSize("sm")} tone={glass() ? "neutral" : "muted"} />
-            </View>
-          </MaterialFace>
+          <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
+          <Text
+            class={selectedItem() ? part("value") : part("placeholder")}
+            style={{
+              fontWeight: selectedItem() ? fontWeightFor("label") : undefined,
+              numberOfLines: 1,
+            }}
+          >
+            {selectedItem()?.label ?? props.placeholder ?? uiString("select")}
+          </Text>
+          <View
+            class={part("chevronWrap")}
+            style={{
+              opacity: showClear() ? 0 : 1,
+              transform: [{ rotate: open() ? "180deg" : "0deg" }],
+              ...springMotion("snappy", "transform"),
+            }}
+          >
+            <Icon name="chevron-down" size={iconSize("sm")} tone="muted" />
+          </View>
         </View>
       }
     />

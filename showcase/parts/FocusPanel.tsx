@@ -137,7 +137,6 @@ export function FocusPanel(props: {
         </View>
         <Panel
           testID={props.testID === undefined ? undefined : `${props.testID}-block`}
-          material="frost"
           radius={picture() ? "container" : "control"}
           style={stacked() ? undefined : { width: 264 }}
         >

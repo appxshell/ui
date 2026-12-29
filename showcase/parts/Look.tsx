@@ -7,18 +7,14 @@ import {
   type DensityPreference,
   Icon,
   IconButton,
-  type MaterialBackend,
-  type MaterialPath,
   type MotionPreference,
   Popover,
   SegmentedControl,
   type SegmentedItem,
-  Slider,
   Switch,
   Text,
 } from "xshell-ui";
 
-import { drawnBy } from "../lib/drawn-by";
 import { isChinese, t } from "../lib/locale";
 import { type AccentKey, ACCENTS, type ThemeKey, THEMES } from "../lib/themes";
 
@@ -29,8 +25,6 @@ export function createLook() {
   const density = signal<DensityPreference>("auto");
   const locale = signal<"zh-CN" | "en-US">(isChinese() ? "zh-CN" : "en-US");
   const motionPreference = signal<Exclude<MotionPreference, "system">>("full");
-  const backend = signal<MaterialBackend>("auto");
-  const intensity = signal(50);
   const highContrast = signal(false);
 
   const apply = () => {
@@ -43,10 +37,6 @@ export function createLook() {
       locale: locale(),
       motion: motionPreference(),
       contrast: highContrast() ? "high" : "normal",
-      material: {
-        intensity: intensity() / 100,
-        backend: backend(),
-      },
     });
   };
   /** Writes one preference and applies them all. */
@@ -67,17 +57,12 @@ export function createLook() {
     density,
     locale,
     motionPreference,
-    backend,
-    intensity,
     highContrast,
     choose,
   };
 }
 
 export type Look = ReturnType<typeof createLook>;
-
-const rendererName = (path: MaterialPath) =>
-  ({ native: "Native", shader: "WGSL", css: "CSS", solid: t("实色", "Solid") })[path];
 
 function Choice<T extends string>(props: {
   label: string;
@@ -189,40 +174,6 @@ export function LookButton(props: { look: Look; align: "start" | "end"; onPictur
           ]}
           value={look.locale()}
           onChange={look.choose(look.locale)}
-        />
-        <Choice
-          testID="bench-backend"
-          label={t("材质渲染方式", "Material renderer")}
-          items={[
-            { value: "auto", label: t("自动", "Auto") },
-            { value: "native", label: "Native" },
-            { value: "shader", label: "WGSL" },
-            { value: "css", label: "CSS" },
-          ]}
-          value={look.backend()}
-          disabled={look.highContrast()}
-          onChange={look.choose(look.backend)}
-        />
-        <Text testID="bench-drawn" role="caption" tone="muted">
-          {t(
-            `实际绘制：栏 ${rendererName(drawnBy("bar"))}，浮层 ${rendererName(drawnBy("overlay"))}`,
-            `Drawn by: bars ${rendererName(drawnBy("bar"))}, overlays ${rendererName(drawnBy("overlay"))}`,
-          )}
-        </Text>
-        <Text role="caption" tone="muted">
-          {t("材质强度", "Material intensity")}
-        </Text>
-        <Slider
-          testID="bench-intensity"
-          accessibilityLabel={t("材质强度", "Material intensity")}
-          min={0}
-          max={100}
-          step={1}
-          value={look.intensity()}
-          disabled={look.highContrast()}
-          valueVisible
-          formatValue={(value) => `${Math.round(value)}%`}
-          onChange={({ value }) => look.choose(look.intensity)(value)}
         />
         <Switch
           testID="bench-contrast"

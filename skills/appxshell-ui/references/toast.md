@@ -35,6 +35,7 @@ Search terms: snackbar, notification, alert toast, banner.
 | `placement`                | `ToastStackProps["placement"]` | `"bottomRight"` | Safe-area edge/corner anchor (top anchors automatically clear hidden desktop title bars). |
 | `limit`                    | `number`                       | `3`             | Maximum simultaneous visible toasts.                                                      |
 | `maxWidth`                 | `number`                       | `340`           | Maximum stack width in points.                                                            |
+| `glass`                    | `boolean \| "clear"`           | `false`         | Draws every toast as glass.                                                               |
 | `class`, `style`, `testID` | —                              | —               | Styling and test hooks.                                                                   |
 
 ### `ToastProps`
@@ -46,6 +47,7 @@ Search terms: snackbar, notification, alert toast, banner.
 | `tone`                                                      | `"neutral" \| "info" \| "success" \| "warning" \| "destructive"` | `"neutral"` | Semantic icon color and alert/status role. |
 | `action`                                                    | `{ label: string; onPress: () => void }`                         | —           | Optional inline action button.             |
 | `transitionStatus`, `onDismiss`, `class`, `style`, `testID` | —                                                                | —           | Lifecycle and styling props.               |
+| `glass`                                                     | `boolean \| "clear"`                                             | `false`     | Draws the toast as glass.                  |
 
 ## Examples
 

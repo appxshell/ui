@@ -1,6 +1,7 @@
 # 0018 Native, then CSS, then WGSL
 
-2026-12-28. Accepted. Amends [0010](0010-unified-material-registry.md), [0013](0013-derived-material-scale.md) and
+2026-12-28. Superseded by [0020](0020-layers-and-glass.md).
+Amends [0010](0010-unified-material-registry.md), [0013](0013-derived-material-scale.md) and
 [0014](0014-materials-per-appearance.md). Amended by [0019](0019-materials-by-layer.md): a theme no longer puts WGSL first.
 
 ## Context

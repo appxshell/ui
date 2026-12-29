@@ -1,6 +1,7 @@
 # 0011 Card and Bar replace the public Surface
 
-2026-12-24. Accepted. Amends [0010](0010-unified-material-registry.md). Amended by [0016](0016-cover-scope-and-panel.md):
+2026-12-24. Accepted. Amended by [0020](0020-layers-and-glass.md).
+Amends [0010](0010-unified-material-registry.md). Amended by [0016](0016-cover-scope-and-panel.md):
 `Panel` names a material, and controls take `cover` instead of `material`. Amended by [0019](0019-materials-by-layer.md):
 `Panel` with an `edge` replaces `Bar`, a theme may make the page translucent, it names the material of `Card`, and
 `Card` has no `inset` variant.

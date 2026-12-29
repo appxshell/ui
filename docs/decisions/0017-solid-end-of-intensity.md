@@ -1,6 +1,7 @@
 # 0017 The upper half of the intensity ends nearly solid
 
-2026-12-28. Accepted. Amends [0010](0010-unified-material-registry.md) and [0013](0013-derived-material-scale.md).
+2026-12-28. Superseded by [0020](0020-layers-and-glass.md).
+Amends [0010](0010-unified-material-registry.md) and [0013](0013-derived-material-scale.md).
 
 ## Context
 

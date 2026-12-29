@@ -2,21 +2,24 @@
 // `controls.tabIndicator`, with optional fill spread. The corners and insets of `pill` come from core/metrics.ts.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED } from "../core";
+import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED, TRACK_SURFACE, TYPE } from "../core";
 
 export type TabsPart = "root" | "list" | "tab" | "indicator" | "label" | "panel";
 export type TabsOrientation = "horizontal" | "vertical";
 export type TabsLookOptions = {
   orientation: TabsOrientation;
   fill: boolean;
-  /** True when a material draws the track of `pill`. */
-  glass: boolean;
-  /** True when a material lies behind the labels: the track's own, or a bar or overlay around it. */
-  overMaterial: boolean;
+  /** The list is glass, over which muted words are hard to read. */
+  glass?: boolean;
 };
 
+/** The indicator of the theme, or a plate where the list is glass and the theme draws a line. */
+export const tabIndicator = (glass: boolean, c: ResolvedControls): ResolvedControls["tabIndicator"] =>
+  glass && c.tabIndicator === "line" ? "pill" : c.tabIndicator;
+
 export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls): string {
-  const kind = c.tabIndicator;
+  // A line needs an edge to lie on, which a pane of glass has not.
+  const kind = tabIndicator(o.glass === true, c);
   const vertical = o.orientation === "vertical";
   switch (part) {
     case "root":
@@ -31,7 +34,7 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
             : o.fill
               ? "min-h-(--control-md) w-full flex-row items-stretch"
               : "min-h-(--control-md) flex-row items-stretch self-start",
-          o.glass ? "overflow-hidden bg-transparent" : "bg-muted border-border border-(length:--stroke-hairline)",
+          TRACK_SURFACE,
           "gap-(--space-row-gap)",
           cornerClass(c),
         );
@@ -80,8 +83,9 @@ export function tabsLook(part: TabsPart, o: TabsLookOptions, c: ResolvedControls
       );
     case "label":
       return cx(
-        o.overMaterial ? "text-foreground" : "text-muted-foreground",
-        "text-(length:--text-label) leading-(--text-label--line-height) select-none",
+        o.glass ? "text-foreground" : "text-muted-foreground",
+        "select-none",
+        TYPE.label,
         kind === "fill" || kind === "line" ? "group-selected:text-primary-ink" : "group-selected:text-foreground",
       );
   }

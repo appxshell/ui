@@ -7,11 +7,10 @@ import {
   type ProgressiveBlurEdge,
   resolveEdgeFadeMask,
   resolveProgressiveBlurLayers,
-  supportsCssBlur,
 } from "../../theme";
 import { TOWARD_EDGE } from "../../theme/edge-mask";
 import { modeKey, readColor, scaleColorAlpha } from "./faces";
-import { FULL_BLEED } from "./material-css";
+import { FULL_BLEED, osVersion, supportsCssBlur } from "./layers";
 import { isContrastHigh } from "./theme";
 
 type ResolveProgressiveBlurOptions = {
@@ -50,7 +49,6 @@ export function resolveProgressiveBlur(options: ResolveProgressiveBlurOptions = 
   const radius = options.radius ?? 20;
   const wantScrim = options.scrim ?? true;
   const dir = TOWARD_EDGE[edge];
-  // The page's own veil may be translucent, and a scrim has to hide what scrolls under it.
   const baseBg = readColor("background");
   const mode = modeKey();
   const dark = mode === "dark";
@@ -65,16 +63,14 @@ export function resolveProgressiveBlur(options: ResolveProgressiveBlurOptions = 
     };
   }
 
-  const iosMajor = Number.parseInt(platform.version, 10) || 0;
-  if (platform.os === "ios" && iosMajor >= 26 && options.scrollView && (edge === "top" || edge === "bottom")) {
+  if (platform.os === "ios" && osVersion() >= 26 && options.scrollView && (edge === "top" || edge === "bottom")) {
     return {
       layers: [],
       hostProps: { ios: { scrollEdgeElement: { scrollView: options.scrollView, edge } } },
     };
   }
 
-  const canBlur = supportsCssBlur({ os: platform.os, version: platform.version });
-  if (!canBlur) {
+  if (!supportsCssBlur()) {
     return {
       layers: [],
       scrimStyle: {

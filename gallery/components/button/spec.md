@@ -18,16 +18,16 @@ held selection belongs to `Toggle` / `ToggleGroup`.
 
 ## Props
 
-| Prop                                                | Type                                                     | Default         |
-| --------------------------------------------------- | -------------------------------------------------------- | --------------- |
-| `label`                                             | `string`                                                 | required        |
-| `onPress`                                           | `() => unknown`                                          | none            |
-| `variant`                                           | `"primary" \| "secondary" \| "ghost" \| "destructive"`   | `"secondary"`   |
-| `cover`                                             | `number` (`0..1`)                                        | the theme's own |
-| `icon`                                              | `JSX.Element`                                            | none            |
-| `expanded`                                          | `boolean` (anchored popup trigger only, `aria-expanded`) | `false`         |
-| `disabled`, `busy`                                  | `boolean`                                                | `false`         |
-| `accessibilityLabel`, `accessibilityHint`, `testID` | `string`                                                 | none            |
+| Prop                                                | Type                                                     | Default       |
+| --------------------------------------------------- | -------------------------------------------------------- | ------------- |
+| `label`                                             | `string`                                                 | required      |
+| `onPress`                                           | `() => unknown`                                          | none          |
+| `variant`                                           | `"primary" \| "secondary" \| "ghost" \| "destructive"`   | `"secondary"` |
+| `glass`                                             | `boolean \| "clear"`                                     | `false`       |
+| `icon`                                              | `JSX.Element`                                            | none          |
+| `expanded`                                          | `boolean` (anchored popup trigger only, `aria-expanded`) | `false`       |
+| `disabled`, `busy`                                  | `boolean`                                                | `false`       |
+| `accessibilityLabel`, `accessibilityHint`, `testID` | `string`                                                 | none          |
 
 `primary` is the one main action of a view, filled with the accent; `secondary` is a neutral fill; `ghost` has no fill
 until hovered or pressed; `destructive` fills with the destructive color. A busy button refuses presses and is
@@ -54,4 +54,8 @@ announced busy.
 8. Pointer sizing on the desktop (32 points for `md`), touch sizing on a phone (44 points).
 9. Dark appearance changes the fill.
 10. Touch capsule buttons take wider horizontal padding than ghost and desktop buttons.
-11. Under a theme with glass controls it is glass, elsewhere it has the theme's own fill, as it does under High Contrast; `ghost` is bare.
+11. The refs of both buttons focus their controls.
+12. The remaining `nsh/base` props pass through, and disabled and busy still block presses.
+13. Glass is translucent in the color of its variant, and clear glass lets more through.
+14. Under high contrast glass has its solid fill back.
+15. In Shell UI and Apple no variant has a line of its own at rest; high contrast gives a quiet button one.

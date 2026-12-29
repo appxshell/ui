@@ -31,31 +31,14 @@
         }
       }
     },
-    "window": {
-      "backdrop": "window"
-    },
     "layers": {
-      "chrome": {
-        "material": "acrylic",
-        "sideMaterial": "none"
-      },
       "modal": {
-        "material": "none",
-        "border": {
-          "light": "oklch(0 0 0 / 0.059)",
-          "dark": "oklch(0 0 0 / 0.22)"
-        },
         "shadow": {
           "light": "0 0 8px oklch(0 0 0 / 0.12), 0 32px 64px oklch(0 0 0 / 0.14)",
           "dark": "0 0 8px oklch(0 0 0 / 0.4), 0 32px 64px oklch(0 0 0 / 0.48)"
         }
       },
       "float": {
-        "material": "acrylic",
-        "border": {
-          "light": "oklch(0 0 0 / 0.059)",
-          "dark": "oklch(0 0 0 / 0.22)"
-        },
         "shadow": {
           "light": "0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
           "dark": "0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)"
@@ -316,7 +299,6 @@
     },
     "light": {
       "background": "oklch(0.98212 0 0)",
-      "layer-base-bg": "oklch(1 0 0 / 0.5)",
       "chrome": "oklch(0.96415 0 0)",
       "card": "oklch(0.994 0 0)",
       "layer-modal-bg": "oklch(1 0 0)",
@@ -337,11 +319,12 @@
       "info": "oklch(0.49147 0.15959 254.594)",
       "success": "oklch(0.50725 0.16489 142.658)",
       "warning": "oklch(0.53885 0.12069 65.216)",
-      "groove": "oklch(0 0 0 / 0.447)"
+      "groove": "oklch(0 0 0 / 0.447)",
+      "layer-modal-border": "oklch(0 0 0 / 0.059)",
+      "layer-float-border": "var(--layer-modal-border)"
     },
     "dark": {
       "background": "oklch(0.2768 0 0)",
-      "layer-base-bg": "oklch(0.3485 0 0 / 0.3)",
       "chrome": "oklch(0.24353 0 0)",
       "card": "oklch(0.3211 0 0)",
       "layer-modal-bg": "oklch(0.28908 0 0)",
@@ -367,7 +350,9 @@
       "success-foreground": "oklch(0 0 0)",
       "warning": "oklch(0.90397 0.18827 100.526)",
       "warning-foreground": "oklch(0 0 0)",
-      "groove": "oklch(1 0 0 / 0.545)"
+      "groove": "oklch(1 0 0 / 0.545)",
+      "layer-modal-border": "oklch(0 0 0 / 0.22)",
+      "layer-float-border": "var(--layer-modal-border)"
     }
   }
 }

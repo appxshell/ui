@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Card, Panel } from "xshell-ui";
+import { applyTheme, Card } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 
@@ -21,11 +21,6 @@ function Fixture() {
         <Card testID="plain" bordered={false} radius="none">
           <Text>Plain card</Text>
         </Card>
-        <Panel class="p-(--space-control-x)">
-          <Card testID="nested">
-            <Text>Nested card</Text>
-          </Card>
-        </Panel>
       </View>
     </If>
   );

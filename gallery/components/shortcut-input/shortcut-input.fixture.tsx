@@ -1,4 +1,4 @@
-// Shortcut recorders under the theme (else Shell UI) in storage. CSS paints a glass whose fill the tests can read.
+// Shortcut recorders under the theme (else Shell UI) in storage.
 
 import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
@@ -17,7 +17,6 @@ function Fixture() {
   const fieldOn = signal(false);
   const refNode = signal<ViewRef | null>(null);
   void Storage.getItem("theme").then((name) => {
-    applyPreferences({ material: { backend: "css" } });
     applyTheme(THEMES[name as keyof typeof THEMES] ?? shellUi);
     ready.set(true);
   });

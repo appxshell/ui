@@ -1,7 +1,7 @@
 // Checkbox's look: group layout, standard square box or choice card, check/mixed mark, label and description.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, STATE_DISABLED } from "../core";
+import { choiceCardClass, choiceItemsClass, choiceRowClass, cx, ROW_TEXT } from "../core";
 
 export type CheckboxPart = "group" | "groupItems" | "container" | "box" | "content" | "label" | "description";
 export type CheckboxVariant = "default" | "card";
@@ -14,32 +14,23 @@ export type CheckboxLookOptions = {
 };
 
 export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: ResolvedControls): string {
-  const borderlessUnchecked = Boolean(c.choice?.borderlessUnchecked);
   switch (part) {
     case "group":
       return "flex-col gap-(--space-control-gap)";
     case "groupItems":
-      return cx(
-        o.orientation === "horizontal" ? "flex-row flex-wrap items-center" : "flex-col",
-        "gap-(--space-control-gap)",
-      );
+      return choiceItemsClass(o.orientation);
     case "container":
-      if (o.variant === "card") {
-        return cx(
-          "group flex-row items-start gap-(--space-control-gap) p-(--space-container)",
-          "rounded-(--radius-container) border-(length:--stroke-control)",
-          cornerClass(c),
-          o.invalid ? "border-destructive" : o.lit ? "border-primary bg-selection" : "border-line hover:bg-accent",
-          focusClasses(c, o.invalid),
-          "motion-safe:active:scale-(--press-scale)",
-          STATE_DISABLED,
-        );
-      }
-      return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, o.invalid), STATE_DISABLED);
+      return o.variant === "card"
+        ? choiceCardClass(c, { chosen: o.lit, invalid: o.invalid })
+        : choiceRowClass(c, o.invalid);
     case "box":
       return cx(
         "items-center justify-center border-(length:--stroke-control)",
-        o.invalid ? "border-destructive" : borderlessUnchecked ? "bg-muted border-transparent" : "border-input",
+        o.invalid
+          ? "border-destructive"
+          : c.choice.borderlessUnchecked
+            ? "bg-muted border-transparent"
+            : "border-input",
         o.invalid
           ? "checked:bg-destructive checked:border-destructive indeterminate:bg-destructive indeterminate:border-destructive"
           : "checked:bg-primary checked:border-primary indeterminate:bg-primary indeterminate:border-primary",
@@ -48,8 +39,8 @@ export function checkboxLook(part: CheckboxPart, o: CheckboxLookOptions, c: Reso
     case "content":
       return "flex-1 gap-(--space-row-gap)";
     case "label":
-      return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return ROW_TEXT.label;
     case "description":
-      return "select-none text-(length:--text-detail) leading-(--text-detail--line-height) text-muted-foreground";
+      return ROW_TEXT.description;
   }
 }

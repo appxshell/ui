@@ -2,9 +2,9 @@
 // and a `ui` section for what cssVars cannot hold. The spec is docs/design/tokens-and-themes.md, "Theme
 // file"; this file is its code form, and the token lists below are its tables.
 
-import { type Layer, LAYERS, type Material, type MaterialPreset, MATERIALS, type MaterialSpec } from "./material";
-
-export { MATERIALS, LAYERS, type Layer, type Material, type MaterialPreset, type MaterialSpec };
+/** The five stacking layers, bottom to top. The order is fixed and is not a token. */
+export const LAYERS = ["base", "content", "chrome", "modal", "float"] as const;
+export type Layer = (typeof LAYERS)[number];
 
 /** A theme's values for one section of cssVars. `syntax` holds the code colors. */
 export type CssVarSection = { [token: string]: string | number | SyntaxGroup | undefined; syntax?: SyntaxGroup };
@@ -14,29 +14,15 @@ export type SyntaxGroup = { [key: string]: SyntaxStyle };
 
 export type CssVars = { theme?: CssVarSection; light?: CssVarSection; dark?: CssVarSection };
 
-/** System window backdrop material (Windows 11 Mica / Mica Alt / Acrylic, macOS NSVisualEffectMaterial). */
-export const WINDOW_BACKDROPS = ["none", "window", "sidebar", "popover", "hud"] as const;
-export type WindowBackdrop = (typeof WINDOW_BACKDROPS)[number];
-
-export type WindowSettings = {
-  /** Window-level system backdrop behind the app's content. */
-  backdrop?: WindowBackdrop;
-};
-
 /** Value shared across appearances or specialized per light/dark appearance. */
 export type AppearanceValue<T> = T | { light?: T; dark?: T };
 
+/** What a layer has besides its color and edge line, the tokens `layer-<layer>-bg` and `layer-<layer>-border`. */
 export type LayerSettings = {
-  /** What the layer is drawn with; see MATERIALS. One for both appearances, or one for each. */
-  material?: AppearanceValue<Material>;
-  /** On `chrome`: the material of a panel docked to the left or right edge, a sidebar (default: `material`). */
-  sideMaterial?: AppearanceValue<Material>;
-  /** Color of the layer's own material, in place of its neutral gray and as dense as that. */
-  tint?: AppearanceValue<string>;
-  /** CSS box-shadow (string or light/dark map). Every layer but base may carry one; that of chrome is a sheen. */
+  /** On `chrome`: how what lies behind it is blurred, as `blur(26px) saturate(180%)`. */
+  filter?: AppearanceValue<string>;
+  /** CSS box-shadow, whose `inset` parts are the light on its edge. Every layer but base may carry one. */
   shadow?: AppearanceValue<string>;
-  /** Optional translucent border stroke per appearance (e.g. flyout stroke or transparent). */
-  border?: AppearanceValue<string>;
 };
 
 /** A spring: stiffness and damping, as NSH's `spring(stiffness, damping)` takes them. */
@@ -114,8 +100,8 @@ export type SliderControls = {
   style?: "default" | "pill" | "ringed" | "tonal";
   /** Track thickness and thumb dimensions per input tier. */
   sizes?: {
-    pointer?: { track: number; thumbW: number; thumbH: number };
-    touch?: { track: number; thumbW: number; thumbH: number };
+    pointer?: { track?: number; thumbW?: number; thumbH?: number };
+    touch?: { track?: number; thumbW?: number; thumbH?: number };
   };
 };
 
@@ -126,28 +112,32 @@ export type ChoiceControls = {
   radioFilledChecked?: boolean;
   /** Radio inner dot press/hover animation: `"none"`, `"settle"`, or `"scale"`. */
   radioDotInteraction?: "none" | "settle" | "scale";
-  checkboxBox?: { pointer: number; touch: number; radiusPointer: number; radiusTouch: number };
-  radioOuter?: { pointer: number; touch: number; dotPointer: number; dotTouch: number };
+  checkboxBox?: { pointer?: number; touch?: number; radiusPointer?: number; radiusTouch?: number };
+  radioOuter?: { pointer?: number; touch?: number; dotPointer?: number; dotTouch?: number };
 };
 
 export type ControlFaces = {
   /** The main button. A destructive one takes its shadows and opacities, over its own color. */
   primary?: { light?: InteractiveFace; dark?: InteractiveFace };
   secondary?: { light?: InteractiveFace; dark?: InteractiveFace };
-  /** The trigger of a select. */
+  /** An entry field, and the trigger of a select or a date field, which stands in the same column. */
+  field?: { light?: FaceRecipe; dark?: FaceRecipe };
+  /** What the pointer does to a trigger, and what it has besides `field`. */
   trigger?: { light?: InteractiveFace; dark?: InteractiveFace };
   /** Ghost buttons and list rows. */
   ghost?: { light?: InteractiveFace; dark?: InteractiveFace };
   card?: { light?: FaceRecipe; dark?: FaceRecipe };
   segmentedTrack?: { light?: FaceRecipe; dark?: FaceRecipe };
   segmentedPlate?: { light?: FaceRecipe; dark?: FaceRecipe };
+  /** What is hollow: the track of a switch, and an empty checkbox or radio. */
+  groove?: { light?: FaceRecipe; dark?: FaceRecipe };
+  /** A small filled mark: a checked switch, checkbox or radio, or a solid badge. */
+  mark?: { light?: FaceRecipe; dark?: FaceRecipe };
   /** The knob of a switch and of a slider; an outlined switch has a flat one. */
   knob?: { light?: FaceRecipe; dark?: FaceRecipe };
 };
 
 export type ControlsSettings = {
-  /** What controls are drawn as: `"glass"`, or `"none"` for the theme's own fills. */
-  material?: "glass" | "none";
   /** Corner curve family: `"continuous"` (squircle) or `"circular"` (standard arc). */
   cornerCurve?: "continuous" | "circular";
   /**
@@ -179,7 +169,7 @@ export type ControlsSettings = {
   /** Where SegmentedControl and pill Tabs are capsules: `"never"`, `"touch"`, or `"always"`. */
   segmentedCapsule?: "never" | "touch" | "always";
   /** Progress bar track thickness in points across pointer & touch. */
-  progressHeight?: { pointer: number; touch: number };
+  progressHeight?: { pointer?: number; touch?: number };
   /** Desktop single-line list row min height in points. */
   listRowHeight?: number;
   /**
@@ -190,7 +180,7 @@ export type ControlsSettings = {
   /** Selected row indicator in menu and select popups: `"check"` (trailing check) or `"pill"` (leading accent bar). */
   menuSelectedMark?: "check" | "pill";
   /** Popup option row height in points for Select and Menu across pointer and touch. */
-  menuRowHeight?: { pointer: number; touch: number };
+  menuRowHeight?: { pointer?: number; touch?: number };
   switch?: SwitchControls;
   slider?: SliderControls;
   choice?: ChoiceControls;
@@ -217,7 +207,6 @@ export type UiSection = {
   license?: string;
   homepage?: string;
   modes?: Modes;
-  window?: WindowSettings;
   /** When true, neutral surfaces, tonal containers, dividers and inks derive their OKLCH hue from `primary`. */
   dynamicSurface?: boolean;
   layers?: { [L in Layer]?: LayerSettings };

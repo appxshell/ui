@@ -1,6 +1,6 @@
 // The accent as a picture. NSH gradients take only literal colors, no var() and no relative color, so the steps are
-// written out from the accent's own hue and chroma. Each gradient lies on its middle color: the web's material shader
-// reads what is behind it without background images, and the color is what it then bends and blurs.
+// written out from the accent's own hue and chroma. Each gradient lies on its middle color, for a host that
+// draws none.
 
 import type { ViewStyle } from "nsh";
 
@@ -12,7 +12,7 @@ export const ON_FIELD_MUTED = "oklch(0.9 0.006 106)";
 export type AccentPicture = {
   /** The ground: deep at the top and close to ink at the bottom. */
   readonly field: ViewStyle;
-  /** The light standing in it, which the materials blur and bend. */
+  /** The light standing in it, which panels and glass over it blur. */
   readonly glow: ViewStyle;
 };
 

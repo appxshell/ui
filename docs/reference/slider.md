@@ -33,6 +33,7 @@ Search terms: range, scrubber, slider, volume, numeric track.
 | `renderThumb`                                                                | `BaseSliderProps["renderThumb"]` | —                 | Custom thumb renderer.                                                                       |
 | `accessibilityLabel`, `accessibilityDescribedBy`, `class`, `style`, `testID` | —                                | field label       | Accessibility (name defaults to `Field` label) and styling props.                            |
 | `ref`                                                                        | `BaseSliderProps["ref"]`         | —                 | Gives the slider's `SliderRef` methods, including focus on the control or a thumb.           |
+| `glass`                                                                      | `boolean \| "clear"`             | `false`           | Draws the groove as glass; the chosen part keeps its color.                                  |
 
 ## Examples
 

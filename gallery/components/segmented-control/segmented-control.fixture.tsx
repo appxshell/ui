@@ -1,8 +1,8 @@
-// Under the theme (else Shell UI) in storage. CSS paints a glass whose fill the tests can read.
+// Under the theme (else Shell UI) in storage.
 
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyPreferences, applyTheme, SegmentedControl } from "xshell-ui";
+import { applyTheme, SegmentedControl } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
@@ -14,7 +14,6 @@ function Fixture() {
   const ready = signal(false);
   const mode = signal<"light" | "dark">("light");
   void Storage.getItem("theme").then((theme) => {
-    applyPreferences({ material: { backend: "css" } });
     applyTheme(THEMES[theme as keyof typeof THEMES] ?? shellUi);
     ready.set(true);
   });

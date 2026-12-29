@@ -13,6 +13,8 @@ import {
   cx,
   FieldContext,
   focusRingStyle,
+  type Glass,
+  glassSurface,
   haptic,
   look,
   sliderMetrics,
@@ -53,6 +55,8 @@ export type SliderProps<V extends SliderValue = number> = {
   accessibilityDescribedBy?: ViewRef | null;
   /** The focusable slider: its callback or signal. */
   ref?: BaseSliderProps["ref"];
+  /** Draws the groove as glass; the chosen part keeps its color. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -102,7 +106,10 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   // and a range from `min` run on to the edge, in line with the label above and with a Progress bar.
   const rangeStyle = (): ViewStyle => {
     const reach = Array.isArray(shownValue()) ? 0 : -geom().thumb.width / 2;
-    return { ...railStyle(), ...(vertical() ? { marginBottom: reach } : { marginStart: reach }) };
+    return {
+      ...railStyle(),
+      ...(vertical() ? { marginBottom: reach } : { marginStart: reach }),
+    };
   };
 
   const thumbStyle = () => {
@@ -130,7 +137,13 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   return (
     <View disabled={disabled()} class={cx(part("container"), props.class)} style={props.style}>
       <View class={part("rail")}>
-        <View class={part("groove")} style={railStyle()} />
+        <View
+          class={part("groove")}
+          style={{
+            ...railStyle(),
+            ...glassSurface(props.glass, { shadow: null })?.style,
+          }}
+        />
         <BaseSlider
           ref={props.ref}
           value={props.value}

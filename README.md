@@ -9,7 +9,7 @@ platform's own app on macOS, iOS, Windows, Android, Linux and the Web, and users
 
 ui.xshell is written from scratch for [NSH](https://nsh.dev), with shadcn-nsh as experience rather than a starting
 point. The complete design system specs, all four built-in themes (Shell UI, Apple, WinUI and Material) with explicit
-data-driven `ui.controls`, the cross-platform Optical Glass pipeline, and all 25 atoms + 6 overlays are in, with nothing
+data-driven `ui.controls`, a `glass` option on every surface, and all 25 atoms + 6 overlays are in, with nothing
 released yet. Until ui.xshell is ready, App X Shell apps keep using shadcn-nsh.
 
 ## What it holds
@@ -28,7 +28,7 @@ Written for contributors and agents, in English:
 
 - [API Reference](docs/reference/README.md): public props, types, defaults and runnable examples (also generates the `skills/appxshell-ui` agent skill)
 - [Design overview](docs/design/README.md): goals, principles, and what native feel means on each platform
-- [Shell UI and brand visual language](docs/design/shell-ui.md): Ink on Paper, Optical Glass, single product seal and organization-wide temperament
+- [Shell UI and brand visual language](docs/design/shell-ui.md): Ink on Paper, glass, single product seal and organization-wide temperament
 - [Visual foundations](docs/design/foundations.md): color discipline, 7-step type scale, CJK fallbacks, concentric geometry, 5-layer elevation and density
 - [Interaction, motion and overlays](docs/design/interaction-and-motion.md): 8-state matrix, keyboard and IME, motion choreography, overlay decision tree and accessibility
 - [Tokens and themes](docs/design/tokens-and-themes.md): tokens, the theme file, import and checks

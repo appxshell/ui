@@ -20,12 +20,15 @@ test("1. stays distinct from the base background in dark appearance", async () =
   expect(content).not.toBe(base);
 });
 
-test("2. draws an edge line and the theme's card radius", async () => {
+test("2. has the theme's edge and card radius: light under Shell UI, a line under Apple and high contrast", async () => {
   const shell = await fixture("shellui");
   expect(shell.viewStyle("id:content")?.cornerRadii?.[0]).toBe(16);
-  expect(shell.viewStyle("id:content")?.borderWidths?.[0]).toBeGreaterThan(0);
+  expect(shell.viewStyle("id:content")?.borderWidths?.[0] ?? 0).toBe(0);
   const apple = await fixture("apple");
   expect(apple.viewStyle("id:content")?.cornerRadii?.[0]).toBe(12);
+  expect(apple.viewStyle("id:content")?.borderWidths?.[0]).toBeGreaterThan(0);
+  const high = await fixture("shellui", "light", true);
+  expect(high.viewStyle("id:content")?.borderWidths?.[0]).toBeGreaterThan(0);
 });
 
 test('3. bordered={false} and radius="none" remove the edge line and the rounding', async () => {
@@ -39,23 +42,20 @@ test("4. class padding applies container spacing", async () => {
   expect(app.layout("id:content")?.height).toBeGreaterThan(32);
 });
 
-test("5. is nearly opaque mica under Shell UI, solid under high contrast and under Apple", async () => {
-  const fill = async (theme: string, contrastHigh: boolean) =>
-    String((await fixture(theme, "light", contrastHigh)).viewStyle("id:content")?.backgroundColor);
-  expect(await fill("shellui", false)).toMatch(/^#[0-9a-f]{6}f2$/i);
-  expect(await fill("shellui", true)).toMatch(/^#[0-9a-f]{6}(ff)?$/i);
-  expect(await fill("apple", false)).toMatch(/^#[0-9a-f]{6}(ff)?$/i);
+test("5. is solid paper under every theme and contrast", async () => {
+  for (const [theme, contrastHigh] of [
+    ["shellui", false],
+    ["shellui", true],
+    ["apple", false],
+  ] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one theme at a time
+    const app = await fixture(theme, "light", contrastHigh);
+    expect(String(app.viewStyle("id:content")?.backgroundColor)).toMatch(/^#[0-9a-f]{6}(ff)?$/i);
+  }
 });
 
-test("6. a card inside a material is solid", async () => {
-  const app = await fixture();
-  expect(String(app.viewStyle("id:nested")?.backgroundColor)).toMatch(/^#[0-9a-f]{6}(ff)?$/i);
-});
-
-test("7. under Shell UI a card casts a soft shadow, but not in a material", async () => {
-  const app = await fixture();
-  const shadow = (id: string) => app.viewStyle(`id:${id}`)?.boxShadow ?? [];
-  expect(shadow("content")).not.toEqual([]);
-  expect(shadow("nested")).toEqual([]);
-  expect((await fixture("apple")).viewStyle("id:content")?.boxShadow ?? []).toEqual([]);
+test("6. under Shell UI it casts a soft shadow, under Apple none", async () => {
+  const shadow = async (theme: string) => (await fixture(theme)).viewStyle("id:content")?.boxShadow ?? [];
+  expect(await shadow("shellui")).not.toEqual([]);
+  expect(await shadow("apple")).toEqual([]);
 });

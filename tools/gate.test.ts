@@ -48,7 +48,7 @@ describe("gate", () => {
     expect(runGate(repo)).toEqual([]);
   });
 
-  test("a component that reads a theme name is blocked (including material theme), while optical material prop is allowed", () => {
+  test("a component that reads a theme name is blocked (including the Material theme), while the word material is allowed", () => {
     const root = copy();
     component(root, "badge", 'export function Badge() { return theme === "apple" ? 1 : 0; }\n');
     expect(checks(root)).toContain("unaware");
@@ -137,34 +137,14 @@ describe("gate", () => {
     expect(checks(root)).toContain("dependencies");
   });
 
-  test("the showcase follows the gallery's rules, with drawn-by its one file on components/core", () => {
-    const source = 'import { cx } from "../../components/core";\nexport const x = cx;\n';
-    const allowed = copy();
-    write(allowed, "showcase/lib/drawn-by.ts", source);
-    expect(checks(allowed)).not.toContain("dependencies");
-
-    const otherFile = copy();
-    write(otherFile, "showcase/pages/Page.tsx", source);
-    expect(checks(otherFile)).toContain("dependencies");
+  test("the showcase follows the gallery's rules, and neither imports the other", () => {
+    const byPath = copy();
+    write(byPath, "showcase/pages/Page.tsx", 'import { cx } from "../../components/core";\nexport const x = cx;\n');
+    expect(checks(byPath)).toContain("dependencies");
 
     const imported = copy();
     write(imported, "gallery/leak.tsx", 'import { t } from "../showcase/lib/locale";\nexport const x = t;\n');
     expect(checks(imported)).toContain("dependencies");
-  });
-
-  test("only the materials section and the MaterialView fixture may import components/core, and nothing else by path", () => {
-    const allowed = copy();
-    const source = 'import { cx } from "../../components/core";\nexport const x = cx;\n';
-    write(allowed, "gallery/sections/MaterialsSection.tsx", source);
-    expect(checks(allowed)).not.toContain("dependencies");
-
-    const otherFile = copy();
-    write(otherFile, "gallery/sections/OtherSection.tsx", source);
-    expect(checks(otherFile)).toContain("dependencies");
-
-    const otherPath = copy();
-    write(otherPath, "gallery/sections/MaterialsSection.tsx", source.replace("components/core", "components/panel"));
-    expect(checks(otherPath)).toContain("dependencies");
   });
 
   test("a component the spec does not list is blocked", () => {

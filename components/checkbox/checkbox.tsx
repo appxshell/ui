@@ -4,6 +4,7 @@
 import {
   Canvas,
   cleanup,
+  computed,
   createAnimatedValue,
   effect,
   signal,
@@ -18,17 +19,20 @@ import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } fro
 
 import {
   animateSpring,
+  cardFinish,
   checkboxMetrics,
-  controlElevation,
   cornerCurve,
   createStrokeDraw,
   cx,
   FieldContext,
   focusRingStyle,
   fontWeightFor,
+  type Glass,
+  glassSurface,
   haptic,
   hitSlopFor,
   look,
+  markFinish,
   pressMotion,
   toneColorFor,
 } from "../core";
@@ -44,6 +48,8 @@ export type CheckboxProps = {
   description?: string;
   /** `"default"` box beside label, or `"card"` choice card. */
   variant?: CheckboxVariant;
+  /** Draws the box as glass, tinted with the main color while checked; with `variant="card"` the card. */
+  glass?: Glass;
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -82,10 +88,22 @@ export function Checkbox(props: CheckboxProps) {
   const markScale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.82, 1] });
   const dashStart = drawProgress.interpolate({ inputRange: [0, 1], outputRange: [12, 5] });
   const dashEnd = drawProgress.interpolate({ inputRange: [0, 1], outputRange: [12, 19] });
-  const checkMidX = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [4.5, 9.5, 9.5] });
-  const checkMidY = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [12.2, 17.2, 17.2] });
-  const checkTipX = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [4.5, 9.5, 19.5] });
-  const checkTipY = drawProgress.interpolate({ inputRange: [0, 0.36, 1], outputRange: [12.2, 17.2, 6.8] });
+  const checkMidX = drawProgress.interpolate({
+    inputRange: [0, 0.36, 1],
+    outputRange: [4.5, 9.5, 9.5],
+  });
+  const checkMidY = drawProgress.interpolate({
+    inputRange: [0, 0.36, 1],
+    outputRange: [12.2, 17.2, 17.2],
+  });
+  const checkTipX = drawProgress.interpolate({
+    inputRange: [0, 0.36, 1],
+    outputRange: [4.5, 9.5, 19.5],
+  });
+  const checkTipY = drawProgress.interpolate({
+    inputRange: [0, 0.36, 1],
+    outputRange: [12.2, 17.2, 6.8],
+  });
   let lastVisible = initialVisible;
   effect(() => {
     const next = visible();
@@ -97,6 +115,18 @@ export function Checkbox(props: CheckboxProps) {
   cleanup(() => void progress.stop());
 
   const metrics = () => checkboxMetrics();
+  const card = computed(() =>
+    variant() === "card" ? glassSurface(props.glass, { keepsEdge: visible() || invalid(), shadow: "content" }) : null,
+  );
+  const box = computed(() =>
+    variant() === "card"
+      ? null
+      : glassSurface(props.glass, {
+          tint: visible() ? (invalid() ? "destructive" : "primary") : undefined,
+          keepsEdge: invalid(),
+          shadow: null,
+        }),
+  );
 
   return (
     <BaseCheckbox
@@ -115,12 +145,14 @@ export function Checkbox(props: CheckboxProps) {
       hitSlop={variant() === "card" ? undefined : hitSlopFor()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
+      hoverStyle={card()?.hoverStyle}
       focusVisibleStyle={focusRingStyle(invalid())}
       style={[
         variant() === "card"
           ? {
               borderCurve: cornerCurve(),
-              ...controlElevation("card"),
+              ...cardFinish(),
+              ...card()?.style,
               ...pressMotion(),
             }
           : null,
@@ -131,6 +163,8 @@ export function Checkbox(props: CheckboxProps) {
         borderCurve: cornerCurve(),
         ...pressMotion(),
         ...metrics().box,
+        ...markFinish(visible()),
+        ...box()?.style,
       }}
       indicator={
         <If when={visible()}>
@@ -207,6 +241,8 @@ export type CheckboxGroupProps<T extends string = string> = {
   orientation?: CheckboxOrientation;
   /** `"default"` or `"card"` look for items. */
   variant?: CheckboxVariant;
+  /** Draws the boxes as glass, or the cards. */
+  glass?: Glass;
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
@@ -286,6 +322,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
             label={props.selectAllLabel}
             checked={allChecked()}
             indeterminate={someChecked()}
+            glass={variant() === "card" ? undefined : props.glass}
             disabled={disabled()}
             onChange={({ checked }) => toggleAll(checked)}
             testID={props.testID === undefined ? undefined : props.testID + "-all"}
@@ -299,6 +336,7 @@ export function CheckboxGroup<T extends string = string>(props: CheckboxGroupPro
                 description={item().description}
                 checked={selected().includes(item().value)}
                 variant={variant()}
+                glass={props.glass}
                 disabled={disabled() || item().disabled}
                 onChange={({ checked }) => toggleItem(item().value, checked)}
                 testID={props.testID === undefined ? undefined : props.testID + "-" + item().value}

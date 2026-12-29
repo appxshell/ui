@@ -1,6 +1,7 @@
 # 0014 Materials per appearance, and no tinted glass in macOS windows
 
-2026-12-25. Accepted. Amends [0013](0013-derived-material-scale.md). Amended by
+2026-12-25. Superseded by [0020](0020-layers-and-glass.md).
+Amends [0013](0013-derived-material-scale.md). Amended by
 [0015](0015-filled-glass-controls.md): `silver`, `titanium`, `smoked` and `obsidian` are gone, Shell UI takes `pearl` and
 `linen` in dark appearance, and point 9 is gone with the derived materials on `glass-clear`.
 Amended by [0018](0018-css-before-wgsl.md): CSS comes before WGSL everywhere.

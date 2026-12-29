@@ -1,4 +1,4 @@
-// Buttons under the theme ("apple", "winui", else Shell UI) in storage. CSS paints a glass whose fill the tests can read.
+// Buttons under the theme ("apple", "winui", else Shell UI) in storage.
 
 import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
@@ -16,7 +16,6 @@ function Fixture() {
   const baseEvents = signal(0);
   const blockedEvents = signal(0);
   void Storage.getItem("theme").then((name) => {
-    applyPreferences({ material: { backend: "css" } });
     applyTheme(name === "apple" ? apple : name === "winui" ? winui : shellUi);
     ready.set(true);
   });
@@ -51,6 +50,12 @@ function Fixture() {
           onPress={() => iconRef()?.focus()}
         />
         <Button testID="destructive" variant="destructive" label="Delete" />
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <Button testID="glass" glass label="Share" />
+          <Button testID="glass-primary" glass variant="primary" label="Done" />
+          <Button testID="glass-clear" glass="clear" label="Clear" />
+          <Button testID="contrast" label="Contrast" onPress={() => applyPreferences({ contrast: "high" })} />
+        </View>
         <Button
           testID="disabled"
           label="Disabled"

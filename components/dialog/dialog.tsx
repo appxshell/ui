@@ -25,11 +25,10 @@ import {
   bindPress,
   cx,
   fontWeightFor,
+  type Glass,
   iconSize,
-  InsideTranslucent,
   look,
   modalChromeProps,
-  OverlayMaterial,
   titleBarInset,
   uiString,
 } from "../core";
@@ -57,15 +56,16 @@ export type DialogProps = {
   closeButton?: boolean;
   closeOnEscape?: boolean;
   closeOnBackdropPress?: boolean;
+  /** Draws the dialog as glass. */
+  glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 export function Dialog(props: DialogProps) {
-  const insideTranslucent = InsideTranslucent();
-  const chrome = computed(() => modalChromeProps(insideTranslucent()));
-  const part = (name: DialogPart) => look(dialogLook, name, { translucent: chrome().translucent });
+  const chrome = computed(() => modalChromeProps(props.glass));
+  const part = (name: DialogPart) => look(dialogLook, name, {});
   const role = () => props.role ?? "dialog";
   const closeButtonVisible = () => props.closeButton ?? role() !== "alertdialog";
   const closeOnBackdrop = () => props.closeOnBackdropPress ?? role() !== "alertdialog";
@@ -129,40 +129,37 @@ export function Dialog(props: DialogProps) {
           },
           props.style ?? null,
         ]}
-        {...chrome().hostProps}
       >
-        <OverlayMaterial translucent={chrome().translucent}>
-          <View class={part("header")}>
-            <View class={part("headerText")}>
-              <Text
-                role="header"
-                accessibilityLevel={2}
-                class={part("title")}
-                style={{ fontWeight: fontWeightFor("title") }}
-              >
-                {props.title}
-              </Text>
-              <If when={props.description}>
-                <Text class={part("description")}>{props.description}</Text>
-              </If>
-            </View>
-            <If when={closeButtonVisible()}>
-              <IconButton
-                variant="ghost"
-                class={part("close")}
-                style={besideHeading("text-title")}
-                accessibilityLabel={uiString("close")}
-                icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-                testID={props.testID === undefined ? undefined : props.testID + "-close"}
-                {...bindPress(() => props.onOpenChange?.({ open: false, reason: "cancel" }))}
-              />
+        <View class={part("header")}>
+          <View class={part("headerText")}>
+            <Text
+              role="header"
+              accessibilityLevel={2}
+              class={part("title")}
+              style={{ fontWeight: fontWeightFor("title") }}
+            >
+              {props.title}
+            </Text>
+            <If when={props.description}>
+              <Text class={part("description")}>{props.description}</Text>
             </If>
           </View>
+          <If when={closeButtonVisible()}>
+            <IconButton
+              variant="ghost"
+              class={part("close")}
+              style={besideHeading("text-title")}
+              accessibilityLabel={uiString("close")}
+              icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+              testID={props.testID === undefined ? undefined : props.testID + "-close"}
+              {...bindPress(() => props.onOpenChange?.({ open: false, reason: "cancel" }))}
+            />
+          </If>
+        </View>
 
-          <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
+        <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
 
-          <If when={props.footer}>{(footer) => <View class={part("footer")}>{footer()}</View>}</If>
-        </OverlayMaterial>
+        <If when={props.footer}>{(footer) => <View class={part("footer")}>{footer()}</View>}</If>
       </View>
     </BaseDialog>
   );

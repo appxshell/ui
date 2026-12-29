@@ -1,7 +1,7 @@
 // Switch's look: track, thumb and label obeying explicit theme controls data.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, focusClasses, STATE_DISABLED } from "../core";
+import { choiceRowClass, cx, ROW_TEXT } from "../core";
 
 export type SwitchPart = "container" | "track" | "thumb" | "label";
 export type SwitchLookOptions = {
@@ -9,10 +9,10 @@ export type SwitchLookOptions = {
 };
 
 export function switchLook(part: SwitchPart, o: SwitchLookOptions, c: ResolvedControls): string {
-  const style = c.switch?.style ?? "default";
+  const style = c.switch.style;
   switch (part) {
     case "container":
-      return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, o.invalid), STATE_DISABLED);
+      return choiceRowClass(c, o.invalid);
     case "track":
       return cx(
         "relative rounded-full",
@@ -43,6 +43,6 @@ export function switchLook(part: SwitchPart, o: SwitchLookOptions, c: ResolvedCo
       }
       return "rounded-full bg-card group-checked:bg-primary-foreground shadow-sm";
     case "label":
-      return "select-none text-(length:--text-body) leading-(--text-body--line-height) text-foreground";
+      return ROW_TEXT.label;
   }
 }

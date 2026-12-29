@@ -1,6 +1,7 @@
 # 0019 Shell UI has a material for each layer, and Panel replaces Bar
 
-2026-12-29. Accepted. Amends [0011](0011-card-and-bar-replace-surface.md), [0014](0014-materials-per-appearance.md),
+2026-12-29. Superseded by [0020](0020-layers-and-glass.md).
+Amends [0011](0011-card-and-bar-replace-surface.md), [0014](0014-materials-per-appearance.md),
 [0016](0016-cover-scope-and-panel.md), [0010](0010-unified-material-registry.md), [0013](0013-derived-material-scale.md)
 and [0018](0018-css-before-wgsl.md).
 

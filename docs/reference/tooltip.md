@@ -29,6 +29,7 @@ Search terms: hint, hover label, shortcut hint, tooltip.
 | `placement`, `align`                   | `Placement` / `Align`   | `"top"` / `"center"` | Bubble position relative to trigger.                                                                         |
 | `offset`, `delay`                      | `number`                | `6` / native default | Gap in points and hover delay in ms.                                                                         |
 | `disabled`, `class`, `style`, `testID` | —                       | —                    | State and styling props.                                                                                     |
+| `glass`                                | `boolean \| "clear"`    | `false`              | Draws the tooltip as glass.                                                                                  |
 
 ## Examples
 

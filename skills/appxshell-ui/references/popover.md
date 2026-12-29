@@ -6,7 +6,7 @@ Anchored non-modal floating panel wrapping `nsh/base` `Popover` (`xshell-ui`).
 
 ## Usage
 
-Show rich details, diagnostics, or compact settings anchored to a trigger with theme-calibrated `float` popup material and Escape/outside-press dismissal.
+Show rich details, diagnostics, or compact settings anchored to a trigger on the theme's popup surface, with Escape/outside-press dismissal.
 
 Search terms: flyout, callout, anchored panel, floating card.
 
@@ -34,6 +34,7 @@ Search terms: flyout, callout, anchored panel, floating card.
 | `anchor`                                                      | `ViewRef \| null`             | —                       | Custom anchor node.                                                                                                             |
 | `closeOnEscape`, `closeOnPressOutside`                        | `boolean`                     | `true`                  | Dismissal flags.                                                                                                                |
 | `onOpenChange`, `onOpen`, `onClose`, `onCancel`, `onPosition` | callbacks                     | —                       | Lifecycle and placement callbacks (`onOpen` may focus a field inside; `onPosition` reports `{ placement, bounds, available }`). |
+| `glass`                                                       | `boolean \| "clear"`          | `false`                 | Draws the popover as glass.                                                                                                     |
 | `class`, `style`, `testID`                                    | —                             | —                       | Styling and test hooks.                                                                                                         |
 
 ## Examples

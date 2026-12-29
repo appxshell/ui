@@ -12,4 +12,4 @@ one tab. The theme's `controls.tabIndicator` (`line`, `pill`, `fill`) decides th
 1. The list is a tablist; pressing another tab selects it, and only the selected tab's panel is mounted.
 2. The panel is a tabpanel named by its tab.
 3. A disabled tab says so and does not select.
-4. Renders across Shell UI (`line`), Apple (`pill`) and Material (`fill`).
+4. Renders across Shell UI (`line`), Apple (`pill`) and Material (`fill`). With `glass` the list is a track, and `line` becomes `pill`.

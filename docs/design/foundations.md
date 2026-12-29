@@ -19,9 +19,9 @@ All concrete token names live in [Tokens and themes](tokens-and-themes.md); App 
   - Body text on its surface: **≥ 4.5:1** (normal), **≥ 7:1** (high contrast).
   - Large text, icons, focus rings and filled-control labels (`primary-foreground` on `primary`, `destructive-foreground`
     on `destructive`): **≥ 3:1** (decision 0007). An app's product color is deepened until its label has **5:1**
-    (decision 0015); the system's accent is drawn as given.
-  - The `glass-tint` token: text is **≥ 4.5:1** on it when it is composited over both `background` and `foreground`. A
-    material lays it on at its own strength, so text on a material is checked per component.
+    (decision 0020); the system's accent is drawn as given.
+  - A label on glass in a color keeps **≥ 3:1** whatever lies behind it, so the color stays at 86% or denser. A label on
+    glass without a color is `foreground`; over a busy picture take `glass`, not `"clear"`.
 
 ## 2. Typography and type scale
 
@@ -81,7 +81,7 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 - **Corner curve:** continuous curvature (`corner-squircle` / `borderCurve: "continuous"`) on all rectangular boxes;
   circular on capsules, dots and spinners.
 - **Hairlines:** dividers (`Separator`, the edge of a bar) use `stroke-hairline` (1 pt, or 0.5 pt under Apple). Controls and
-  cards use `stroke-control` (1 pt). A theme with materials makes `line` translucent, so that it shows on glass too, and
+  cards use `stroke-control` (1 pt). A theme may write `line` as a veil, so that it shows on every layer; it is
   opaque under high contrast.
 - **What stands beside a heading is level with its first line.** The close button of a dialog, a sheet or a toast is
   centered on the title, however many lines the title has.
@@ -94,7 +94,7 @@ Five fixed layers from bottom to top: `base` → `content` → `chrome` → `mod
   vs `card`), and shadows on `modal` and `float`. A theme may give `content` a smaller one, as Shell UI does.
 - **Dark appearance** distinguishes layers primarily through OKLCH lightness steps (+0.02 to +0.03 per step above
   `base`), keeping shadows restrained so surfaces never look muddy.
-- **Materials never stack:** any `Panel`, overlay or glass control inside an active material degrades to opaque `solid`.
+- **Glass never lies on glass:** do not give `glass` to a control that sits on a `Panel` or another glass surface.
 
 ## 6. Icons, copy and numeric formatting
 

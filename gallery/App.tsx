@@ -1,9 +1,9 @@
 // The gallery: App X Shell design system workbench displaying all 25 atoms and 6 overlays
-// under a floating glass preferences bar in three rows: brand, material, and how the app adapts to its user.
+// under a floating glass preferences bar in two rows: brand, and how the app adapts to its user.
 
-import { batch, effect, mount, platform, Scroll, signal, untracked, View, windowSize } from "nsh";
+import { batch, mount, platform, Scroll, signal, untracked, View, windowSize } from "nsh";
 import { TitleBar } from "nsh/base";
-import { currentWindow, isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
+import { isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
 import { Icon as TabBarIcon, isAvailable as mobileAvailable, TabBar } from "nsh/mobile";
 import {
   applyPreferences,
@@ -16,14 +16,11 @@ import {
   registerNativeControls,
   SegmentedControl,
   type SegmentedItem,
-  Slider,
   supportsNativeControls,
   Switch,
   Text,
   ToastViewport,
   Toggle,
-  windowBackdrop,
-  windowProps,
 } from "xshell-ui";
 import type { Accent } from "xshell-ui/theme";
 import apple from "xshell-ui/themes/apple";
@@ -34,7 +31,7 @@ import winui from "xshell-ui/themes/winui";
 import { ActionsNavigationSection } from "./sections/ActionsNavigationSection";
 import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
 import { ChoicesSection, InputsSection } from "./sections/FormsInputsSection";
-import { MaterialsSection } from "./sections/MaterialsSection";
+import { LayersSection } from "./sections/LayersSection";
 import { GalleryModals, OverlaysSection } from "./sections/OverlaysSection";
 
 if (hasNativeControlHost()) {
@@ -115,11 +112,6 @@ function Choice<T extends string>(props: {
 }
 
 function App() {
-  if (desktopAvailable) {
-    const win = currentWindow();
-    effect(() => win.set(windowProps()));
-  }
-
   const isPhoneDevice = platform.idiom === "phone" || platform.idiom === "pad";
   const theme = signal<ThemeKey>("shellui");
   const appearance = signal<AppearanceKey>("light");
@@ -128,8 +120,6 @@ function App() {
   const highContrast = signal(false);
   const nativeControls = signal(true);
   const motionPref = signal<Exclude<MotionPreference, "system">>("full");
-  /** Thickness of every material, in percent; 50 is the calibrated look. */
-  const intensity = signal(50);
   const localePref = signal<LocaleKey>("system");
   const mobileControlsOpen = signal(false);
   const mobileTab = signal(0);
@@ -163,9 +153,6 @@ function App() {
         contrast: highContrast() ? "high" : "normal",
         motion: motionPref(),
         density: density(),
-        material: {
-          intensity: intensity() / 100,
-        },
       },
       { nativeControls: nativeControls() },
     );
@@ -192,37 +179,8 @@ function App() {
     },
   };
 
-  /** Always in reach, also with the phone's controls folded, so the materials stay in view while it moves. */
-  const IntensitySlider = () => (
-    <View class="min-w-64 flex-1 flex-row items-center gap-2">
-      <Text role="caption" tone="muted">
-        Intensity
-      </Text>
-      <View class="min-w-0 flex-1">
-        <Slider
-          testID="nav-intensity"
-          accessibilityLabel="Material intensity"
-          min={0}
-          max={100}
-          step={0.1}
-          value={intensity()}
-          disabled={highContrast()}
-          valueVisible
-          formatValue={(v) => `${Math.round(v)}%`}
-          onChange={({ value }) => choose(intensity)(value)}
-        />
-      </View>
-    </View>
-  );
-
   return (
-    <View
-      class={
-        windowBackdrop() === "none"
-          ? "bg-background relative min-w-0 flex-1"
-          : "bg-layer-base-bg relative min-w-0 flex-1"
-      }
-    >
+    <View class="bg-background relative min-w-0 flex-1">
       <Scroll
         testID="gallery-scroll"
         keyboardDismissMode="interactive"
@@ -268,7 +226,7 @@ function App() {
           </If>
 
           <If when={showSection("glass")}>
-            <MaterialsSection narrow={isNarrow()} />
+            <LayersSection narrow={isNarrow()} />
           </If>
         </View>
       </Scroll>
@@ -342,9 +300,6 @@ function App() {
                   icon={<Icon name="settings" size={14} tone={mobileControlsOpen() ? "accent" : "muted"} />}
                 />
               </View>
-              <View class="flex-row">
-                <IntensitySlider />
-              </View>
             </If>
             <If when={!isNarrow() || mobileControlsOpen()}>
               {/* Brand: what the app looks like */}
@@ -391,12 +346,6 @@ function App() {
                   value={appearance()}
                   onChange={choose(appearance)}
                 />
-              </View>
-              {/* Material: what every translucent part of the page is drawn with */}
-              <View class={isNarrow() ? "gap-2.5" : "flex-row flex-wrap items-center gap-x-5 gap-y-2"}>
-                <If when={!isNarrow()}>
-                  <IntensitySlider />
-                </If>
               </View>
               {/* Adaptation: how the app fits its device and its user */}
               <View class={isNarrow() ? "gap-2.5" : "flex-row flex-wrap items-center gap-x-5 gap-y-2"}>

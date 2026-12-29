@@ -22,14 +22,12 @@ import {
   APPLE,
   BUILT_INS,
   defaultTheme,
+  LAYERS,
   MATERIAL,
-  type MaterialBackend,
-  type MaterialIntensityValue,
   type ResolvedTheme,
   resolveTheme,
   SHELL_UI,
   type ThemeFile,
-  type WindowBackdrop,
   WINUI,
 } from "../../theme";
 import { BASE_CONTROLS, BASE_LAYERS, BASE_MOTION, type ResolvedControls } from "../../theme/base";
@@ -45,16 +43,9 @@ export type MotionPreference = "system" | "full" | "reduced" | "none";
  */
 export type DensityPreference = "auto" | "compact" | "comfortable" | "touch";
 
-export type MaterialPreferences = {
-  /** Thickness of every material: a tier (`"ultraThin" | "thin" | "regular" | "thick"`) or `0..1` (default `"regular"`). */
-  readonly intensity: MaterialIntensityValue;
-  /** Global rendering backend preference (`"auto" | "native" | "shader" | "css"`). */
-  readonly backend: MaterialBackend;
-};
-
 /**
  * Serializable application-wide UI preferences covering appearance, theme & accent, locale, contrast, motion strength,
- * density, haptics, and global optical material defaults. Safe to persist directly in `nsh/storage`.
+ * density and haptics. Safe to persist directly in `nsh/storage`.
  */
 export type Preferences = {
   readonly appearance: AppearancePreference;
@@ -66,24 +57,16 @@ export type Preferences = {
   readonly motion: MotionPreference;
   readonly density: DensityPreference;
   readonly haptics: boolean;
-  readonly material: MaterialPreferences;
 };
 
-/** Partial update accepted by `applyPreferences()`. Nested `material` fields merge shallowly over current values. */
-export type PreferencesPatch = Partial<Omit<Preferences, "material">> & {
-  readonly material?: Partial<MaterialPreferences>;
-};
+/** Partial update accepted by `applyPreferences()`. */
+export type PreferencesPatch = Partial<Preferences>;
 
 export type ApplyPreferencesOptions = {
   /** Extra user themes resolvable by `preferences.theme` (by `ui.id` or `ui.name`). */
   themes?: readonly ThemeFile[];
   /** Forwarded to `applyTheme({ nativeControls })` (default `true`). */
   nativeControls?: boolean;
-};
-
-export const DEFAULT_MATERIAL_PREFERENCES: MaterialPreferences = {
-  intensity: "regular",
-  backend: "auto",
 };
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -95,7 +78,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
   motion: "system",
   density: "auto",
   haptics: true,
-  material: DEFAULT_MATERIAL_PREFERENCES,
 };
 
 export type ApplyOptions = {
@@ -141,14 +123,13 @@ const MAX_ENTRIES_PER_FILE = 32;
 const defaultTouch = () => platform.idiom === "phone" || platform.idiom === "pad";
 
 const DEFAULT_LAYERS = Object.fromEntries(
-  Object.entries(BASE_LAYERS).map(([k, v]) => [k, { ...v, material: { light: "none", dark: "none" } }]),
+  LAYERS.map((layer) => [layer, { ...BASE_LAYERS[layer] }]),
 ) as ResolvedTheme["layers"];
 
 const current = signal<ResolvedTheme | null>(null);
 const controlsSignal = signal<ResolvedControls>(BASE_CONTROLS);
 const motionSignal = signal<ResolvedTheme["motion"]>(BASE_MOTION);
 const layersSignal = signal<ResolvedTheme["layers"]>(DEFAULT_LAYERS);
-const windowBackdropSignal = signal<WindowBackdrop>("none");
 const contrastHighSignal = signal(false);
 const touchSizingSignal = signal(defaultTouch());
 const compactSizingSignal = signal(false);
@@ -160,8 +141,6 @@ const localePrefSignal = signal<string>("system");
 const motionPrefSignal = signal<MotionPreference>("system");
 const hapticsPrefSignal = signal(true);
 const densityPrefSignal = signal<DensityPreference>("auto");
-const materialIntensitySignal = signal<MaterialIntensityValue>("regular");
-const materialBackendSignal = signal<MaterialBackend>("auto");
 
 let lastNshKey = "";
 let lastControlsKey = "";
@@ -180,11 +159,8 @@ export const currentControls = () => controlsSignal();
 /** Resolved motion timings, springs and enter presets from the active theme. */
 export const currentMotion = () => motionSignal();
 
-/** Resolved per-layer material/border/shadow settings from the active theme. */
+/** Resolved per-layer blur and shadow settings from the active theme. */
 export const currentLayers = () => layersSignal();
-
-/** The system material behind the window under the active theme, or `"none"` where the window is opaque. */
-export const windowBackdrop = (): WindowBackdrop => windowBackdropSignal();
 
 /** Whether the in-app high contrast preference is active. */
 export const isContrastHigh = () => contrastHighSignal();
@@ -216,10 +192,6 @@ export const isHapticsEnabled = () => hapticsPrefSignal();
 
 /** Active density preference (`"auto" | "compact" | "comfortable" | "touch"`). */
 export const currentDensity = () => densityPrefSignal();
-
-/** Fine-grained accessors for global material preferences read by `resolveSurface()`. */
-export const preferredMaterialIntensity = () => materialIntensitySignal();
-export const preferredMaterialBackend = () => materialBackendSignal();
 
 /** Whether OS-native mobile controls are requested and supported on the current host. */
 export function useNativeControl(kind: NativeControlKind): boolean {
@@ -315,40 +287,6 @@ function resolveCached(
   return entry;
 }
 
-/** Materials the system can draw behind a whole window. */
-export type WindowMaterial = "mica" | "acrylic";
-
-/** NSH's window backdrop for each: Windows 11 draws `window` as Mica and `popover` as Acrylic. */
-const WINDOW_MATERIAL_BACKDROPS: Record<WindowMaterial, WindowBackdrop> = { mica: "window", acrylic: "popover" };
-
-/** Whether this host draws a system material behind a window: a desktop, with normal contrast. */
-function drawsWindowBackdrop(contrastHigh: boolean): boolean {
-  if (contrastHigh || platform.idiom === "terminal") return false;
-  return platform.os === "windows" || platform.os === "macos";
-}
-
-/** The backdrop that draws `material` behind a window, or `"none"` where the host draws none. */
-function windowMaterialBackdrop(material: WindowMaterial): WindowBackdrop {
-  return drawsWindowBackdrop(contrastHighSignal()) ? WINDOW_MATERIAL_BACKDROPS[material] : "none";
-}
-
-/**
- * Prop bag for NSH `<Window {...windowProps()}>`: the active theme's backdrop, or the system's own material behind the
- * whole window when `material` names one (on Windows 11 the real Mica and Acrylic).
- */
-export function windowProps(material?: WindowMaterial): { backdrop: WindowBackdrop } {
-  return { backdrop: material ? windowMaterialBackdrop(material) : windowBackdrop() };
-}
-
-function effectiveWindowBackdrop(resolved: ResolvedTheme, contrastHigh: boolean): WindowBackdrop {
-  if (!drawsWindowBackdrop(contrastHigh)) return "none";
-  // Only the system draws one, so an app that chose WGSL or CSS for its materials has none.
-  const backend = preferredMaterialBackend();
-  if (backend === "shader" || backend === "css") return "none";
-  // Every theme's backdrop on every desktop: the host draws it with the nearest material of its own.
-  return resolved.window.backdrop ?? "none";
-}
-
 /**
  * Applies a theme (the platform's default when none is given) to the app. Call it again to switch; components follow
  * without remounting, coalesced into a single reactive `batch()`.
@@ -373,7 +311,6 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
       sysAccent,
     );
     const { resolved } = entry;
-    const nextBackdrop = effectiveWindowBackdrop(resolved, contrastHigh);
 
     batch(() => {
       if (entry.nshKey !== lastNshKey) {
@@ -396,9 +333,6 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
       if (entry.layersKey !== lastLayersKey) {
         lastLayersKey = entry.layersKey;
         layersSignal.set(resolved.layers);
-      }
-      if (windowBackdropSignal() !== nextBackdrop) {
-        windowBackdropSignal.set(nextBackdrop);
       }
       if (current() !== resolved) current.set(resolved);
     });
@@ -430,18 +364,11 @@ function findThemeByKey(key: string, extra?: readonly ThemeFile[]): ThemeFile {
 
 /**
  * Updates global UI preferences in a single reactive `batch()`, synchronizing appearance (`setColorScheme`), active
- * theme & accent (`applyTheme`), contrast, density, locale, motion strength, haptics, and optical material defaults
- * across every `Panel`, overlay, and material-enabled control.
+ * theme & accent (`applyTheme`), contrast, density, locale, motion strength and haptics.
  */
 export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPreferencesOptions = {}): Preferences {
   return untracked(() => {
     const prev = preferencesSignal();
-    const nextMaterial: MaterialPreferences = patch.material
-      ? {
-          intensity: patch.material.intensity ?? prev.material.intensity,
-          backend: patch.material.backend ?? prev.material.backend,
-        }
-      : prev.material;
     const next: Preferences = {
       appearance: patch.appearance ?? prev.appearance,
       theme: patch.theme ?? prev.theme,
@@ -451,7 +378,6 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
       motion: patch.motion ?? prev.motion,
       density: patch.density ?? prev.density,
       haptics: patch.haptics ?? prev.haptics,
-      material: nextMaterial,
     };
 
     const themeFile = findThemeByKey(next.theme, options.themes);
@@ -477,8 +403,6 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
       if (motionPrefSignal() !== next.motion) motionPrefSignal.set(next.motion);
       if (hapticsPrefSignal() !== next.haptics) hapticsPrefSignal.set(next.haptics);
       if (densityPrefSignal() !== next.density) densityPrefSignal.set(next.density);
-      if (materialIntensitySignal() !== nextMaterial.intensity) materialIntensitySignal.set(nextMaterial.intensity);
-      if (materialBackendSignal() !== nextMaterial.backend) materialBackendSignal.set(nextMaterial.backend);
       preferencesSignal.set(next);
       applyTheme(themeFile, {
         accent: resolvedAccent,
