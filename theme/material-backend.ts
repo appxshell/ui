@@ -73,8 +73,7 @@ function hasPlatformBackdrop(os: string, spec: MaterialSpec, host: SurfaceHost =
  *   cross-platform `backdropFilter` without platform backdrop hijacking).
  * - `"auto"` routes by material optics:
  *
- *   1. The system first: native glass, or the system material a derived face copies (`systemMaterial`). A theme can set
- *      `preferShader: true` in `ui.controls.materials` to put WGSL before it;
+ *   1. The system first: native glass, or the system material a derived face copies (`systemMaterial`);
  *   2. Then CSS, before WGSL: a shader that reads its backdrop makes the system picture the page again on every frame in
  *      which something behind it moves (decision 0018). In a macOS window this also draws a derived face without a system
  *      material (decision 0014);
@@ -90,12 +89,12 @@ export function resolveMaterialPath(
     backend?: MaterialBackend;
     allowShader?: boolean;
     hostKind?: SurfaceHost;
-    spec?: MaterialSpec;
     /** Whether the platform has the system material this face copies, which needs no Liquid Glass. */
     systemMaterial?: boolean;
   } = {},
 ): MaterialPath {
-  const { backend = "auto", allowShader = true, hostKind = "view", spec = MATERIAL_REGISTRY[preset] } = options;
+  const { backend = "auto", allowShader = true, hostKind = "view" } = options;
+  const spec = MATERIAL_REGISTRY[preset];
   if (host.idiom === "terminal" || host.contrastHigh) return "solid";
 
   const canNativeGlass = spec.nativeGlass !== "none" && supportsNativeGlass(host);
@@ -108,7 +107,6 @@ export function resolveMaterialPath(
   if (backend === "shader") return canShader ? "shader" : canCss ? "css" : "solid";
   if (backend === "css") return canCss ? "css" : "solid";
 
-  if (spec.preferShader && canShader) return "shader";
   // Tinted system glass cannot hold a tone there: AppKit keeps only the alpha of the tint in a window without focus.
   const losesTint = host.os === "macos" && hostKind === "view" && !isBaseMaterial(preset) && !options.systemMaterial;
   if (canNativeGlass && !losesTint) return "native";

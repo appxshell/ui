@@ -34,7 +34,7 @@ import { cssGlassFace } from "../../theme/material-css";
 import { seeThrough } from "../../theme/material-optics";
 import { cornerCurve, modeKey, readColor, resolvePaint, setColorAlpha } from "./faces";
 import { InsideTranslucent, materialSettings, type ScopedMaterial } from "./material-scope";
-import { currentControls, currentLayers, isContrastHigh, type MaterialPreferences } from "./theme";
+import { currentLayers, isContrastHigh, type MaterialPreferences } from "./theme";
 
 /** Options bag accepted by `resolveSurface()`. */
 export type ResolveSurfaceOptions = {
@@ -194,13 +194,6 @@ export function layerPaint(
   };
 }
 
-/** The optics of a material with what the theme changes in them. */
-function materialSpec(preset: MaterialPreset): MaterialSpec {
-  const base = MATERIAL_REGISTRY[preset];
-  const override = currentControls().materials?.[preset];
-  return override ? { ...base, ...override } : base;
-}
-
 /**
  * What draws a material with amounts of its own, which the system's materials do not take: CSS, or WGSL where CSS
  * cannot blur.
@@ -262,7 +255,7 @@ export function planSurface(options: ResolveSurfaceOptions): SurfacePlan | { pat
 
   const settings = materialSettings(options.scope);
   const intensity = options.intensity ?? settings.intensity;
-  const ownSpec = resolveMaterialIntensity(preset, materialSpec(preset), intensity);
+  const ownSpec = resolveMaterialIntensity(preset, MATERIAL_REGISTRY[preset], intensity);
   const spec = options.blur === undefined ? ownSpec : withBlur(ownSpec, options.blur);
   // The theme colors the material of the layer, not another one that a surface on it asks for.
   const ownTint = options.tint ?? (options.material === undefined && fill === undefined ? paint.tint : undefined);
@@ -291,7 +284,6 @@ export function planSurface(options: ResolveSurfaceOptions): SurfacePlan | { pat
       backend: adjusted ? adjustedBackend(settings.backend) : settings.backend,
       allowShader: options.allowShader ?? !singleView,
       hostKind: host,
-      spec,
       systemMaterial: systemMaterial !== undefined,
     },
   );

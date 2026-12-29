@@ -99,7 +99,6 @@
       },
       "switch": {
         "style": "borderless",
-        "thumbInteraction": "lift",
         "sizes": {
           "pointer": [44, 20, 26, 16],
           "touch": [63, 28, 37, 24]
@@ -107,7 +106,6 @@
       },
       "slider": {
         "style": "pill",
-        "thumbInteraction": "lift",
         "sizes": {
           "pointer": {
             "thumbW": 20

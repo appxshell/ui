@@ -4,7 +4,8 @@
 [0014](0014-materials-per-appearance.md): a layer takes a material per appearance, a macOS window draws no tinted glass, and the
 materials are no longer ordered from bright to dark. Amended by [0015](0015-filled-glass-controls.md): six derived materials
 are left, and none is ever built on `glass-clear`. Amended by [0017](0017-solid-end-of-intensity.md): WGSL and CSS turn nearly solid from 50% to 100%.
-Amended by [0018](0018-css-before-wgsl.md): CSS comes before WGSL everywhere.
+Amended by [0018](0018-css-before-wgsl.md): CSS comes before WGSL everywhere. Amended by [0019](0019-materials-by-layer.md): a theme
+no longer changes a material's optics or puts WGSL first.
 
 ## Context
 

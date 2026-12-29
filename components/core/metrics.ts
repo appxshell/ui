@@ -241,7 +241,6 @@ export function sliderMetrics() {
 export function switchThumbInteraction(checked: boolean, disabled = false): { className: string; style: ViewStyle } {
   const sw = currentControls().switch;
   const style = sw?.style ?? "default";
-  const kind = sw?.thumbInteraction ?? "subtle";
   const knob = knobFinish();
   // The dot of an outlined switch is flat.
   const shadow = style === "outlined" ? undefined : knob.shadow;
@@ -265,13 +264,13 @@ export function switchThumbInteraction(checked: boolean, disabled = false): { cl
     };
   }
   if (disabled) return { className: "", style: baseStyle };
-  if (kind === "lift") {
+  if (style === "borderless") {
     return {
       className: "motion-safe:group-active:scale-[1.32] motion-safe:group-active:opacity-50",
       style: baseStyle,
     };
   }
-  if (kind === "stretch") {
+  if (style === "outlined") {
     return {
       className:
         "motion-safe:group-hover:scale-[1.167] motion-safe:group-active:scale-x-[1.417] motion-safe:group-active:scale-y-[1.167]",
@@ -291,7 +290,6 @@ export function switchThumbInteraction(checked: boolean, disabled = false): { cl
 export function sliderThumbInteraction(): { className: string; style: ViewStyle } {
   const sl = currentControls().slider;
   const style = sl?.style ?? "default";
-  const kind = sl?.thumbInteraction ?? "scale";
   const { shadow, ...knob } = knobFinish();
   const fill = style === "default" ? knob.fill : undefined;
   // High contrast draws the `input` token, which that mode makes stronger.
@@ -301,13 +299,13 @@ export function sliderThumbInteraction(): { className: string; style: ViewStyle 
     ...(fill ? { backgroundColor: fill } : {}),
     ...(border ? { borderColor: border } : {}),
   };
-  if (kind === "lift") {
+  if (style === "pill") {
     return {
       className: "motion-safe:data-dragging:scale-[1.33] motion-safe:data-dragging:opacity-50",
       style: baseStyle,
     };
   }
-  if (kind === "ring") {
+  if (style === "ringed") {
     return {
       className: "border-solid border-[4px] hover:border-[3px] data-dragging:border-[5px]",
       style: baseStyle,
