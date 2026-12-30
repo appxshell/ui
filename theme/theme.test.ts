@@ -52,6 +52,7 @@ describe("built-in themes", () => {
       "tint",
     ]);
     expect(s.segmentedCapsule).toBe("always");
+    expect([s.scrollbar, a.scrollbar, w.scrollbar, m.scrollbar]).toEqual(["thin", "system", "system", "system"]);
   });
   test("a theme writes one radius and its panels follow, from the control height where buttons are capsules", () => {
     const half = "calc(var(--control-md) / 2 - var(--space-popup))";

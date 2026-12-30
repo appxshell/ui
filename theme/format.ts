@@ -116,6 +116,7 @@ export const CONTROL_OPTIONS = {
   badgeShape: ["control", "pill"],
   segmentedCapsule: ["never", "touch", "always"],
   segmentedFit: ["inset", "flush"],
+  scrollbar: ["system", "thin"],
   menuHighlight: ["accent", "selection", "primary"],
   menuSelectedMark: ["check", "pill"],
   "switch.style": ["default", "outlined", "borderless", "tonal"],
@@ -225,6 +226,11 @@ export type ControlsSettings = {
   segmentedCapsule?: Option<"segmentedCapsule">;
   /** Whether the plate stands off its track, or fills it to the edge. */
   segmentedFit?: Option<"segmentedFit">;
+  /**
+   * The bars of scroll views on Windows, Linux and the Web: `"system"` or `"thin"`, a pill that widens under the
+   * pointer and hides at rest. macOS, phones and high contrast keep the system's.
+   */
+  scrollbar?: Option<"scrollbar">;
   /** Progress bar track thickness in points across pointer & touch. */
   progressHeight?: { pointer?: number; touch?: number };
   /** Desktop single-line list row min height in points. */

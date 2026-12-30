@@ -16,6 +16,7 @@ import {
   untracked,
   type ViewRef,
 } from "nsh";
+import { Scrollbar, type ScrollbarTheme } from "nsh/base";
 import { setLocale } from "nsh/i18n";
 
 import {
@@ -150,6 +151,7 @@ let lastNshKey = "";
 let lastControlsKey = "";
 let lastMotionKey = "";
 let lastLayersKey = "";
+let thinScrollbar = false;
 let lastAppearance: AppearancePreference | null = null;
 
 type NativeControlKind = "switch" | "segmented" | "datetime";
@@ -320,6 +322,32 @@ function resolveCached(
   return entry;
 }
 
+const THUMB = "rounded-full bg-foreground/30 hover:bg-foreground/50 active:bg-foreground/50 motion-safe:transition-all";
+const THIN_SCROLLBAR: ScrollbarTheme = {
+  mode: "hover",
+  motion: { idle: 1000, enter: 120, exit: 280 },
+  minThumbLength: 32,
+  vertical: {
+    class: "absolute inset-y-0 end-0 w-3 items-end p-0.5",
+    thumbClass: "w-1.5 group-hover:w-2 " + THUMB,
+  },
+  horizontal: {
+    class: "absolute inset-x-0 bottom-0 h-3 items-end p-0.5",
+    thumbClass: "h-1.5 group-hover:h-2 " + THUMB,
+  },
+};
+
+/**
+ * The bars of scroll views. macOS has thin ones of its own, which follow the user's "Show scroll bars", and touch and
+ * high contrast need no quieter ones.
+ */
+function applyScrollbar(controls: ResolvedControls, contrastHigh: boolean): void {
+  const thin = controls.scrollbar === "thin" && platform.os !== "macos" && !isTouchDevice() && !contrastHigh;
+  if (thin === thinScrollbar) return;
+  thinScrollbar = thin;
+  Scrollbar.setTheme(thin ? THIN_SCROLLBAR : null);
+}
+
 /**
  * Applies a theme (the platform's default when none is given) to the app. Call it again to switch; components follow
  * without remounting, coalesced into a single reactive `batch()`.
@@ -359,6 +387,7 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
         lastControlsKey = entry.controlsKey;
         controlsSignal.set(resolved.controls);
       }
+      applyScrollbar(resolved.controls, contrastHigh);
       if (entry.motionKey !== lastMotionKey) {
         lastMotionKey = entry.motionKey;
         motionSignal.set(resolved.motion);

@@ -40,18 +40,19 @@ theme's resolved `ui.controls`, so adding a theme does not mean rewriting a comp
 
 These fields of `ui.controls` change structure. A theme that leaves one out takes the value of the theme it extends.
 
-| Field                          | What it controls                                                                                                  | Values                                       |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `fieldEdge`                    | Whether a text field draws four edges, a card with a stronger bottom line, or a gray fill with only a bottom line | `box`, `bevel-underline`, `filled-underline` |
-| `focusStyle`                   | How focus is drawn                                                                                                | `ring`, `halo`, `double`, `underline`        |
-| `listSelectedMark`             | How the current `ListRow` is marked                                                                               | `tint`, `bar`                                |
-| `menuSelectedMark`             | How the selected item in Menu and Select lists is marked                                                          | `check`, `pill`                              |
-| `menuHighlight`                | The fill of the active row in Menu and Select lists                                                               | `accent`, `selection`, `primary`             |
-| `segmentedCapsule`             | Where SegmentedControl and ToggleGroup are capsules                                                               | `never`, `touch`, `always`                   |
-| `segmentedFit`                 | Whether the plate stands off its track, or fills it to the edge                                                   | `inset`, `flush`                             |
-| `cornerCurve`                  | The curve of corners                                                                                              | `continuous`, `circular`                     |
-| `badgeShape`, `tooltipSurface` | The shape of a badge and the surface of a tooltip                                                                 | `control`, `pill`; `popover`, `inverse`      |
-| `spinnerKind`, `progressSweep` | How waiting is drawn                                                                                              | `ring`, `spokes`, `arc`; `pingpong`, `dual`  |
+| Field                          | What it controls                                                                                                                                           | Values                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `fieldEdge`                    | Whether a text field draws four edges, a card with a stronger bottom line, or a gray fill with only a bottom line                                          | `box`, `bevel-underline`, `filled-underline` |
+| `focusStyle`                   | How focus is drawn                                                                                                                                         | `ring`, `halo`, `double`, `underline`        |
+| `listSelectedMark`             | How the current `ListRow` is marked                                                                                                                        | `tint`, `bar`                                |
+| `menuSelectedMark`             | How the selected item in Menu and Select lists is marked                                                                                                   | `check`, `pill`                              |
+| `menuHighlight`                | The fill of the active row in Menu and Select lists                                                                                                        | `accent`, `selection`, `primary`             |
+| `segmentedCapsule`             | Where SegmentedControl and ToggleGroup are capsules                                                                                                        | `never`, `touch`, `always`                   |
+| `segmentedFit`                 | Whether the plate stands off its track, or fills it to the edge                                                                                            | `inset`, `flush`                             |
+| `scrollbar`                    | The bars of scroll views on Windows, Linux and the Web: the system's, or a thin pill that hides at rest. macOS, phones and high contrast keep the system's | `system`, `thin`                             |
+| `cornerCurve`                  | The curve of corners                                                                                                                                       | `continuous`, `circular`                     |
+| `badgeShape`, `tooltipSurface` | The shape of a badge and the surface of a tooltip                                                                                                          | `control`, `pill`; `popover`, `inverse`      |
+| `spinnerKind`, `progressSweep` | How waiting is drawn                                                                                                                                       | `ring`, `spokes`, `arc`; `pingpong`, `dual`  |
 
 The other fields are sizes and paints of single controls (`switch`, `slider`, `choice`, `faces` and the like);
 `ControlsSettings` in `theme/format.ts` describes each. Import checks all of them. A new
