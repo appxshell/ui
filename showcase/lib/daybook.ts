@@ -2,30 +2,35 @@
 // The day is fixed so that every run and every screenshot shows the same page.
 
 import { batch, signal } from "nsh";
-import type { IconName } from "xshell-ui";
-
-import { type Copy, isChinese, t } from "./locale";
+import { t, type TranslationKey } from "nsh/i18n";
+import { type IconName, shortDate } from "xshell-ui";
 
 export const TODAY = "2026-06-10";
 export const TOMORROW = "2026-06-11";
 
+/** Words of the page itself, which follow the language, or what someone typed, which does not. */
+export type Words = TranslationKey | { readonly typed: string };
+
+/** The words in the active language; call it inside JSX so it follows the language. */
+export const say = (words: Words) => (typeof words === "string" ? t(words) : words.typed);
+
 export type Priority = "high" | "normal" | "low";
-export type Project = { readonly id: string; readonly name: Copy; readonly icon: IconName };
+export type Project = { readonly id: string; readonly name: Words; readonly icon: IconName };
 export type Task = {
   readonly id: number;
-  readonly title: Copy;
+  readonly title: Words;
   readonly project: string;
   readonly due: string;
   readonly priority: Priority;
-  readonly note: Copy;
+  readonly note: Words;
   readonly done: boolean;
 };
 export type DayEvent = {
   readonly id: string;
   readonly day: string;
   readonly time: string;
-  readonly title: Copy;
-  readonly detail: Copy;
+  readonly title: Words;
+  readonly detail: Words;
 };
 
 /** What the sidebar chooses: a span of days, or one project. */
@@ -33,36 +38,36 @@ export type Scope = "today" | "upcoming" | "all" | { readonly project: string };
 export type Order = "due" | "priority";
 
 const PROJECTS: readonly Project[] = [
-  { id: "work", name: ["工作", "Work"], icon: "monitor" },
-  { id: "home", name: ["家里", "Home"], icon: "sun" },
-  { id: "reading", name: ["读书", "Reading"], icon: "sparkles" },
+  { id: "work", name: "work", icon: "monitor" },
+  { id: "home", name: "home", icon: "sun" },
+  { id: "reading", name: "reading", icon: "sparkles" },
 ];
 
-const task = (id: number, title: Copy, project: string, due: string, rest: Partial<Task> = {}): Task => ({
+const task = (id: number, title: Words, project: string, due: string, rest: Partial<Task> = {}): Task => ({
   id,
   title,
   project,
   due,
   priority: "normal",
-  note: ["", ""],
+  note: { typed: "" },
   done: false,
   ...rest,
 });
 
 const TASKS: readonly Task[] = [
-  task(1, ["写完季度总结", "Finish the quarterly review"], "work", TODAY, {
+  task(1, "taskReview", "work", TODAY, {
     priority: "high",
-    note: ["先写结论，再补数据。控制在两页内。", "Lead with the conclusion, then the numbers. Two pages at most."],
+    note: "taskReviewNote",
   }),
-  task(2, ["回复设计评审意见", "Reply to the design review"], "work", TODAY),
-  task(3, ["预约牙医", "Book the dentist"], "home", TODAY, { priority: "high" }),
-  task(4, ["给绿植浇水", "Water the plants"], "home", TODAY, { priority: "low" }),
-  task(5, ["读完第三章", "Finish chapter three"], "reading", TODAY),
-  task(6, ["准备周五的分享", "Prepare Friday's talk"], "work", "2026-06-12", { priority: "high" }),
-  task(7, ["挑一盏台灯", "Pick a desk lamp"], "home", "2026-06-13", { priority: "low" }),
-  task(8, ["整理收件箱", "Clear the inbox"], "work", TODAY, { done: true }),
-  task(9, ["晨跑三公里", "Run three kilometers"], "home", TODAY, { done: true }),
-  task(10, ["还图书馆的书", "Return the library books"], "reading", TODAY, { done: true }),
+  task(2, "taskReply", "work", TODAY),
+  task(3, "taskDentist", "home", TODAY, { priority: "high" }),
+  task(4, "taskPlants", "home", TODAY, { priority: "low" }),
+  task(5, "taskChapter", "reading", TODAY),
+  task(6, "taskTalk", "work", "2026-06-12", { priority: "high" }),
+  task(7, "taskLamp", "home", "2026-06-13", { priority: "low" }),
+  task(8, "taskInbox", "work", TODAY, { done: true }),
+  task(9, "taskRun", "home", TODAY, { done: true }),
+  task(10, "taskBooks", "reading", TODAY, { done: true }),
 ];
 
 export const EVENTS: readonly DayEvent[] = [
@@ -70,36 +75,36 @@ export const EVENTS: readonly DayEvent[] = [
     id: "standup",
     day: TODAY,
     time: "10:00",
-    title: ["团队晨会", "Team stand-up"],
-    detail: ["15 分钟 · 线上", "15 min · online"],
+    title: "teamStandUp",
+    detail: "standUpDetail",
   },
   {
     id: "review",
     day: TODAY,
     time: "14:30",
-    title: ["设计评审", "Design review"],
-    detail: ["1 小时 · 三楼会议室", "1 h · room 3"],
+    title: "designReview",
+    detail: "reviewDetail",
   },
   {
     id: "dinner",
     day: TODAY,
     time: "19:00",
-    title: ["和朋友吃饭", "Dinner with friends"],
-    detail: ["2 小时", "2 h"],
+    title: "dinnerWithFriends",
+    detail: "dinnerDetail",
   },
   {
     id: "plan",
     day: TOMORROW,
     time: "09:30",
-    title: ["排下周计划", "Plan next week"],
-    detail: ["30 分钟", "30 min"],
+    title: "planNextWeek",
+    detail: "planDetail",
   },
   {
     id: "gym",
     day: TOMORROW,
     time: "18:30",
-    title: ["游泳", "Swim"],
-    detail: ["1 小时", "1 h"],
+    title: "swim",
+    detail: "swimDetail",
   },
 ];
 
@@ -107,12 +112,9 @@ const WEIGHT: Record<Priority, number> = { high: 0, normal: 1, low: 2 };
 
 /** The day as people say it: today, tomorrow, or the date. */
 export function dayLabel(day: string): string {
-  if (day === TODAY) return t("今天", "Today");
-  if (day === TOMORROW) return t("明天", "Tomorrow");
-  const month = Number(day.slice(5, 7));
-  const date = Number(day.slice(8, 10));
-  if (!month || !date) return t("未安排", "No date");
-  return isChinese() ? `${month}月${date}日` : `${date}/${month}`;
+  if (day === TODAY) return t("today");
+  if (day === TOMORROW) return t("tomorrow");
+  return day === "" ? t("noDate") : shortDate(day);
 }
 
 /** One planner's state. Each page makes its own, so trying the embedded one leaves the other alone. */
@@ -133,7 +135,7 @@ export function createDaybook() {
   };
   const matches = (item: Task) => {
     const wanted = query().trim().toLowerCase();
-    return wanted === "" || item.title.some((title) => title.toLowerCase().includes(wanted));
+    return wanted === "" || say(item.title).toLowerCase().includes(wanted);
   };
 
   return {
@@ -166,7 +168,7 @@ export function createDaybook() {
         const where = scope();
         const id = nextId++;
         const project = typeof where === "object" ? where.project : "work";
-        tasks.set([...tasks(), task(id, [title, title], project, where === "upcoming" ? TOMORROW : TODAY)]);
+        tasks.set([...tasks(), task(id, { typed: title }, project, where === "upcoming" ? TOMORROW : TODAY)]);
         query.set("");
         selected.set(id);
       }),
@@ -186,7 +188,7 @@ export function createDaybook() {
     addProject: (name: string) => {
       const id = `project-${projects().length + 1}`;
       batch(() => {
-        projects.set([...projects(), { id, name: [name, name], icon: "calendar" }]);
+        projects.set([...projects(), { id, name: { typed: name }, icon: "calendar" }]);
         scope.set({ project: id });
       });
     },

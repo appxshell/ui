@@ -1,6 +1,7 @@
 // Daybook's sidebar: search, three spans of days, the projects and the sync state. Every row does something.
 
 import { platform, Scroll, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Icon,
   IconButton,
@@ -14,15 +15,14 @@ import {
   TooltipTrigger,
 } from "xshell-ui";
 
-import type { Daybook, Scope } from "../lib/daybook";
-import { say, t } from "../lib/locale";
+import { type Daybook, say, type Scope } from "../lib/daybook";
 import { BarRow, type WindowFrame } from "./Frame";
 
 export const TOGGLE_SIDEBAR = "mod+b";
 
 /** Hides the sidebar from its own title bar row, and shows it from the content's. */
 export function SidebarToggle(props: { open: boolean; testID: string; onPress: () => void }) {
-  const label = () => (props.open ? t("收起侧栏", "Hide the sidebar") : t("打开侧栏", "Show the sidebar"));
+  const label = () => (props.open ? t("hideTheSidebar") : t("showTheSidebar"));
   return (
     <TooltipTrigger label={label()} shortcut={platform.desktop ? TOGGLE_SIDEBAR : undefined}>
       <IconButton
@@ -88,8 +88,8 @@ export function Sidebar(props: {
           <Input
             testID="search"
             clearable
-            accessibilityLabel={t("搜索待办", "Search tasks")}
-            placeholder={t("搜索", "Search")}
+            accessibilityLabel={t("searchTasks")}
+            placeholder={t("search")}
             leading={<Icon name="search" size={14} tone="muted" />}
             value={props.book.query()}
             onChange={({ value }) => props.book.query.set(value)}
@@ -97,26 +97,26 @@ export function Sidebar(props: {
         </View>
       </If>
       <Scroll class="min-h-0 flex-1">
-        <ListGroup accessibilityLabel={t("日期", "Dates")}>
-          <Row scope="today" id="today" title={t("今天", "Today")} icon="clock" />
-          <Row scope="upcoming" id="upcoming" title={t("接下来", "Upcoming")} icon="calendar" />
-          <Row scope="all" id="all" title={t("全部", "All")} icon="check" />
+        <ListGroup accessibilityLabel={t("dates")}>
+          <Row scope="today" id="today" title={t("today")} icon="clock" />
+          <Row scope="upcoming" id="upcoming" title={t("upcoming")} icon="calendar" />
+          <Row scope="all" id="all" title={t("all")} icon="check" />
         </ListGroup>
         <View class="flex-row items-center justify-between pt-2 pr-3 pl-4">
           <Text role="caption" tone="muted">
-            {t("项目", "Projects")}
+            {t("projects")}
           </Text>
-          <TooltipTrigger label={t("新建项目…", "New project…")}>
+          <TooltipTrigger label={t("newProjectMore")}>
             <IconButton
               testID="project-new"
               variant="ghost"
               icon={<Icon name="plus" size={14} />}
-              accessibilityLabel={t("新建项目…", "New project…")}
+              accessibilityLabel={t("newProjectMore")}
               onPress={props.onNewProject}
             />
           </TooltipTrigger>
         </View>
-        <ListGroup accessibilityLabel={t("项目", "Projects")}>
+        <ListGroup accessibilityLabel={t("projects")}>
           <Each of={props.book.projects()} key={(project) => project.id}>
             {(project) => (
               <Row
@@ -135,11 +135,11 @@ export function Sidebar(props: {
           testID="sync"
           leading={
             <If when={props.syncing} else={<Icon name="check" size={16} tone="success" />}>
-              <Spinner size={16} accessibilityLabel={t("正在同步", "Syncing")} />
+              <Spinner size={16} accessibilityLabel={t("syncing")} />
             </If>
           }
-          title={props.syncing ? t("正在同步", "Syncing") : t("已同步", "Synced")}
-          subtitle={t("两台设备", "Two devices")}
+          title={props.syncing ? t("syncing") : t("synced")}
+          subtitle={t("twoDevices")}
           onPress={props.onSync}
         />
         <If when={props.frame}>
@@ -149,7 +149,7 @@ export function Sidebar(props: {
                 testID="open-website"
                 class="min-w-0 flex-1"
                 leading={<Icon name="external-link" size={16} tone="muted" />}
-                title={t("Daybook 官网", "Daybook website")}
+                title={t("daybookWebsite")}
                 onPress={() => frame().onLeave()}
               />
               {frame().settings("sidebar")}

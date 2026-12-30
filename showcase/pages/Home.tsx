@@ -1,7 +1,8 @@
 // Showcase page 1: Daybook's home, the app at working intensity. It uses every xshell-ui component for a job it would have
 // in a real product, so their looks are judged together. It sizes itself by its own box, so the home page can embed it.
 
-import { cleanup, effect, keyboardFrame, keymap, platform, Scroll, signal, View } from "nsh";
+import { cleanup, effect, keyboardFrame, keymap, locale, platform, Scroll, signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   AlertDialog,
   Button,
@@ -21,13 +22,13 @@ import {
   Progress,
   ScrollEdge,
   Sheet,
+  shortTime,
   Text,
   toast,
   TooltipTrigger,
 } from "xshell-ui";
 
-import { createDaybook, type Task } from "../lib/daybook";
-import { say, t } from "../lib/locale";
+import { createDaybook, say, type Task, TODAY } from "../lib/daybook";
 import type { AccentPicture } from "../lib/picture";
 import { NoteCard, ProgressCard, RemindersCard, ScheduleCard } from "../parts/DayCards";
 import { createFocus, FocusPanel } from "../parts/FocusPanel";
@@ -41,6 +42,12 @@ const ROOM_FOR_THREE_COLUMNS = 1400;
 const NEW_TASK = "mod+j";
 const SYNC_TIME = 1600;
 const LIBRARY = "https://github.com/appxshell/ui";
+
+/** The day as a heading, with its weekday, in the order the language has. */
+const longDate = (day: string) =>
+  new Intl.DateTimeFormat(locale(), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(
+    new Date(day),
+  );
 
 /**
  * With a `frame` the page is the window: it draws the title bar and the sidebar. Without one it is embedded, and its
@@ -81,11 +88,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
   let sync: ReturnType<typeof setTimeout> | undefined;
   cleanup(() => clearTimeout(sync));
 
-  const focus = createFocus((kind) =>
-    toast.success(
-      kind === "focus" ? t("专注结束，歇一会儿", "Focus done, take a break") : t("休息结束", "Break is over"),
-    ),
-  );
+  const focus = createFocus((kind) => toast.success(kind === "focus" ? t("focusDone") : t("breakOver")));
   const toggleSidebar = () => (wide() ? sidebarOpen.set(!sidebarOpen()) : navigating.set(!navigating()));
   cleanup(keymap.bind(NEW_TASK, () => focusDraft()));
   cleanup(keymap.bind(TOGGLE_SIDEBAR, toggleSidebar));
@@ -96,14 +99,14 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
   const task = () => book.find(book.selected());
   const subject = () => {
     const current = task();
-    return current ? say(current.title) : t("选一件事，开始专注", "Pick a task and focus");
+    return current ? say(current.title) : t("pickAndFocus");
   };
   const title = () => {
     const scope = book.scope();
-    if (scope === "today") return t("6月10日，周三", "Wednesday, 10 June");
-    if (scope === "upcoming") return t("接下来", "Upcoming");
-    if (scope === "all") return t("全部", "All");
-    return say(book.projects().find((project) => project.id === scope.project)?.name ?? ["", ""]);
+    if (scope === "today") return longDate(TODAY);
+    if (scope === "upcoming") return t("upcoming");
+    if (scope === "all") return t("all");
+    return say(book.projects().find((project) => project.id === scope.project)?.name ?? { typed: "" });
   };
 
   const open = (id: number) => {
@@ -227,7 +230,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
                         when={task()}
                         else={
                           <Text role="label" tone="muted" class="py-8 text-center">
-                            {t("选一条待办看详情。", "Pick a task to see its details.")}
+                            {t("pickForDetails")}
                           </Text>
                         }
                       >
@@ -251,7 +254,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             </If>
             <View class="flex-row flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-2">
               <Text role="detail" tone="muted">
-                {t("Daybook 是示例应用，界面全部来自", "Daybook is a sample app, built entirely with")}
+                {t("builtWith")}
               </Text>
               <Link testID="library-link" label="ui.xshell" href={LIBRARY} external />
             </View>
@@ -271,30 +274,30 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             <Popover
               align="end"
               minWidth={280}
-              title={t("接下来", "Coming up")}
-              description={t("设计评审在 14:30 开始", "Design review starts at 14:30")}
+              title={t("comingUp")}
+              description={t("reviewStartsAt", { time: shortTime("14:30") })}
               trigger={
                 <IconButton
                   testID="home-notices"
                   variant="ghost"
                   icon={<Icon name="info" />}
-                  accessibilityLabel={t("提醒", "Reminders")}
+                  accessibilityLabel={t("reminders")}
                 />
               }
             >
               <Button
                 testID="notice-later"
                 variant="secondary"
-                label={t("提前 10 分钟叫我", "Remind me 10 minutes before")}
-                onPress={() => toast.info(t("14:20 提醒你", "Reminder set for 14:20"))}
+                label={t("remindBefore")}
+                onPress={() => toast.info(t("reminderSetFor", { time: shortTime("14:20") }))}
               />
             </Popover>
             <If when={!floating()}>
-              <TooltipTrigger label={t("新待办", "New task")} shortcut={platform.desktop ? NEW_TASK : undefined}>
+              <TooltipTrigger label={t("newTask")} shortcut={platform.desktop ? NEW_TASK : undefined}>
                 <Button
                   testID="home-new"
                   variant="primary"
-                  label={t("新待办", "New task")}
+                  label={t("newTask")}
                   icon={<Icon name="plus" size={14} />}
                   onPress={() => focusDraft()}
                 />
@@ -322,8 +325,8 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
                 glass
                 clearable
                 class="min-w-0 flex-1"
-                accessibilityLabel={t("搜索待办", "Search tasks")}
-                placeholder={t("搜索", "Search")}
+                accessibilityLabel={t("searchTasks")}
+                placeholder={t("search")}
                 returnKeyType="search"
                 leading={<Icon name="search" size={16} tone="muted" />}
                 value={book.query()}
@@ -333,7 +336,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
                 testID="home-new"
                 glass
                 variant="primary"
-                accessibilityLabel={t("新待办", "New task")}
+                accessibilityLabel={t("newTask")}
                 icon={<Icon name="plus" size={18} />}
                 onPress={() => focusDraft()}
               />
@@ -347,7 +350,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
         onOpenChange={(event) => navigating.set(event.open)}
         side="left"
         width={280}
-        accessibilityLabel={t("侧栏", "Sidebar")}
+        accessibilityLabel={t("sidebar")}
       >
         <Navigation />
       </Sheet>
@@ -355,7 +358,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
         open={!twoColumns() && detailOpen() && task() !== undefined}
         onOpenChange={(event) => detailOpen.set(event.open)}
         side={narrow() ? "bottom" : "right"}
-        title={t("待办详情", "Task details")}
+        title={t("taskDetails")}
       >
         <If when={task()}>{(current) => <TaskDetail book={book} task={current()} onRemove={remove} />}</If>
       </Sheet>
@@ -364,36 +367,30 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
         open={syncOpen()}
         onOpenChange={(event) => syncOpen.set(event.open)}
         side={narrow() ? "bottom" : "right"}
-        title={t("同步", "Sync")}
-        description={t("待办和记录在你的设备之间保持一致。", "Tasks and notes stay the same on your devices.")}
+        title={t("sync")}
+        description={t("syncDetail")}
         footer={
-          <Button
-            testID="sync-again"
-            variant="secondary"
-            busy={syncing()}
-            label={t("再同步一次", "Sync again")}
-            onPress={startSync}
-          />
+          <Button testID="sync-again" variant="secondary" busy={syncing()} label={t("syncAgain")} onPress={startSync} />
         }
       >
         <View class="gap-4">
           <Progress
-            label={syncing() ? t("正在同步", "Syncing") : t("全部同步完成", "Everything is synced")}
+            label={syncing() ? t("syncing") : t("everythingIsSynced")}
             indeterminate={syncing()}
             value={100}
             tone={syncing() ? "accent" : "success"}
           />
           <Card>
-            <ListGroup accessibilityLabel={t("设备", "Devices")}>
+            <ListGroup accessibilityLabel={t("devices")}>
               <ListRow
                 leading={<Icon name="monitor" size={16} tone="muted" />}
-                title={t("这台电脑", "This computer")}
-                subtitle={t("正在使用", "In use")}
+                title={t("thisComputer")}
+                subtitle={t("inUse")}
               />
               <ListRow
                 leading={<Icon name="smartphone" size={16} tone="muted" />}
-                title={t("手机", "Phone")}
-                subtitle={t("今天 08:12 同步过", "Synced today at 08:12")}
+                title={t("phone")}
+                subtitle={t("syncedTodayAt", { time: shortTime("08:12") })}
               />
             </ListGroup>
           </Card>
@@ -403,17 +400,17 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
         testID="project-dialog"
         open={naming()}
         onOpenChange={(event) => naming.set(event.open)}
-        title={t("新建项目", "New project")}
-        description={t("把相关的待办放在一起。", "Keep related tasks together.")}
+        title={t("newProject")}
+        description={t("projectDetail")}
         footer={
           <>
-            <Button label={t("取消", "Cancel")} onPress={() => naming.set(false)} />
-            <Button testID="project-create" variant="primary" label={t("新建", "Create")} onPress={createProject} />
+            <Button label={t("cancel")} onPress={() => naming.set(false)} />
+            <Button testID="project-create" variant="primary" label={t("create")} onPress={createProject} />
           </>
         }
       >
         <Field required>
-          <FieldLabel>{t("名称", "Name")}</FieldLabel>
+          <FieldLabel>{t("name")}</FieldLabel>
           <Input
             testID="project-name"
             autoFocus
@@ -424,16 +421,16 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
             }}
             onSubmit={createProject}
           />
-          <FieldError>{nameMissing() ? t("先写一个名称。", "Enter a name first.") : undefined}</FieldError>
+          <FieldError>{nameMissing() ? t("nameMissing") : undefined}</FieldError>
         </Field>
       </Dialog>
       <AlertDialog
         testID="clear"
         open={clearing()}
         onOpenChange={(event) => clearing.set(event.open)}
-        title={t("清空已完成的待办？", "Clear completed tasks?")}
-        description={t("清空后不能恢复。", "You can't get them back.")}
-        confirmLabel={t("清空", "Clear")}
+        title={t("clearQuestion")}
+        description={t("clearDetail")}
+        confirmLabel={t("clear")}
         destructive
         onConfirm={book.clearDone}
       />

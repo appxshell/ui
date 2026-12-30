@@ -1,6 +1,7 @@
 // The task list and one task's details: rows, checks, segments and menus on one side, a form that saves as you type on the other.
 
 import { signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Badge,
   Button,
@@ -28,12 +29,11 @@ import {
   toast,
 } from "xshell-ui";
 
-import { type Daybook, dayLabel, type Priority, type Task, TODAY, TOMORROW } from "../lib/daybook";
-import { say, t } from "../lib/locale";
+import { type Daybook, dayLabel, type Priority, say, type Task, TODAY, TOMORROW } from "../lib/daybook";
 
 export function removeTask(book: Daybook, item: Task) {
   const undo = book.remove(item.id);
-  toast.info(t("待办已删除", "Task deleted"), say(item.title), { label: t("撤销", "Undo"), onPress: undo });
+  toast.info(t("taskDeleted"), say(item.title), { label: t("undo"), onPress: undo });
 }
 
 function TaskMenu(props: { book: Daybook; task: Task }) {
@@ -41,17 +41,17 @@ function TaskMenu(props: { book: Daybook; task: Task }) {
   return (
     <>
       <MenuItem
-        label={t("重要", "Important")}
+        label={t("important")}
         role="menuitemcheckbox"
         checked={important()}
         onSelect={() => props.book.update(props.task.id, { priority: important() ? "normal" : "high" })}
       />
       <MenuItem
-        label={t("改到明天", "Move to tomorrow")}
+        label={t("moveToTomorrow")}
         icon={<Icon name="calendar" size={14} />}
         onSelect={() => props.book.update(props.task.id, { due: TOMORROW })}
       />
-      <Submenu label={t("移到项目", "Move to project")}>
+      <Submenu label={t("moveToProject")}>
         <Each of={props.book.projects()} key={(project) => project.id}>
           {(project) => (
             <MenuItem
@@ -65,7 +65,7 @@ function TaskMenu(props: { book: Daybook; task: Task }) {
         </Each>
       </Submenu>
       <MenuSeparator />
-      <MenuItem label={t("删除", "Delete")} destructive onSelect={() => removeTask(props.book, props.task)} />
+      <MenuItem label={t("delete")} destructive onSelect={() => removeTask(props.book, props.task)} />
     </>
   );
 }
@@ -92,7 +92,7 @@ function TaskRow(props: { book: Daybook; task: Task; narrow: boolean; onOpen: (i
           trailing={
             <>
               <If when={props.task.priority === "high"}>
-                <Badge tone="warning" label={t("重要", "Important")} />
+                <Badge tone="warning" label={t("important")} />
               </If>
               <If when={props.narrow ? undefined : project()}>{(found) => <Badge label={say(found().name)} />}</If>
             </>
@@ -112,13 +112,11 @@ function TaskRows(props: { book: Daybook; done: boolean; narrow: boolean; onOpen
       when={shown().length > 0}
       else={
         <Text role="label" tone="muted" class="px-4 py-8 text-center">
-          {props.book.query().trim() === ""
-            ? t("这里没有待办。", "Nothing here.")
-            : t("没有找到，换个词试试。", "No match. Try another word.")}
+          {props.book.query().trim() === "" ? t("nothingHere") : t("noMatch")}
         </Text>
       }
     >
-      <ListGroup accessibilityLabel={props.done ? t("已完成", "Done") : t("未完成", "To do")}>
+      <ListGroup accessibilityLabel={props.done ? t("done") : t("toDo")}>
         <Each of={shown()} key={(item) => item.id}>
           {(item) => <TaskRow book={props.book} task={item()} narrow={props.narrow} onOpen={props.onOpen} />}
         </Each>
@@ -150,10 +148,10 @@ export function TaskList(props: {
           <SegmentedControl
             testID="task-state"
             native={false}
-            accessibilityLabel={t("待办状态", "Task state")}
+            accessibilityLabel={t("taskState")}
             items={[
-              { value: "open", label: t("未完成", "To do") },
-              { value: "done", label: t("已完成", "Done") },
+              { value: "open", label: t("toDo") },
+              { value: "done", label: t("done") },
             ]}
             value={shown()}
             onChange={({ value }) => shown.set(value)}
@@ -165,22 +163,22 @@ export function TaskList(props: {
               <Button
                 testID="task-more"
                 variant="ghost"
-                label={t("整理", "Arrange")}
+                label={t("arrange")}
                 icon={<Icon name="chevron-down" size={12} />}
               />
             }
           >
-            <MenuLabel label={t("排序", "Sort by")} />
+            <MenuLabel label={t("sortBy")} />
             <MenuItem
               testID="sort-due"
-              label={t("日期", "Date")}
+              label={t("date")}
               role="menuitemradio"
               checked={props.book.order() === "due"}
               onSelect={() => props.book.order.set("due")}
             />
             <MenuItem
               testID="sort-priority"
-              label={t("重要程度", "Priority")}
+              label={t("priority")}
               role="menuitemradio"
               checked={props.book.order() === "priority"}
               onSelect={() => props.book.order.set("priority")}
@@ -188,7 +186,7 @@ export function TaskList(props: {
             <MenuSeparator />
             <MenuItem
               testID="clear-done"
-              label={t("清空已完成…", "Clear completed…")}
+              label={t("clearCompleted")}
               destructive
               disabled={!props.book.tasks().some((item) => item.done)}
               onSelect={props.onClear}
@@ -199,8 +197,8 @@ export function TaskList(props: {
           <Input
             testID="task-draft"
             class="min-w-0 flex-1"
-            accessibilityLabel={t("新待办", "New task")}
-            placeholder={t("加一件要做的事", "Add something to do")}
+            accessibilityLabel={t("newTask")}
+            placeholder={t("newTaskHint")}
             leading={<Icon name="plus" size={14} tone="muted" />}
             inputRef={(input) => props.inputRef(() => input.focus())}
             value={draft()}
@@ -210,7 +208,7 @@ export function TaskList(props: {
           <Button
             testID="task-add"
             variant="secondary"
-            label={t("添加", "Add")}
+            label={t("add")}
             disabled={draft().trim() === ""}
             onPress={add}
           />
@@ -228,15 +226,13 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
   return (
     <View testID="task-detail" class="gap-4">
       <Field required>
-        <FieldLabel>{t("标题", "Title")}</FieldLabel>
-        <Input testID="detail-title" value={title()} onChange={({ value }) => update({ title: [value, value] })} />
-        <FieldError>
-          {title().trim() === "" ? t("写一个标题，方便以后找到。", "Give it a title so you can find it.") : undefined}
-        </FieldError>
+        <FieldLabel>{t("title")}</FieldLabel>
+        <Input testID="detail-title" value={title()} onChange={({ value }) => update({ title: { typed: value } })} />
+        <FieldError>{title().trim() === "" ? t("titleMissing") : undefined}</FieldError>
       </Field>
       <View class="flex-row gap-3">
         <Field class="min-w-0 flex-1">
-          <FieldLabel>{t("项目", "Project")}</FieldLabel>
+          <FieldLabel>{t("project")}</FieldLabel>
           <Select
             testID="detail-project"
             items={props.book.projects().map((project) => ({ value: project.id, label: say(project.name) }))}
@@ -245,7 +241,7 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
           />
         </Field>
         <Field class="min-w-0 flex-1">
-          <FieldLabel>{t("日期", "Date")}</FieldLabel>
+          <FieldLabel>{t("date")}</FieldLabel>
           <DateTimeInput
             testID="detail-due"
             mode="date"
@@ -257,26 +253,26 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
         </Field>
       </View>
       <Field>
-        <FieldLabel>{t("重要程度", "Priority")}</FieldLabel>
+        <FieldLabel>{t("priority")}</FieldLabel>
         <RadioGroup<Priority>
           testID="detail-priority"
           orientation="horizontal"
           items={[
-            { value: "high", label: t("重要", "High") },
-            { value: "normal", label: t("普通", "Normal") },
-            { value: "low", label: t("不急", "Low") },
+            { value: "high", label: t("high") },
+            { value: "normal", label: t("normal") },
+            { value: "low", label: t("low") },
           ]}
           value={props.task.priority}
           onChange={({ value }) => update({ priority: value })}
         />
       </Field>
       <Field>
-        <FieldLabel>{t("备注", "Notes")}</FieldLabel>
+        <FieldLabel>{t("notes")}</FieldLabel>
         <Textarea
           testID="detail-note"
-          placeholder={t("补充一点细节", "Add some detail")}
+          placeholder={t("addSomeDetail")}
           value={say(props.task.note)}
-          onChange={({ value }) => update({ note: [value, value] })}
+          onChange={({ value }) => update({ note: { typed: value } })}
         />
       </Field>
       <View class="flex-row items-center gap-2">
@@ -286,14 +282,9 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
             checked={props.task.done}
             onChange={({ checked }) => update({ done: checked })}
           />
-          <FieldLabel>{t("已完成", "Done")}</FieldLabel>
+          <FieldLabel>{t("done")}</FieldLabel>
         </Field>
-        <Button
-          testID="detail-delete"
-          variant="ghost"
-          label={t("删除", "Delete")}
-          onPress={() => props.onRemove(props.task)}
-        />
+        <Button testID="detail-delete" variant="ghost" label={t("delete")} onPress={() => props.onRemove(props.task)} />
       </View>
     </View>
   );
