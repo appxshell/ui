@@ -233,6 +233,8 @@ export function fieldFocusWithinStyle(invalid = false, readOnly = false): ViewSt
     const halo = scaleColorAlpha(tone, 0.5);
     return {
       borderColor: halo,
+      // The light a theme gives the top edge goes with the rest of it.
+      borderTopColor: halo,
       outlineStyle: "solid",
       outlineWidth: 3,
       outlineOffset: 0,
