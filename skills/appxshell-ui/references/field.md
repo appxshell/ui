@@ -40,14 +40,14 @@ Search terms: form, form item, label, helper text, validation error, fieldset, l
 
 ### `FieldProps`
 
-| Name                       | Type                                         | Default      | Description                                                                      |
-| -------------------------- | -------------------------------------------- | ------------ | -------------------------------------------------------------------------------- |
-| `invalid`                  | `boolean`                                    | `false`      | Marks the control as invalid without a message.                                  |
-| `disabled`                 | `boolean`                                    | `false`      | Disables the control and dims the texts.                                         |
-| `required`                 | `boolean`                                    | `false`      | Shows a star after the name, hidden from assistive tech.                         |
-| `orientation`              | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | Direction of the parts; `"responsive"` is horizontal from a window width of 640. |
-| `children`                 | `JSX.Element`                                | —            | The parts and one control.                                                       |
-| `class`, `style`, `testID` | —                                            | —            | Styling and test hooks.                                                          |
+| Name                       | Type                                         | Default      | Description                                                                                          |
+| -------------------------- | -------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------- |
+| `invalid`                  | `boolean`                                    | `false`      | Marks the control as invalid without a message.                                                      |
+| `disabled`                 | `boolean`                                    | `false`      | Disables the control and dims the texts.                                                             |
+| `required`                 | `boolean`                                    | `false`      | Shows a star after the name, hidden from assistive tech.                                             |
+| `orientation`              | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | Direction of the parts; `"responsive"` is horizontal where the window it is in is at least 640 wide. |
+| `children`                 | `JSX.Element`                                | —            | The parts and one control.                                                                           |
+| `class`, `style`, `testID` | —                                            | —            | Styling and test hooks.                                                                              |
 
 ### `FieldLabelProps`, `FieldDescriptionProps`, `FieldErrorProps`
 

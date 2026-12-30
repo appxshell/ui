@@ -71,3 +71,13 @@ test("6. an error is announced as it appears where the platform does not read it
   expect(await Promise.all([said("ios"), said("android"), said("windows")])).toEqual([once, once, once]);
   expect(await Promise.all([said("macos"), said("web")])).toEqual([[], []]);
 });
+
+test("7. a responsive field follows the width of the window it is in", async () => {
+  const app = await open("./windows.fixture.tsx", { platform: "macos", width: 900, height: 600 });
+  await app.waitFor("id:wide-label");
+  await app.waitFor("id:narrow-label");
+  expect(app.window("narrow").state()?.contentBounds.size.width).toBe(400);
+  const top = (id: string) => app.layout(`id:${id}`)!;
+  expect(top("wide-label").x + top("wide-label").width).toBeLessThanOrEqual(top("wide-input").x);
+  expect(top("narrow-label").y + top("narrow-label").height).toBeLessThanOrEqual(top("narrow-input").y);
+});

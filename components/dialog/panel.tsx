@@ -15,7 +15,6 @@ import {
   untracked,
   View,
   type ViewStyle,
-  windowSize,
 } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
@@ -24,6 +23,7 @@ import {
   animateSpring,
   besideHeading,
   bindPress,
+  createWindowSize,
   cx,
   fontWeightFor,
   type Glass,
@@ -83,6 +83,7 @@ export function DialogPanel(props: DialogPanelProps) {
   const panelY = computed(() => enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.y, 0] }));
 
   const insets = safeAreaInsets();
+  const windowSize = createWindowSize();
   const maxPanelHeight = () =>
     Math.max(
       0,

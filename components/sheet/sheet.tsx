@@ -12,7 +12,6 @@ import {
   untracked,
   View,
   type ViewStyle,
-  windowSize,
 } from "nsh";
 import { type OpenChangeReason, Sheet as BaseSheet, type SheetProps as BaseSheetProps } from "nsh/base";
 
@@ -21,6 +20,7 @@ import {
   besideHeading,
   bindPress,
   containerPadding,
+  createWindowSize,
   cx,
   fontWeightFor,
   type Glass,
@@ -88,6 +88,7 @@ export function Sheet(props: SheetProps) {
   const chrome = computed(() => sheetChromeProps(side(), props.glass));
   const part = (name: SheetPart) => look(sheetLook, name, {});
   const insets = safeAreaInsets();
+  const windowSize = createWindowSize();
 
   const sizeStyle = (): ViewStyle => {
     const s = side();
