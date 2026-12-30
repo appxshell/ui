@@ -296,8 +296,11 @@ export function markFinish(filled: boolean): ViewStyle {
   return filled && style.boxShadow ? { ...style, borderWidth: 0 } : style;
 }
 
-/** The edge and shadow of a card, from `controls.faces.card`, for a choice card. */
-export const cardFinish = (): ViewStyle => recipeToStyle(currentControls().faces.card?.[modeKey()]);
+/** What a theme gives a choice card over its classes; one that is chosen has a face of its own where the theme says so. */
+export function cardFinish(o: { chosen: boolean; invalid: boolean }): ViewStyle {
+  const { card, cardChosen } = currentControls().faces;
+  return recipeToStyle(((o.chosen && !o.invalid && cardChosen) || card)?.[modeKey()], o.invalid);
+}
 
 export type ControlInteractionKind =
   | "button-primary"

@@ -18,8 +18,7 @@ import { Radio as BaseRadio, RadioGroup as BaseRadioGroup, type RadioProps as Ba
 
 import {
   animateSpring,
-  cardFinish,
-  cornerCurve,
+  choiceCardFinish,
   currentControls,
   cx,
   fieldControl,
@@ -169,7 +168,7 @@ export function Radio(props: RadioProps) {
   const metrics = () => radioMetrics();
   const glass = () => props.glass ?? group?.glass();
   const card = computed(() =>
-    variant() === "card" ? glassSurface(glass(), { keepsEdge: checked() || invalid(), shadow: "content" }) : null,
+    variant() === "card" ? choiceCardFinish(glass(), { chosen: checked(), invalid: invalid() }) : null,
   );
   // A ring that is filled when it is chosen gives its glass that fill; the edge of any chosen one shows it.
   const ring = computed(() =>
@@ -217,17 +216,7 @@ export function Radio(props: RadioProps) {
       class={cx(part("item"), props.class)}
       hoverStyle={card()?.hoverStyle}
       focusVisibleStyle={focusRingStyle(invalid())}
-      style={[
-        variant() === "card"
-          ? {
-              borderCurve: cornerCurve(),
-              ...cardFinish(),
-              ...card()?.style,
-              ...pressMotion(),
-            }
-          : null,
-        props.style ?? null,
-      ]}
+      style={[variant() === "card" ? { ...card()?.style, ...pressMotion() } : null, props.style ?? null]}
     >
       <View
         class={part("ring")}

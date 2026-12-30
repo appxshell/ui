@@ -42,7 +42,6 @@ export {
   STATE_DRAGGING,
 } from "./classes";
 export {
-  cardFinish,
   type ControlInteractionKind,
   controlStateStyles,
   cornerCurve,
@@ -66,7 +65,15 @@ export {
   scaleColorAlpha,
 } from "./faces";
 export { look, type Look } from "./look";
-export { chipFinish, fieldStateStyles, type Glass, glassSurface, isGlass, plateFinish } from "./glass";
+export {
+  chipFinish,
+  choiceCardFinish,
+  fieldStateStyles,
+  type Glass,
+  glassSurface,
+  isGlass,
+  plateFinish,
+} from "./glass";
 export { cardSurface, FULL_BLEED, paneSurface } from "./layers";
 export { type ScrollEdgeSide, scrollShade } from "./scroll-shade";
 export {

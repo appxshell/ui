@@ -67,8 +67,8 @@ Where the host cannot blur, and under high contrast, every layer is solid. The n
    fits only one of them. Overlays have the color a field has on a card, so a select and the list it opens match.
 3. **Light tells what rises from what is set in.** A button, a field, a select trigger, a chosen segment, a chip, a card and an overlay have the light on their top edge.
    They have no border: the light would lie inside it and the edge would look doubled. A field keeps the place of
-   its line, so that its text lines up with the list it opens: the line is see-through, and its top is the light. For the same reason a choice card,
-   which has a line, has no light. On a field with an error the whole line is red. A button that stays down, such as one whose menu is open, has
+   its line, so that its text lines up with the list it opens: the line is see-through, and its top is the light. For the same reason a choice card
+   at rest, which has a line, has no light. A chosen one is raised like the plate of a segment: the line gives way to the light, and the fill gets lighter. On a field with an error the whole line is red. A button that stays down, such as one whose menu is open, has
    neither light nor shadow. All others share one small shadow, and none has a dark
    line at the bottom. The light is written `inset 0 2px 0 -1px`: with `inset 0 1px 0` macOS also draws a faint line down both sides,
    and the edge looks doubled. On a colored fill the light is faint (30% white in light, 20% in dark), or it reads as a white bar.
@@ -80,13 +80,13 @@ Where the host cannot blur, and under high contrast, every layer is solid. The n
    on its top edge: on a switch that is on it may be dark, and the light would cut into it.
 4. **A line between two things is fainter than an edge around one.** `line` (8% ink, 7% white in dark) parts rows, panels and the
    content of a bar, wherever it stands: a Separator, the handle of a Resizable, a menu, a toolbar. `border` (13%, 11%) goes
-   around a choice card, which has nothing else to show where it ends.
+   around a choice card that is not chosen, which has nothing else to show where it ends.
 
 **State has the product color, rest has none.** What is selected or under the pointer is a veil of `primary`:
-`accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows and choice cards (12%, 20%),
+`accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows (12%, 20%),
 `primary-subtle` for accent badges (20%, 30%), and `primary` itself for a chosen day, radio, checkbox and a switch that is on. With `ink`, for apps
 without a product color, these veils are gray. A chosen segment is told by its raised plate, or on glass by a flat veil,
-and so is a toggle that is on, wherever it stands. An outlined toggle by itself is a small track: a hollow that holds the plate while on.
+and so is a toggle that is on, wherever it stands, and a chosen choice card, whose mark has the product color. An outlined toggle by itself is a small track: a hollow that holds the plate while on.
 
 ### Semantic status, terminal and syntax tuning
 
