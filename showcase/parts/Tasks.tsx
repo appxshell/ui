@@ -25,7 +25,6 @@ import {
   Submenu,
   Text,
   toast,
-  Toggle,
 } from "xshell-ui";
 
 import { type Daybook, dayLabel, type Priority, type Task, TODAY, TOMORROW } from "../lib/daybook";
@@ -282,14 +281,14 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
         />
       </Field>
       <View class="flex-row items-center gap-2">
-        <Toggle
-          testID="detail-done"
-          label={props.task.done ? t("已完成", "Done") : t("标为完成", "Mark as done")}
-          icon={<Icon name="check" size={14} />}
-          pressed={props.task.done}
-          onChange={({ pressed }) => update({ done: pressed })}
-        />
-        <View class="flex-1" />
+        <Field orientation="horizontal" class="min-w-0 flex-1">
+          <Checkbox
+            testID="detail-done"
+            checked={props.task.done}
+            onChange={({ checked }) => update({ done: checked })}
+          />
+          <FieldLabel>{t("已完成", "Done")}</FieldLabel>
+        </Field>
         <Button
           testID="detail-delete"
           variant="ghost"

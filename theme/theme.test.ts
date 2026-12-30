@@ -714,6 +714,18 @@ describe("layers (decision 0020)", () => {
       for (const name of ["accent", "selection", "primary-subtle"]) expect(colors.get(name)!.a).toBe(1);
     }
   });
+  test("a toggle that is on in a track shows its icon on the plate of a segment", () => {
+    for (const preset of [SHELL_UI, APPLE, WINUI, MATERIAL]) {
+      const r = resolveTheme(preset, { builtins: BUILT_INS });
+      for (const mode of ["light", "dark"] as const) {
+        const colors = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
+        const fill = r.controls.faces.segmentedPlate?.[mode]?.background;
+        const plate = fill?.startsWith("token:") ? colors.get(fill.slice(6)) : parseColor(fill ?? "");
+        const onCard = flatten(plate ?? colors.get("card")!, colors.get("card")!);
+        expect(contrast(colors.get("primary-ink")!, onCard)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
   test("WinUI's sidebar is the plain color of Mica, darker than the page beside it", () => {
     const r = resolveTheme(WINUI, { builtins: BUILT_INS });
     for (const mode of ["light", "dark"] as const) {

@@ -21,7 +21,7 @@ const CONTROLS = [
   "toggle-pressed",
   "toggle-ghost",
   "group",
-  "group-soft",
+  "group-outline",
   "segmented",
   "input-container",
   "select",

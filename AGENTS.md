@@ -37,8 +37,8 @@ no `Switch`/`Checkbox.invalid`, no control `size` enum variants, and reference s
 `bun run check`.)
 
 - Variant and tone vocabulary is unified across the library: transparent/borderless is `ghost`, muted filled is `soft`,
-  choice cards are `card`, semantic tones share `neutral | muted | accent | info | success | warning | destructive`, and
-  direction is always `orientation`.
+  see-through with a line is `outline`, choice cards are `card`, semantic tones share
+  `neutral | muted | accent | info | success | warning | destructive`, and direction is always `orientation`.
 - Micro-animations follow one contract: color/surface feedback uses `surfaceMotion()` (popup menu/select rows highlight
   instantaneously), tactile controls with `--press-scale` use `pressMotion()` (fields, select triggers, list rows,
   menu items, segments and links never scale on press; the system's own glass swells where a solid control sinks), and geometric/overlay motion uses `springMotion()` /

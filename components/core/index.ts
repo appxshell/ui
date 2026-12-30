@@ -58,6 +58,7 @@ export {
   quietEdge,
   setRef,
   readColor,
+  readNumber,
   registerNativeControls,
 } from "./faces";
 export { look, type Look } from "./look";

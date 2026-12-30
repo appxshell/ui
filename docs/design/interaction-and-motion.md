@@ -25,7 +25,9 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
   says "row", the bar says "chosen".
 - **On glass, hover makes the color denser,** or lays a 6% veil of `foreground` over the system's own glass. A press goes further. A button
   on the system's own glass swells where a solid one sinks; a field never scales.
-- **A soft toggle is a secondary button that stays down.** At rest, under the pointer and in focus the two look alike.
+- **A toggle that is on has one look.** Where the theme raises its buttons it is the plate of a chosen segment, in a track,
+  by itself and in a toolbar alike. In a theme with flat buttons only a track shows the plate; elsewhere it would be lost on the page, so
+  the fill is `selection`. The variants differ only while it is off: `outline` has a line, `ghost` has none.
 - **Fields share one focus.** Text fields, select triggers and date fields stand in one column, so they show the same
   one, in `primary-ink`. Only a theme with a double frame gives its triggers that of a button, as WinUI does.
 - **Fields answer the pointer alike.** Where the system's text field keeps still, as Apple's and Material's do, only the

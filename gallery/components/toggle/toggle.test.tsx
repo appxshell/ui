@@ -43,11 +43,35 @@ test("5. base press hook passes through and disabled keeps blocking", async () =
   expect(app.shows("text:ref set base 1 blocked 0")).toBe(true);
 });
 
-test("6. under Shell UI it has a shadow only while it is off", async () => {
+test("6. off only the outlined one has a line, and on both have the plate of a chosen segment, at the same size", async () => {
   const app = await fixture();
-  expect(app.viewStyle("id:main")?.boxShadow ?? []).not.toEqual([]);
+  const plate = app.viewStyle("id:views-plate");
+  const off = app.viewStyle("id:main");
+  const width = app.layout("id:main")?.width;
+  expect(off?.boxShadow ?? []).not.toEqual([]);
+  expect(off?.boxShadow).not.toEqual(plate?.boxShadow);
+  expect(app.viewStyle("id:bare")?.boxShadow ?? []).toEqual([]);
   await app.press("id:main");
   await app.waitFor("text:pressed yes");
+  await app.hover("id:main");
   await app.wait(400);
-  expect(app.viewStyle("id:main")?.boxShadow ?? []).toEqual([]);
+  for (const id of ["main", "bare"]) {
+    expect(app.viewStyle(`id:${id}`)?.backgroundColor).toBe(plate?.backgroundColor);
+    expect(app.viewStyle(`id:${id}`)?.boxShadow).toEqual(plate?.boxShadow);
+  }
+  expect(app.layout("id:main")?.width).toBe(width);
+});
+
+test("7. in a track a pressed toggle has the plate of a chosen segment and keeps its size", async () => {
+  const app = await fixture();
+  const plate = app.viewStyle("id:views-plate");
+  const width = app.layout("id:marks-italic")?.width;
+  await app.press("id:marks-italic");
+  await app.hover("id:marks-italic");
+  await app.wait(400);
+  for (const id of ["marks-bold", "marks-italic"]) {
+    expect(app.viewStyle(`id:${id}`)?.backgroundColor).toBe(plate?.backgroundColor);
+    expect(app.viewStyle(`id:${id}`)?.boxShadow).toEqual(plate?.boxShadow);
+  }
+  expect(app.layout("id:marks-italic")?.width).toBe(width);
 });

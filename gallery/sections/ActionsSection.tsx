@@ -50,7 +50,7 @@ export function ActionsSection() {
           <IconButton variant="destructive" accessibilityLabel="Close" icon={<Icon name="x" size={14} />} />
         </Row>
       </Part>
-      <Part title="Toggle" detail="Soft, ghost, and a group of each.">
+      <Part title="Toggle" detail="Outlined, bare, and a group of each.">
         <Row>
           <Toggle
             label="Pinned"
@@ -79,7 +79,7 @@ export function ActionsSection() {
           <ToggleGroup
             testID="demo-toggle-group"
             multiple
-            variant="soft"
+            variant="outline"
             accessibilityLabel="Encodings"
             value={encodings()}
             onChange={({ value }) => encodings.set(value)}

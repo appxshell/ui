@@ -1,4 +1,4 @@
-// Toggle & ToggleGroup: two-state toggle buttons supporting `soft` and `ghost` variants,
+// Toggle & ToggleGroup: two-state toggle buttons supporting `outline` and `ghost` variants,
 // icon-only mode, and single/multiple ToggleGroup selection.
 
 import { computed, context, type JSX, split, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
@@ -17,9 +17,13 @@ import {
   haptic,
   hitSlopFor,
   iconButtonSize,
+  isContrastHigh,
   isGlass,
   look,
+  plateFinish,
   pressMotion,
+  readColor,
+  readNumber,
   ToolbarContext,
   trackMetrics,
 } from "../core";
@@ -46,7 +50,7 @@ type ToggleOwnProps = {
   pressed?: boolean;
   /** Runs when the user toggles the pressed state. */
   onChange?: (event: { pressed: boolean }) => void;
-  /** Visual variant: `"soft"` (default) or `"ghost"` (bare; default in a `Toolbar`). */
+  /** Visual variant: `"outline"` (default) or `"ghost"` (bare; default in a `Toolbar`). */
   variant?: ToggleVariant;
   /**
    * Draws the toggle as glass, with the plate of a chosen segment on it while pressed. In a `"ghost"` group the track
@@ -91,7 +95,7 @@ export type ToggleProps = Omit<BaseToggleProps, (typeof TOGGLE_KEYS)[number]> & 
 export function Toggle(props: ToggleProps) {
   const group = GroupContext();
   const inToolbar = ToolbarContext() !== null;
-  const variant = () => props.variant ?? group?.variant() ?? (inToolbar ? "ghost" : "soft");
+  const variant = () => props.variant ?? group?.variant() ?? (inToolbar ? "ghost" : "outline");
   const disabled = () => Boolean(props.disabled || group?.disabled());
   const pressed = () =>
     group && props.value !== undefined ? group.values().includes(props.value) : Boolean(props.pressed);
@@ -104,6 +108,7 @@ export function Toggle(props: ToggleProps) {
     iconOnly: iconOnly(),
     hasIcon: Boolean(icon()),
     inTrack: inTrack(),
+    raised: raised(),
     glass: onGlass(),
     swells: glass()?.swells,
   });
@@ -123,13 +128,23 @@ export function Toggle(props: ToggleProps) {
     if (onGlass()) return "foreground";
     return pressed() ? "primary-ink" : "secondary-foreground";
   };
-  // A soft toggle is a secondary button that stays down, so it has that button's face.
-  const state = computed(() => ({
-    ...controlStateStyles(variant() === "soft" ? "button-secondary" : "button-ghost", {
-      held: pressed(),
-    }),
-    ...glass(),
-  }));
+  const outlined = () => !inTrack() && variant() === "outline";
+  /** In a theme that raises its buttons it is raised while on; elsewhere the plate would be lost on the page. */
+  const raised = () => !inTrack() && Boolean(controlStateStyles("button-secondary").style?.boxShadow);
+  const face = () => {
+    const own = controlStateStyles("button-ghost", { held: pressed() });
+    const plate = plateFinish(group?.glass());
+    if (inTrack())
+      return { ...own, style: { ...own.style, ...(pressed() ? plate : { borderWidth: plate.borderWidth }) } };
+    // The line is a shadow, so that it takes no room and gives way to the light of a raised plate. High contrast keeps it.
+    const line = `inset 0 0 0 ${readNumber("stroke-hairline")}px ${readColor("border")}`;
+    const finish = {
+      ...(pressed() && raised() ? plate : {}),
+      ...(outlined() && (!pressed() || isContrastHigh()) ? { boxShadow: line } : {}),
+    };
+    return { ...own, style: { ...own.style, ...finish } };
+  };
+  const state = computed(() => ({ ...face(), ...glass() }));
   const [, rest] = split(props as BaseToggleProps & ToggleOwnProps, TOGGLE_KEYS);
 
   return (
@@ -225,7 +240,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
   const deselectable = () => props.deselectable ?? true;
 
   const toolbar = ToolbarContext();
-  // A soft toggle carries its own fill, and a toolbar's surface holds the bare ones, so neither needs a track.
+  // An outlined toggle has its own line, and a toolbar's surface holds the bare ones, so neither needs a track.
   const tracked = () => variant() === "ghost" && !toolbar;
   const geometry = () => trackMetrics({ glass: props.glass });
   const part = (name: TogglePart) =>
