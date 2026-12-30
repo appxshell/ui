@@ -3,6 +3,7 @@
 import { type JSX, signal, View } from "nsh";
 import { Button, Text } from "xshell-ui";
 
+import { type ChatMessage, ChatPage } from "../recipes/ChatPage";
 import { FormPage } from "../recipes/FormPage";
 import { GroupedList, type Host } from "../recipes/GroupedList";
 import { LoadingPage, type Message } from "../recipes/LoadingPage";
@@ -27,6 +28,16 @@ const TASKS: readonly Task[] = ["Write the notes", "Check the build", "Send the 
   (title, i) => ({ id: String(i), title }),
 );
 
+const CHAT: readonly ChatMessage[] = Array.from({ length: 24 }, (_, i) => ({
+  id: String(i),
+  from: i % 2 ? "You" : "Ada Moreau",
+  text:
+    ["Did the build pass?", "It did, on every platform.", "Then we can send the release.", "I will write the notes."][
+      i % 4
+    ] ?? "",
+  mine: i % 2 === 1,
+}));
+
 /** The window a recipe would fill. */
 function Frame(props: { children: JSX.Element }) {
   return <View class="border-border h-100 overflow-hidden rounded-(--radius-container) border">{props.children}</View>;
@@ -38,6 +49,7 @@ export function RecipesSection() {
   const saved = signal("");
   const visit = signal(1);
   const tasks = signal(TASKS);
+  const chat = signal(CHAT);
   /** The first load of each visit fails, so the way to try again shows too. */
   const loader = () => {
     let tries = 0;
@@ -48,7 +60,7 @@ export function RecipesSection() {
       });
   };
   return (
-    <Section title="Recipes: GroupedList · FormPage · StackPage · LoadingPage · ReorderList">
+    <Section title="Recipes: GroupedList · FormPage · StackPage · LoadingPage · ReorderList · ChatPage">
       <Columns>
         <Part class={COLUMN} title="GroupedList" detail="A long list in groups. Press a row for longer for its menu.">
           <Frame>
@@ -89,6 +101,14 @@ export function RecipesSection() {
         </Part>
         <Part class={COLUMN} title="ReorderList" detail="Drag a row, or move it from its menu.">
           <ReorderList accessibilityLabel="Tasks" tasks={tasks()} onReorder={(next) => tasks.set(next)} />
+        </Part>
+        <Part class={COLUMN} title="ChatPage" detail="Select some of the conversation to quote or copy it.">
+          <Frame>
+            <ChatPage
+              messages={chat()}
+              onSend={(text) => chat.set([...chat(), { id: String(chat().length), from: "You", text, mine: true }])}
+            />
+          </Frame>
         </Part>
       </Columns>
     </Section>
