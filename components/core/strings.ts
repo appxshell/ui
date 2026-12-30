@@ -1,8 +1,8 @@
-// Built-in interface words, localised from the active locale preference.
+// Built-in interface words, in the first of the user's languages ui has.
 
 import { keymap } from "nsh";
 
-import { activeLocale } from "./theme";
+import { activeLanguages } from "./theme";
 
 type UiStringKey =
   | "cancel"
@@ -95,19 +95,28 @@ const STRINGS: Record<UiStringKey, Record<UiStringLocale, string>> = {
   morePeople: { en: "{n} more", "zh-Hans": "另外 {n} 人", "zh-Hant": "另外 {n} 人" },
 };
 
-function uiStringLocale(tag: string): UiStringLocale {
+/** The built-in language a BCP-47 tag asks for, or undefined where ui has no words in it. */
+function uiStringLocale(tag: string): UiStringLocale | undefined {
   const normalized = tag.toLowerCase();
-  if (!/^zh(?:$|[-_])/.test(normalized)) return "en";
+  if (/^en(?:$|[-_])/.test(normalized)) return "en";
+  if (!/^zh(?:$|[-_])/.test(normalized)) return undefined;
   if (/(?:^|[-_])hant(?:$|[-_])/.test(normalized)) return "zh-Hant";
   if (/(?:^|[-_])(tw|hk|mo)(?:$|[-_])/.test(normalized)) return "zh-Hant";
   return "zh-Hans";
 }
 
+/** The first of the user's languages that ui has words in, as NSH's `t` picks an app's translation; else English. */
+function uiLanguage(): UiStringLocale {
+  for (const tag of activeLanguages()) {
+    const found = uiStringLocale(tag);
+    if (found) return found;
+  }
+  return "en";
+}
+
 /** The word in the app's language, with `{name}` in it replaced by `params.name`. */
 export function uiString(key: UiStringKey, params: Readonly<Record<string, string | number>> = {}): string {
-  return STRINGS[key][uiStringLocale(activeLocale())].replaceAll(/\{(\w+)\}/g, (_, name: string) =>
-    String(params[name] ?? ""),
-  );
+  return STRINGS[key][uiLanguage()].replaceAll(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ""));
 }
 
 /** Keys in `nsh/keymap` notation as the platform writes them: `"mod+k"` is `⌘K` or `Ctrl+K`. */

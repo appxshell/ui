@@ -80,3 +80,16 @@ test("7. a press outside closes it", async () => {
   await app.press("id:dlg-backdrop", { position: { x: 20, y: 20 } });
   await app.waitUntil(() => !app.shows("text:Pair new device"));
 });
+
+test("8. built-in words are in the first of the user's languages ui has, whatever the region's formats", async () => {
+  const closeName = async (locale: string, languages: string[]) => {
+    const app = await open("./dialog.fixture.tsx", { platform: "macos", locale, localeSettings: { languages } });
+    await app.waitFor("id:open-dialog");
+    await app.press("id:open-dialog");
+    await app.waitFor("id:dlg-close");
+    return app.accessibility("id:dlg-close")?.name;
+  };
+  expect(await closeName("zh-CN", ["en-US", "zh-Hans-CN"])).toBe("Close");
+  expect(await closeName("en-US", ["fr-FR", "zh-Hant-TW", "en-US"])).toBe("關閉");
+  expect(await closeName("fr-FR", ["fr-FR"])).toBe("Close");
+});

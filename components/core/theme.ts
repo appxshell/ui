@@ -9,6 +9,7 @@ import {
   cleanup,
   context,
   locale,
+  localeSettings,
   platform,
   reduceMotion,
   setColorScheme,
@@ -180,6 +181,15 @@ export const currentPreferences = () => preferencesSignal();
 export const activeLocale = (): string => {
   const pref = localePrefSignal();
   return pref === "system" ? locale() : pref;
+};
+
+/**
+ * The languages words are shown in, most preferred first. Apart from `activeLocale`: a user can read English and have
+ * the formats of another region.
+ */
+export const activeLanguages = (): readonly string[] => {
+  const pref = localePrefSignal();
+  return pref === "system" ? localeSettings().languages : [pref];
 };
 
 /** Effective motion strength honoring `preferences.motion` and OS `reduceMotion()`. */
