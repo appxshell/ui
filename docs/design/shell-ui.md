@@ -7,14 +7,16 @@ websites and documentation, and shared brand assets.
 Where platform themes (Apple, WinUI, Material) disappear into the host operating system, Shell UI gives the entire
 App X Shell family one unmistakable identity without sacrificing native interaction or accessibility.
 
-## 1. Brand temperament: Ink on Cool Gray · Lit Glass · Product Seal
+## 1. Brand temperament: Ink on Gray · Lit Glass · Product Seal
 
 Three ideas hold the whole visual language together across apps, sites and tooling:
 
-1. **Ink on cool gray, never harsh.**
-   - In light appearance the page is a cool light gray (`oklch(0.925 0.007 265)`), cards are lighter
-     (`oklch(0.958 0.005 265)`) and ink is near black (`oklch(0.16 0 0)`). Nothing is pure white.
-   - In dark appearance the page is near black (`oklch(0.16 0 0)`), every layer above it is lighter, except window chrome, which
+1. **Ink on gray, never harsh.**
+   - In light appearance the page is a light gray (lightness 0.92), cards and overlays are a little lighter (0.953 and 0.962)
+     and ink is near black (`oklch(0.16 0 0)`). No surface is white: white is left to the controls, which rise from the gray.
+   - The gray takes the hue of the product color, so faintly (chroma 0.002 at most) that it still reads as gray. With `ink`
+     it is a pure gray.
+   - In dark appearance the page is a dark gray (lightness 0.195), every layer above it is lighter, except window chrome, which
      lies darker than the page, and text is near white (`oklch(0.985 0 0)`).
    - Lines and quiet fills are thin veils of that ink, so they take the tone of what they lie on.
 2. **Lit glass (chrome lets the page through, and light falls from above).**
@@ -48,23 +50,25 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 
 ### Surface hierarchy
 
-| Layer     | Role                                               | Light appearance         | Dark appearance    | Behind it                                                            | Light and shadow              |
-| --------- | -------------------------------------------------- | ------------------------ | ------------------ | -------------------------------------------------------------------- | ----------------------------- |
-| `base`    | Window canvas                                      | `0.925 0.007 265`        | `0.16 0 0`         | Nothing                                                              | None                          |
-| `chrome`  | Title bars, sidebars, bottom bars                  | `0.975 0.004 265` at 44% | `0.11 0 0` at 50%  | The page, blurred by 26 points; in light its color is 180% as strong | A bar's divider               |
-| `content` | Cards, grouped lists                               | `0.958 0.005 265`        | `0.229 0 0`        | Hidden                                                               | Bright top edge, small shadow |
-| `modal`   | Dialogs, sheets, over a `scrim`                    | `0.985 0.003 265`        | `0.295 0 0`        | Hidden                                                               | Bright top edge, wide shadow  |
-| `float`   | Popovers, menus, toasts, tooltips, floating Panels | `0.985 0.003 265` at 86% | `0.295 0 0` at 86% | A hint of the page, under the same blur                              | Bright top edge, soft shadow  |
+| Layer     | Role                                               | Light appearance | Dark appearance | Behind it                                                            | Light and shadow              |
+| --------- | -------------------------------------------------- | ---------------- | --------------- | -------------------------------------------------------------------- | ----------------------------- |
+| `base`    | Window canvas                                      | `0.92`           | `0.195`         | Nothing                                                              | None                          |
+| `chrome`  | Title bars, sidebars, bottom bars                  | `0.97` at 44%    | `0.11` at 50%   | The page, blurred by 26 points; in light its color is 180% as strong | A bar's divider               |
+| `content` | Cards, grouped lists                               | `0.953`          | `0.245`         | Hidden                                                               | Bright top edge, small shadow |
+| `modal`   | Dialogs, sheets, over a `scrim`                    | `0.962`          | `0.265`         | Hidden                                                               | Bright top edge, wide shadow  |
+| `float`   | Popovers, menus, toasts, tooltips, floating Panels | `0.962` at 86%   | `0.265` at 86%  | A hint of the page, under the same blur                              | Bright top edge, soft shadow  |
+
+The numbers are lightness. The chroma of every layer is that of the product color, 0.002 at most, in its hue.
 
 Where the host cannot blur, and under high contrast, every layer is solid. On Windows `float` is at 96%. The numbers started from those of the `solid-glass` project (see `NOTICE`).
 
 ### Three rules for surfaces and controls
 
-1. **All surfaces share one tone.** Page, cards and overlays have the same cool hue in light and none in dark; they differ in
-   lightness only.
+1. **All surfaces share one tone.** Page, cards and overlays have the same trace of the product color's hue; they differ in lightness only.
+   The veils of ink and the shadows on them have the same hue, and stay gray too (chroma 0.006 and 0.017 at most).
 2. **A quiet control is a veil, not a color of its own.** Quiet buttons are 9% ink in light and 10% white in dark, tracks 7%,
    and a field is the veil of white a raised button has (55%, and 7% in dark). So the same control sits well on the page, a card or a panel. A white or gray box
-   fits only one of them. Overlays have the color a field has on a card, so a select and the list it opens match.
+   fits only one of them. Overlays are gray as the page is, not white, so the white of a button or field shows in a dialog as it does on a card.
 3. **Light tells what rises from what is set in.** A button, a field, a select trigger, a chosen segment, a chip, a card and an overlay have the light on their top edge.
    They have no border: the light would lie inside it and the edge would look doubled. A field keeps the place of
    its line, so that its text lines up with the list it opens: the line is see-through, and its top is the light. For the same reason a choice card
@@ -87,8 +91,8 @@ Where the host cannot blur, and under high contrast, every layer is solid. On Wi
    content of a bar, wherever it stands: a Separator, the handle of a Resizable, a menu, a toolbar. `border` (13%, 11%) goes
    around a choice card that is not chosen, which has nothing else to show where it ends.
 
-**State has the product color, rest has none.** What is selected or under the pointer is a veil of `primary`:
-`accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows (12%, 20%),
+**State has the product color, rest has only its trace in the gray.** What is selected or under the pointer is a veil of `primary`:
+`accent` for hover (10% light, 17% dark), `selection` for chosen and highlighted rows (12%, 20%),
 `primary-subtle` for accent badges (20%, 30%), and `primary` itself for a chosen day, radio, checkbox and a switch that is on. With `ink`, for apps
 without a product color, these veils are gray. A chosen segment is told by its raised plate, or on glass by a flat veil,
 and so is a toggle that is on, wherever it stands, and a chosen choice card, whose mark has the product color. An outlined toggle by itself is a small track: a hollow that holds the plate while on.
