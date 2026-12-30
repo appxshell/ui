@@ -126,8 +126,8 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
   `input`: `nsh/base` has no field label and no clear button, so `FieldLabel` handles the press on itself and moves focus to its
   control, and clearing an `Input` moves focus back to it.
 - **Conventions**: forbids destructured props (including multiline/arrow components), inline `class="..."` in wiring
-  files, template literal class names, unguarded motion classes without `motion-safe:`, and hardcoded `tone="inverse"` on
-  button icons.
+  files, template literal class names, unguarded motion classes without `motion-safe:`, focus drawn with `focus-visible:ring-*`
+  (a surface's shadow replaces it; use `focusClasses()` or an outline), and hardcoded `tone="inverse"` on button icons.
 - **API discipline**: forbids `selected` on `Button`/`IconButton`, `invalid` on `Switch`/`Checkbox`, and `size` enum
   unions (`"sm" | "md" | "lg"`) on controls.
 - **Exports & Admission**: verifies `nsh.json` exports, `components/index.ts` coverage, `docs/reference/` public API

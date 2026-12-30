@@ -17,7 +17,7 @@ export function resizableLook(part: ResizablePart, o: ResizableLookOptions, _c: 
         o.vertical ? "h-(--stroke-hairline)" : "w-(--stroke-hairline)",
         o.divider ? "bg-line" : "bg-transparent",
         !o.disabled &&
-          "group-hover:bg-foreground/20 group-active:bg-foreground/40 group-focus-visible:bg-muted-foreground group-focus-visible:ring-muted-foreground group-focus-visible:ring-(length:--stroke-hairline)",
+          "group-hover:bg-foreground/20 group-active:bg-foreground/40 group-focus-visible:bg-muted-foreground group-focus-visible:outline-muted-foreground group-focus-visible:outline-(length:--stroke-hairline)",
       );
   }
 }

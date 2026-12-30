@@ -2,7 +2,7 @@
 // thumb obeying `controls.slider`, and optional tabular value readout.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, focusClasses, STATE_DISABLED, TYPE } from "../core";
+import { cx, partFocusClasses, STATE_DISABLED, TYPE } from "../core";
 
 export type SliderPart =
   "container" | "rail" | "groove" | "slider" | "track" | "indicator" | "range" | "thumb" | "value";
@@ -25,7 +25,7 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
     case "groove":
       return cx("bg-groove pointer-events-none absolute", vertical ? "inset-y-0" : "inset-x-0");
     case "slider":
-      return cx(vertical ? "items-center" : "w-full", focusClasses(c));
+      return vertical ? "items-center" : "w-full";
     case "track":
       return vertical ? "items-center" : "w-full justify-center";
     case "indicator":
@@ -34,18 +34,18 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
       return "bg-primary";
     case "thumb":
       if (style === "ringed") {
-        return cx("bg-primary border-card rounded-full", focusClasses(c));
+        return cx("bg-primary border-card rounded-full", partFocusClasses(c));
       }
       if (style === "pill") {
         return cx(
           "bg-primary-foreground border-border rounded-full border-(length:--stroke-hairline)",
-          focusClasses(c),
+          partFocusClasses(c),
         );
       }
       if (style === "tonal") {
-        return cx("bg-primary rounded-full shadow-sm", focusClasses(c));
+        return cx("bg-primary rounded-full shadow-sm", partFocusClasses(c));
       }
-      return cx("bg-card border-input rounded-full border-(length:--stroke-control) shadow-sm", focusClasses(c));
+      return cx("bg-card border-input rounded-full border-(length:--stroke-control) shadow-sm", partFocusClasses(c));
     case "value":
       return cx(
         vertical ? "text-center" : "min-w-(--control-lg) text-end",

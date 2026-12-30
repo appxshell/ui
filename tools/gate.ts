@@ -387,9 +387,16 @@ export function checkConventions(root: string): GateFinding[] {
           "Switch and Checkbox must not expose an `invalid` prop; validation belongs to entry fields and Field messages",
       });
     }
-    if (file.endsWith("look.ts")) {
+    if (file.endsWith("look.ts") || rel === join("components", "core", "classes.ts")) {
       for (const m of src.matchAll(/["'`]([^"'`]*)["'`]/g)) {
         for (const cls of m[1]!.split(/\s+/)) {
+          if (/focus-visible:(ring|shadow)-/.test(cls)) {
+            out.push({
+              check: "conventions",
+              file: rel,
+              message: `${cls}: focus is drawn with focusClasses() or an outline, since the shadow of a raised or sunk surface replaces a ring`,
+            });
+          }
           if (/(^|:)(transition|scale-|translate-|animate-)/.test(cls) && !cls.startsWith("motion-safe:")) {
             out.push({
               check: "conventions",
