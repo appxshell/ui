@@ -24,6 +24,7 @@ import {
   type ToastStackProps,
   type ToastTransitionStatus,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { Button, IconButton } from "../button";
 import {
@@ -38,7 +39,6 @@ import {
   look,
   titleBarInset,
   toastChromeProps,
-  uiString,
 } from "../core";
 import { Icon, type IconName } from "../icon";
 import { toastLook, type ToastPart, type ToastTone } from "./look";
@@ -136,7 +136,7 @@ export function Toast(props: ToastProps) {
         <If when={props.onDismiss}>
           <IconButton
             variant="ghost"
-            accessibilityLabel={uiString("dismiss")}
+            accessibilityLabel={t("xshell-ui.dismiss")}
             icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
             {...bindPress(props.onDismiss)}
           />
@@ -362,7 +362,7 @@ function ToastViewportStack(props: {
   return (
     <ToastStack
       role="region"
-      accessibilityLabel={uiString("notifications")}
+      accessibilityLabel={t("xshell-ui.notifications")}
       placement={props.placement()}
       onExpandedChange={(e) => setExpanded(e.expanded)}
       onCancel={props.onCancel}

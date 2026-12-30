@@ -2,6 +2,7 @@
 
 import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Command as BaseCommand, type CommandRef } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   cornerCurve,
@@ -16,7 +17,6 @@ import {
   optionClass,
   type OptionPart,
   selectPopupMetrics,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { Spinner } from "../spinner";
@@ -117,7 +117,7 @@ export function Command(props: CommandProps) {
       onQueryChange={props.onQueryChange}
       filterable={props.filterable}
       loading={props.loading}
-      placeholder={props.placeholder ?? uiString("search")}
+      placeholder={props.placeholder ?? t("xshell-ui.search")}
       autoFocus={props.autoFocus}
       onCancel={props.onCancel}
       accessibilityLabel={props.accessibilityLabel}
@@ -164,7 +164,7 @@ export function Command(props: CommandProps) {
           {group.heading}
         </Text>
       )}
-      empty={<Text class={row("empty")}>{props.emptyText ?? uiString("noMatches")}</Text>}
+      empty={<Text class={row("empty")}>{props.emptyText ?? t("xshell-ui.noMatches")}</Text>}
       footer={props.footer}
     />
   );

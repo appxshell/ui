@@ -119,5 +119,7 @@ Five fixed layers from bottom to top: `base` → `content` → `chrome` → `mod
 - **Ellipsis:** the single character `…`, never three periods. It ends the name of a button or a menu item that needs more
   from the user before it is done, such as one that opens a dialog ("Clear completed…", "New project…"), and not one that
   acts at once. The title of what opens has none. A link to a page or a row that opens its details has none either.
+- **Dates and times:** a short date and a time of day are written as the system writes them
+  ([Languages](interaction-and-motion.md#7-languages-and-reading-direction)), never in a format of the page's own.
 - **Numbers and empty values:** real minus sign (`−`, U+2212) for negative numbers; em-dash (`—`) for unavailable
   metrics; non-breaking space between value and unit (`14 ms`, `2.4 MB`).

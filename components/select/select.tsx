@@ -4,6 +4,7 @@
 
 import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   cornerCurve,
@@ -25,7 +26,6 @@ import {
   setRef,
   springMotion,
   surfaceMotion,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { selectLook, type SelectPart } from "./look";
@@ -102,7 +102,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       offset={4}
       margin={8}
       searchable={props.searchable}
-      searchPlaceholder={props.searchPlaceholder ?? uiString("search")}
+      searchPlaceholder={props.searchPlaceholder ?? t("xshell-ui.search")}
       onOpenChange={(event) => open.set(event.open)}
       onPosition={onPosition}
       onChange={(event) => {
@@ -111,13 +111,13 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
         haptic("selection");
         props.onChange?.({ value: next });
       }}
-      placeholder={props.placeholder ?? uiString("select")}
+      placeholder={props.placeholder ?? t("xshell-ui.select")}
       disabled={disabled()}
       cleanable={props.cleanable}
       clearButtonClass={part("clearButton")}
       clearButtonStyle={popupDims().clearButton}
       clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-      clearButtonAccessibilityLabel={uiString("clearSelection")}
+      clearButtonAccessibilityLabel={t("xshell-ui.clearSelection")}
       accessibilityLabel={accessibleLabel()}
       accessibilityDescribedBy={describedBy()}
       testID={props.testID}
@@ -171,7 +171,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
               numberOfLines: 1,
             }}
           >
-            {selectedItem()?.label ?? props.placeholder ?? uiString("select")}
+            {selectedItem()?.label ?? props.placeholder ?? t("xshell-ui.select")}
           </Text>
           <View
             class={part("chevronWrap")}

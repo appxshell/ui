@@ -2,6 +2,7 @@
 
 import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import { Button as BaseButton, Combobox as BaseCombobox, type ComboboxRef } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   bindPress,
@@ -27,7 +28,6 @@ import {
   setRef,
   springMotion,
   surfaceMotion,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { Spinner } from "../spinner";
@@ -146,7 +146,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       onQueryChange={props.onQueryChange}
       filterable={props.filterable}
       loading={props.loading}
-      placeholder={props.multiple && values().length ? undefined : (props.placeholder ?? uiString("search"))}
+      placeholder={props.multiple && values().length ? undefined : (props.placeholder ?? t("xshell-ui.search"))}
       onOpenChange={(event) => open.set(event.open)}
       onFocusIn={() => {
         focused = true;
@@ -190,7 +190,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
                     </Text>
                     <BaseButton
                       disabled={disabled()}
-                      accessibilityLabel={uiString("remove", { label: labelOf(value()) })}
+                      accessibilityLabel={t("xshell-ui.remove", { label: labelOf(value()) })}
                       hitSlop={hitSlopFor()}
                       class={part("chipRemove")}
                       focusVisibleStyle={focusRingStyle()}
@@ -210,7 +210,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       clearButtonClass={part("clearButton")}
       clearButtonStyle={fieldButtonMetrics()}
       clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-      clearButtonAccessibilityLabel={uiString("clearSelection")}
+      clearButtonAccessibilityLabel={t("xshell-ui.clearSelection")}
       triggerButton={
         <View
           class={part("chevronWrap")}

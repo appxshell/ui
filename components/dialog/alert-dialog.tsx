@@ -1,9 +1,10 @@
 // AlertDialog: a question the user answers before an action continues, with its two buttons and the wait for the action.
 
 import { cleanup, effect, type JSX, signal, type StyleProp, Text, untracked, type ViewStyle } from "nsh";
+import { t } from "nsh/i18n";
 
 import { Button } from "../button";
-import { announceAlert, bindPress, type Glass, look, uiString } from "../core";
+import { announceAlert, bindPress, type Glass, look } from "../core";
 import { dialogLook } from "./look";
 import { DialogPanel } from "./panel";
 
@@ -90,7 +91,7 @@ export function AlertDialog(props: AlertDialogProps) {
             </Text>
           </If>
           <Button
-            label={props.cancelLabel ?? uiString("cancel")}
+            label={props.cancelLabel ?? t("xshell-ui.cancel")}
             disabled={running()}
             testID={partID("cancel")}
             {...bindPress(() => close("cancel"))}

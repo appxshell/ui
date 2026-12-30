@@ -4,7 +4,6 @@ import { locale, mount, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { addTranslations, setLocale, t } from "nsh/i18n";
 import {
-  addUiStrings,
   applyPreferences,
   Button,
   DateTimeInput,
@@ -15,6 +14,12 @@ import {
   SegmentedControl,
   Switch,
 } from "xshell-ui";
+
+declare module "nsh/i18n" {
+  interface Translations {
+    "language.name": object;
+  }
+}
 
 function Fixture() {
   applyPreferences({ theme: "shellui" });
@@ -50,7 +55,7 @@ function Fixture() {
       <Button
         testID="add-words"
         label="Add"
-        onPress={() => addUiStrings({ ja: { clear: "消去" }, "zh-Hant": { clear: "清空" } })}
+        onPress={() => addTranslations({ ja: { "xshell-ui.clear": "消去" }, "zh-TW": { "xshell-ui.clear": "清空" } })}
       />
       <Text testID="locale">{`locale ${locale()} ${t("language.name")}`}</Text>
     </View>

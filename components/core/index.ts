@@ -148,7 +148,8 @@ export {
   startSweep,
   surfaceMotion,
 } from "./motion";
-export { addUiStrings, announceAlert, shortcutLabel, uiString, type UiStringKey, type UiStrings } from "./strings";
+export { shortDate, shortDateTime, type ShortDateTimeOptions, shortTime, systemHourCycle } from "./dates";
+export { announceAlert, shortcutLabel } from "./strings";
 export {
   type AccentPreference,
   type AppearancePreference,

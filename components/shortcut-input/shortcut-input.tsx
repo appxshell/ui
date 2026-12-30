@@ -3,6 +3,7 @@
 
 import { computed, signal, type StyleProp, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import { ShortcutInput as BaseShortcutInput, type ShortcutInputProps as BaseShortcutInputProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   cornerCurve,
@@ -17,7 +18,6 @@ import {
   look,
   setRef,
   surfaceMotion,
-  uiString,
 } from "../core";
 import { Kbd } from "../kbd";
 import { shortcutInputLook, type ShortcutInputPart } from "./look";
@@ -83,7 +83,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
         }}
         value={props.value}
         defaultValue={props.defaultValue}
-        placeholder={props.placeholder ?? uiString("pressShortcut")}
+        placeholder={props.placeholder ?? t("xshell-ui.pressShortcut")}
         disabled={disabled()}
         accessibilityLabel={accessibleLabel()}
         accessibilityDescribedBy={describedBy()}

@@ -133,6 +133,14 @@ _Avoid_: accent (the product color)
 Application-wide serializable user settings (`appearance`, `theme`, `accent`, `locale`, `contrast`, `motion`, `density`,
 `haptics`) applied atomically via `applyPreferences()`.
 
+**Built-in words**:
+The texts a component brings itself, such as "Clear" or "Loading": translations of `nsh/i18n` under `xshell-ui.` keys.
+_Avoid_: UI strings, string table
+
+**System format**:
+How the user's system writes a short date and a time, which is a setting apart from the language.
+_Avoid_: locale format
+
 **Sizing**:
 The set of control sizes chosen by input: pointer sizing for mouse and trackpad, touch sizing for touch.
 _Avoid_: platform size

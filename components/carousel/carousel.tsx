@@ -10,8 +10,9 @@ import {
   CarouselPaginationItem,
   CarouselPrevious,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
-import { cx, focusRingStyle, iconButtonProps, iconSize, look, surfaceMotion, uiString } from "../core";
+import { cx, focusRingStyle, iconButtonProps, iconSize, look, surfaceMotion } from "../core";
 import { Icon } from "../icon";
 import { carouselLook, type CarouselPart } from "./look";
 
@@ -57,7 +58,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
           {(item, index) => (
             <CarouselItem
               class={part("slide")}
-              accessibilityLabel={uiString("slideOf", {
+              accessibilityLabel={t("xshell-ui.slideOf", {
                 n: index() + 1,
                 count: props.items.length,
                 label: props.itemLabel(item()),
@@ -71,19 +72,19 @@ export function Carousel<T>(props: CarouselProps<T>) {
       <If when={props.items.length > 1}>
         <View class={part("controls")}>
           <CarouselPrevious
-            accessibilityLabel={uiString("previousSlide")}
+            accessibilityLabel={t("xshell-ui.previousSlide")}
             testID={partID("previous")}
             class={part("step")}
             {...iconButtonProps()}
           >
             <Icon name="chevron-left" />
           </CarouselPrevious>
-          <CarouselPagination class={part("dots")} accessibilityLabel={uiString("chooseSlide")}>
+          <CarouselPagination class={part("dots")} accessibilityLabel={t("xshell-ui.chooseSlide")}>
             <Each of={props.items} key="index">
               {(_, index) => (
                 <CarouselPaginationItem
                   index={index()}
-                  accessibilityLabel={uiString("slide", { n: index() + 1 })}
+                  accessibilityLabel={t("xshell-ui.slide", { n: index() + 1 })}
                   testID={partID("dot-" + (index() + 1))}
                   class={part("dotItem")}
                   focusVisibleStyle={focusRingStyle()}
@@ -94,7 +95,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
             </Each>
           </CarouselPagination>
           <CarouselNext
-            accessibilityLabel={uiString("nextSlide")}
+            accessibilityLabel={t("xshell-ui.nextSlide")}
             testID={partID("next")}
             class={part("step")}
             {...iconButtonProps()}

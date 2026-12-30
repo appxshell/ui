@@ -145,13 +145,16 @@ Every release verifies five preferences across built-in themes:
 
 ## 7. Languages and reading direction
 
-One preference, `Preferences.locale`, sets the language of the app: its texts, formats, built-in words and reading direction.
+One preference, `Preferences.locale`, sets the language of the app: its texts, built-in words, the names of days and months, and reading direction.
+How a date and a time are written is a setting of the system, not of the language.
 
 - **Start and end mirror.** In a right-to-left language rows, padding, icons beside text and the knob of a Switch change sides,
   Progress and Slider fill from the right, and chevrons turn around. Look files say `start` and `end`, not `left` and `right`.
 - **A named side stays.** `side="left"` of a Sheet and `edge="left"` of a Panel are the physical edges; an app that wants the leading edge picks
   the side by the reading direction.
 - **What reads the same everywhere stays left to right:** digits, times, key names, code, addresses and color values.
+- **Short dates and times are written as the system writes them.** Someone who set `24.12.2026` and a 24-hour clock sees both in every
+  app, whatever language the app is in. A date with its weekday or its month in words has no such setting and follows the language.
 - **Texts grow.** A translation can be much longer than the English, so a control takes the width of its text, and none has a
   fixed width for a word.
 

@@ -2,6 +2,7 @@
 
 import { type InputRef, signal, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   bindPress,
@@ -13,7 +14,6 @@ import {
   iconSize,
   look,
   motion,
-  uiString,
 } from "../core";
 import { Icon, type IconName } from "../icon";
 import { Input, type InputProps } from "./input";
@@ -63,7 +63,7 @@ export function PasswordInput(props: PasswordInputProps) {
       autoCorrect={props.autoCorrect ?? false}
       trailing={
         <BaseButton
-          accessibilityLabel={uiString(shown() ? "hidePassword" : "showPassword")}
+          accessibilityLabel={t(shown() ? "xshell-ui.hidePassword" : "xshell-ui.showPassword")}
           testID={part("reveal")}
           disabled={disabled()}
           hitSlop={hitSlopFor()}

@@ -2,8 +2,9 @@
 
 import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Avatar as BaseAvatar, AvatarGroup as BaseAvatarGroup, type AvatarProps as BaseAvatarProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
-import { cx, fontWeightFor, iconButtonSize, look, uiString } from "../core";
+import { cx, fontWeightFor, iconButtonSize, look } from "../core";
 import { avatarLook, type AvatarPart } from "./look";
 
 export type AvatarProps = {
@@ -77,7 +78,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
       style={props.style}
       overflowClass={part("overflow", size())}
       overflowStyle={{ width: size(), height: size(), marginStart: overlap() }}
-      overflowAccessibilityLabel={uiString("morePeople", { n: rest() })}
+      overflowAccessibilityLabel={t("xshell-ui.morePeople", { n: rest() })}
       overflow={
         <View class={part("fallback", size())}>
           <Text class={part("count", size())} style={{ fontWeight: fontWeightFor("label") }}>

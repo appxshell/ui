@@ -13,6 +13,7 @@ import {
   type ViewStyle,
 } from "nsh";
 import { Button as BaseButton, Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   bindPress,
@@ -34,7 +35,6 @@ import {
   look,
   surfaceMotion,
   textareaMetrics,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { inputLook, type InputPart } from "./look";
@@ -215,7 +215,7 @@ export function TextField(props: TextFieldProps & SingleLineProps & MultilinePro
       />
       <If when={showClear()}>
         <BaseButton
-          accessibilityLabel={uiString("clear")}
+          accessibilityLabel={t("xshell-ui.clear")}
           hitSlop={hitSlopFor()}
           {...bindPress(() => {
             if (!isControlled()) innerValue.set("");

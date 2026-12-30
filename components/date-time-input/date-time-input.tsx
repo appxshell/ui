@@ -21,6 +21,7 @@ import {
   TimeField as BaseTimeField,
   type TimeFieldProps as BaseTimeFieldProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   buttonRadius,
@@ -40,8 +41,10 @@ import {
   pickerPresentation,
   popupChromeProps,
   primaryAccentColor,
+  shortDate,
+  shortDateTime,
   surfaceMotion,
-  uiString,
+  systemHourCycle,
   useNativeControl,
 } from "../core";
 import { Icon } from "../icon";
@@ -130,11 +133,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
   const currentValue = () => props.value ?? innerValue();
   const nativePicker = () =>
     (props.native ?? useNativeControl("datetime")) ? (nativeControlsModule()?.DateTimePicker ?? null) : null;
-  const hourCycle = (): BaseTimeFieldProps["hourCycle"] => {
-    if (props.hourCycle !== undefined) return props.hourCycle;
-    const sys = localeSettings().hourCycle;
-    return sys === "h11" || sys === "h12" ? "h12" : "h23";
-  };
+  const hourCycle = () => props.hourCycle ?? systemHourCycle();
   const open = signal(false);
   // What holds much text takes glass that is not clear.
   const chrome = computed(() => popupChromeProps(Boolean(props.glass), pickerPresentation()));
@@ -144,7 +143,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
       open: open(),
     });
 
-  const firstDayOfWeek = (): number => (localeSettings().firstDayOfWeek ?? 1) % 7;
+  const firstDayOfWeek = (): number => localeSettings().firstDayOfWeek % 7;
 
   const day = (value: string | undefined) => value?.slice(0, 10);
   const dayRefused = (date: string): boolean => date !== day(clamp(date, day(props.min), day(props.max)));
@@ -156,20 +155,16 @@ export function DateTimeInput(props: DateTimeInputProps) {
     return value && current !== "time" && FITS[current].test(value) ? value : null;
   });
 
-  const localeFormat = (iso: string, options: Intl.DateTimeFormatOptions): string =>
-    new Intl.DateTimeFormat(locale(), { ...options, timeZone: "UTC" }).format(new Date(`${toSecond(iso)}Z`));
+  const nameOf = (iso: string, options: Intl.DateTimeFormatOptions): string =>
+    new Intl.DateTimeFormat(locale(), { ...options, timeZone: "UTC" }).format(new Date(iso));
 
   const displayText = (): string => {
     const value = dateValue();
     const withTime = mode() === "dateTime";
-    if (!value) return uiString(withTime ? "chooseDateTime" : "chooseDate");
-    return localeFormat(value, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      ...(withTime ? { hour: "2-digit", minute: "2-digit", hourCycle: hourCycle() } : {}),
-      ...(withTime && props.precision === "second" ? { second: "2-digit" } : {}),
-    });
+    if (!value) return t(withTime ? "xshell-ui.chooseDateTime" : "xshell-ui.chooseDate");
+    return withTime
+      ? shortDateTime(value, { hourCycle: hourCycle(), seconds: props.precision === "second" })
+      : shortDate(value);
   };
 
   const commit = (value: string) => {
@@ -192,12 +187,12 @@ export function DateTimeInput(props: DateTimeInputProps) {
         return <Icon name="chevron-right" size={iconSize("sm")} tone="muted" />;
       case "weekday":
         // 1 September 2024 is a Sunday, weekday 0.
-        return <Text class={part("weekday")}>{localeFormat(`2024-09-0${1 + item.value}`, { weekday: "short" })}</Text>;
+        return <Text class={part("weekday")}>{nameOf(`2024-09-0${1 + item.value}`, { weekday: "short" })}</Text>;
       case "month":
       case "monthToggle":
         return (
           <Text class={part("dayLabel")}>
-            {localeFormat(`2024-${String(item.value).padStart(2, "0")}-01`, { month: "short" })}
+            {nameOf(`2024-${String(item.value).padStart(2, "0")}-01`, { month: "short" })}
           </Text>
         );
       case "day":
@@ -303,7 +298,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
       presentation={pickerPresentation()}
       offset={4}
       margin={8}
-      timeAccessibilityLabel={uiString("time")}
+      timeAccessibilityLabel={t("xshell-ui.time")}
       disabledMatcher={dayRefused}
       popupClass={part("popup")}
       popupStyle={chrome().popupStyle}
@@ -319,11 +314,11 @@ export function DateTimeInput(props: DateTimeInputProps) {
       itemClass={part("day")}
       itemStyle={{ borderCurve: cornerCurve(buttonRadius()) }}
       renderItem={renderCalendarItem}
-      previousAccessibilityLabel={uiString("previousMonth")}
-      nextAccessibilityLabel={uiString("nextMonth")}
+      previousAccessibilityLabel={t("xshell-ui.previousMonth")}
+      nextAccessibilityLabel={t("xshell-ui.nextMonth")}
       timeClass={part("timeRow")}
       timeFieldClass={part("timeField")}
-      timeLabel={<Text class={part("timeLabel")}>{uiString("time")}</Text>}
+      timeLabel={<Text class={part("timeLabel")}>{t("xshell-ui.time")}</Text>}
       segmentClass={part("segment")}
       separatorClass={part("popupSeparator")}
       trigger={renderTrigger()}

@@ -2,6 +2,7 @@
 
 import { Text, View } from "nsh";
 import type { SelectItem } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   currentControls,
@@ -11,7 +12,6 @@ import {
   optionClass,
   type OptionPart,
   selectPopupMetrics,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { selectLook } from "./look";
@@ -74,5 +74,5 @@ export function OptionHeading(props: { title: string }) {
 }
 
 export function NoOptions(props: { text?: string }) {
-  return <Text class={optionPart("empty")}>{props.text ?? uiString("noMatches")}</Text>;
+  return <Text class={optionPart("empty")}>{props.text ?? t("xshell-ui.noMatches")}</Text>;
 }
