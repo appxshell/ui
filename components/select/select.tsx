@@ -29,7 +29,7 @@ import {
 } from "../core";
 import { Icon } from "../icon";
 import { selectLook, type SelectPart } from "./look";
-import { baseOptions, NoOptions, OptionHeading, optionPart, OptionRow, type SelectOption } from "./options";
+import { baseOptions, ListHeader, NoOptions, OptionHeading, optionPart, OptionRow, type SelectOption } from "./options";
 
 export type SelectProps<T extends string = string> = {
   /** Available choices. */
@@ -47,6 +47,11 @@ export type SelectProps<T extends string = string> = {
   searchable?: boolean;
   /** Placeholder copy for the popup search field (default `"Search…"`). */
   searchPlaceholder?: string;
+  /**
+   * Above the search field and the options, and stays there while they scroll: a string is the title of the list. It
+   * holds no controls, since the keys stay with the list.
+   */
+  header?: JSX.Element;
   /** Copy shown when no items match search or the list is empty. */
   emptyText?: string;
   /** Optional leading icon or badge inside the trigger. */
@@ -87,6 +92,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
     open: open(),
   });
   const part = (name: SelectPart) => look(selectLook, name, options());
+  const header = computed(() => props.header);
   const popupDims = computed(() => selectPopupMetrics());
   const triggerState = computed(() =>
     fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
@@ -138,6 +144,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       itemStyle={{ borderCurve: cornerCurve() }}
       renderItem={(item) => <OptionRow title={item.title} />}
       renderGroup={(group) => <OptionHeading title={group.title} />}
+      header={header() ? <ListHeader content={header()} /> : undefined}
       empty={<NoOptions text={props.emptyText} />}
       trigger={
         <View

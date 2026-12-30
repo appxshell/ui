@@ -2,7 +2,7 @@
 // wraps nsh/base command menus with platform-calibrated popup/sheet chrome, keyboard navigation,
 // check/radio/destructive items, shortcuts, and theme-aware selection marks.
 
-import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
   type ContextMenuProps as BaseContextMenuProps,
@@ -33,9 +33,26 @@ import {
 import { Icon } from "../icon";
 import { menuLook, type MenuPart } from "./look";
 
+/** What `header` shows: a string as the title of the menu, an element as it is. */
+function HeaderContent(props: { content: JSX.Element }) {
+  const part = (name: MenuPart) => look(menuLook, name, {});
+  return typeof props.content === "string" ? (
+    <Text role="header" accessibilityLevel={2} class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
+      {props.content}
+    </Text>
+  ) : (
+    props.content
+  );
+}
+
 export type MenuProps = {
   /** Element that opens the menu when pressed. */
   trigger: JSX.Element;
+  /**
+   * Above the items, and stays there while they scroll: a string is its title. It holds no controls, since the keys
+   * stay with the items.
+   */
+  header?: JSX.Element;
   /** Menu items (`MenuItem`, `MenuLabel`, `MenuSeparator`, `Submenu`). */
   children?: JSX.Element;
   open?: boolean | null;
@@ -70,6 +87,7 @@ export function Menu(props: MenuProps) {
     onPosition: props.onPosition,
   }));
   const part = (name: MenuPart) => look(menuLook, name, {});
+  const header = computed(() => props.header);
 
   return (
     <BaseMenu
@@ -87,6 +105,7 @@ export function Menu(props: MenuProps) {
       onCancel={props.onCancel}
       onPosition={onPosition}
       trigger={props.trigger}
+      header={header() ? <HeaderContent content={header()} /> : undefined}
       testID={props.testID}
       popupClass={cx(part("popup"), chrome().popupClass, props.class)}
       popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}
@@ -106,6 +125,11 @@ export function Menu(props: MenuProps) {
 export type ContextMenuProps = {
   /** Area that opens the context menu on secondary click or long press. */
   trigger: JSX.Element;
+  /**
+   * Above the items, and stays there while they scroll: a string is its title. It holds no controls, since the keys
+   * stay with the items.
+   */
+  header?: JSX.Element;
   /** Menu items (`MenuItem`, `MenuLabel`, `MenuSeparator`, `Submenu`). */
   children?: JSX.Element;
   open?: boolean | null;
@@ -136,6 +160,7 @@ export function ContextMenu(props: ContextMenuProps) {
     onPosition: props.onPosition,
   }));
   const part = (name: MenuPart) => look(menuLook, name, {});
+  const header = computed(() => props.header);
 
   return (
     <BaseContextMenu
@@ -151,6 +176,7 @@ export function ContextMenu(props: ContextMenuProps) {
       onCancel={props.onCancel}
       onPosition={onPosition}
       trigger={props.trigger}
+      header={header() ? <HeaderContent content={header()} /> : undefined}
       testID={props.testID}
       popupClass={cx(part("popup"), chrome().popupClass, props.class)}
       popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}

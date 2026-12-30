@@ -95,6 +95,9 @@ export const POPUP_SHORTCUT = cx("text-muted-foreground select-none", TYPE.capti
 /** Heading of a group of rows in a menu or a list of options; the inset at the sides is that of the rows. */
 export const POPUP_HEADING = cx("text-muted-foreground pt-(--space-control-gap) pb-(--space-part-gap)", TYPE.caption);
 
+/** Title of a whole menu or list of options, which stays above its rows; the inset at the sides is that of the rows. */
+export const POPUP_TITLE = cx("pt-(--space-control-gap) pb-(--space-part-gap)", FLOAT_TEXT.title);
+
 /** The parts of a row in a list one chooses from, whose highlight, under the keys or the pointer, is `focus:`. */
 export type OptionPart = "item" | "content" | "pill" | "label" | "check" | "checkRest" | "checkFocused" | "empty";
 

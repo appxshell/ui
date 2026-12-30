@@ -1,6 +1,6 @@
 // The rows of the list of Select and of Combobox.
 
-import { Text, View } from "nsh";
+import { type JSX, Text, View } from "nsh";
 import type { SelectItem } from "nsh/base";
 import { t } from "nsh/i18n";
 
@@ -70,6 +70,22 @@ export function OptionHeading(props: { title: string }) {
     >
       {props.title}
     </Text>
+  );
+}
+
+/** What `header` shows: a string as the title of the list, an element as it is. */
+export function ListHeader(props: { content: JSX.Element }) {
+  return typeof props.content === "string" ? (
+    <Text
+      role="header"
+      accessibilityLevel={2}
+      class={look(selectLook, "title", { invalid: false, open: false })}
+      style={{ ...selectPopupMetrics().rowInset, fontWeight: fontWeightFor("title") }}
+    >
+      {props.content}
+    </Text>
+  ) : (
+    props.content
   );
 }
 

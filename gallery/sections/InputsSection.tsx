@@ -89,6 +89,7 @@ function Selects() {
         <FieldLabel>{t("searchableInGroups")}</FieldLabel>
         <Select
           testID="demo-select"
+          header={t("region")}
           items={regions()}
           value={region()}
           onChange={({ value }) => region.set(value)}

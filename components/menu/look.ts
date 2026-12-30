@@ -10,6 +10,7 @@ import {
   POPUP_HEADING,
   POPUP_SEPARATOR,
   POPUP_SHORTCUT,
+  POPUP_TITLE,
   STATE_DISABLED,
   surfaceCornerClass,
   TYPE,
@@ -20,6 +21,7 @@ export type MenuPart =
   | "backdrop"
   | "grabber"
   | "grabberBar"
+  | "title"
   | "item"
   | "itemPill"
   | "itemGlyph"
@@ -44,6 +46,8 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
       return "items-center justify-center py-(--space-control-gap)";
     case "grabberBar":
       return GRABBER_BAR;
+    case "title":
+      return cx("px-(--space-menu-x)", POPUP_TITLE);
     case "item":
       return cx(
         "group flex-row items-center gap-(--space-control-gap) px-(--space-menu-x)",
