@@ -14,8 +14,11 @@ export type SyntaxGroup = { [key: string]: SyntaxStyle };
 
 export type CssVars = { theme?: CssVarSection; light?: CssVarSection; dark?: CssVarSection };
 
+/** A value per appearance. */
+export type ByAppearance<T> = { light?: T; dark?: T };
+
 /** Value shared across appearances or specialized per light/dark appearance. */
-export type AppearanceValue<T> = T | { light?: T; dark?: T };
+export type AppearanceValue<T> = T | ByAppearance<T>;
 
 /** What a layer has besides its color and edge line, the tokens `layer-<layer>-bg` and `layer-<layer>-border`. */
 export type LayerSettings = {
@@ -55,7 +58,10 @@ export type Motion = {
   dialogEnter?: EnterPreset;
 };
 
-/** A control face paint recipe; color fields accept CSS colors or `"token:<name>"` references. */
+/**
+ * A control face paint recipe. A color is a CSS color, `"token:<name>"`, or a paint of the theme as `var(--<paint>)`,
+ * which a shadow can hold too.
+ */
 export type FaceRecipe = {
   background?: string;
   border?: string;
@@ -66,12 +72,53 @@ export type FaceRecipe = {
   opacity?: number;
 };
 
-export type InteractiveFace = {
-  rest?: FaceRecipe;
-  hover?: FaceRecipe;
-  active?: FaceRecipe;
-  disabled?: FaceRecipe;
-};
+export const FACE_STATES = ["rest", "hover", "active", "disabled"] as const;
+export type InteractiveFace = { [S in (typeof FACE_STATES)[number]]?: FaceRecipe };
+
+/** The faces that look the same whatever the pointer does. */
+export const STILL_FACES = [
+  // An entry field, and the trigger of a select or a date field, which stands in the same column.
+  "field",
+  "card",
+  "segmentedTrack",
+  "segmentedPlate",
+  // What is hollow: the track of a switch, and an empty checkbox or radio.
+  "groove",
+  // A small filled mark: a checked switch, checkbox or radio, or a solid badge.
+  "mark",
+  // The knob of a switch and of a slider; an outlined switch has a flat one.
+  "knob",
+] as const;
+
+/** The faces that answer the pointer, with a recipe per state. */
+export const INTERACTIVE_FACES = [
+  // The main button. A destructive one takes its shadows and opacities, over its own color.
+  "primary",
+  "secondary",
+  // What the pointer does to a trigger, and what it has besides `field`.
+  "trigger",
+  // Ghost buttons and list rows.
+  "ghost",
+] as const;
+
+/** The values a choice in `ui.controls` can take, by its path. */
+export const CONTROL_OPTIONS = {
+  cornerCurve: ["continuous", "circular"],
+  fieldEdge: ["box", "bevel-underline", "filled-underline"],
+  listSelectedMark: ["tint", "bar"],
+  spinnerKind: ["ring", "spokes", "arc"],
+  progressSweep: ["pingpong", "dual"],
+  focusStyle: ["ring", "halo", "double", "underline"],
+  tooltipSurface: ["popover", "inverse"],
+  badgeShape: ["control", "pill"],
+  segmentedCapsule: ["never", "touch", "always"],
+  menuHighlight: ["accent", "selection", "primary"],
+  menuSelectedMark: ["check", "pill"],
+  "switch.style": ["default", "outlined", "borderless", "tonal"],
+  "slider.style": ["default", "pill", "ringed", "tonal"],
+  "choice.radioDotInteraction": ["none", "settle", "scale"],
+} as const;
+type Option<K extends keyof typeof CONTROL_OPTIONS> = (typeof CONTROL_OPTIONS)[K][number];
 
 export type SwitchSizeTuple = [trackW: number, trackH: number, thumbW: number, thumbH: number];
 
@@ -80,7 +127,7 @@ export type SwitchControls = {
    * What the track and thumb look like, and how a pressed thumb moves: `"default"` and `"tonal"` grow it a little,
    * `"outlined"` stretches it inward, `"borderless"` lifts it. `thumbScale` replaces the movement.
    */
-  style?: "default" | "outlined" | "borderless" | "tonal";
+  style?: Option<"switch.style">;
   /** Track border width in points when unchecked (`off`) vs checked (`on`). */
   edge?: { off: number; on: number };
   /** Thumb scale factors when unchecked (`off`), checked (`on`), and pressed (`press`). */
@@ -97,7 +144,7 @@ export type SliderControls = {
    * What the track and thumb look like, and how a dragged thumb moves: `"default"` and `"tonal"` scale it, `"pill"`
    * lifts it, `"ringed"` changes the width of its ring.
    */
-  style?: "default" | "pill" | "ringed" | "tonal";
+  style?: Option<"slider.style">;
   /** Track thickness and thumb dimensions per input tier. */
   sizes?: {
     pointer?: { track?: number; thumbW?: number; thumbH?: number };
@@ -111,58 +158,46 @@ export type ChoiceControls = {
   /** Checked radio fills the outer circle with `primary` and paints an inverse inner dot. */
   radioFilledChecked?: boolean;
   /** Radio inner dot press/hover animation: `"none"`, `"settle"`, or `"scale"`. */
-  radioDotInteraction?: "none" | "settle" | "scale";
+  radioDotInteraction?: Option<"choice.radioDotInteraction">;
   checkboxBox?: { pointer?: number; touch?: number; radiusPointer?: number; radiusTouch?: number };
   radioOuter?: { pointer?: number; touch?: number; dotPointer?: number; dotTouch?: number };
 };
 
 export type ControlFaces = {
-  /** The main button. A destructive one takes its shadows and opacities, over its own color. */
-  primary?: { light?: InteractiveFace; dark?: InteractiveFace };
-  secondary?: { light?: InteractiveFace; dark?: InteractiveFace };
-  /** An entry field, and the trigger of a select or a date field, which stands in the same column. */
-  field?: { light?: FaceRecipe; dark?: FaceRecipe };
-  /** What the pointer does to a trigger, and what it has besides `field`. */
-  trigger?: { light?: InteractiveFace; dark?: InteractiveFace };
-  /** Ghost buttons and list rows. */
-  ghost?: { light?: InteractiveFace; dark?: InteractiveFace };
-  card?: { light?: FaceRecipe; dark?: FaceRecipe };
-  segmentedTrack?: { light?: FaceRecipe; dark?: FaceRecipe };
-  segmentedPlate?: { light?: FaceRecipe; dark?: FaceRecipe };
-  /** What is hollow: the track of a switch, and an empty checkbox or radio. */
-  groove?: { light?: FaceRecipe; dark?: FaceRecipe };
-  /** A small filled mark: a checked switch, checkbox or radio, or a solid badge. */
-  mark?: { light?: FaceRecipe; dark?: FaceRecipe };
-  /** The knob of a switch and of a slider; an outlined switch has a flat one. */
-  knob?: { light?: FaceRecipe; dark?: FaceRecipe };
+  [F in (typeof STILL_FACES)[number]]?: ByAppearance<FaceRecipe>;
+} & {
+  [F in (typeof INTERACTIVE_FACES)[number]]?: ByAppearance<InteractiveFace>;
+} & {
+  /** `from`: starts as that face, so that the theme writes only what differs. */
+  trigger?: { from?: "secondary" };
 };
 
 export type ControlsSettings = {
   /** Corner curve family: `"continuous"` (squircle) or `"circular"` (standard arc). */
-  cornerCurve?: "continuous" | "circular";
+  cornerCurve?: Option<"cornerCurve">;
   /**
    * Entry field border geometry: `"box"` (all four sides), `"bevel-underline"` (card + bottom accent), or
    * `"filled-underline"` (muted fill + bottom line).
    */
-  fieldEdge?: "box" | "bevel-underline" | "filled-underline";
+  fieldEdge?: Option<"fieldEdge">;
   /** ListRow selection marker: `"tint"` (soft selection wash) or `"bar"` (leading accent indicator). */
-  listSelectedMark?: "tint" | "bar";
+  listSelectedMark?: Option<"listSelectedMark">;
   /** Activity indicator visual form: `"ring"`, `"spokes"` (12-spoke daisy), or `"arc"` (open arc). */
-  spinnerKind?: "ring" | "spokes" | "arc";
+  spinnerKind?: Option<"spinnerKind">;
   /** Indeterminate progress sweep pattern: `"pingpong"` or `"dual"`. */
-  progressSweep?: "pingpong" | "dual";
+  progressSweep?: Option<"progressSweep">;
   /** How focus is drawn. `"double"` is a `foreground` frame with a line of `background` inside it. */
-  focusStyle?: "ring" | "halo" | "double" | "underline";
+  focusStyle?: Option<"focusStyle">;
   /** Tooltip bubble surface: `"popover"` (standard card) or `"inverse"` (high-contrast inverse). */
-  tooltipSurface?: "popover" | "inverse";
+  tooltipSurface?: Option<"tooltipSurface">;
   /** Tooltip bubble shadow per appearance. */
-  tooltipShadow?: { light?: string; dark?: string };
+  tooltipShadow?: ByAppearance<string>;
   /** Badge corner shape: `"control"` or `"pill"`. */
-  badgeShape?: "control" | "pill";
+  badgeShape?: Option<"badgeShape">;
   /** Dim button label ink while pressed (`TextFillColorSecondary`). */
   dimLabelOnPress?: boolean;
   /** Where SegmentedControl and ToggleGroup are capsules: `"never"`, `"touch"`, or `"always"`. */
-  segmentedCapsule?: "never" | "touch" | "always";
+  segmentedCapsule?: Option<"segmentedCapsule">;
   /** Progress bar track thickness in points across pointer & touch. */
   progressHeight?: { pointer?: number; touch?: number };
   /** Desktop single-line list row min height in points. */
@@ -171,9 +206,9 @@ export type ControlsSettings = {
    * Highlight fill for active/hovered menu and select rows: `"accent"` (neutral wash), `"selection"` (tonal container),
    * or `"primary"` (solid accent + inverse ink).
    */
-  menuHighlight?: "accent" | "selection" | "primary";
+  menuHighlight?: Option<"menuHighlight">;
   /** Selected row indicator in menu and select popups: `"check"` (trailing check) or `"pill"` (leading accent bar). */
-  menuSelectedMark?: "check" | "pill";
+  menuSelectedMark?: Option<"menuSelectedMark">;
   /** Popup option row height in points for Select and Menu across pointer and touch. */
   menuRowHeight?: { pointer?: number; touch?: number };
   switch?: SwitchControls;
@@ -204,12 +239,20 @@ export type UiSection = {
   modes?: Modes;
   /** When true, neutral surfaces, tonal containers, dividers and inks derive their OKLCH hue from `primary`. */
   dynamicSurface?: boolean;
+  /**
+   * Colors this theme uses more than once in its faces and shadows, by a name of its own, which they hold as
+   * `var(--<paint>)`. They are not tokens: no other theme and no component knows them.
+   */
+  paints?: ByAppearance<Record<string, string>>;
   layers?: { [L in Layer]?: LayerSettings };
   motion?: Motion;
   controls?: ControlsSettings;
 };
 
 export type ThemeFile = { ui: UiSection; cssVars: CssVars };
+
+/** A `var(--name)` with no fallback, inside any text. */
+export const VAR_NAME = /var\(--([a-z0-9-]+)\)/g;
 
 /** The token spec version this code reads. */
 export const SPEC_VERSION = 1;

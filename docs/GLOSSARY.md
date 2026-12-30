@@ -93,6 +93,11 @@ The validated structural and surface-recipe data inside a theme (`fieldEdge`, `l
 `switch`, `slider`, `choice`, `faces`) that every look reads directly.
 _Avoid_: style, style switch, variant
 
+**Paint (`ui.paints`)**:
+A color that several faces and shadows of one theme share, under a name only that theme knows. A color that a component
+or another theme needs is a token.
+_Avoid_: token, variable
+
 **Look**:
 The pure function `(part, options, controls)` that gives a component's parts their classes from tokens and resolved
 `controls`. One look is shared across all themes.
