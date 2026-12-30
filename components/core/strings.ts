@@ -1,10 +1,11 @@
 // Built-in interface words, in the first of the user's languages ui has, and the announcement of errors.
 
-import { announce, computed, effect, keymap, platform } from "nsh";
+import { announce, computed, effect, keymap, localeSettings, platform, signal } from "nsh";
 
-import { activeLanguages } from "./theme";
+import { currentPreferences } from "./theme";
 
-type UiStringKey =
+/** A built-in interface word. */
+export type UiStringKey =
   | "cancel"
   | "close"
   | "dismiss"
@@ -45,6 +46,9 @@ type UiStringKey =
   | "chroma"
   | "pickFromScreen"
   | "morePeople";
+
+/** Interface words of one language; one left out shows in English. `{name}` in a word stays as it is in English. */
+export type UiStrings = Partial<Record<UiStringKey, string>>;
 
 type UiStringLocale = "en" | "zh-Hans" | "zh-Hant";
 
@@ -95,6 +99,15 @@ const STRINGS: Record<UiStringKey, Record<UiStringLocale, string>> = {
   morePeople: { en: "{n} more", "zh-Hans": "另外 {n} 人", "zh-Hant": "另外 {n} 人" },
 };
 
+const wordsIn = (language: UiStringLocale): UiStrings =>
+  Object.fromEntries(Object.entries(STRINGS).map(([key, word]) => [key, word[language]]));
+
+const BUILT_IN: Readonly<Record<UiStringLocale, UiStrings>> = {
+  en: wordsIn("en"),
+  "zh-Hans": wordsIn("zh-Hans"),
+  "zh-Hant": wordsIn("zh-Hant"),
+};
+
 /** The built-in language a BCP-47 tag asks for, or undefined where ui has no words in it. */
 function uiStringLocale(tag: string): UiStringLocale | undefined {
   const normalized = tag.toLowerCase();
@@ -105,18 +118,56 @@ function uiStringLocale(tag: string): UiStringLocale | undefined {
   return "zh-Hans";
 }
 
-/** The first of the user's languages that ui has words in, as NSH's `t` picks an app's translation; else English. */
-function uiLanguage(): UiStringLocale {
-  for (const tag of activeLanguages()) {
-    const found = uiStringLocale(tag);
-    if (found) return found;
-  }
-  return "en";
+const normalizeTag = (tag: string) => tag.toLowerCase().replaceAll("_", "-");
+
+/** The words apps added, by lower-case language tag. */
+const added = signal<Readonly<Record<string, UiStrings>>>({});
+
+/**
+ * Adds interface words in languages ui does not have, or replaces some of its own, by BCP-47 tag. Words of a language
+ * already there stay unless given again. Components that show them follow.
+ */
+export function addUiStrings(words: Readonly<Record<string, UiStrings>>): void {
+  added.update((before) => {
+    const next = { ...before };
+    for (const [tag, strings] of Object.entries(words)) {
+      const key = normalizeTag(tag);
+      next[key] = { ...next[key], ...strings };
+    }
+    return next;
+  });
 }
+
+/** The words for a tag, nearest first: added for the tag itself or a shorter one, then built in. */
+function wordsFor(tag: string): readonly UiStrings[] {
+  const builtIn = uiStringLocale(tag);
+  const subtags = normalizeTag(tag).split("-");
+  const tags = subtags.map((_, i) => subtags.slice(0, subtags.length - i).join("-"));
+  // `zh-TW` reads what was added for `zh-Hant` before what was added for `zh`.
+  if (builtIn && !tags.includes(normalizeTag(builtIn))) tags.splice(-1, 0, normalizeTag(builtIn));
+  const found = tags.flatMap((key) => added()[key] ?? []);
+  return builtIn ? [...found, BUILT_IN[builtIn]] : found;
+}
+
+/**
+ * The words of the language picked in the app, or of the first of the user's languages there are any in; then English.
+ * `localeSettings().languages` stays the device's list after `setLocale`, so the picked one is read from the
+ * preferences.
+ */
+const activeWords = computed((): readonly UiStrings[] => {
+  const english = wordsFor("en");
+  const picked = currentPreferences().locale;
+  for (const tag of [...(picked === "system" ? [] : [picked]), ...localeSettings().languages]) {
+    const found = wordsFor(tag);
+    if (found.length > 0) return [...found, ...english];
+  }
+  return english;
+});
 
 /** The word in the app's language, with `{name}` in it replaced by `params.name`. */
 export function uiString(key: UiStringKey, params: Readonly<Record<string, string | number>> = {}): string {
-  return STRINGS[key][uiLanguage()].replaceAll(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ""));
+  const word = activeWords().find((words) => words[key] !== undefined)?.[key] ?? STRINGS[key].en;
+  return word.replaceAll(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ""));
 }
 
 /** Keys in `nsh/keymap` notation as the platform writes them: `"mod+k"` is `⌘K` or `Ctrl+K`. */

@@ -314,7 +314,10 @@ order:
   text. The error of an AlertDialog follows the same rule. When a submission fails, announce once how many places need
   fixing and move focus to the first one.
 - **No repeats:** the same event is announced at most once per second.
-- **Built-in text is localized:** interface labels, placeholders and announcements use the localised string table, in the first of the user's preferred languages it has (English, Simplified Chinese, Traditional Chinese), else in English. Numbers and dates follow `activeLocale()`, whose region can differ from that language. Explicit props win.
+- **Built-in text is localized:** interface labels, placeholders and announcements use the localised string table: in the
+  app's language (`Preferences.locale`), else in the first of the device's languages the table has, else in English. ui
+  brings English, Simplified Chinese and Traditional Chinese, and an app adds others with `addUiStrings`. Numbers and dates
+  follow NSH `locale()`, whose region can differ from that language. Explicit props win.
 
 ### Platform mapping and acceptance
 
