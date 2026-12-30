@@ -43,6 +43,25 @@ adds looks only and does not redo behavior.
 - **Platform differences live in two places only:** the NSH primitives themselves, and the system variant chosen at
   startup. Component code has no per-platform branches.
 
+## Props, data and parts
+
+A component takes what it shows in one of three ways, and each thing in only one of them. The kind of the content decides:
+
+| What it is                                      | How it is given     | Examples                                                                                                       |
+| ----------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| At most one, in a place the component decides   | A prop              | `trigger`, `title`, `header`, `footer`, `leading`                                                              |
+| Any number of one kind                          | Data in `items`     | Select, Combobox, Command, Tree, CheckboxGroup, SegmentedControl                                               |
+| Any number of several kinds, in the app's order | Parts as `children` | MenuItem, MenuLabel, MenuSeparator and Submenu in a Menu; ResizablePanel; FieldLabel and FieldError in a Field |
+
+- **`title` or `header`.** A `title` is a string the component always draws itself, and names what opens (Dialog, Sheet, Popover). A
+  `header` or `footer` is any element, above or below rows.
+- **The `header` of a Menu, ContextMenu, Select or Combobox stays above the rows while they scroll,** in the popup and in the sheet,
+  and above the search field. A string is drawn as the title, in line with the text of the rows. It holds no controls: the keys stay
+  with the rows. A name for some of the rows is a MenuLabel or the `group` of an option, which scrolls with them. The `header` of a
+  Tree scrolls with its rows.
+
+See [ADR 0031](../decisions/0031-props-data-and-parts.md).
+
 ## Admission criteria
 
 **Atoms are admitted only when all four of these hold.**
