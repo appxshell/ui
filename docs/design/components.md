@@ -71,8 +71,8 @@ Collapsible or Accordion) is not.
   [Atoms v0](#atoms-v0).
 - Page or block templates, such as a title bar or a settings page.
 
-These are recipes: when an app needs one it goes into the gallery for apps to copy, and is not exported from ui. There is
-none yet.
+These are recipes: when an app needs one it goes into the gallery for apps to copy, and is not exported from ui.
+They live in `gallery/recipes/`.
 
 ## Where behavior comes from
 
@@ -386,7 +386,7 @@ Three components are not placed yet; see [Open questions](#open-questions).
 - **Toolbar arranges, ToggleGroup chooses.** A Toolbar mixes actions, toggles and menus and holds no value; a ToggleGroup is one
   control with one value. In a Toolbar every button and toggle is bare by default, a ToggleGroup leaves out its track, and the main color
   is only for a toggle that is on. What opens from a Toolbar is outside it.
-- **Recipes live in the gallery.** As with shadcn, apps copy the source in and adapt it; recipes are not exported from
+- **Recipes live in the gallery,** in `gallery/recipes/`. As with shadcn, apps copy the source in and adapt it; recipes are not exported from
   ui and carry no interface stability promise.
 - **The behavior tier is nsh/base.** nsh/base already handles press, state, focus, keys and screen reader information
   for every component, and NSH's design guides require ui to wrap it without redoing behavior. ui writes no behavior
