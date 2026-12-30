@@ -139,9 +139,9 @@ export function Command(props: CommandProps) {
       itemClass={row("item")}
       itemStyle={{ borderCurve: cornerCurve() }}
       renderItem={(item) => (
-        <View class={row("content")} style={{ minHeight: selectPopupMetrics().rowMinHeight, ...inset() }}>
+        <View class={row("content")} style={{ ...selectPopupMetrics().row, ...inset() }}>
           <If when={iconOf(item.id)}>{(icon) => <RowIcon icon={icon()} />}</If>
-          <Text class={row("label")} style={{ numberOfLines: 1 }}>
+          <Text class={row("label")} style={selectPopupMetrics().rowLabel}>
             {item.label}
           </Text>
           <If when={item.shortcutLabel}>

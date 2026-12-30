@@ -148,9 +148,13 @@ export function selectPopupMetrics() {
   const end = readNumber("space-menu-x");
   const start = end + (menuSelectedMark === "pill" ? PILL_GUTTER : 0);
   const line = readNumber("stroke-hairline");
+  const rowMinHeight = touch ? Math.max(rowCfg.touch, hitMin()) : compact ? controlH : rowCfg.pointer;
   return {
     /** Rows lie against each other, so under a finger each is a whole hit target high. */
-    rowMinHeight: touch ? Math.max(rowCfg.touch, hitMin()) : compact ? controlH : rowCfg.pointer,
+    rowMinHeight,
+    /** A finger has no tooltip to read the rest of a long row in, so there a row wraps and keeps clear of its edges. */
+    row: { minHeight: rowMinHeight, paddingVertical: touch ? readNumber("space-part-gap") : 0 },
+    rowLabel: { numberOfLines: touch ? undefined : 1 },
     rowInset: { paddingStart: start, paddingEnd: end },
     /** The search field has a line around it, which is part of the same inset. */
     searchInset: { paddingStart: start - line, paddingEnd: end - line },
