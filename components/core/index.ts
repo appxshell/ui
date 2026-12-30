@@ -80,6 +80,7 @@ export {
   modalChromeProps,
   menuPresentation,
   pickerPresentation,
+  createPopupChrome,
   popupChromeProps,
   sheetChromeProps,
   titleBarInset,

@@ -1,9 +1,11 @@
 // The chrome of the overlays: the surface of each on its layer, its scrim, and how it comes and goes.
 
-import { horizontalSizeClass, safeArea, type ViewStyle } from "nsh";
+import { type Accessor, computed, horizontalSizeClass, safeArea, signal, type ViewStyle } from "nsh";
+import type { PopoverProps } from "nsh/base";
 import { titleBar } from "nsh/desktop";
 
 import type { EnterPreset } from "../../theme";
+import { type PopupAlign, popupOriginClass, type PopupSide } from "./classes";
 import { cornerCurve, modeKey, readColor, readNumber } from "./faces";
 import { type Glass, glassSurface } from "./glass";
 import { overlaySurface, surfaceCornerRadius } from "./layers";
@@ -19,21 +21,27 @@ const overlayPanel = (layer: "modal" | "float", glass: Glass | undefined): ViewS
 
 /**
  * What a popup grows from and what it leaves to. It leaves half as far as it came, so closing reads as the quicker of
- * the two. With less motion it only fades, and with none it does neither.
+ * the two. With less motion it only fades, and with none it does neither. The offset of a theme is that of a popup
+ * below its trigger; on another `side` it is turned, so that a popup always comes away from what opened it.
  */
-function enterStates(enter: EnterPreset): { starting?: ViewStyle; ending?: ViewStyle } {
+function enterStates(enter: EnterPreset, side: PopupSide = "bottom"): { starting?: ViewStyle; ending?: ViewStyle } {
   const mode = effectiveMotionMode();
   if (mode === "none") return {};
   if (mode === "reduced") return { starting: { opacity: 0 }, ending: { opacity: 0 } };
   const { scale = 1, y = 0 } = enter;
+  const offset = side === "top" || side === "left" ? -y : y;
   const away = (part: number): ViewStyle => ({
     opacity: 0,
-    transform: [{ scale: 1 + (scale - 1) * part }, { translateY: y * part }],
+    transform: [
+      { scale: 1 + (scale - 1) * part },
+      side === "left" || side === "right" ? { translateX: offset * part } : { translateY: offset * part },
+    ],
   });
   return { starting: away(1), ending: away(0.5) };
 }
 
 type PopupChromeProps = {
+  popupClass?: string;
   popupStyle: ViewStyle;
   popupStartingStyle?: ViewStyle;
   popupEndingStyle?: ViewStyle;
@@ -74,12 +82,43 @@ function rowsPanel(glass: Glass | undefined, presentation: PopupPresentation): V
   };
 }
 
+type PopupOptions = {
+  glass?: Glass;
+  /** How a popup that holds rows opens. One that holds the app's own content has none, and pads it itself. */
+  rows?: PopupPresentation;
+  /** The side asked for; it goes to the other one when only that one has room. */
+  placement?: PopupSide;
+  align?: PopupAlign;
+  onPosition?: PopoverProps["onPosition"];
+};
+
 /**
- * The surface of a popup, its scrim, and its entrance and exit from `motion.popupEnter`. One that holds rows says how
- * it opens; one that holds the app's own content does not, and pads it itself.
+ * The surface of a popup, its scrim, and its entrance and exit from `motion.popupEnter`. It grows out of its trigger,
+ * so its owner hands `onPosition` to nsh/base, which tells the side the popup went on before it shows. A sheet has no
+ * trigger to grow from.
  */
-export function popupChromeProps(glass?: Glass, rows?: PopupPresentation): PopupChromeProps {
-  const { starting, ending } = enterStates(currentMotion().popupEnter);
+export function createPopupChrome(options: () => PopupOptions): {
+  chrome: Accessor<PopupChromeProps>;
+  onPosition: NonNullable<PopoverProps["onPosition"]>;
+} {
+  const placed = signal<PopupSide | null>(null);
+  const chrome = computed(() => {
+    const { glass, rows, placement, align } = options();
+    const side = rows === "sheet" ? undefined : (placed() ?? placement ?? "bottom");
+    return { ...popupChromeProps(glass, rows, side), popupClass: side && popupOriginClass(side, align ?? "start") };
+  });
+  return {
+    chrome,
+    onPosition: (event) => {
+      placed.set(event.placement);
+      options().onPosition?.(event);
+    },
+  };
+}
+
+/** The same for a popup that nsh/base does not tell the side of, as that of a date picker: it grows in place. */
+export function popupChromeProps(glass?: Glass, rows?: PopupPresentation, side?: PopupSide): PopupChromeProps {
+  const { starting, ending } = enterStates(currentMotion().popupEnter, side);
   return {
     popupStyle: {
       ...(rows ? rowsPanel(glass, rows) : overlayPanel("float", glass)),

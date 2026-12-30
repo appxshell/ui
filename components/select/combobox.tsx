@@ -8,6 +8,7 @@ import {
   chipFinish,
   chipMetrics,
   cornerCurve,
+  createPopupChrome,
   cx,
   fieldButtonMetrics,
   fieldControl,
@@ -23,7 +24,6 @@ import {
   iconSize,
   look,
   pickerPresentation,
-  popupChromeProps,
   setRef,
   springMotion,
   surfaceMotion,
@@ -107,7 +107,12 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
     else props.onChange?.({ value: (next[0] ?? null) as T | null });
   };
 
-  const chrome = computed(() => popupChromeProps(Boolean(props.glass), pickerPresentation()));
+  const { chrome, onPosition } = createPopupChrome(() => ({
+    glass: Boolean(props.glass),
+    rows: pickerPresentation(),
+    // The list is as wide as its field, or wider.
+    align: "center",
+  }));
   const part = (name: SelectPart) =>
     look(selectLook, name, { invalid: invalid(), open: open(), multiple: props.multiple });
   const state = computed(() =>
@@ -150,6 +155,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
         focused = false;
       }}
       presentation={pickerPresentation()}
+      onPosition={onPosition}
       offset={4}
       margin={8}
       disabled={disabled()}
@@ -218,7 +224,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
           </If>
         </View>
       }
-      popupClass={part("popup")}
+      popupClass={cx(part("popup"), chrome().popupClass)}
       popupStyle={chrome().popupStyle}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}

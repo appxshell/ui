@@ -53,7 +53,7 @@ export type Motion = {
   tooltipDuration?: number;
   /** Elastic horizontal stretch peak on SegmentedControl plate change (1 = none). */
   segmentStretch?: number;
-  /** Popup / menu / popover entrance animation offset. */
+  /** Where a popup, menu or popover comes from. `y` is for one below its trigger, and turns with the side it is on. */
   popupEnter?: EnterPreset;
   /** Modal dialog entrance animation offset. */
   dialogEnter?: EnterPreset;
