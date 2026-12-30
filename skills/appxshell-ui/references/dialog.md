@@ -12,6 +12,7 @@ Open a focused task over the page: share a link, edit a record, collect a few de
 - **Put the finishing buttons in `footer`,** the main one last. A long body scrolls, while the title and the footer stay.
 - **With unsaved work, ask before leaving:** set `closeOnEscape` and `closeOnBackdropPress` to `false` while there is any, and open an `AlertDialog` from `onCancel` and from the close button's `onOpenChange`. Escape closes only the topmost of two.
 - **Opened from a menu item,** the dialog stands outside the `Menu`, which unmounts its items as it closes.
+- **On Windows a `WebView` covers a dialog,** as it is a window of its own. Hide it while the dialog is open.
 
 Search terms: modal, popup dialog, modal form, edit dialog.
 

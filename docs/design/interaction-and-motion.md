@@ -95,6 +95,9 @@ flowchart TD
   Q4 -- Pointer hint --> Tooltip["Tooltip (layer: float)\nHover & keyboard focus only; omitted on touch"]
 ```
 
+- **On Windows a web view covers what floats over it.** NSH shows it in a window of its own, so a Dialog, Menu or Toast
+  drawn there lies under the page. Place a Toast clear of it, and take the web view off the screen while a modal is open.
+
 ## 5. Forms, feedback and destructive confirmation
 
 - **Names of controls:** a `FieldLabel` names the control in its `Field`, and pressing it focuses that control or toggles a `Checkbox` or `Switch`. It is
@@ -135,3 +138,16 @@ One preference, `Preferences.locale`, sets the language of the app: its texts, f
 - **What reads the same everywhere stays left to right:** digits, times, key names, code, addresses and color values.
 - **Texts grow.** A translation can be much longer than the English, so a control takes the width of its text, and none has a
   fixed width for a word.
+
+## 8. Touch and gestures
+
+- **No action is only a gesture.** Whatever a swipe, long press or pull does is also in a button or a menu, because a mouse,
+  a keyboard and a screen reader cannot make the gesture.
+- **Pull to refresh:** use the system's indicator, through `refreshing` and `onRefresh` of NSH `Scroll` or `List`. A mouse does not pull, so
+  the desktop and the Web also get a button or a shortcut.
+- **Actions of a row:** a `ContextMenu` (secondary click or long press), the same actions in a visible `Menu` or on the page the row
+  opens, and `accessibilityActions` on the row. Swipe actions are not offered until NSH has them.
+- **Taps while the keyboard is up:** a `Scroll` with fields in it sets `keyboardShouldPersistTaps="handled"`, so the first tap on a
+  button counts. A Dialog does so for its own body.
+- **Drags follow the finger** and can be turned back until it lifts. What a drag sets, such as a Slider or a Resizable, can also be
+  set with the keys.
