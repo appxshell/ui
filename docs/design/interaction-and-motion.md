@@ -171,6 +171,8 @@ One preference, `Preferences.locale`, sets the language of the app: its texts, f
   rows, an outline that it goes into one. Neither moves a row, and there is none where letting go would change nothing.
 - **An order set by a drag has "Move up" and "Move down"** in the menu of the row and in its `accessibilityActions`, and the new place is announced.
   `gallery/recipes/ReorderList.tsx` shows it.
+- **Selected text has the system's color,** in a field and on a page alike. An app that needs another sets `selection:bg-*` once, on the
+  outermost `selectable` View, never on one text among several: the selection runs across them.
 
 ## 9. Haptics and sound
 

@@ -14,6 +14,8 @@ Let the user write a note, a message or a description.
 
 Search terms: textarea, multiline, notes, message, comment, description, autosize.
 
+`gallery/recipes/ChatPage.tsx` in the ui.xshell repository is a page to copy: a conversation with a `Textarea` under it that stays over the keyboard, and what is selected can be quoted or copied.
+
 ## When not to use
 
 | Need                                 | Use instead       |
