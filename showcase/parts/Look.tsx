@@ -2,6 +2,7 @@
 // one settings button that each page puts where its product would.
 
 import { batch, platform, signal, untracked, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   applyPreferences,
   type DensityPreference,
@@ -16,7 +17,6 @@ import {
   Switch,
 } from "xshell-ui";
 
-import { isChinese, t } from "../lib/locale";
 import { type AccentKey, ACCENTS, type ThemeKey, THEMES } from "../lib/themes";
 
 export function createLook() {
@@ -24,7 +24,7 @@ export function createLook() {
   const accent = signal<AccentKey>("dsh");
   const appearance = signal<"light" | "dark">("light");
   const density = signal<DensityPreference>("auto");
-  const locale = signal<"zh-CN" | "en-US">(isChinese() ? "zh-CN" : "en-US");
+  const locale = signal<"system" | "zh-CN" | "en-US">("system");
   const motionPreference = signal<Exclude<MotionPreference, "system">>("full");
   const highContrast = signal(false);
 
@@ -99,14 +99,14 @@ export function LookButton(props: { look: Look; align: "start" | "end"; onPictur
           testID="bench-settings"
           variant={props.onPicture ? "secondary" : "ghost"}
           icon={<Icon name="settings" />}
-          accessibilityLabel={t("外观", "Look")}
+          accessibilityLabel={t("look")}
         />
       }
     >
       <View class="gap-3 p-1">
         <Choice
           testID="bench-theme"
-          label={t("主题", "Theme")}
+          label={t("theme")}
           items={[
             { value: "shellui", label: "Shell UI" },
             { value: "apple", label: "Apple" },
@@ -118,22 +118,22 @@ export function LookButton(props: { look: Look; align: "start" | "end"; onPictur
         />
         <Choice
           testID="bench-accent"
-          label={t("主色", "Accent")}
+          label={t("accent")}
           items={[
             { value: "dsh", label: "DSH" },
             { value: "link", label: "Link" },
             { value: "ops", label: "Ops" },
-            { value: "theme", label: t("主题自带", "Theme's") },
+            { value: "theme", label: t("themeAccent") },
           ]}
           value={look.accent()}
           onChange={look.choose(look.accent)}
         />
         <Choice
           testID="bench-appearance"
-          label={t("明暗", "Appearance")}
+          label={t("appearance")}
           items={[
-            { value: "light", label: t("亮", "Light") },
-            { value: "dark", label: t("暗", "Dark") },
+            { value: "light", label: t("light") },
+            { value: "dark", label: t("dark") },
           ]}
           value={look.appearance()}
           onChange={look.choose(look.appearance)}
@@ -142,10 +142,10 @@ export function LookButton(props: { look: Look; align: "start" | "end"; onPictur
         <If when={platform.idiom !== "phone" && platform.idiom !== "pad"}>
           <Choice
             testID="bench-density"
-            label={t("密度", "Density")}
+            label={t("density")}
             items={[
-              { value: "auto", label: t("标准", "Standard") },
-              { value: "compact", label: t("紧凑", "Compact") },
+              { value: "auto", label: t("standard") },
+              { value: "compact", label: t("compact") },
             ]}
             value={look.density()}
             onChange={look.choose(look.density)}
@@ -153,19 +153,20 @@ export function LookButton(props: { look: Look; align: "start" | "end"; onPictur
         </If>
         <Choice
           testID="bench-motion"
-          label={t("动效", "Motion")}
+          label={t("motion")}
           items={[
-            { value: "full", label: t("完整", "Full") },
-            { value: "reduced", label: t("减少", "Reduced") },
-            { value: "none", label: t("关闭", "None") },
+            { value: "full", label: t("full") },
+            { value: "reduced", label: t("reduced") },
+            { value: "none", label: t("none") },
           ]}
           value={look.motionPreference()}
           onChange={look.choose(look.motionPreference)}
         />
         <Choice
           testID="bench-locale"
-          label={t("语言", "Language")}
+          label={t("language")}
           items={[
+            { value: "system", label: t("auto") },
             { value: "zh-CN", label: "中文" },
             { value: "en-US", label: "English" },
           ]}
@@ -173,7 +174,7 @@ export function LookButton(props: { look: Look; align: "start" | "end"; onPictur
           onChange={look.choose(look.locale)}
         />
         <Field orientation="horizontal">
-          <FieldLabel>{t("高对比度", "High contrast")}</FieldLabel>
+          <FieldLabel>{t("highContrast")}</FieldLabel>
           <Switch
             testID="bench-contrast"
             native={false}

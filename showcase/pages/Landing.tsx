@@ -2,12 +2,12 @@
 // but the ink, the corner ratio, the light from above and the motion curves stay those of
 // page 1. Daybook is a made-up product, and the page says so.
 
-import { type JSX, Scroll, type ScrollRef, signal, token, View } from "nsh";
+import { type JSX, locale, Scroll, type ScrollRef, signal, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
-import { Button, Card, effectiveMotionMode, motion, Panel, Text, toast } from "xshell-ui";
+import { t } from "nsh/i18n";
+import { Button, Card, effectiveMotionMode, motion, Panel, shortTime, Text, toast } from "xshell-ui";
 
-import { isChinese, t } from "../lib/locale";
 import { type AccentPicture, ON_FIELD, ON_FIELD_MUTED } from "../lib/picture";
 import { NoteCard, ScheduleCard } from "../parts/DayCards";
 import { createFocus, FocusPanel } from "../parts/FocusPanel";
@@ -16,6 +16,9 @@ import { Home } from "./Home";
 
 const PAGE = 1120;
 const NARROW = 760;
+
+/** Chinese is set wider and taller than English; the words themselves come from `locales/`. */
+const isChinese = () => locale().startsWith("zh");
 
 /** A heading between 28 and 96 points that scales with the page. English is tracked in; Chinese stays at 0. */
 function Heading(props: { children: string; size: number; level: 1 | 2; color?: string; class?: string }) {
@@ -102,29 +105,23 @@ function Day(props: { picture: AccentPicture; narrow: boolean; width: number; of
       />
       <View class={props.narrow ? "gap-3" : "gap-5"}>
         <Slab
-          text={t("团队晨会", "Team stand-up")}
-          detail="10:00"
+          text={t("teamStandUp")}
+          detail={shortTime("10:00")}
           left={unit() * 0.22}
           width={block()}
           shift={shift(0.16)}
         />
+        <Slab text={t("quarterlyReview")} detail={t("focusLength")} left={0} width={block()} shift={shift(0.12)} />
         <Slab
-          text={t("写完季度总结", "Quarterly review")}
-          detail={t("专注 25 分钟", "25 min focus")}
-          left={0}
-          width={block()}
-          shift={shift(0.12)}
-        />
-        <Slab
-          text={t("设计评审", "Design review")}
-          detail="14:30"
+          text={t("designReview")}
+          detail={shortTime("14:30")}
           left={unit() * 0.12}
           width={block()}
           shift={shift(0.08)}
         />
         <Slab
-          text={t("和朋友吃饭", "Dinner with friends")}
-          detail="19:00"
+          text={t("dinnerWithFriends")}
+          detail={shortTime("19:00")}
           left={unit() * 0.04}
           width={block()}
           shift={shift(0.04)}
@@ -156,7 +153,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
   const size = signal({ width: 0, height: 0 });
   const offset = signal(0);
   const demoTop = signal(0);
-  const focus = createFocus(() => toast.success(t("时间到，歇一会儿", "Time's up, take a break")));
+  const focus = createFocus(() => toast.success(t("timeIsUp")));
   let page: ScrollRef | null = null;
 
   const width = () => size().width;
@@ -222,16 +219,11 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
           >
             <View class={narrow() ? "gap-5" : "min-w-0 flex-1 gap-6"}>
               <Heading level={1} size={titleSize()} color={ON_FIELD}>
-                {t("一天的事，\n一眼看完。", "Your whole day,\nat a glance.")}
+                {t("heroTitle")}
               </Heading>
-              <Paragraph color={ON_FIELD_MUTED}>
-                {t(
-                  "Daybook 把待办、日程和专注时间放在同一页。打开就知道，现在该做哪一件。",
-                  "Daybook keeps tasks, schedule and focus time on one page. Open it and you know what to do now.",
-                )}
-              </Paragraph>
+              <Paragraph color={ON_FIELD_MUTED}>{t("heroText")}</Paragraph>
               <View class="flex-row">
-                <Button testID="page-try" variant="primary" label={t("现在试试", "Try it now")} onPress={toDemo} />
+                <Button testID="page-try" variant="primary" label={t("tryItNow")} onPress={toDemo} />
               </View>
             </View>
             <Day picture={props.picture} narrow={narrow()} width={pictureWidth()} offset={offset()} />
@@ -241,7 +233,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
         {/* 2 · The real app, usable, on a block of the accent */}
         <Section testID="page-demo" narrow={narrow()} onTop={(y) => demoTop.set(y)}>
           <Heading level={2} size={sectionSize()}>
-            {t("这就是它，直接用。", "This is it. Go ahead.")}
+            {t("demoTitle")}
           </Heading>
           <View class="relative w-full overflow-hidden" style={{ borderRadius: 24, ...props.picture.field }}>
             <View style={{ padding: narrow() ? 8 : 32 }}>
@@ -263,20 +255,15 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
         <Section testID="page-focus" narrow={narrow()}>
           <View class="gap-4">
             <Heading level={2} size={sectionSize()}>
-              {t("一次只做一件事。", "One thing at a time.")}
+              {t("focusTitle")}
             </Heading>
-            <Paragraph>
-              {t(
-                "挑一件待办，定好时间，按开始。剩下的等会儿再说。",
-                "Pick a task, set the time and press start. The rest can wait.",
-              )}
-            </Paragraph>
+            <Paragraph>{t("focusText")}</Paragraph>
           </View>
           <FocusPanel
             testID="page-focus-panel"
             focus={focus}
             picture={props.picture}
-            subject={t("写完季度总结", "Finish the quarterly review")}
+            subject={t("taskReview")}
             form="picture"
           />
         </Section>
@@ -284,18 +271,10 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
         {/* 4 · Smaller features, each shown by the app's own part */}
         <Section testID="page-features" narrow={narrow()}>
           <View class={narrow() ? "gap-4" : "flex-row gap-4"}>
-            <Tile
-              class={narrow() ? "" : "min-w-0 flex-1"}
-              title={t("日程就在旁边", "The schedule sits alongside")}
-              text={t("今天和明天，切一下就能看。", "Switch between today and tomorrow.")}
-            >
+            <Tile class={narrow() ? "" : "min-w-0 flex-1"} title={t("scheduleTitle")} text={t("scheduleText")}>
               <ScheduleCard loading={false} />
             </Tile>
-            <Tile
-              class={narrow() ? "" : "min-w-0 flex-1"}
-              title={t("睡前写两句", "A line before bed")}
-              text={t("记下今天的感觉，只给自己看。", "Note how the day felt, just for you.")}
-            >
+            <Tile class={narrow() ? "" : "min-w-0 flex-1"} title={t("noteTitle")} text={t("noteText")}>
               <NoteCard />
             </Tile>
           </View>
@@ -309,14 +288,11 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
           style={{ ...props.picture.field, paddingVertical: narrow() ? 72 : 112, paddingHorizontal: 24 }}
         >
           <Heading level={2} size={sectionSize()} color={ON_FIELD} class="text-center">
-            {t("从今天的第一件事开始。", "Start with one thing today.")}
+            {t("closeTitle")}
           </Heading>
-          <Button variant="primary" label={t("回去试试", "Give it a try")} onPress={toDemo} />
+          <Button variant="primary" label={t("giveItATry")} onPress={toDemo} />
           <Text role="detail" class="text-center" style={{ color: ON_FIELD_MUTED }}>
-            {t(
-              "Daybook 是示例产品，用来检验 App X Shell 的设计语言。",
-              "Daybook is a sample product that checks the App X Shell design language.",
-            )}
+            {t("sampleProduct")}
           </Text>
         </View>
       </Scroll>
@@ -337,7 +313,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
           >
             <NavLink label="Daybook" onPress={() => scrollTo(0)} />
             <View class="flex-1" />
-            <NavLink testID="open-app" label={t("打开应用", "Open the app")} onPress={props.frame.onLeave} />
+            <NavLink testID="open-app" label={t("openTheApp")} onPress={props.frame.onLeave} />
             {props.frame.settings("field")}
           </View>
         </View>

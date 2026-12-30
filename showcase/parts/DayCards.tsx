@@ -1,6 +1,7 @@
 // The day's smaller cards: progress, schedule, reminders and the evening note.
 
-import { signal, View } from "nsh";
+import { locale, signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Button,
   Card,
@@ -15,6 +16,7 @@ import {
   SegmentedControl,
   Separator,
   ShortcutInput,
+  shortTime,
   Skeleton,
   Switch,
   Text,
@@ -22,8 +24,7 @@ import {
   toast,
 } from "xshell-ui";
 
-import { type Daybook, EVENTS, TODAY, TOMORROW } from "../lib/daybook";
-import { say, t } from "../lib/locale";
+import { type Daybook, EVENTS, say, TODAY, TOMORROW } from "../lib/daybook";
 
 function CardTitle(props: { children: string }) {
   return (
@@ -48,7 +49,7 @@ export function ProgressCard(props: { book: Daybook }) {
             {`${done()}/${today().length}`}
           </Text>
           <Text role="label" tone="muted">
-            {t("今天已完成", "done today")}
+            {t("doneToday")}
           </Text>
         </View>
         <Each of={props.book.projects().slice(0, 3)} key={(project) => project.id}>
@@ -66,14 +67,14 @@ export function ScheduleCard(props: { loading: boolean }) {
     <Card testID="schedule-card">
       <View class="gap-2 pt-4">
         <View class="flex-row items-center justify-between gap-2 px-4">
-          <CardTitle>{t("日程", "Schedule")}</CardTitle>
+          <CardTitle>{t("schedule")}</CardTitle>
           <SegmentedControl
             testID="schedule-day"
             native={false}
-            accessibilityLabel={t("哪一天", "Day")}
+            accessibilityLabel={t("day")}
             items={[
-              { value: TODAY, label: t("今天", "Today") },
-              { value: TOMORROW, label: t("明天", "Tomorrow") },
+              { value: TODAY, label: t("today") },
+              { value: TOMORROW, label: t("tomorrow") },
             ]}
             value={day()}
             onChange={({ value }) => day.set(value)}
@@ -88,13 +89,13 @@ export function ScheduleCard(props: { loading: boolean }) {
             </View>
           }
         >
-          <ListGroup accessibilityLabel={t("日程", "Schedule")}>
+          <ListGroup accessibilityLabel={t("schedule")}>
             <Each of={events()} key={(event) => event.id}>
               {(event) => (
                 <ListRow
                   leading={
-                    <Text role="label" tone="muted" tabular style={{ width: 44 }}>
-                      {event().time}
+                    <Text role="label" tone="muted" tabular numberOfLines={1} style={{ width: 72 }}>
+                      {shortTime(event().time)}
                     </Text>
                   }
                   title={say(event().title)}
@@ -109,40 +110,33 @@ export function ScheduleCard(props: { loading: boolean }) {
   );
 }
 
-const DAYS = ["mon", "tue", "wed", "thu", "fri"] as const;
-type Weekday = (typeof DAYS)[number];
+/** Working days, each by a date that falls on it. */
+const DAYS = ["2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12"];
 
 export function RemindersCard(props: { shortcut: string; onShortcut: (keys: string) => void }) {
   const on = signal(true);
   const time = signal("08:30");
-  const days = signal<Weekday[]>([...DAYS]);
-  const names = (): Record<Weekday, string> => ({
-    mon: t("周一", "Mon"),
-    tue: t("周二", "Tue"),
-    wed: t("周三", "Wed"),
-    thu: t("周四", "Thu"),
-    fri: t("周五", "Fri"),
-  });
+  const days = signal(DAYS);
+  const names = () => new Intl.DateTimeFormat(locale(), { weekday: "short", timeZone: "UTC" });
   return (
     <Card testID="reminders-card">
       <View class="gap-4 p-4">
         <View class="flex-row items-center justify-between gap-3">
-          <CardTitle>{t("每日提醒", "Daily reminder")}</CardTitle>
+          <CardTitle>{t("dailyReminder")}</CardTitle>
           <Switch
             testID="reminder-switch"
             native={false}
-            accessibilityLabel={t("每日提醒", "Daily reminder")}
+            accessibilityLabel={t("dailyReminder")}
             checked={on()}
             onChange={({ checked }) => on.set(checked)}
           />
         </View>
         <Field disabled={!on()}>
-          <FieldLabel>{t("时间", "Time")}</FieldLabel>
+          <FieldLabel>{t("time")}</FieldLabel>
           <DateTimeInput
             testID="reminder-time"
             mode="time"
             native={false}
-            hourCycle="h23"
             value={time()}
             onChange={({ value }) => time.set(value)}
           />
@@ -150,16 +144,16 @@ export function RemindersCard(props: { shortcut: string; onShortcut: (keys: stri
         <CheckboxGroup
           testID="reminder-days"
           orientation="horizontal"
-          accessibilityLabel={t("提醒的日子", "Reminder days")}
+          accessibilityLabel={t("reminderDays")}
           disabled={!on()}
-          items={DAYS.map((value) => ({ value, label: names()[value] }))}
+          items={DAYS.map((value) => ({ value, label: names().format(new Date(value)) }))}
           value={days()}
           onChange={({ value }) => days.set(value)}
         />
         <Separator />
-        <FieldSet legend={t("快捷键", "Shortcut")}>
+        <FieldSet legend={t("shortcut")}>
           <Field>
-            <FieldLabel>{t("开始或暂停专注", "Start or pause the timer")}</FieldLabel>
+            <FieldLabel>{t("toggleTimer")}</FieldLabel>
             <ShortcutInput
               testID="focus-shortcut"
               value={props.shortcut}
@@ -181,20 +175,20 @@ export function NoteCard() {
   const save = () => {
     saved.set(draft().trim());
     draft.set("");
-    toast.success(t("已记下", "Saved"));
+    toast.success(t("saved"));
   };
   return (
     <Card testID="note-card">
       <View class="gap-3 p-4">
         <View class="flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle>{t("今天过得怎么样", "How was today")}</CardTitle>
+          <CardTitle>{t("howWasToday")}</CardTitle>
           <SegmentedControl
             testID="note-mood"
-            accessibilityLabel={t("今天的感觉", "Mood")}
+            accessibilityLabel={t("mood")}
             items={[
-              { value: "good", label: t("顺利", "Good") },
-              { value: "fine", label: t("一般", "Fine") },
-              { value: "tired", label: t("有点累", "Tired") },
+              { value: "good", label: t("good") },
+              { value: "fine", label: t("fine") },
+              { value: "tired", label: t("tired") },
             ]}
             value={mood()}
             onChange={({ value }) => mood.set(value)}
@@ -208,8 +202,8 @@ export function NoteCard() {
         <Textarea
           testID="note-draft"
           maxRows={6}
-          accessibilityLabel={t("今天的记录", "Today's note")}
-          placeholder={t("写两句，只给自己看", "A line or two, just for you")}
+          accessibilityLabel={t("todayNote")}
+          placeholder={t("noteHint")}
           value={draft()}
           onChange={({ value }) => draft.set(value)}
         />
@@ -217,7 +211,7 @@ export function NoteCard() {
           <Button
             testID="note-save"
             variant="secondary"
-            label={t("记下", "Save")}
+            label={t("save")}
             disabled={draft().trim() === ""}
             onPress={save}
           />

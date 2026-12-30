@@ -182,3 +182,17 @@ for (const theme of ["shellui", "apple", "winui", "material"])
     await app.waitFor("id:page-focus-panel");
     parallel("page-focus-panel");
   });
+
+test("11. the page is in the language of the system, with its time and date formats", async () => {
+  const app = await open("./App.tsx", { ...DESKTOP, locale: "zh-CN", localeSettings: { hourCycle: "h12" } });
+  await app.waitFor("text:每日提醒");
+  expect(app.texts("id:home-title").join()).toBe("6月10日星期三");
+  expect(app.shows("text:下午2:30")).toBe(true);
+  await app.press("id:scope-upcoming");
+  await app.waitFor("text:2026/6/12");
+  await app.press("id:bench-settings");
+  await app.press("id:bench-locale-en-US");
+  await app.waitFor("text:Daily reminder");
+  // The app is in English now, on the same system.
+  expect(app.shows("text:2026/6/12")).toBe(true);
+});

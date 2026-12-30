@@ -1,9 +1,9 @@
 // The focus timer: the one place in the app where the accent fills a picture, with its controls on a frosted block.
 
 import { batch, cleanup, signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Button, Icon, Panel, Progress, SegmentedControl, Slider, Text } from "xshell-ui";
 
-import { t } from "../lib/locale";
 import { type AccentPicture, ON_FIELD, ON_FIELD_MUTED } from "../lib/picture";
 
 type FocusKind = "focus" | "break";
@@ -123,13 +123,13 @@ export function FocusPanel(props: {
             <Button
               testID="focus-toggle"
               variant="primary"
-              label={props.focus.running() ? t("暂停", "Pause") : t("开始", "Start")}
+              label={props.focus.running() ? t("pause") : t("start")}
               icon={<Icon name="clock" size={14} />}
               onPress={props.focus.toggle}
             />
             <Button
               testID="focus-reset"
-              label={t("重来", "Reset")}
+              label={t("reset")}
               disabled={props.focus.left() === total()}
               onPress={props.focus.reset}
             />
@@ -145,30 +145,27 @@ export function FocusPanel(props: {
               testID="focus-kind"
               native={false}
               fill
-              accessibilityLabel={t("计时方式", "Timer")}
+              accessibilityLabel={t("timer")}
               items={[
-                { value: "focus", label: t("专注", "Focus") },
-                { value: "break", label: t("休息", "Break") },
+                { value: "focus", label: t("focus") },
+                { value: "break", label: t("break") },
               ]}
               value={props.focus.kind()}
               onChange={({ value }) => props.focus.choose(value)}
             />
             <Slider
               testID="focus-minutes"
-              accessibilityLabel={t("时长", "Length")}
+              accessibilityLabel={t("length")}
               min={5}
               max={60}
               step={5}
               value={props.focus.minutes()}
               disabled={props.focus.running()}
               valueVisible
-              formatValue={(value) => t(`${value} 分钟`, `${value} min`)}
+              formatValue={(value) => t("minutes", { count: value })}
               onChange={({ value }) => props.focus.setLength(value)}
             />
-            <Progress
-              accessibilityLabel={t("已过去的时间", "Time passed")}
-              value={((total() - props.focus.left()) / total()) * 100}
-            />
+            <Progress accessibilityLabel={t("timePassed")} value={((total() - props.focus.left()) / total()) * 100} />
           </View>
         </Panel>
       </View>
