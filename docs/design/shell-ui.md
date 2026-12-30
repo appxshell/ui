@@ -56,7 +56,7 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 | `modal`   | Dialogs, sheets, over a `scrim`                    | `0.985 0.003 265`        | `0.295 0 0`        | Hidden                                                               | Bright top edge, wide shadow  |
 | `float`   | Popovers, menus, toasts, tooltips, floating Panels | `0.985 0.003 265` at 86% | `0.295 0 0` at 86% | A hint of the page, under the same blur                              | Bright top edge, soft shadow  |
 
-Where the host cannot blur, and under high contrast, every layer is solid. The numbers started from those of the `solid-glass` project (see `NOTICE`).
+Where the host cannot blur, and under high contrast, every layer is solid. On Windows `float` is at 96%. The numbers started from those of the `solid-glass` project (see `NOTICE`).
 
 ### Three rules for surfaces and controls
 
