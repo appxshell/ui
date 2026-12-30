@@ -111,5 +111,8 @@ Five fixed layers from bottom to top: `base` → `content` → `chrome` → `mod
   are hidden from screen readers; standalone action icons require `accessibilityLabel`.
 - **Copy:** concise, verb-first labels on buttons ("Save", "Approve", "Disconnect"); no trailing periods on labels or
   short descriptions; sentence case on general copy (platform themes may follow platform title-case menu conventions).
+- **Ellipsis:** the single character `…`, never three periods. It ends the name of a button or a menu item that needs more
+  from the user before it is done, such as one that opens a dialog ("Clear completed…", "New project…"), and not one that
+  acts at once. The title of what opens has none. A link to a page or a row that opens its details has none either.
 - **Numbers and empty values:** real minus sign (`−`, U+2212) for negative numbers; em-dash (`—`) for unavailable
   metrics; non-breaking space between value and unit (`14 ms`, `2.4 MB`).

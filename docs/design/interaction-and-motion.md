@@ -55,16 +55,18 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 Components request motion only by semantic role (`duration` × `curve` or `spring`); themes provide the numbers. All
 animated classes sit behind `motion-safe:`.
 
-| Semantic event                             | Duration token    | Curve / spring      | Notes                                                                                        |
-| ------------------------------------------ | ----------------- | ------------------- | -------------------------------------------------------------------------------------------- |
-| Press / tap feedback                       | Physics-timed     | `press`             | Fill shift; the control grows to `press-scale`, the system's own glass by itself             |
-| Hover, check, row selection                | `duration-fast`   | `standard`          | Color/opacity only; never layout jitter                                                      |
-| Popover, Menu, Select                      | Physics-timed     | `smooth`            | Opacity, scale and offset of `popupEnter`, out of the trigger; leaves half as far as it came |
-| Tooltip                                    | `tooltipDuration` | ease-out            | Opacity and the scale of `popupEnter`, in place                                              |
-| Dialog, Sheet                              | Physics-timed     | `smooth`            | `dialogEnter` for a Dialog; the scrim fades in sync; a Sheet follows the finger              |
-| Theme switch                               | `duration-slower` | `standard`          | Instant for OS appearance/accent changes                                                     |
-| Drag, fling, a plate or thumb that travels | Physics-timed     | `smooth` / `snappy` | Interruptible velocity transfer                                                              |
-| Tiny toggle / confirmation detent          | Physics-timed     | `bouncy`            | Never used on panels, dialogs or large surfaces                                              |
+| Semantic event                             | Duration token    | Curve / spring      | Notes                                                                                                      |
+| ------------------------------------------ | ----------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Press / tap feedback                       | Physics-timed     | `press`             | Fill shift; the control grows to `press-scale`, the system's own glass by itself                           |
+| Hover, check, row selection                | `duration-fast`   | `standard`          | Color/opacity only; never layout jitter                                                                    |
+| An icon that turns into another            | `duration-base`   | `standard`          | The old one shrinks to a quarter and fades as the new one grows in its place; a change of color only fades |
+| Placeholders giving way to content         | Physics-timed     | `smooth`            | Opacity only, the two crossing; placeholders are as high as what comes, so nothing moves                   |
+| Popover, Menu, Select                      | Physics-timed     | `smooth`            | Opacity, scale and offset of `popupEnter`, out of the trigger; leaves half as far as it came               |
+| Tooltip                                    | `tooltipDuration` | ease-out            | Opacity and the scale of `popupEnter`, in place                                                            |
+| Dialog, Sheet                              | Physics-timed     | `smooth`            | `dialogEnter` for a Dialog; the scrim fades in sync; a Sheet follows the finger                            |
+| Theme switch                               | `duration-slower` | `standard`          | Instant for OS appearance/accent changes                                                                   |
+| Drag, fling, a plate or thumb that travels | Physics-timed     | `smooth` / `snappy` | Interruptible velocity transfer                                                                            |
+| Tiny toggle / confirmation detent          | Physics-timed     | `bouncy`            | Never used on panels, dialogs or large surfaces                                                            |
 
 - **A popup grows out of what opened it.** It scales from the corner or the edge at its trigger and moves away from it, on
   whichever side it found room; reading from right to left mirrors the corner. A Tooltip and the calendar of a DateTimeInput
@@ -76,8 +78,14 @@ animated classes sit behind `motion-safe:`.
 - **Whatever opens can be turned back midway.** Overlays run on a spring without bounce, so closing one that is still
   opening goes on from where it is. Every theme uses `smooth` for this; only the distances differ.
 
+**Every new or changed page has a motion inventory,** written in its design page or its pull request before the code. It has a line
+for each of these: press and hover; icons and texts that change; a selected item that moves; content that arrives or leaves;
+surfaces that open and close; layout that the user changes; drags and flings; loading and progress; what is live. Each line
+names the component or the function and token above, and what happens under Reduce Motion, and is checked in the running app.
+"No motion" is an answer when it has a reason; "everything fades in" is not one.
+
 **Reduce Motion:** all translations, scales and springs turn off; state changes degrade to an instant switch or a
-`duration-instant` opacity fade. `Spinner` and `Skeleton` remain static indicators rather than looping motion.
+`duration-instant` opacity fade. Icons that turn into another switch at once. `Spinner` and `Skeleton` remain static indicators rather than looping motion.
 
 ## 4. Overlay selection and responsive form
 
@@ -154,3 +162,13 @@ One preference, `Preferences.locale`, sets the language of the app: its texts, f
   button counts. A Dialog does so for its own body.
 - **Drags follow the finger** and can be turned back until it lifts. What a drag sets, such as a Slider or a Resizable, can also be
   set with the keys.
+
+## 9. Haptics and sound
+
+- **ui plays the haptics of its controls** through `haptic`, on phones and only while `Preferences.haptics` is on. An app calls it for
+  its own events and never a second time for a control's.
+- **No sound by default.** ui plays none, and an app adds one only for an event that is worth it, such as a finished call.
+- **A sound confirms what the eye has already seen** and never carries a meaning alone: with the sound off, everything is still clear.
+  It plays when the change is done, and never on hover, a keystroke, streamed text or a number that keeps changing.
+- **Few, short and quiet:** one small family, chosen by the event and not by the control, loaded ahead and quieter than the
+  system's own. The user can turn it off in the app.
