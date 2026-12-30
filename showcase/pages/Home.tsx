@@ -3,6 +3,7 @@
 
 import { cleanup, effect, keymap, platform, Scroll, signal, View } from "nsh";
 import {
+  AlertDialog,
   Button,
   Card,
   createScrollEdges,
@@ -420,27 +421,15 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
           <FieldError>{nameMissing() ? t("先写一个名称。", "Enter a name first.") : undefined}</FieldError>
         </Field>
       </Dialog>
-      <Dialog
-        testID="clear-dialog"
-        role="alertdialog"
+      <AlertDialog
+        testID="clear"
         open={clearing()}
         onOpenChange={(event) => clearing.set(event.open)}
         title={t("清空已完成的待办？", "Clear completed tasks?")}
         description={t("清空后不能恢复。", "You can't get them back.")}
-        footer={
-          <>
-            <Button label={t("取消", "Cancel")} onPress={() => clearing.set(false)} />
-            <Button
-              testID="clear-confirm"
-              variant="destructive"
-              label={t("清空", "Clear")}
-              onPress={() => {
-                book.clearDone();
-                clearing.set(false);
-              }}
-            />
-          </>
-        }
+        confirmLabel={t("清空", "Clear")}
+        destructive
+        onConfirm={book.clearDone}
       />
     </View>
   );

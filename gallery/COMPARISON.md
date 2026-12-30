@@ -33,6 +33,15 @@ smaller with fewer dependencies; a larger one says why.
 | tooltip           | yes         | Wraps `nsh/base` Tooltip with desktop hover and focus hints and an optional shortcut badge                                                               |
 | popover           | yes         | Wraps `nsh/base` Popover with the theme's `float` layer, an entrance and an optional header                                                              |
 | menu              | yes         | `Menu`, `ContextMenu`, `Submenu`, `MenuItem`, `MenuLabel` and `MenuSeparator`, following `menuSelectedMark` and `menuHighlight`                          |
-| dialog            | yes         | Wraps `nsh/base` Dialog with dialog and alertdialog semantics and the theme's own entrance                                                               |
+| dialog            | yes         | `Dialog` for a task and `AlertDialog` for a question, on one panel; the question brings its two buttons, the wait for the action and its error           |
 | sheet             | yes         | Wraps `nsh/base` Sheet for edge-docked drawers and swipeable bottom sheets with grabber and safe-area insets                                             |
 | toast             | yes         | Wraps `nsh/base` Toast + ToastStack + ToastManager inside Overlay with semantic tones, actions and swipe dismissal                                       |
+| avatar            | yes         | Wraps `nsh/base` Avatar and AvatarGroup; the initials follow the type scale, and a dot or badge is the app's                                             |
+| toolbar           | yes         | Wraps `nsh/base` Toolbar; no surface of its own, which is the job of `Panel`                                                                             |
+| collapsible       | yes         | Wraps `nsh/base` Collapsible; its trigger is a list row, so there is no separate accordion                                                               |
+| carousel          | yes         | Wraps `nsh/base` Carousel; takes data and draws its buttons and dots, and never moves on its own                                                         |
+| resizable         | yes         | Wraps `nsh/base` ResizablePanelGroup; the line can be left out where the colors of the panes tell them apart                                             |
+| combobox          | yes         | Wraps `nsh/base` Combobox for one value or several as chips; shares its options and popup with select                                                    |
+| command           | yes         | Wraps `nsh/base` Command; takes data, and is put in a `Dialog` for a palette instead of bringing its own                                                 |
+| tree              | yes         | Wraps `nsh/base` Tree with the row look of `ListRow`                                                                                                     |
+| color-picker      | yes         | Wraps `nsh/base` ColorPicker with its parts laid out; larger because it styles five parts: area, slider, field, swatch, eye dropper                      |

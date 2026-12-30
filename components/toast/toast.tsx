@@ -19,6 +19,7 @@ import {
   Toast as BaseToast,
   type ToastEntry,
   ToastManager,
+  type ToastProps as BaseToastProps,
   ToastStack,
   type ToastStackProps,
   type ToastTransitionStatus,
@@ -64,6 +65,8 @@ export type ToastProps = {
   action?: ToastAction;
   transitionStatus?: ToastTransitionStatus;
   onDismiss?: () => void;
+  /** The direction a swipe dismisses it in (default `"right"`). A `ToastViewport` sets it to its nearest edge. */
+  swipeDirection?: BaseToastProps["swipeDirection"];
   /** Draws the toast as glass. */
   glass?: Glass;
   class?: string;
@@ -100,7 +103,7 @@ export function Toast(props: ToastProps) {
       startingClass={part("starting")}
       endingClass={part("ending")}
       swipingClass={part("swiping")}
-      swipeDirection="right"
+      swipeDirection={props.swipeDirection ?? "right"}
       role={isError() ? "alert" : "status"}
       accessibilityLabel={a11yLabel()}
       onDismissRequest={props.onDismiss}
@@ -249,6 +252,12 @@ export type ToastViewportProps = {
 export function ToastViewport(props: ToastViewportProps) {
   const placement = () => props.placement ?? "bottomRight";
   const limit = () => props.limit ?? 3;
+  const swipeDirection = () => {
+    const p = placement();
+    if (p.endsWith("Left")) return "left";
+    if (p.endsWith("Right")) return "right";
+    return p.startsWith("top") ? "up" : "down";
+  };
 
   activeViewports++;
   cleanup(() => {
@@ -317,6 +326,7 @@ export function ToastViewport(props: ToastViewportProps) {
         <ToastViewportStack
           entries={entries}
           placement={placement}
+          swipeDirection={swipeDirection}
           maxWidth={() => props.maxWidth}
           glass={() => props.glass}
           testID={() => props.testID}
@@ -330,6 +340,7 @@ export function ToastViewport(props: ToastViewportProps) {
 function ToastViewportStack(props: {
   entries: () => ToastEntry[];
   placement: () => NonNullable<ToastViewportProps["placement"]>;
+  swipeDirection: () => ToastProps["swipeDirection"];
   maxWidth: () => number | undefined;
   glass: () => Glass | undefined;
   testID: () => string | undefined;
@@ -372,6 +383,7 @@ function ToastViewportStack(props: {
                   glass={props.glass()}
                   transitionStatus={entry().status}
                   onDismiss={() => dismiss(entry().id)}
+                  swipeDirection={props.swipeDirection()}
                   testID={props.testID() === undefined ? undefined : props.testID() + "-" + entry().id}
                 />
               )}

@@ -6,7 +6,7 @@ Hairline horizontal or vertical divider wrapping NSH `View` (`xshell-ui`).
 
 ## Usage
 
-Visually separate adjacent sections, toolbar groups, or settings blocks using the theme's `stroke-hairline` and `line` tokens.
+Draw a line between groups the reader should see as separate: sections, toolbar groups or settings blocks. Between items of one group a gap is enough. It is drawn using the theme's `stroke-hairline` and `line` tokens.
 
 Search terms: divider, rule, hairline, hr.
 

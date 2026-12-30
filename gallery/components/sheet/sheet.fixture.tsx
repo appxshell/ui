@@ -8,6 +8,8 @@ import shellUi from "xshell-ui/themes/shellui";
 function Fixture() {
   applyTheme(shellUi);
   const open = signal(false);
+  const editing = signal(false);
+  const leaving = signal(0);
   const side = signal<SheetSide>("right");
   return (
     <View class="bg-background flex-1 items-start gap-4 p-6 pt-14">
@@ -36,7 +38,19 @@ function Fixture() {
             open.set(true);
           }}
         />
+        <Button testID="open-edit" label="Edit" onPress={() => editing.set(true)} />
       </View>
+      <Text>{`leaving ${leaving()}`}</Text>
+      <Sheet
+        testID="edit"
+        open={editing()}
+        onOpenChange={({ open: v }) => editing.set(v)}
+        onCancel={() => leaving.update((n) => n + 1)}
+        closeOnEscape={false}
+        closeOnBackdropPress={false}
+        closeOnSwipe={false}
+        title="Edit host"
+      />
       <Sheet testID="uncontrolled-sheet" side="bottom" defaultOpen title="Quick preview">
         <Text>Uncontrolled sheet content</Text>
       </Sheet>

@@ -16,8 +16,10 @@ import {
 } from "nsh/base";
 
 import {
+  currentControls,
   cx,
   fontWeightFor,
+  ForegroundTokenContext,
   type Glass,
   grabberMetrics,
   haptic,
@@ -166,12 +168,33 @@ export type MenuItemProps = {
   role?: BaseMenuItemProps["role"];
   destructive?: boolean;
   disabled?: boolean;
+  /** Choosing it closes the menu (default `true`, and `false` for an item with `checked`, so several can be set). */
   closeOnSelect?: boolean;
   accessibilityLabel?: string;
   class?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
+
+/** A glyph of a row in a color of its own, and in the row's text color while a primary highlight lies under it. */
+function Glyph(props: { token: string; children?: JSX.Element }) {
+  const part = (name: MenuPart) => look(menuLook, name, {});
+  const token = () => props.token;
+  return (
+    <>
+      <View class={part("itemGlyph")}>
+        <ForegroundTokenContext.Provider value={token}>{props.children}</ForegroundTokenContext.Provider>
+      </View>
+      <If when={currentControls().menuHighlight === "primary"}>
+        <View class={part("itemGlyphLit")}>
+          <ForegroundTokenContext.Provider value={() => "primary-foreground"}>
+            {props.children}
+          </ForegroundTokenContext.Provider>
+        </View>
+      </If>
+    </>
+  );
+}
 
 export function MenuItem(props: MenuItemProps) {
   const part = (name: MenuPart) => look(menuLook, name, {});
@@ -183,7 +206,7 @@ export function MenuItem(props: MenuItemProps) {
       role={props.role}
       destructive={props.destructive}
       disabled={props.disabled}
-      closeOnSelect={props.closeOnSelect}
+      closeOnSelect={props.closeOnSelect ?? props.checked === undefined}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
       onSelect={() => {
         haptic("selection");
@@ -196,7 +219,9 @@ export function MenuItem(props: MenuItemProps) {
       <If when={usePill() && props.checked}>
         <View class={part("itemPill")} />
       </If>
-      <If when={props.icon}>{(el) => <View class={part("itemIcon")}>{el()}</View>}</If>
+      <If when={props.icon}>
+        <Glyph token={props.destructive ? "destructive-ink" : "muted-foreground"}>{props.icon}</Glyph>
+      </If>
       <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
         {props.label}
       </Text>
@@ -204,9 +229,9 @@ export function MenuItem(props: MenuItemProps) {
         <Text class={part("itemShortcut")}>{props.shortcut}</Text>
       </If>
       <If when={!usePill() && props.checked}>
-        <View class={part("itemCheck")}>
-          <Icon name="check" size={iconSize("sm")} tone={props.destructive ? "destructive" : "accent"} />
-        </View>
+        <Glyph token={props.destructive ? "destructive-ink" : "primary-ink"}>
+          <Icon name="check" size={iconSize("sm")} />
+        </Glyph>
       </If>
     </BaseMenuItem>
   );
@@ -276,11 +301,15 @@ export function Submenu(props: SubmenuProps) {
           class={cx(part("item"), props.class)}
           style={[{ minHeight: selectPopupMetrics().rowMinHeight }, props.style ?? null]}
         >
-          <If when={props.icon}>{(el) => <View class={part("itemIcon")}>{el()}</View>}</If>
+          <If when={props.icon}>
+            <Glyph token="muted-foreground">{props.icon}</Glyph>
+          </If>
           <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
             {props.label}
           </Text>
-          <Icon name="chevron-right" size={iconSize("sm")} tone="muted" />
+          <Glyph token="muted-foreground">
+            <Icon name="chevron-right" size={iconSize("sm")} />
+          </Glyph>
         </BaseMenuItem>
       }
       back={

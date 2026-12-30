@@ -33,6 +33,7 @@ export type IconName =
   | "sun"
   | "moon"
   | "monitor"
+  | "pipette"
   | "smartphone";
 
 export const ICON_PATHS: Record<IconName, readonly IconPrimitive[]> = {
@@ -113,6 +114,11 @@ export const ICON_PATHS: Record<IconName, readonly IconPrimitive[]> = {
     ["rect", 2, 3, 20, 14, 2],
     ["path", "M8 21h8"],
     ["path", "M12 17v4"],
+  ],
+  pipette: [
+    ["path", "m2 22 1-1h3l9-9"],
+    ["path", "M3 21v-3l9-9"],
+    ["path", "m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"],
   ],
   smartphone: [
     ["rect", 5, 2, 14, 20, 2],

@@ -4,16 +4,21 @@ Read-only hover/keyboard-focus hint bubble (`Tooltip`, `TooltipTrigger`) wrappin
 
 ## Usage
 
-Display a brief hint label and optional keyboard shortcut when hovering or keyboard-focusing an icon button or control on desktop.
+Name an icon button, or add a few words to a control, while the pointer or the keyboard focus is on it.
+
+- **Plain text of a few words,** with nothing to press in it.
+- **It does not show on a touch screen,** so nothing important may be in it alone. An icon button has its `accessibilityLabel` in any case.
+- **`shortcut` is only shown.** The app binds the keys itself.
+- Why a button is disabled goes in visible text: a disabled button takes no focus.
 
 Search terms: hint, hover label, shortcut hint, tooltip.
 
 ## When not to use
 
-| Need                                            | Use instead                             |
-| ----------------------------------------------- | --------------------------------------- |
-| Interactive controls or multi-paragraph details | `Popover`                               |
-| Critical information required on touch screens  | Visible `Text` or `Field` `description` |
+| Need                                            | Use instead                          |
+| ----------------------------------------------- | ------------------------------------ |
+| Interactive controls or multi-paragraph details | `Popover`                            |
+| Information needed on touch screens             | Visible `Text` or `FieldDescription` |
 
 ## API
 

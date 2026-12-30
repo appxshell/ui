@@ -61,3 +61,4 @@ are the platform's own. The label, description and error are Field's parts; outs
 8. Pointer sizing on the desktop (32 points for `md`), touch sizing on a phone (44 points).
 9. Leading and trailing content shows beside the input.
 10. A Shell UI field is a capsule; one of several lines takes `textarea-radius`.
+11. Clearing the text keeps the focus in the field.

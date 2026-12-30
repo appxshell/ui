@@ -1,7 +1,8 @@
-// Overlays: Tooltip, Popover, Menu, ContextMenu, Dialog, Sheet and Toast.
+// Overlays: Tooltip, Popover, Menu, ContextMenu, Dialog, AlertDialog, Sheet and Toast.
 
 import { signal, View } from "nsh";
 import {
+  AlertDialog,
   Button,
   Card,
   ContextMenu,
@@ -108,19 +109,13 @@ function Dialogs() {
           <Input readOnly defaultValue="ed25519:7f3a:c201:981e:9c10" />
         </Field>
       </Dialog>
-      <Dialog
-        role="alertdialog"
-        style={{ maxWidth: 360 }}
+      <AlertDialog
         open={revoking()}
         onOpenChange={({ open }) => revoking.set(open)}
         title="Revoke this device?"
         description="Its open sessions end at once."
-        footer={
-          <>
-            <Button label="Keep" onPress={() => revoking.set(false)} />
-            <Button variant="destructive" label="Revoke" onPress={() => revoking.set(false)} />
-          </>
-        }
+        confirmLabel="Revoke"
+        destructive
       />
     </>
   );
@@ -163,7 +158,7 @@ function Sheets() {
 
 export function OverlaysSection() {
   return (
-    <Section title="Overlays: Tooltip · Popover · Menu · Dialog · Sheet · Toast">
+    <Section title="Overlays: Tooltip · Popover · Menu · Dialog · AlertDialog · Sheet · Toast">
       <Part title="Beside what opens them" detail="On a picture, to see how much of it the panel lets through.">
         <Scene ground="meadow" class="min-h-32 justify-center">
           <Popups />

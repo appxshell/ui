@@ -67,6 +67,68 @@ export const POINTER_FILL = "hover:bg-accent active:bg-accent-active";
 /** Heading of a group of rows in a menu or a list of options; the inset at the sides is that of the rows. */
 export const POPUP_HEADING = cx("text-muted-foreground pt-(--space-control-gap) pb-(--space-part-gap)", TYPE.caption);
 
+/** The parts of a row in a list one chooses from, whose highlight, under the keys or the pointer, is `focus:`. */
+export type OptionPart = "item" | "content" | "pill" | "label" | "check" | "checkRest" | "checkFocused" | "empty";
+
+/** A row of a list one chooses from, obeying `menuHighlight` and `menuSelectedMark`. */
+export function optionClass(part: OptionPart, c: ResolvedControls): string {
+  const primary = c.menuHighlight === "primary";
+  const pill = c.menuSelectedMark === "pill";
+  switch (part) {
+    case "item":
+      return cx(
+        "group rounded-(--radius)",
+        cornerClass(c),
+        primary
+          ? "focus:bg-primary"
+          : c.menuHighlight === "selection"
+            ? "selected:bg-selection/75 focus:bg-selection"
+            : cx(pill && "selected:bg-accent/55", "focus:bg-accent"),
+        STATE_DISABLED,
+      );
+    case "content":
+      return "relative flex-row items-center gap-(--space-control-gap)";
+    case "pill":
+      return pill
+        ? "hidden group-selected:flex absolute start-0.5 top-1.5 bottom-1.5 w-(--focus-ring-width) rounded-full bg-primary"
+        : "";
+    case "label":
+      return cx(
+        "text-popover-foreground flex-1 select-none",
+        TYPE.body,
+        primary && "group-focus:text-primary-foreground",
+      );
+    case "check":
+      return "hidden group-selected:flex items-center justify-center";
+    case "checkRest":
+      return primary ? "group-focus:hidden" : "";
+    case "checkFocused":
+      return primary ? "hidden group-focus:flex" : "hidden";
+    case "empty":
+      return cx("text-muted-foreground px-(--space-menu-x) py-(--space-container-gap) text-center", TYPE.detail);
+  }
+}
+
+/**
+ * The fill of a row under the pointer and of the current one, which the theme's `listSelectedMark` tints or marks by a
+ * bar.
+ */
+export function currentRowClass(c: ResolvedControls): string {
+  return cx(
+    POINTER_FILL,
+    c.listSelectedMark === "bar"
+      ? "selected:bg-accent"
+      : "selected:bg-selection selected:hover:bg-selection selected:active:bg-selection",
+  );
+}
+
+/** The bar at the start of the current row, in a theme that marks it by one. */
+export function currentRowBarClass(c: ResolvedControls): string {
+  return c.listSelectedMark === "bar"
+    ? "absolute inset-y-0 start-0 my-auto h-(--icon-md) w-(--focus-ring-width) rounded-full bg-transparent group-selected:bg-primary motion-safe:scale-y-0 motion-safe:group-selected:scale-y-100"
+    : "";
+}
+
 /** The bar a finger drags a bottom sheet by. Translucent, so that it shows on a sheet of any color. */
 export const GRABBER_BAR = "rounded-full bg-muted-foreground/40";
 

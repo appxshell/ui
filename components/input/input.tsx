@@ -204,6 +204,7 @@ export function Input(props: InputProps) {
             if (!isControlled()) innerValue.set("");
             props.onChange?.({ value: "" });
             inputRef()?.commitComposition();
+            inputRef()?.focus();
           })}
           class={part("trailing")}
           style={{ opacity: 0.75 }}

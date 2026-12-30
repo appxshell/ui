@@ -1,10 +1,15 @@
-// xshell-ui: all 24 atoms, 6 overlays, motion primitives, and applying a theme.
+// xshell-ui: all 32 atoms, 6 overlays, motion primitives, and applying a theme.
 // Apps import components from here only.
 
+export * from "./avatar";
 export * from "./badge";
 export * from "./button";
 export * from "./card";
+export * from "./carousel";
 export * from "./checkbox";
+export * from "./collapsible";
+export * from "./color-picker";
+export * from "./command";
 export {
   type AccentPreference,
   activeLocale,
@@ -54,6 +59,7 @@ export * from "./panel";
 export * from "./popover";
 export * from "./progress";
 export * from "./radio";
+export * from "./resizable";
 export * from "./scroll-edge";
 export * from "./segmented-control";
 export * from "./select";
@@ -67,4 +73,6 @@ export * from "./switch";
 export * from "./text";
 export * from "./toast";
 export * from "./toggle";
+export * from "./toolbar";
 export * from "./tooltip";
+export * from "./tree";

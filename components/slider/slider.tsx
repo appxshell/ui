@@ -51,7 +51,10 @@ export type SliderProps<V extends SliderValue = number> = {
   formatValue?: (value: number) => string;
   /** Optional custom thumb renderer forwarded to `nsh/base` Slider. */
   renderThumb?: BaseSliderProps["renderThumb"];
+  /** The slider's name; of a range, the name of its end thumb ("Maximum price"). */
   accessibilityLabel?: string;
+  /** The name of a range's start thumb ("Minimum price"). */
+  startAccessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
   /** The focusable slider: its callback or signal. */
   ref?: BaseSliderProps["ref"];
@@ -163,6 +166,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
             props.onChangeEnd?.({ value: event.value as V });
           }}
           accessibilityLabel={accessibleLabel()}
+          startAccessibilityLabel={props.startAccessibilityLabel}
           accessibilityDescribedBy={describedBy()}
           focusVisibleStyle={focusRingStyle()}
           testID={props.testID}

@@ -1,15 +1,27 @@
-# Dialog
+# Dialog and AlertDialog
 
-Wraps `nsh/base` `Dialog` on the `modal` layer with centered modal layout, scrim, close button, `dialog` / `alertdialog` roles, and platform spring entrance.
+Both wrap `nsh/base` `Dialog` on the `modal` layer: a scrim and a centered panel, whose title and buttons stay while a long body scrolls. `Dialog` holds a task the user may leave; `AlertDialog` asks a question that needs an answer.
 
 ## Parts
 
-- `backdrop`: dimmed scrim behind the modal.
-- `center`, `panel`: centered modal surface reading `layer.modal` tokens.
-- `header`, `title`, `description`, `body`, `footer`: structured modal regions.
+- `backdrop`: the scrim. It takes the presses outside the panel.
+- `center`, `panel`: the centered surface, reading `layer.modal` tokens.
+- `header`, `title`, `description`, `close`: what it is about. `AlertDialog` has no `close`.
+- `scroll`, `body`: the content.
+- `footer`, `error`: the buttons, and why the action failed.
 
 ## Acceptance
 
-1. Opening displays the dialog title, description, body and footer buttons.
-2. Pressing the close button or Escape closes the dialog.
-3. `role="alertdialog"` reports the alertdialog role and keeps backdrop click from dismissing accidentally.
+`Dialog`:
+
+1. Opening shows the title, description, body and footer.
+2. The close button, Escape and a press outside close it.
+3. A long body scrolls between the title and the footer.
+4. With `closeOn*` off it stays, and `onCancel` reports the try to leave.
+
+`AlertDialog`:
+
+1. It has two buttons and no close button, and the focus starts on Cancel.
+2. Escape cancels and a press outside does nothing.
+3. It stays open while the action runs. A failure is shown and can be tried again.
+4. `confirmDisabled` holds the agreeing button back.

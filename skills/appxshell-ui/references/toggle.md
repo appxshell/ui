@@ -6,7 +6,11 @@ Stateful pressed button (`Toggle`) and toggle toolbar (`ToggleGroup`) wrapping `
 
 ## Usage
 
-Hold an active on/off state on toolbar buttons or allow single/multi-select filtering across a compact group.
+Turn one thing on or off with a button that stays pressed, such as Bold or Mute, or several in a `ToggleGroup`.
+
+- **Keep the label the same in both states.** Screen readers say whether it is pressed, so "Mute" must not become "Unmute".
+- **A single-choice group can be emptied by default.** Set `deselectable={false}` where one always applies.
+- In a group the arrow keys only move the focus; Space or Return presses.
 
 Search terms: pressed button, toolbar toggle, filter chip, toggle group.
 

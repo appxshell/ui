@@ -4,7 +4,7 @@ A row of a list, sidebar or settings page (`ListRow`), and the group that spaces
 
 ## Usage
 
-Put rows in a `ListGroup` inside a `Card`, a `Panel` or a `Sheet`. The group sets the distance to the edge and between rows, so add no margin or padding: a row's text lines up with a heading at `space-container`. The theme marks the `selected` row, with a tint or with a bar at its start.
+Show choices or items that stay in view: a sidebar, a list of hosts, a settings page. Put rows in a `ListGroup` inside a `Card`, a `Panel` or a `Sheet`. The group sets the distance to the edge and between rows, so add no margin or padding: a row's text lines up with a heading at `space-container`. The theme marks the `selected` row, with a tint or with a bar at its start.
 
 A row with `onPress` is a button. One without is plain content: it does not answer the pointer, and a `Switch` in `trailing` is all there is to press. A control in `leading` or `trailing` takes its own press and leaves the row's alone; the selected fill still covers the whole row.
 
@@ -14,11 +14,13 @@ Search terms: list item, listbox, sidebar item, settings row, cell, contact, men
 
 ## When not to use
 
-| Need                       | Use instead              |
-| -------------------------- | ------------------------ |
-| Standalone action button   | `Button`                 |
-| Floating command menu item | `MenuItem` inside `Menu` |
-| Choosing a value in a form | `Select` or `RadioGroup` |
+| Need                                | Use instead              |
+| ----------------------------------- | ------------------------ |
+| Standalone action button            | `Button`                 |
+| Floating command menu item          | `MenuItem` inside `Menu` |
+| Choosing a value in a form          | `Select` or `RadioGroup` |
+| Items that hold items               | `Tree`                   |
+| A row that opens a section under it | `Collapsible`            |
 
 ## API
 

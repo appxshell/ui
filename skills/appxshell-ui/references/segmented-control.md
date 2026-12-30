@@ -6,7 +6,7 @@ Single-selection gliding-plate control wrapping `nsh/base` `ToggleGroup` with op
 
 ## Usage
 
-Switch between 2–5 mutually exclusive modes, filters, or views of a page; the app shows the content of the chosen view.
+Switch between 2–5 views or settings of which one always applies; the app shows the content of the chosen view. Name it, with a `FieldLabel` or `accessibilityLabel`.
 
 In every theme the chosen segment is a plate sliding in a track. An `Icon` takes the color of its segment's label when `icon` is a function, as in `icon: () => <Icon name="sun" />`, and the `Icon` has no `tone`.
 

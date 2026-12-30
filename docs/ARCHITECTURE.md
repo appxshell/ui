@@ -1,6 +1,6 @@
 # ui.xshell Architecture
 
-ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 24 atoms and 6 overlays that present
+ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 32 atoms and 6 overlays that present
 Shell UI on Linux/Web and native platform feel under Apple, WinUI and Material themes. Domain terms are defined in
 [GLOSSARY.md](GLOSSARY.md); cross-platform interface rules live upstream in `docs/design/`.
 
@@ -54,7 +54,7 @@ theme/                      pure theme module: format, resolution, validation, p
   presets/<id>.theme.json   built-in theme definitions (`ink` base; `shellui`, `apple`, `winui`, `material`)
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
-components/                 main entry (`xshell-ui`): 24 atoms, 6 overlays, core helpers
+components/                 main entry (`xshell-ui`): 32 atoms, 6 overlays, core helpers
   core/                     fixed helper list enforced by the gate (`CORE_FILES`): looks, faces, motion, text, theme state, layers and glass
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
@@ -105,10 +105,11 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
 
 1. **Compose first.** Show that existing atoms and overlays cannot compose the need; composable patterns become gallery
    recipes rather than exports.
-2. **A real need.** Add a component only when a named screen of an App X Shell app requires it.
+2. **A real need.** Add a component only when a named screen of an App X Shell app requires it, or `nsh/base` has it ready and
+   apps of any domain use it.
 3. **Reference, spec and tests first.** Update `docs/reference/`, `gallery/components/<component>/spec.md`, and acceptance
    tests with the implementation.
-4. **Caps.** `components/` holds at most 24 atoms and 6 overlays. App-level compositions belong in `kit/`.
+4. **Caps.** `components/` holds at most 32 atoms and 6 overlays. App-level compositions belong in `kit/`.
 5. **Compared with shadcn-nsh.** Say in `gallery/COMPARISON.md` how it differs from its counterpart, and why if it is larger.
 
 ## Gate
@@ -120,8 +121,9 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
   importing `nsh-system-controls` inside `theme/` or `components/`.
 - **Unaware**: forbids theme, style, or platform names in `components/<name>/` and `kit/<name>/`.
 - **Tokens**: forbids literal colors, sizes, durations, radii, and hardcoded `corner-squircle` in `look.ts`.
-- **Behavior**: forbids custom key, focus, or raw press handlers outside `nsh/base`. The one exception is `field`: `nsh/base`
-  has no field label, so `FieldLabel` handles the press on itself and moves focus to its control.
+- **Behavior**: forbids custom key, focus, or raw press handlers outside `nsh/base`. The exceptions are `field` and
+  `input`: `nsh/base` has no field label and no clear button, so `FieldLabel` handles the press on itself and moves focus to its
+  control, and clearing an `Input` moves focus back to it.
 - **Conventions**: forbids destructured props (including multiline/arrow components), inline `class="..."` in wiring
   files, template literal class names, unguarded motion classes without `motion-safe:`, and hardcoded `tone="inverse"` on
   button icons.
@@ -129,5 +131,5 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
   unions (`"sm" | "md" | "lg"`) on controls.
 - **Exports & Admission**: verifies `nsh.json` exports, `components/index.ts` coverage, `docs/reference/` public API
   coverage, and per-component spec/test/comparison files.
-- **Caps & Themes**: enforces 24-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
+- **Caps & Themes**: enforces 32-atom / 6-overlay caps, fixed `components/core/` file list, OKLCH-only theme presets,
   and full `validateTheme()` contrast/format checks.

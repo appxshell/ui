@@ -3,6 +3,7 @@
 import { activeLocale } from "./theme";
 
 type UiStringKey =
+  | "cancel"
   | "close"
   | "dismiss"
   | "notifications"
@@ -18,11 +19,25 @@ type UiStringKey =
   | "chooseDateTime"
   | "previousMonth"
   | "nextMonth"
-  | "time";
+  | "time"
+  | "remove"
+  | "resize"
+  | "previousSlide"
+  | "nextSlide"
+  | "chooseSlide"
+  | "slide"
+  | "slideOf"
+  | "shade"
+  | "hue"
+  | "opacity"
+  | "colorValue"
+  | "pickFromScreen"
+  | "morePeople";
 
 type UiStringLocale = "en" | "zh-Hans" | "zh-Hant";
 
 const STRINGS: Record<UiStringKey, Record<UiStringLocale, string>> = {
+  cancel: { en: "Cancel", "zh-Hans": "取消", "zh-Hant": "取消" },
   close: { en: "Close", "zh-Hans": "关闭", "zh-Hant": "關閉" },
   dismiss: { en: "Dismiss", "zh-Hans": "关闭", "zh-Hant": "關閉" },
   notifications: { en: "Notifications", "zh-Hans": "通知", "zh-Hant": "通知" },
@@ -39,6 +54,23 @@ const STRINGS: Record<UiStringKey, Record<UiStringLocale, string>> = {
   previousMonth: { en: "Previous month", "zh-Hans": "上个月", "zh-Hant": "上個月" },
   nextMonth: { en: "Next month", "zh-Hans": "下个月", "zh-Hant": "下個月" },
   time: { en: "Time", "zh-Hans": "时间", "zh-Hant": "時間" },
+  remove: { en: "Remove {label}", "zh-Hans": "移除{label}", "zh-Hant": "移除{label}" },
+  resize: { en: "Resize panels", "zh-Hans": "调整面板大小", "zh-Hant": "調整面板大小" },
+  previousSlide: { en: "Previous slide", "zh-Hans": "上一张", "zh-Hant": "上一張" },
+  nextSlide: { en: "Next slide", "zh-Hans": "下一张", "zh-Hant": "下一張" },
+  chooseSlide: { en: "Choose a slide", "zh-Hans": "选择幻灯片", "zh-Hant": "選擇投影片" },
+  slide: { en: "Slide {n}", "zh-Hans": "第 {n} 张", "zh-Hant": "第 {n} 張" },
+  slideOf: {
+    en: "{n} of {count}: {label}",
+    "zh-Hans": "第 {n} 张，共 {count} 张：{label}",
+    "zh-Hant": "第 {n} 張，共 {count} 張：{label}",
+  },
+  shade: { en: "Saturation and brightness", "zh-Hans": "饱和度和亮度", "zh-Hant": "飽和度和亮度" },
+  hue: { en: "Hue", "zh-Hans": "色相", "zh-Hant": "色相" },
+  opacity: { en: "Opacity", "zh-Hans": "不透明度", "zh-Hant": "不透明度" },
+  colorValue: { en: "Color value", "zh-Hans": "颜色值", "zh-Hant": "顏色值" },
+  pickFromScreen: { en: "Pick a color from the screen", "zh-Hans": "从屏幕取色", "zh-Hant": "從螢幕取色" },
+  morePeople: { en: "{n} more", "zh-Hans": "另外 {n} 人", "zh-Hant": "另外 {n} 人" },
 };
 
 function uiStringLocale(tag: string): UiStringLocale {
@@ -49,6 +81,9 @@ function uiStringLocale(tag: string): UiStringLocale {
   return "zh-Hans";
 }
 
-export function uiString(key: UiStringKey): string {
-  return STRINGS[key][uiStringLocale(activeLocale())];
+/** The word in the app's language, with `{name}` in it replaced by `params.name`. */
+export function uiString(key: UiStringKey, params: Readonly<Record<string, string | number>> = {}): string {
+  return STRINGS[key][uiStringLocale(activeLocale())].replaceAll(/\{(\w+)\}/g, (_, name: string) =>
+    String(params[name] ?? ""),
+  );
 }

@@ -4,7 +4,9 @@ Linear progress bar wrapping `nsh/base` `Progress` (`xshell-ui`).
 
 ## Usage
 
-Show determinate completion (0–100%) or indeterminate sweep progress with semantic tones, optional inline label/value header, and screen-reader step announcements.
+Show how far a task has come, with a `value` from 0 to 100, or that it is still running, with `indeterminate`. Name the task with `label`. Screen readers hear every tenth percent.
+
+NSH has no meter. For a level that goes up and down, such as storage used, say the amount in words too, with `valueVisible` and `formatValue` ("42 of 64 GB").
 
 Search terms: progress bar, loading bar, meter, indeterminate.
 

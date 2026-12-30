@@ -18,7 +18,6 @@ import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/b
 
 import {
   cornerCurve,
-  currentControls,
   cx,
   FieldContext,
   fieldInputColors,
@@ -40,15 +39,7 @@ import {
 } from "../core";
 import { Icon } from "../icon";
 import { selectLook, type SelectPart } from "./look";
-
-export type SelectOption<T extends string = string> = {
-  value: T;
-  label: string;
-  /** Extra search terms matched alongside `label` when `searchable` is true (synonyms, English/Chinese aliases). */
-  keywords?: readonly string[];
-  disabled?: boolean;
-  group?: string;
-};
+import { baseOptions, NoOptions, OptionHeading, optionPart, OptionRow, type SelectOption } from "./options";
 
 export type SelectProps<T extends string = string> = {
   /** Available choices. */
@@ -106,23 +97,13 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   });
   const part = (name: SelectPart) => look(selectLook, name, options());
   const popupDims = computed(() => selectPopupMetrics());
-  const usePillMark = () => currentControls().menuSelectedMark === "pill";
   const triggerState = computed(() =>
     fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
   );
 
-  const baseItems = () =>
-    props.items.map((it) => ({
-      value: it.value,
-      title: it.label,
-      ...(it.keywords ? { keywords: [...it.keywords] } : {}),
-      disabled: it.disabled,
-      group: it.group,
-    }));
-
   return (
     <BaseSelect
-      items={baseItems()}
+      items={baseOptions(props.items)}
       value={props.value}
       defaultValue={props.defaultValue ?? null}
       presentation="auto"
@@ -162,34 +143,11 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
         ...fieldInputColors(),
       }}
       listClass={part("list")}
-      itemClass={part("item")}
+      itemClass={optionPart("item")}
       itemStyle={{ borderCurve: cornerCurve() }}
-      renderItem={(item) => (
-        <View class={part("itemContent")} style={{ minHeight: popupDims().rowMinHeight, ...popupDims().rowInset }}>
-          <If when={usePillMark()}>
-            <View class={part("itemPill")} />
-          </If>
-          <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
-            {item.title}
-          </Text>
-          <If when={!usePillMark()}>
-            <View class={part("itemCheck")}>
-              <View class={part("itemCheckRest")}>
-                <Icon name="check" size={iconSize("sm")} tone="accent" />
-              </View>
-              <View class={part("itemCheckFocused")}>
-                <Icon name="check" size={iconSize("sm")} tone="inverse" />
-              </View>
-            </View>
-          </If>
-        </View>
-      )}
-      renderGroup={(group) => (
-        <Text class={part("groupHeader")} style={{ ...popupDims().rowInset, fontWeight: fontWeightFor("label") }}>
-          {group.title}
-        </Text>
-      )}
-      empty={<Text class={part("empty")}>{props.emptyText ?? uiString("noMatches")}</Text>}
+      renderItem={(item) => <OptionRow title={item.title} />}
+      renderGroup={(group) => <OptionHeading title={group.title} />}
+      empty={<NoOptions text={props.emptyText} />}
       trigger={
         <View
           ref={(node) => {

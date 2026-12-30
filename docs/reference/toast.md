@@ -4,16 +4,21 @@ Transient notification cards (`Toast`, `ToastViewport`, imperative `toast` contr
 
 ## Usage
 
-Mount one `<ToastViewport />` near the window root and push non-blocking status notifications via `toast.show`, `toast.info`, `toast.success`, `toast.warning`, or `toast.error`. Status semantics are conveyed by the leading semantic icon on a clean neutral floating surface. Auto-dismiss pauses while the pointer is over the stack and resumes when the pointer leaves or the stack unmounts.
+Say what happened, without interrupting: something was saved, sent or removed. Mount one `<ToastViewport />` near the window root, then call `toast.show`, `toast.info`, `toast.success`, `toast.warning` or `toast.error`.
+
+- **Offer Undo in `action`** instead of asking before something that can be undone.
+- **Nothing the user must act on:** a toast goes by itself, and pauses only while the pointer is on the stack. `duration: 0` keeps one until it is dismissed.
+- **Show the same `id` again to update a toast,** from "Uploading…" to "Uploaded".
+- A swipe toward the nearest edge dismisses it, or Escape while the stack is shown.
 
 Search terms: snackbar, notification, alert toast, banner.
 
 ## When not to use
 
-| Need                                          | Use instead                     |
-| --------------------------------------------- | ------------------------------- |
-| Blocking confirmation requiring user decision | `Dialog` (`role="alertdialog"`) |
-| Inline form validation feedback               | `Field` (`error`)               |
+| Need                            | Use instead   |
+| ------------------------------- | ------------- |
+| A question before an action     | `AlertDialog` |
+| An error in what the user typed | `FieldError`  |
 
 ## API
 
@@ -38,14 +43,15 @@ Search terms: snackbar, notification, alert toast, banner.
 
 ### `ToastProps`
 
-| Name                                                        | Type                                                             | Default     | Description                                |
-| ----------------------------------------------------------- | ---------------------------------------------------------------- | ----------- | ------------------------------------------ |
-| `title`                                                     | `string`                                                         | required    | Notification title.                        |
-| `description`                                               | `string`                                                         | —           | Optional secondary copy.                   |
-| `tone`                                                      | `"neutral" \| "info" \| "success" \| "warning" \| "destructive"` | `"neutral"` | Semantic icon color and alert/status role. |
-| `action`                                                    | `{ label: string; onPress: () => void }`                         | —           | Optional inline action button.             |
-| `transitionStatus`, `onDismiss`, `class`, `style`, `testID` | —                                                                | —           | Lifecycle and styling props.               |
-| `glass`                                                     | `boolean \| "clear"`                                             | `false`     | Draws the toast as glass.                  |
+| Name                                                        | Type                                                             | Default     | Description                                                                           |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
+| `title`                                                     | `string`                                                         | required    | Notification title.                                                                   |
+| `description`                                               | `string`                                                         | —           | Optional secondary copy.                                                              |
+| `tone`                                                      | `"neutral" \| "info" \| "success" \| "warning" \| "destructive"` | `"neutral"` | Semantic icon color and alert/status role.                                            |
+| `action`                                                    | `{ label: string; onPress: () => void }`                         | —           | Optional inline action button.                                                        |
+| `transitionStatus`, `onDismiss`, `class`, `style`, `testID` | —                                                                | —           | Lifecycle and styling props.                                                          |
+| `swipeDirection`                                            | `"left" \| "right" \| "up" \| "down" \| null`                    | `"right"`   | The direction a swipe dismisses it in. A `ToastViewport` sets it to its nearest edge. |
+| `glass`                                                     | `boolean \| "clear"`                                             | `false`     | Draws the toast as glass.                                                             |
 
 ## Examples
 

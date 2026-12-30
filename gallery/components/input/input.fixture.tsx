@@ -25,6 +25,7 @@ function Fixture() {
           onChange={({ value: v }) => name.set(v)}
           onSubmit={({ value: v }) => submitted.set(v)}
         />
+        <Input testID="search" accessibilityLabel="Search hosts" defaultValue="tokyo" clearable />
         <Input testID="plain" accessibilityLabel="Plain" />
         <Input testID="several" accessibilityLabel="Several lines" multiline />
         <Input testID="disabled" accessibilityLabel="Disabled" disabled defaultValue="Off" />

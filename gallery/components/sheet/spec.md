@@ -13,3 +13,4 @@ Wraps `nsh/base` `Sheet` on the `modal` layer for bottom swipeable drawers and s
 
 1. Opening displays the sheet title, description, body and close control.
 2. Pressing the close button dismisses the sheet.
+3. With `closeOn*` off it stays, and `onCancel` reports the try to leave.

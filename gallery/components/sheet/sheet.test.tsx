@@ -90,3 +90,15 @@ test("3. right sheet clears Windows hidden title-bar caption buttons while left 
   await app.press("id:sheet-close");
   await app.waitUntil(() => !app.shows("id:sheet-body"));
 });
+
+test("5. a sheet with unsaved work stays and reports the try to leave", async () => {
+  const app = await open("./sheet.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:Quick preview");
+  await app.press("id:uncontrolled-sheet-close");
+  await app.waitUntil(() => !app.shows("text:Quick preview"));
+  await app.press("id:open-edit");
+  await app.waitFor("text:Edit host");
+  await app.keyboard.press("Escape");
+  await app.waitFor("text:leaving 1");
+  expect(app.shows("text:Edit host")).toBe(true);
+});

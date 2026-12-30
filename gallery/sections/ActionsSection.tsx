@@ -1,17 +1,30 @@
-// Actions: Button, IconButton, Toggle, ToggleGroup and Link.
+// Actions: Button, IconButton, Toggle, ToggleGroup, Toolbar and Link.
 
 import { signal } from "nsh";
-import { Button, Icon, IconButton, Link, Toggle, ToggleGroup } from "xshell-ui";
+import {
+  Button,
+  Icon,
+  IconButton,
+  Link,
+  Panel,
+  Toggle,
+  ToggleGroup,
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+} from "xshell-ui";
 
 import { Part, Row, Section } from "./Section";
 
 export function ActionsSection() {
   const pinned = signal(true);
   const shield = signal(true);
+  const wrap = signal(true);
+  const minimap = signal(false);
   const tools = signal<string[]>(["prompt", "shield"]);
   const encodings = signal<string[]>(["tls", "gzip"]);
   return (
-    <Section title="Actions: Button · Toggle · Link">
+    <Section title="Actions: Button · Toggle · Toolbar · Link">
       <Part title="Button">
         <Row>
           <Button testID="demo-primary" label="Save" variant="primary" />
@@ -77,6 +90,24 @@ export function ActionsSection() {
             ]}
           />
         </Row>
+      </Part>
+      <Part title="Toolbar" detail="One stop of the Tab key; the arrow keys move inside it.">
+        <Panel class="self-start p-(--space-popup)">
+          <Toolbar testID="demo-toolbar" accessibilityLabel="Editor">
+            <ToolbarGroup accessibilityLabel="View">
+              <Toggle variant="ghost" label="Wrap" pressed={wrap()} onChange={({ pressed }) => wrap.set(pressed)} />
+              <Toggle
+                variant="ghost"
+                label="Minimap"
+                pressed={minimap()}
+                onChange={({ pressed }) => minimap.set(pressed)}
+              />
+            </ToolbarGroup>
+            <ToolbarSeparator />
+            <IconButton variant="ghost" accessibilityLabel="Find" icon={<Icon name="search" size={14} />} />
+            <IconButton variant="ghost" accessibilityLabel="Settings" icon={<Icon name="settings" size={14} />} />
+          </Toolbar>
+        </Panel>
       </Part>
       <Part title="Link">
         <Row>

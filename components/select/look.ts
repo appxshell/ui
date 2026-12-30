@@ -1,6 +1,5 @@
-// Select's look: trigger surface obeying `controls.fieldEdge`, plus popup,
-// search input, list container, group headers, option rows obeying `menuHighlight` & `menuSelectedMark`,
-// cleanable clear button, mobile sheet backdrop, and empty state.
+// The look of Select and Combobox: a field obeying `controls.fieldEdge`, its popup, search input and list, group
+// headers, clear button, mobile sheet backdrop, and the chips of several chosen values.
 
 import type { ResolvedControls } from "../../theme";
 import {
@@ -10,6 +9,7 @@ import {
   FIELD_PLACEHOLDER,
   FIELD_VALUE,
   fieldEdgeClasses,
+  focusClasses,
   POINTER_FILL,
   POPUP_HEADING,
   popupClass,
@@ -28,15 +28,12 @@ export type SelectPart =
   | "popup"
   | "search"
   | "list"
-  | "item"
-  | "itemContent"
-  | "itemPill"
-  | "itemLabel"
-  | "itemCheck"
-  | "itemCheckRest"
-  | "itemCheckFocused"
   | "groupHeader"
-  | "empty";
+  | "chips"
+  | "chip"
+  | "chipLabel"
+  | "chipRemove"
+  | "input";
 export type SelectLookOptions = {
   invalid: boolean;
   open: boolean;
@@ -47,9 +44,6 @@ function triggerEdge(o: SelectLookOptions, c: ResolvedControls): string {
 }
 
 export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedControls): string {
-  const primaryHighlight = c.menuHighlight === "primary";
-  const selectionHighlight = c.menuHighlight === "selection";
-  const pillMark = c.menuSelectedMark === "pill";
   const curve = cornerClass(c);
 
   switch (part) {
@@ -80,38 +74,18 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
       );
     case "list":
       return "gap-(--space-row-gap)";
-    case "item":
-      return cx(
-        "group rounded-(--radius)",
-        curve,
-        primaryHighlight
-          ? "focus:bg-primary"
-          : selectionHighlight
-            ? "selected:bg-selection/75 focus:bg-selection"
-            : cx(pillMark && "selected:bg-accent/55", "focus:bg-accent"),
-        STATE_DISABLED,
-      );
-    case "itemContent":
-      return "relative flex-row items-center gap-(--space-control-gap)";
-    case "itemPill":
-      return pillMark
-        ? "hidden group-selected:flex absolute start-0.5 top-1.5 bottom-1.5 w-(--focus-ring-width) rounded-full bg-primary"
-        : "";
-    case "itemLabel":
-      return cx(
-        "text-popover-foreground flex-1 select-none",
-        TYPE.body,
-        primaryHighlight && "group-focus:text-primary-foreground",
-      );
-    case "itemCheck":
-      return "hidden group-selected:flex items-center justify-center";
-    case "itemCheckRest":
-      return primaryHighlight ? "group-focus:hidden" : "";
-    case "itemCheckFocused":
-      return primaryHighlight ? "hidden group-focus:flex" : "hidden";
     case "groupHeader":
       return POPUP_HEADING;
-    case "empty":
-      return cx("text-muted-foreground px-(--space-menu-x) py-(--space-container-gap) text-center", TYPE.detail);
+    // The chosen values of a Combobox that takes several, on as many lines as they need.
+    case "chips":
+      return "flex-row flex-wrap items-center gap-(--space-part-gap)";
+    case "chip":
+      return "bg-selection flex-row items-center gap-(--space-part-gap) rounded-full px-(--space-control-gap)";
+    case "chipLabel":
+      return cx("text-foreground select-none", TYPE.detail);
+    case "chipRemove":
+      return cx("items-center justify-center rounded-full", POINTER_FILL, focusClasses(c));
+    case "input":
+      return cx("text-foreground placeholder:text-muted-foreground flex-1", TYPE.body);
   }
 }
