@@ -20,7 +20,7 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 2. **Lit glass (chrome lets the page through, and light falls from above).**
    - Bars, sidebars and floating tools are about half see-through, over a 26-point blur.
    - What rises from the page has a bright top edge and a soft shadow. A track set into it has the shadow inside, and in light the
-     page catches the light below it. A field and an overlay have a thin line instead. A slider and a progress bar are too thin for
+     page catches the light below it. An overlay has a thin line instead. A slider and a progress bar are too thin for
      light: they are plain color.
    - Only chrome lets the page through. Overlays and cards hold text to read, so they are opaque.
    - Controls are solid. An app draws one as glass with `glass` where it floats over content (decision 0020).
@@ -52,8 +52,8 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 | `base`    | Window canvas                                     | `0.925 0.007 265`        | `0.16 0 0`        | Nothing                                                              | None                          |
 | `chrome`  | Title bars, sidebars, bottom bars, floating tools | `0.975 0.004 265` at 44% | `0.11 0 0` at 50% | The page, blurred by 26 points; in light its color is 180% as strong | Free: the shadow of `float`   |
 | `content` | Cards, grouped lists                              | `0.958 0.005 265`        | `0.229 0 0`       | Hidden                                                               | Bright top edge, small shadow |
-| `modal`   | Dialogs, sheets, over a `scrim`                   | `0.985 0.003 265`        | `0.286 0 0`       | Hidden                                                               | Thin line, wide shadow        |
-| `float`   | Popovers, menus, toasts, tooltips                 | `0.985 0.003 265`        | `0.286 0 0`       | Hidden                                                               | Thin line, small shadow       |
+| `modal`   | Dialogs, sheets, over a `scrim`                   | `0.985 0.003 265`        | `0.295 0 0`       | Hidden                                                               | Thin line, wide shadow        |
+| `float`   | Popovers, menus, toasts, tooltips                 | `0.985 0.003 265`        | `0.295 0 0`       | Hidden                                                               | Thin line, small shadow       |
 
 Where the host cannot blur, and under high contrast, a bar is solid. The numbers started from those of the `solid-glass` project (see `NOTICE`).
 
@@ -62,11 +62,12 @@ Where the host cannot blur, and under high contrast, a bar is solid. The numbers
 1. **All surfaces share one tone.** Page, cards and overlays have the same cool hue in light and none in dark; they differ in
    lightness only.
 2. **A quiet control is a veil, not a color of its own.** Quiet buttons are 9% ink in light and 10% white in dark, tracks 7%,
-   and a field is a veil of white (60%, and 6% in dark). So the same control sits well on the page, a card or a panel. A white or gray box
+   and a field is the veil of white a raised button has (55%, and 7% in dark). So the same control sits well on the page, a card or a panel. A white or gray box
    fits only one of them. Overlays are solid and have the color a field has on a card, so a select and the list it opens match.
-3. **Light tells what rises from what is set in.** A button, a chosen segment and a card have the light on their top edge.
-   They have no border: the light would lie inside it and the edge would look doubled. For the same reason a field, a select
-   trigger, a choice card and an overlay, which have a line, have no light. A button that stays down, such as a toggle that is on, has
+3. **Light tells what rises from what is set in.** A button, a field, a select trigger, a chosen segment and a card have the light on their top edge.
+   They have no border: the light would lie inside it and the edge would look doubled. A field keeps the place of
+   its line, so that its text lines up with the list it opens: the line is see-through, and its top is the light. For the same reason a choice card
+   and an overlay, which have a line, have no light. On a field with an error the whole line is red. A button that stays down, such as a toggle that is on, has
    neither light nor shadow. All others share one small shadow, and none has a dark
    line at the bottom. On a colored fill the light is faint (30% white in light, 20% in dark), or it reads as a white bar.
    The track of a segmented control and of a switch has a shadow at the top inside. In light a bright line lies
@@ -181,7 +182,7 @@ Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing
 
 | State           | Visual treatment                                                                                                                                  | Accessibility               |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Rest            | Semantic fill, or transparent on a quiet surface; a field and a select trigger have a thin line; raised parts have a bright top edge              | Default role & name         |
+| Rest            | Semantic fill, or transparent on a quiet surface; raised parts, fields and select triggers among them, have a bright top edge and a small shadow  | Default role & name         |
 | Hover           | `accent`, a veil of `primary`, on a quiet control; `selection` on menu and select rows; glass gets denser, or a 6% veil on the system's own       | —                           |
 | Active / Press  | `accent-active`; a solid button or toggle sinks to `press-scale` (`0.97`), and one on the system's own glass swells instead; a field never scales | —                           |
 | Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                       | Keyboard focus              |
