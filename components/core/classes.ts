@@ -186,6 +186,32 @@ export function surfaceCornerClass(c: ResolvedControls, radius: SurfaceRadius): 
   return cx(RADIUS[radius], radius !== "none" && cornerClass(c));
 }
 
+/** The point a popup grows from: where it touches its trigger, by the side it is on and how it lines up there. */
+const POPUP_ORIGIN = {
+  bottom: {
+    start: "origin-top-left rtl:origin-top-right",
+    center: "origin-top",
+    end: "origin-top-right rtl:origin-top-left",
+  },
+  top: {
+    start: "origin-bottom-left rtl:origin-bottom-right",
+    center: "origin-bottom",
+    end: "origin-bottom-right rtl:origin-bottom-left",
+  },
+  right: { start: "origin-top-left", center: "origin-left", end: "origin-bottom-left" },
+  left: { start: "origin-top-right", center: "origin-right", end: "origin-bottom-right" },
+} as const;
+
+/** The side of its trigger a popup is on, which reading from right to left does not change. */
+export type PopupSide = keyof typeof POPUP_ORIGIN;
+
+/** How a popup lines up with its trigger along that side. */
+export type PopupAlign = keyof (typeof POPUP_ORIGIN)[PopupSide];
+
+export function popupOriginClass(side: PopupSide, align: PopupAlign): string {
+  return POPUP_ORIGIN[side][align];
+}
+
 /** The content of a button or a toggle: an icon at the start takes less room beside it, and a ghost less on both sides. */
 export function buttonContentClasses(o: { ghost: boolean; iconOnly?: boolean; hasIcon?: boolean }): string {
   return cx(

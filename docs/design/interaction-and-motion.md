@@ -55,17 +55,20 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 Components request motion only by semantic role (`duration` × `curve` or `spring`); themes provide the numbers. All
 animated classes sit behind `motion-safe:`.
 
-| Semantic event                             | Duration token    | Curve / spring      | Notes                                                                            |
-| ------------------------------------------ | ----------------- | ------------------- | -------------------------------------------------------------------------------- |
-| Press / tap feedback                       | Physics-timed     | `press`             | Fill shift; the control grows to `press-scale`, the system's own glass by itself |
-| Hover, check, row selection                | `duration-fast`   | `standard`          | Color/opacity only; never layout jitter                                          |
-| Popover, Menu, Select                      | Physics-timed     | `smooth`            | Opacity, scale and offset of `popupEnter`; leaves half as far as it came         |
-| Tooltip                                    | `tooltipDuration` | ease-out            | Opacity and the scale of `popupEnter`, in place                                  |
-| Dialog, Sheet                              | Physics-timed     | `smooth`            | `dialogEnter` for a Dialog; the scrim fades in sync; a Sheet follows the finger  |
-| Theme switch                               | `duration-slower` | `standard`          | Instant for OS appearance/accent changes                                         |
-| Drag, fling, a plate or thumb that travels | Physics-timed     | `smooth` / `snappy` | Interruptible velocity transfer                                                  |
-| Tiny toggle / confirmation detent          | Physics-timed     | `bouncy`            | Never used on panels, dialogs or large surfaces                                  |
+| Semantic event                             | Duration token    | Curve / spring      | Notes                                                                                        |
+| ------------------------------------------ | ----------------- | ------------------- | -------------------------------------------------------------------------------------------- |
+| Press / tap feedback                       | Physics-timed     | `press`             | Fill shift; the control grows to `press-scale`, the system's own glass by itself             |
+| Hover, check, row selection                | `duration-fast`   | `standard`          | Color/opacity only; never layout jitter                                                      |
+| Popover, Menu, Select                      | Physics-timed     | `smooth`            | Opacity, scale and offset of `popupEnter`, out of the trigger; leaves half as far as it came |
+| Tooltip                                    | `tooltipDuration` | ease-out            | Opacity and the scale of `popupEnter`, in place                                              |
+| Dialog, Sheet                              | Physics-timed     | `smooth`            | `dialogEnter` for a Dialog; the scrim fades in sync; a Sheet follows the finger              |
+| Theme switch                               | `duration-slower` | `standard`          | Instant for OS appearance/accent changes                                                     |
+| Drag, fling, a plate or thumb that travels | Physics-timed     | `smooth` / `snappy` | Interruptible velocity transfer                                                              |
+| Tiny toggle / confirmation detent          | Physics-timed     | `bouncy`            | Never used on panels, dialogs or large surfaces                                              |
 
+- **A popup grows out of what opened it.** It scales from the corner or the edge at its trigger and moves away from it, on
+  whichever side it found room; reading from right to left mirrors the corner. A Tooltip and the calendar of a DateTimeInput
+  grow in place, since nsh/base does not tell the side they are on. A bottom sheet slides up and has no trigger to grow from.
 - **Every control grows under a press, in every theme.** It is the feel of the system's interactive glass: a button, Toggle, checkbox or
   radio gets a little larger and comes back on a spring with a little bounce. On the host's own glass the system does this, and ui does
   not scale it too. `glassEffect: "interactive"` is not put under a solid control: it adds a second edge and a fill to what has none.

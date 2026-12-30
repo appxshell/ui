@@ -7,6 +7,7 @@ import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/b
 
 import {
   cornerCurve,
+  createPopupChrome,
   cx,
   fieldControl,
   fieldInputColors,
@@ -20,7 +21,6 @@ import {
   iconSize,
   look,
   pickerPresentation,
-  popupChromeProps,
   selectPopupMetrics,
   setRef,
   springMotion,
@@ -75,7 +75,13 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
   // What holds much text takes glass that is not clear.
-  const chrome = computed(() => popupChromeProps(Boolean(props.glass), pickerPresentation()));
+  const { chrome, onPosition } = createPopupChrome(() => ({
+    glass: Boolean(props.glass),
+    rows: pickerPresentation(),
+    // The list is as wide as its field, or wider.
+    align: "center",
+    onPosition: props.onPosition,
+  }));
   const options = () => ({
     invalid: invalid(),
     open: open(),
@@ -98,7 +104,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       searchable={props.searchable}
       searchPlaceholder={props.searchPlaceholder ?? uiString("search")}
       onOpenChange={(event) => open.set(event.open)}
-      onPosition={props.onPosition}
+      onPosition={onPosition}
       onChange={(event) => {
         const next = (event.value ?? null) as T | null;
         if (!isControlled()) innerValue.set(next);
@@ -115,7 +121,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       accessibilityLabel={accessibleLabel()}
       accessibilityDescribedBy={describedBy()}
       testID={props.testID}
-      popupClass={part("popup")}
+      popupClass={cx(part("popup"), chrome().popupClass)}
       popupStyle={chrome().popupStyle}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
