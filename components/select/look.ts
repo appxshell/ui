@@ -69,7 +69,8 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
       return cx(
         // A row like the options below it, with their corners and, by `selectPopupMetrics`, their text inset.
         "mb-(--space-popup) w-full rounded-(--radius)",
-        "bg-muted/60 border-line border-(length:--stroke-hairline) text-(length:--text-body)",
+        "bg-muted/60 border-line border-(length:--stroke-hairline)",
+        TYPE.body,
         c.focusStyle === "halo" ? "focus:border-primary-ink/50" : "focus:border-primary-ink/70",
         curve,
         "text-foreground placeholder:text-muted-foreground",

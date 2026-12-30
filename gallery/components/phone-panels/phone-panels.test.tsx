@@ -120,3 +120,21 @@ test("6. the chips of a field wrap inside it, and a long one is cut short", asyn
     expect(app.layout(`id:${id}-input`)?.width ?? 0).toBeGreaterThanOrEqual(36);
   }
 });
+
+test("7. the search field of a list grows with the system's text", async () => {
+  const field = async (options: OpenOptions) => {
+    const app = await fixture(options);
+    await app.press("id:many");
+    await app.waitFor("text:Option 1");
+    await app.wait(600);
+    const input = all(panel(app)).findLast((node) => node.type === "input");
+    const option = app.layout("role:option[Option 1]");
+    return { input: input?.frame.height ?? 0, option: option?.height ?? 0 };
+  };
+  const DESKTOP: OpenOptions = { platform: "macos", width: 390, height: 844 };
+  const plain = await field(DESKTOP);
+  expect(plain.input).toBe(plain.option);
+  const large = await field({ ...DESKTOP, fontScale: 2 });
+  expect(large.input).toBeGreaterThanOrEqual(large.option);
+  expect(large.option).toBeGreaterThan(plain.option);
+});
