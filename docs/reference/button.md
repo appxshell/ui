@@ -23,22 +23,22 @@ Search terms: action, submit, cta, icon button, press, pending, busy, glass butt
 
 ### `ButtonProps`
 
-| Name                 | Type                                                   | Default       | Description                                                                                           |
-| -------------------- | ------------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------- |
-| `label`              | `string`                                               | required      | Visible action label and default accessible name.                                                     |
-| `onPress`            | `() => unknown`                                        | —             | Runs once per press. Returning a Promise enters `busy` state until settled.                           |
-| `variant`            | `"primary" \| "secondary" \| "ghost" \| "destructive"` | `"secondary"` | Semantic visual hierarchy. `Icon` / `Spinner` children inherit the matching foreground automatically. |
-| `icon`               | `JSX.Element`                                          | —             | Optional leading icon (omit `tone` so it inherits button foreground).                                 |
-| `expanded`           | `boolean`                                              | `false`       | Keeps hover/active fill while an anchored menu or popover is open (`aria-expanded`).                  |
-| `disabled`           | `boolean`                                              | `false`       | Disables presses and dims to 50% opacity.                                                             |
-| `busy`               | `boolean`                                              | `false`       | Shows a centered spinner without width jump, refuses presses, and dims to 70% opacity.                |
-| `glass`              | `boolean \| "clear"`                                   | `false`       | Draws the button as glass, tinted with the color of its `variant`.                                    |
-| `class`              | `string`                                               | —             | Extra container classes.                                                                              |
-| `style`              | `StyleProp<ViewStyle>`                                 | —             | Inline container style.                                                                               |
-| `accessibilityLabel` | `string`                                               | `label`       | Accessible name override.                                                                             |
-| `accessibilityHint`  | `string`                                               | —             | Action hint for screen readers.                                                                       |
-| `testID`             | `string`                                               | —             | Test selector id.                                                                                     |
-| `ref`                | `BaseButtonProps["ref"]`                               | —             | Focuses the underlying `nsh/base` button (callback ref or signal).                                    |
+| Name                 | Type                                                   | Default       | Description                                                                                                                                |
+| -------------------- | ------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`              | `string`                                               | required      | Visible action label and default accessible name.                                                                                          |
+| `onPress`            | `() => unknown`                                        | —             | Runs once per press. Returning a Promise enters `busy` state until settled.                                                                |
+| `variant`            | `"primary" \| "secondary" \| "ghost" \| "destructive"` | `"secondary"` | Semantic visual hierarchy; `"ghost"` by default in a `Toolbar`. `Icon` / `Spinner` children inherit the matching foreground automatically. |
+| `icon`               | `JSX.Element`                                          | —             | Optional leading icon (omit `tone` so it inherits button foreground).                                                                      |
+| `expanded`           | `boolean`                                              | `false`       | Keeps hover/active fill while an anchored menu or popover is open (`aria-expanded`).                                                       |
+| `disabled`           | `boolean`                                              | `false`       | Disables presses and dims to 50% opacity.                                                                                                  |
+| `busy`               | `boolean`                                              | `false`       | Shows a centered spinner without width jump, refuses presses, and dims to 70% opacity.                                                     |
+| `glass`              | `boolean \| "clear"`                                   | `false`       | Draws the button as glass, tinted with the color of its `variant`.                                                                         |
+| `class`              | `string`                                               | —             | Extra container classes.                                                                                                                   |
+| `style`              | `StyleProp<ViewStyle>`                                 | —             | Inline container style.                                                                                                                    |
+| `accessibilityLabel` | `string`                                               | `label`       | Accessible name override.                                                                                                                  |
+| `accessibilityHint`  | `string`                                               | —             | Action hint for screen readers.                                                                                                            |
+| `testID`             | `string`                                               | —             | Test selector id.                                                                                                                          |
+| `ref`                | `BaseButtonProps["ref"]`                               | —             | Focuses the underlying `nsh/base` button (callback ref or signal).                                                                         |
 
 ### `IconButtonProps`
 

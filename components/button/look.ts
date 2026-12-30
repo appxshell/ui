@@ -22,8 +22,8 @@ export type ButtonLookOptions = {
   hasIcon?: boolean;
   disabled?: boolean;
   busy?: boolean;
-  /** It is glass, whose label stands on whatever is behind. */
-  glass?: boolean;
+  /** A ghost label is as dark as any other: on glass, and in a toolbar. */
+  neutral?: boolean;
   /** It is glass that grows under a press. */
   swells?: boolean;
 };
@@ -48,8 +48,7 @@ const TEXT_COLOR: Record<ButtonVariant, string> = {
   destructive: "text-destructive-foreground",
 };
 
-/** The accent of a ghost label is made to read on the page, not on glass. */
-const textColor = (o: ButtonLookOptions) => TEXT_COLOR[o.glass && o.variant === "ghost" ? "secondary" : o.variant];
+const textColor = (o: ButtonLookOptions) => TEXT_COLOR[o.neutral && o.variant === "ghost" ? "secondary" : o.variant];
 
 export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedControls): string {
   switch (part) {

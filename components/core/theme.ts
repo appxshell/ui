@@ -232,6 +232,12 @@ export const FieldContext = context<FieldContextValue | null>(null);
 export const ForegroundTokenContext = context<(() => string) | null>(null);
 
 /**
+ * The direction of the `<Toolbar>` around a control, null outside one. There a button and a toggle are bare by default,
+ * and the main color of a label says that a toggle is on. What opens from a toolbar is outside it.
+ */
+export const ToolbarContext = context<(() => "horizontal" | "vertical") | null>(null);
+
+/**
  * Whether the theme is this host's own platform theme: only then do the system's accent color and native controls
  * apply. Previewing or selecting WinUI or Material on macOS must show that theme's own palette, not macOS blue.
  */

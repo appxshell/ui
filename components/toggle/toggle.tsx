@@ -20,6 +20,7 @@ import {
   isGlass,
   look,
   pressMotion,
+  ToolbarContext,
   trackMetrics,
 } from "../core";
 import { toggleLook, type TogglePart, type ToggleVariant } from "./look";
@@ -28,6 +29,8 @@ type ToggleGroupCtx = {
   values: () => readonly string[];
   toggle: (value: string, pressed: boolean) => void;
   variant: () => ToggleVariant;
+  /** It draws a track around its toggles. */
+  tracked: () => boolean;
   /** The glass of the track, or of each toggle in a group without one. */
   glass: () => Glass | undefined;
   disabled: () => boolean;
@@ -43,7 +46,7 @@ type ToggleOwnProps = {
   pressed?: boolean;
   /** Runs when the user toggles the pressed state. */
   onChange?: (event: { pressed: boolean }) => void;
-  /** Visual variant: `"soft"` (default) or `"ghost"` (bare toolbar). */
+  /** Visual variant: `"soft"` (default) or `"ghost"` (bare; default in a `Toolbar`). */
   variant?: ToggleVariant;
   /**
    * Draws the toggle as glass, with the plate of a chosen segment on it while pressed. In a `"ghost"` group the track
@@ -87,13 +90,14 @@ export type ToggleProps = Omit<BaseToggleProps, (typeof TOGGLE_KEYS)[number]> & 
 
 export function Toggle(props: ToggleProps) {
   const group = GroupContext();
-  const variant = () => props.variant ?? group?.variant() ?? "soft";
+  const inToolbar = ToolbarContext() !== null;
+  const variant = () => props.variant ?? group?.variant() ?? (inToolbar ? "ghost" : "soft");
   const disabled = () => Boolean(props.disabled || group?.disabled());
   const pressed = () =>
     group && props.value !== undefined ? group.values().includes(props.value) : Boolean(props.pressed);
   const icon = computed(() => props.icon);
   const iconOnly = () => Boolean(icon() && !props.label);
-  const inTrack = () => group?.variant() === "ghost";
+  const inTrack = () => group?.tracked() ?? false;
   const radius = () => (inTrack() ? trackMetrics().plateRadius : buttonRadius());
   const options = () => ({
     variant: variant(),
@@ -200,7 +204,7 @@ export type ToggleGroupProps<T extends string = string> = {
   /** Allow deselecting the last active item (default `true`). */
   deselectable?: boolean;
   variant?: ToggleVariant;
-  /** Draws the track as glass, or each toggle of a `"soft"` group. */
+  /** Draws the track as glass, or each toggle of a group without a track. */
   glass?: Glass;
   disabled?: boolean;
   class?: string;
@@ -220,11 +224,15 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
   const multiple = () => Boolean(props.multiple);
   const deselectable = () => props.deselectable ?? true;
 
-  const tracked = () => variant() === "ghost";
+  const toolbar = ToolbarContext();
+  // A soft toggle carries its own fill, and a toolbar's surface holds the bare ones, so neither needs a track.
+  const tracked = () => variant() === "ghost" && !toolbar;
   const geometry = () => trackMetrics({ glass: props.glass });
   const part = (name: TogglePart) =>
     look(toggleLook, name, {
       variant: variant(),
+      tracked: tracked(),
+      vertical: toolbar?.() === "vertical",
     });
 
   const toggle = (val: string, nextPressed: boolean) => {
@@ -250,6 +258,7 @@ export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T
         values: () => props.value,
         toggle,
         variant,
+        tracked,
         glass: () => props.glass,
         disabled,
       }}

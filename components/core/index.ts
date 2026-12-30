@@ -154,5 +154,6 @@ export {
   resetPreferences,
   isContrastHigh,
   supportsNativeControls,
+  ToolbarContext,
   useNativeControl,
 } from "./theme";

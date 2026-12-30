@@ -31,6 +31,7 @@ import {
   look,
   modalChromeProps,
   titleBarInset,
+  ToolbarContext,
   uiString,
 } from "../core";
 import { Icon } from "../icon";
@@ -92,74 +93,76 @@ export function DialogPanel(props: DialogPanelProps) {
     );
 
   return (
-    <BaseDialog
-      open={props.open}
-      role={props.role}
-      animation="fade"
-      accessibilityLabel={props.title}
-      accessibilityDescription={props.description}
-      closeOnEscape={props.closeOnEscape}
-      closeOnBackdropPress={props.closeOnBackdropPress}
-      onOpenChange={props.onOpenChange}
-      onCancel={props.onCancel}
-      testID={props.testID}
-      backdropTestID={props.testID === undefined ? undefined : props.testID + "-backdrop"}
-      backdropClass={part("backdrop")}
-      backdropStyle={chrome().scrimStyle}
-      class={part("center")}
-      style={{ pointerEvents: "box-none" }}
-    >
-      <View
-        testID={props.testID === undefined ? undefined : props.testID + "-panel"}
-        class={cx(part("panel"), props.class)}
-        style={[
-          {
-            maxWidth: props.maxWidth,
-            maxHeight: maxPanelHeight(),
-            ...chrome().panelStyle,
-            opacity: enter,
-            transform: [{ scale: panelScale() }, { translateY: panelY() }],
-          },
-          props.style ?? null,
-        ]}
+    <ToolbarContext.Provider value={null}>
+      <BaseDialog
+        open={props.open}
+        role={props.role}
+        animation="fade"
+        accessibilityLabel={props.title}
+        accessibilityDescription={props.description}
+        closeOnEscape={props.closeOnEscape}
+        closeOnBackdropPress={props.closeOnBackdropPress}
+        onOpenChange={props.onOpenChange}
+        onCancel={props.onCancel}
+        testID={props.testID}
+        backdropTestID={props.testID === undefined ? undefined : props.testID + "-backdrop"}
+        backdropClass={part("backdrop")}
+        backdropStyle={chrome().scrimStyle}
+        class={part("center")}
+        style={{ pointerEvents: "box-none" }}
       >
-        <View class={part("header")}>
-          <View class={part("headerText")}>
-            <Text
-              role="header"
-              accessibilityLevel={2}
-              class={part("title")}
-              style={{ fontWeight: fontWeightFor("title") }}
-            >
-              {props.title}
-            </Text>
-            <If when={props.description}>
-              <Text class={part("description")}>{props.description}</Text>
+        <View
+          testID={props.testID === undefined ? undefined : props.testID + "-panel"}
+          class={cx(part("panel"), props.class)}
+          style={[
+            {
+              maxWidth: props.maxWidth,
+              maxHeight: maxPanelHeight(),
+              ...chrome().panelStyle,
+              opacity: enter,
+              transform: [{ scale: panelScale() }, { translateY: panelY() }],
+            },
+            props.style ?? null,
+          ]}
+        >
+          <View class={part("header")}>
+            <View class={part("headerText")}>
+              <Text
+                role="header"
+                accessibilityLevel={2}
+                class={part("title")}
+                style={{ fontWeight: fontWeightFor("title") }}
+              >
+                {props.title}
+              </Text>
+              <If when={props.description}>
+                <Text class={part("description")}>{props.description}</Text>
+              </If>
+            </View>
+            <If when={props.onClosePress}>
+              <IconButton
+                variant="ghost"
+                class={part("close")}
+                style={besideHeading("text-title")}
+                accessibilityLabel={uiString("close")}
+                icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+                testID={props.testID === undefined ? undefined : props.testID + "-close"}
+                {...bindPress(() => props.onClosePress?.())}
+              />
             </If>
           </View>
-          <If when={props.onClosePress}>
-            <IconButton
-              variant="ghost"
-              class={part("close")}
-              style={besideHeading("text-title")}
-              accessibilityLabel={uiString("close")}
-              icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-              testID={props.testID === undefined ? undefined : props.testID + "-close"}
-              {...bindPress(() => props.onClosePress?.())}
-            />
+
+          <If when={props.children}>
+            {(body) => (
+              <Scroll class={part("scroll")} keyboardDismissMode="none">
+                <View class={part("body")}>{body()}</View>
+              </Scroll>
+            )}
           </If>
+
+          <If when={props.footer}>{(footer) => <View class={part("footer")}>{footer()}</View>}</If>
         </View>
-
-        <If when={props.children}>
-          {(body) => (
-            <Scroll class={part("scroll")} keyboardDismissMode="none">
-              <View class={part("body")}>{body()}</View>
-            </Scroll>
-          )}
-        </If>
-
-        <If when={props.footer}>{(footer) => <View class={part("footer")}>{footer()}</View>}</If>
-      </View>
-    </BaseDialog>
+      </BaseDialog>
+    </ToolbarContext.Provider>
   );
 }

@@ -23,6 +23,8 @@ The props are in [toolbar.md](../../../docs/reference/toolbar.md).
 
 - It has no surface: the `Panel` around it draws one.
 - Items stand `space-control-gap` apart, those of a group `space-part-gap`.
+- Its buttons and toggles are `ghost` by default, with labels in the neutral color; the main color says that a toggle is on.
+- A `ToggleGroup` in it draws no track. What a popover, dialog or sheet shows has its usual look.
 - Disabled is drawn at 50% opacity.
 
 ## Acceptance
@@ -30,3 +32,5 @@ The props are in [toolbar.md](../../../docs/reference/toolbar.md).
 1. Is one Tab stop, whose arrow keys move among the items.
 2. Disables all of its items at once.
 3. A separator runs across the direction of the toolbar.
+4. Its buttons and toggles are bare by default, and what a popover in it shows is not.
+5. A toggle group in it draws no track and follows its direction.

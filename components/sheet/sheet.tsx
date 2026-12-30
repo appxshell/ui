@@ -29,6 +29,7 @@ import {
   look,
   sheetChromeProps,
   titleBarInset,
+  ToolbarContext,
   uiString,
 } from "../core";
 import { Icon } from "../icon";
@@ -125,73 +126,75 @@ export function Sheet(props: SheetProps) {
   };
 
   return (
-    <BaseSheet
-      open={openState()}
-      side={side()}
-      detents={props.detents}
-      detent={props.detent}
-      defaultDetent={props.defaultDetent}
-      onDetentChange={props.onDetentChange}
-      closeOnEscape={props.closeOnEscape ?? true}
-      closeOnBackdropPress={props.closeOnBackdropPress ?? true}
-      closeOnSwipe={props.closeOnSwipe ?? side() === "bottom"}
-      grabber={props.grabber ?? side() === "bottom"}
-      grabberClass={part("grabber")}
-      grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
-      accessibilityLabel={props.accessibilityLabel ?? props.title ?? uiString("sheet")}
-      onOpenChange={(event) => setOpen(event.open, event.reason)}
-      onCancel={props.onCancel}
-      testID={props.testID}
-      backdropClass={part("backdrop")}
-      backdropStyle={chrome().scrimStyle}
-      popupClass={cx(part("panel"), props.class)}
-      popupStyle={[
-        {
-          ...chrome().panelStyle,
-          ...sizeStyle(),
-        },
-        props.style ?? null,
-      ]}
-      footer={props.footer}
-      footerClass={part("footer")}
-    >
-      <If when={Boolean(props.title) || Boolean(props.description) || (props.closeButton ?? true)}>
-        <View class={part("header")}>
-          <View class={part("headerText")}>
-            <If when={props.title}>
-              <Text
-                role="header"
-                accessibilityLevel={2}
-                class={part("title")}
-                style={{ fontWeight: fontWeightFor("title") }}
-              >
-                {props.title}
-              </Text>
-            </If>
-            <If when={props.description}>
-              <Text class={part("description")}>{props.description}</Text>
+    <ToolbarContext.Provider value={null}>
+      <BaseSheet
+        open={openState()}
+        side={side()}
+        detents={props.detents}
+        detent={props.detent}
+        defaultDetent={props.defaultDetent}
+        onDetentChange={props.onDetentChange}
+        closeOnEscape={props.closeOnEscape ?? true}
+        closeOnBackdropPress={props.closeOnBackdropPress ?? true}
+        closeOnSwipe={props.closeOnSwipe ?? side() === "bottom"}
+        grabber={props.grabber ?? side() === "bottom"}
+        grabberClass={part("grabber")}
+        grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
+        accessibilityLabel={props.accessibilityLabel ?? props.title ?? uiString("sheet")}
+        onOpenChange={(event) => setOpen(event.open, event.reason)}
+        onCancel={props.onCancel}
+        testID={props.testID}
+        backdropClass={part("backdrop")}
+        backdropStyle={chrome().scrimStyle}
+        popupClass={cx(part("panel"), props.class)}
+        popupStyle={[
+          {
+            ...chrome().panelStyle,
+            ...sizeStyle(),
+          },
+          props.style ?? null,
+        ]}
+        footer={props.footer}
+        footerClass={part("footer")}
+      >
+        <If when={Boolean(props.title) || Boolean(props.description) || (props.closeButton ?? true)}>
+          <View class={part("header")}>
+            <View class={part("headerText")}>
+              <If when={props.title}>
+                <Text
+                  role="header"
+                  accessibilityLevel={2}
+                  class={part("title")}
+                  style={{ fontWeight: fontWeightFor("title") }}
+                >
+                  {props.title}
+                </Text>
+              </If>
+              <If when={props.description}>
+                <Text class={part("description")}>{props.description}</Text>
+              </If>
+            </View>
+            <If when={props.closeButton ?? true}>
+              <IconButton
+                variant="ghost"
+                class={part("close")}
+                style={besideHeading("text-title")}
+                accessibilityLabel={uiString("close")}
+                icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
+                testID={props.testID === undefined ? undefined : props.testID + "-close"}
+                {...bindPress(() => setOpen(false, "cancel"))}
+              />
             </If>
           </View>
-          <If when={props.closeButton ?? true}>
-            <IconButton
-              variant="ghost"
-              class={part("close")}
-              style={besideHeading("text-title")}
-              accessibilityLabel={uiString("close")}
-              icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-              testID={props.testID === undefined ? undefined : props.testID + "-close"}
-              {...bindPress(() => setOpen(false, "cancel"))}
-            />
-          </If>
-        </View>
-      </If>
-      <If when={props.children}>
-        {(body) => (
-          <View class={part("body")} style={isVerticalEdge() ? undefined : { flex: 1 }}>
-            {body()}
-          </View>
-        )}
-      </If>
-    </BaseSheet>
+        </If>
+        <If when={props.children}>
+          {(body) => (
+            <View class={part("body")} style={isVerticalEdge() ? undefined : { flex: 1 }}>
+              {body()}
+            </View>
+          )}
+        </If>
+      </BaseSheet>
+    </ToolbarContext.Provider>
   );
 }

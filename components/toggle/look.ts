@@ -18,6 +18,10 @@ export type ToggleLookOptions = {
   variant: ToggleVariant;
   iconOnly?: boolean;
   hasIcon?: boolean;
+  /** For a group: it draws a track. */
+  tracked?: boolean;
+  /** For a group without a track: its toggles run in a column. */
+  vertical?: boolean;
   /** True inside a group that draws a track: the track sets the height and the toggle fills it. */
   inTrack?: boolean;
   /** It is glass, or lies in a track of glass. */
@@ -49,10 +53,15 @@ const textColor = (o: ToggleLookOptions) =>
 export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "group":
-      if (o.variant !== "ghost") return cx("flex-row items-center gap-(--space-part-gap) self-start", STATE_DISABLED);
+      if (!o.tracked) {
+        return cx(
+          o.vertical ? "flex-col items-stretch" : "flex-row items-center self-start",
+          "gap-(--space-part-gap)",
+          STATE_DISABLED,
+        );
+      }
       return cx(
         "min-h-(--control-md) flex-row items-center gap-(--space-row-gap) self-start",
-        // A soft toggle carries its own fill, so only the bare ones share a track.
         TRACK_SURFACE,
         cornerClass(c),
         STATE_DISABLED,

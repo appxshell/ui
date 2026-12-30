@@ -1,16 +1,14 @@
 // Toolbar: nsh/base Toolbar, a set of controls that is one stop of the Tab key, whose arrow keys move among them.
 
-import { context, type JSX, type StyleProp, type ViewStyle } from "nsh";
+import type { JSX, StyleProp, ViewStyle } from "nsh";
 import {
   Toolbar as BaseToolbar,
   ToolbarGroup as BaseToolbarGroup,
   ToolbarSeparator as BaseToolbarSeparator,
 } from "nsh/base";
 
-import { cx, look } from "../core";
+import { cx, look, ToolbarContext } from "../core";
 import { toolbarLook, type ToolbarOrientation, type ToolbarPart } from "./look";
-
-const OrientationContext = context<() => ToolbarOrientation>(() => "horizontal");
 
 export type ToolbarProps = {
   /** What the controls are for: "Formatting". */
@@ -37,7 +35,7 @@ export function Toolbar(props: ToolbarProps) {
       class={cx(look(toolbarLook, "container", { orientation: orientation() }), props.class)}
       style={props.style}
     >
-      <OrientationContext.Provider value={orientation}>{props.children}</OrientationContext.Provider>
+      <ToolbarContext.Provider value={orientation}>{props.children}</ToolbarContext.Provider>
     </BaseToolbar>
   );
 }
@@ -53,11 +51,11 @@ export type ToolbarGroupProps = {
   testID?: string;
 };
 
-const partIn = (orientation: () => ToolbarOrientation, name: ToolbarPart) =>
-  look(toolbarLook, name, { orientation: orientation() });
+const partIn = (orientation: (() => ToolbarOrientation) | null, name: ToolbarPart) =>
+  look(toolbarLook, name, { orientation: orientation?.() ?? "horizontal" });
 
 export function ToolbarGroup(props: ToolbarGroupProps) {
-  const orientation = OrientationContext();
+  const orientation = ToolbarContext();
   return (
     <BaseToolbarGroup
       disabled={props.disabled}
@@ -74,7 +72,7 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
 export type ToolbarSeparatorProps = { class?: string; style?: StyleProp<ViewStyle>; testID?: string };
 
 export function ToolbarSeparator(props: ToolbarSeparatorProps) {
-  const orientation = OrientationContext();
+  const orientation = ToolbarContext();
   return (
     <BaseToolbarSeparator
       testID={props.testID}

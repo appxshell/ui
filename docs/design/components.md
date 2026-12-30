@@ -366,6 +366,9 @@ Three components are not placed yet; see [Open questions](#open-questions).
 - **What opens in place:** Collapsible for one section, Tree for items that hold items. Several Collapsibles are an
   accordion; there is no component for that.
 - **Toolbar has no surface.** Panel draws it, so a bar and a floating toolbar hold the same Toolbar.
+- **Toolbar arranges, ToggleGroup chooses.** A Toolbar mixes actions, toggles and menus and holds no value; a ToggleGroup is one
+  control with one value. In a Toolbar every button and toggle is bare by default, a ToggleGroup leaves out its track, and the main color
+  is only for a toggle that is on. What opens from a Toolbar is outside it.
 - **Recipes live in the gallery.** As with shadcn, apps copy the source in and adapt it; recipes are not exported from
   ui and carry no interface stability promise.
 - **The behavior tier is nsh/base.** nsh/base already handles press, state, focus, keys and screen reader information
