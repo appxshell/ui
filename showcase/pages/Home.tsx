@@ -258,47 +258,48 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
           </View>
         </Scroll>
         <ScrollEdge scroll={edges} testID="home-top" class="absolute inset-x-0 top-0">
-          <BarRow framed={props.frame !== undefined} class="flex-row items-center">
-            <View class="min-w-0 flex-1 flex-row items-center gap-2" style={{ paddingHorizontal: narrow() ? 12 : 24 }}>
-              <If when={!docked()}>
-                <SidebarToggle open={false} testID="home-navigation" onPress={toggleSidebar} />
-              </If>
-              <Text testID="home-title" role="headline" headingLevel={1} class="min-w-0 flex-1" numberOfLines={1}>
-                {title()}
-              </Text>
-              <Popover
-                align="end"
-                minWidth={280}
-                title={t("接下来", "Coming up")}
-                description={t("设计评审在 14:30 开始", "Design review starts at 14:30")}
-                trigger={
-                  <IconButton
-                    testID="home-notices"
-                    variant="ghost"
-                    icon={<Icon name="info" />}
-                    accessibilityLabel={t("提醒", "Reminders")}
-                  />
-                }
-              >
-                <Button
-                  testID="notice-later"
-                  variant="secondary"
-                  label={t("提前 10 分钟叫我", "Remind me 10 minutes before")}
-                  onPress={() => toast.info(t("14:20 提醒你", "Reminder set for 14:20"))}
+          <BarRow
+            framed={props.frame !== undefined}
+            class={"flex-row items-center gap-2 " + (narrow() ? "px-3" : "px-6")}
+          >
+            <If when={!docked()}>
+              <SidebarToggle open={false} testID="home-navigation" onPress={toggleSidebar} />
+            </If>
+            <Text testID="home-title" role="headline" headingLevel={1} class="min-w-0 flex-1" numberOfLines={1}>
+              {title()}
+            </Text>
+            <Popover
+              align="end"
+              minWidth={280}
+              title={t("接下来", "Coming up")}
+              description={t("设计评审在 14:30 开始", "Design review starts at 14:30")}
+              trigger={
+                <IconButton
+                  testID="home-notices"
+                  variant="ghost"
+                  icon={<Icon name="info" />}
+                  accessibilityLabel={t("提醒", "Reminders")}
                 />
-              </Popover>
-              <If when={!floating()}>
-                <TooltipTrigger label={t("新待办", "New task")} shortcut={platform.desktop ? NEW_TASK : undefined}>
-                  <Button
-                    testID="home-new"
-                    variant="primary"
-                    label={t("新待办", "New task")}
-                    icon={<Icon name="plus" size={14} />}
-                    onPress={() => focusDraft()}
-                  />
-                </TooltipTrigger>
-              </If>
-            </View>
+              }
+            >
+              <Button
+                testID="notice-later"
+                variant="secondary"
+                label={t("提前 10 分钟叫我", "Remind me 10 minutes before")}
+                onPress={() => toast.info(t("14:20 提醒你", "Reminder set for 14:20"))}
+              />
+            </Popover>
+            <If when={!floating()}>
+              <TooltipTrigger label={t("新待办", "New task")} shortcut={platform.desktop ? NEW_TASK : undefined}>
+                <Button
+                  testID="home-new"
+                  variant="primary"
+                  label={t("新待办", "New task")}
+                  icon={<Icon name="plus" size={14} />}
+                  onPress={() => focusDraft()}
+                />
+              </TooltipTrigger>
+            </If>
           </BarRow>
         </ScrollEdge>
         <ScrollEdge

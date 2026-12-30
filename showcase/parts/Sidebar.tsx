@@ -73,14 +73,15 @@ export function Sidebar(props: {
   );
   return (
     <View testID="sidebar" class="min-h-0 flex-1 gap-2">
-      <BarRow framed={props.frame !== undefined && props.onHide !== undefined} class="flex-row items-center">
-        <View class="flex-1 flex-row items-center gap-2 pr-2 pl-4">
-          <Icon name="calendar" size={18} tone="accent" />
-          <Text role="title" class="flex-1" numberOfLines={1}>
-            Daybook
-          </Text>
-          <If when={props.onHide}>{(hide) => <SidebarToggle open testID="sidebar-hide" onPress={() => hide()()} />}</If>
-        </View>
+      <BarRow
+        framed={props.frame !== undefined && props.onHide !== undefined}
+        class="flex-row items-center gap-2 pr-2 pl-4"
+      >
+        <Icon name="calendar" size={18} tone="accent" />
+        <Text role="title" class="flex-1" numberOfLines={1}>
+          Daybook
+        </Text>
+        <If when={props.onHide}>{(hide) => <SidebarToggle open testID="sidebar-hide" onPress={() => hide()()} />}</If>
       </BarRow>
       <If when={props.search}>
         <View class="px-3">
