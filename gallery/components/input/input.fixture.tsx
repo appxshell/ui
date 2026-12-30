@@ -1,8 +1,8 @@
 // Text fields under the theme ("apple", else Shell UI) in storage.
 
-import { mount, signal, Storage, Text, View } from "nsh";
+import { type InputRef, mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Field, FieldLabel, Input, Textarea } from "xshell-ui";
+import { applyTheme, Button, Field, FieldLabel, Input, Textarea } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 
@@ -11,6 +11,9 @@ function Fixture() {
   const name = signal("");
   const submitted = signal("");
   const focusLog = signal("");
+  const range = signal({ start: 0, end: 0 });
+  const caret = signal(0);
+  let rangeInput: InputRef | undefined;
   void Storage.getItem("theme").then((theme) => {
     applyTheme(theme === "apple" ? apple : shellUi);
     ready.set(true);
@@ -62,6 +65,16 @@ function Fixture() {
         <Text testID="echo">{"name " + name()}</Text>
         <Text testID="focus-log">{"focus" + focusLog()}</Text>
         <Text testID="submitted">{"submitted " + submitted()}</Text>
+        <Input
+          testID="range"
+          accessibilityLabel="Message"
+          inputRef={(el) => (rangeInput = el)}
+          onSelectionChange={(event) => range.set(event)}
+          onCaretMove={({ pageBounds }) => caret.set(Math.round(pageBounds.origin.x))}
+        />
+        <Button testID="pick-start" label="Select the start" onPress={() => rangeInput?.setSelection(0, 2)} />
+        <Text testID="range-echo">{`range ${range().start}-${range().end}`}</Text>
+        <Text testID="caret-echo">{`${caret()}`}</Text>
       </View>
     </If>
   );

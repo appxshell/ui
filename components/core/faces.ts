@@ -101,9 +101,14 @@ function recipeToStyle(recipe: FaceRecipe | undefined, invalid = false): ViewSty
   return out;
 }
 
-/** Platform host props for text inputs (syncs iOS keyboard appearance to active light/dark color scheme). */
-export function inputHostProps(): { ios: { keyboardAppearance: KeyboardAppearance } } {
-  return { ios: { keyboardAppearance: colorScheme() === "dark" ? "dark" : "light" } };
+/**
+ * Platform host props for text inputs: the iOS keyboard follows the light or dark scheme, and may carry an accessory
+ * view.
+ */
+export function inputHostProps(inputAccessoryViewID?: string): {
+  ios: { keyboardAppearance: KeyboardAppearance; inputAccessoryViewID?: string };
+} {
+  return { ios: { keyboardAppearance: colorScheme() === "dark" ? "dark" : "light", inputAccessoryViewID } };
 }
 
 /**
