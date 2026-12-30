@@ -66,6 +66,8 @@ export { chromeSurface, FULL_BLEED, layerSurface } from "./layers";
 export { nativeScrollEdge, type ScrollEdgeSide, scrollShade } from "./scroll-shade";
 export {
   modalChromeProps,
+  menuPresentation,
+  pickerPresentation,
   popupChromeProps,
   sheetChromeProps,
   titleBarInset,

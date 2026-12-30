@@ -30,6 +30,7 @@ import {
   haptic,
   iconSize,
   look,
+  pickerPresentation,
   popupChromeProps,
   selectPopupMetrics,
   setRef,
@@ -90,7 +91,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
   // What holds much text takes glass that is not clear.
-  const chrome = computed(() => popupChromeProps(Boolean(props.glass)));
+  const chrome = computed(() => popupChromeProps(Boolean(props.glass), pickerPresentation()));
   const options = () => ({
     invalid: invalid(),
     open: open(),
@@ -106,7 +107,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       items={baseOptions(props.items)}
       value={props.value}
       defaultValue={props.defaultValue ?? null}
-      presentation="auto"
+      presentation={pickerPresentation()}
       cover={false}
       offset={4}
       margin={8}

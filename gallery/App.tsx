@@ -127,6 +127,8 @@ function App() {
   const mobileControlsOpen = signal(false);
   const mobileTab = signal(0);
   const headerHeight = signal(isPhoneDevice ? 72 : 148);
+  /** How much of the bottom of the page the tab bar floats over, the home indicator included. */
+  const tabBarHeight = signal(0);
 
   const isNarrow = () => windowSize().width < 720;
   /** On a phone the tab bar shows one group of sections, or all of them. */
@@ -171,7 +173,7 @@ function App() {
         keyboardShouldPersistTaps="handled"
         class="w-full flex-1"
         contentClass="w-full min-w-0"
-        scrollbarInset={{ top: headerHeight(), bottom: mobileAvailable ? 72 : 0 }}
+        scrollbarInset={{ top: headerHeight(), bottom: tabBarHeight() }}
       >
         <View
           testID="gallery-content"
@@ -180,9 +182,8 @@ function App() {
             width: "100%",
             maxWidth: "100%",
             paddingTop: headerHeight() + 12,
-            paddingBottom: mobileAvailable
-              ? "calc(env(safe-area-inset-bottom) + 96px)"
-              : "calc(env(safe-area-inset-bottom) + 48px)",
+            // The page runs on under the tab bar, and its last section still scrolls clear of it.
+            paddingBottom: mobileAvailable ? tabBarHeight() + 24 : "calc(env(safe-area-inset-bottom) + 48px)",
           }}
         >
           <If when={shows("controls")}>
@@ -208,10 +209,12 @@ function App() {
 
       <ToastViewport placement={isNarrow() ? "topCenter" : "bottomRight"} />
 
-      {/* NATIVE MOBILE TAB BAR */}
+      {/* NATIVE MOBILE TAB BAR, floating over the page */}
       <If when={mobileAvailable}>
         <TabBar
           testID="mobile-tabbar"
+          class="absolute inset-x-0 bottom-0"
+          onLayout={({ bounds }) => tabBarHeight.set(bounds.size.height)}
           selectedIndex={mobileTab()}
           onChange={(e) => mobileTab.set(e.index)}
           items={MOBILE_SECTIONS.map((s) => ({

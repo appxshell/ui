@@ -31,7 +31,7 @@ export type CarouselProps<T> = {
   loop?: boolean;
   class?: string;
   style?: StyleProp<ViewStyle>;
-  /** Names the carousel; its buttons take `<testID>-previous` and `<testID>-next`. */
+  /** Names the carousel; its slides take `<testID>-content`, its buttons `<testID>-previous` and `<testID>-next`. */
   testID?: string;
 };
 
@@ -52,7 +52,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
       focusVisibleStyle={focusRingStyle()}
       style={props.style}
     >
-      <CarouselContent class={part("content")}>
+      <CarouselContent testID={partID("content")} class={part("content")}>
         <Each of={props.items} key="index">
           {(item, index) => (
             <CarouselItem

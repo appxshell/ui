@@ -6,7 +6,7 @@ A field the user types in to find one or several options of a list (`Combobox`) 
 
 Let the user choose from a list they know by name and would not scroll through: a country, a person, a repository. Typing narrows it, by `label` and `keywords`. The value is always one of the options, or none.
 
-For several values set `multiple`: they show as chips in the field, each with a button that removes it, and the list stays open while the user chooses.
+For several values set `multiple`: they show as chips in the field, each with a button that removes it, and the list stays open while the user chooses. The chips wrap onto more lines, and one longer than the field is cut short.
 
 To search on a server, turn `filterable` off, search in `onQueryChange`, and set `items` and `loading`. In a `Field` it takes its name, description and error from there.
 

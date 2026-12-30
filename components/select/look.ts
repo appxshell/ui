@@ -37,10 +37,12 @@ export type SelectPart =
 export type SelectLookOptions = {
   invalid: boolean;
   open: boolean;
+  /** It takes several values, whose chips may need more than one line. */
+  multiple?: boolean;
 };
 
 function triggerEdge(o: SelectLookOptions, c: ResolvedControls): string {
-  return fieldEdgeClasses(c, { invalid: o.invalid, hover: !o.open });
+  return fieldEdgeClasses(c, { invalid: o.invalid, hover: !o.open, multiline: o.multiple });
 }
 
 export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedControls): string {
@@ -78,14 +80,15 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
       return POPUP_HEADING;
     // The chosen values of a Combobox that takes several, on as many lines as they need.
     case "chips":
-      return "flex-row flex-wrap items-center gap-(--space-part-gap)";
+      return "shrink flex-row flex-wrap items-center gap-(--space-part-gap) py-(--space-part-gap)";
     case "chip":
-      return "bg-selection flex-row items-center gap-(--space-part-gap) rounded-full px-(--space-control-gap)";
+      return "bg-selection max-w-full flex-row items-center gap-(--space-part-gap) rounded-full px-(--space-control-gap)";
     case "chipLabel":
-      return cx("text-foreground select-none", TYPE.detail);
+      return cx("text-foreground shrink select-none", TYPE.detail);
     case "chipRemove":
-      return cx("items-center justify-center rounded-full", POINTER_FILL, focusClasses(c));
+      return cx("shrink-0 items-center justify-center rounded-full", POINTER_FILL, focusClasses(c));
+    // The chips beside it leave it room to type in.
     case "input":
-      return cx("text-foreground placeholder:text-muted-foreground flex-1", TYPE.body);
+      return cx("text-foreground placeholder:text-muted-foreground min-w-(--control-sm) flex-1", TYPE.body);
   }
 }

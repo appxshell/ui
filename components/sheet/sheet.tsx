@@ -101,7 +101,8 @@ export function Sheet(props: SheetProps) {
         maxHeight: Math.max(0, win.height - (area.top + Math.max(0, kb.height - area.bottom) + barInset) - 24),
         paddingLeft: area.left + pad,
         paddingRight: area.right + pad,
-        paddingBottom: kb.height > 0 ? pad : area.bottom + pad,
+        // Also while the keyboard is up: NSH lifts the panel by the keyboard less the safe area.
+        paddingBottom: area.bottom + pad,
       };
     }
     if (s === "top") {

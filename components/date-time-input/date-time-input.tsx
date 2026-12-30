@@ -38,6 +38,7 @@ import {
   iconSize,
   look,
   nativeControlsModule,
+  pickerPresentation,
   popupChromeProps,
   primaryAccentColor,
   surfaceMotion,
@@ -140,7 +141,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
   };
   const open = signal(false);
   // What holds much text takes glass that is not clear.
-  const chrome = computed(() => popupChromeProps(Boolean(props.glass)));
+  const chrome = computed(() => popupChromeProps(Boolean(props.glass), pickerPresentation()));
   const part = (name: DateTimeInputPart) =>
     look(dateTimeInputLook, name, {
       invalid: invalid(),
@@ -302,6 +303,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
       hourCycle={hourCycle()}
       firstDayOfWeek={firstDayOfWeek()}
       defaultMonth={clamp(today(), props.min, props.max).slice(0, 10)}
+      presentation={pickerPresentation()}
       offset={4}
       margin={8}
       timeAccessibilityLabel={uiString("time")}

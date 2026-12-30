@@ -32,3 +32,20 @@ test("4. slides are named with their place", async () => {
   expect(tree).toContain("Front");
   expect(tree).toContain("Photos");
 });
+
+test("5. the slides and the view they move in keep round corners during a swipe", async () => {
+  const app = await open("./carousel.fixture.tsx", { platform: "ios" });
+  await app.waitFor("text:index 0");
+  await app.dragAndHold("id:photos-content", { x: -240 });
+  const view = app.viewStyle("id:photos-content")?.cornerRadii;
+  expect(view?.every((radius) => radius > 0)).toBe(true);
+  for (const slide of ["id:photos-content >> label:1 of 3: Front", "id:photos-content >> label:2 of 3: Side"])
+    expect(app.viewStyle(slide)?.cornerRadii).toEqual(view);
+  // Both are in view, part of each.
+  const box = app.layout("id:photos-content");
+  const next = app.layout("id:photos-content >> label:2 of 3: Side");
+  expect(next?.x ?? 0).toBeGreaterThan(box?.x ?? 0);
+  expect(next?.x ?? 0).toBeLessThan((box?.x ?? 0) + (box?.width ?? 0));
+  await app.drop();
+  await app.waitFor("text:index 1");
+});
