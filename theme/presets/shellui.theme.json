@@ -51,6 +51,7 @@
       },
       "dark": {
         "raised-hover": "oklch(1 0 0 / 0.12)",
+        "plate": "oklch(1 0 0 / 0.16)",
         "edge-light": "oklch(1 0 0 / 0.11)",
         "edge-light-filled": "oklch(1 0 0 / 0.2)",
         "edge-light-surface": "oklch(1 0 0 / 0.16)",
@@ -187,6 +188,20 @@
             "shadow": "0 1px 2px var(--shade)"
           }
         },
+        "cardChosen": {
+          "light": {
+            "background": "token:field",
+            "border": "transparent",
+            "borderTop": "var(--edge-light)",
+            "shadow": "0 1px 2px var(--shade)"
+          },
+          "dark": {
+            "background": "var(--plate)",
+            "border": "transparent",
+            "borderTop": "var(--edge-light)",
+            "shadow": "0 1px 2px var(--shade)"
+          }
+        },
         "segmentedTrack": {
           "light": {
             "background": "token:muted",
@@ -206,7 +221,7 @@
             "shadow": "inset 0 2px 0 -1px var(--edge-light), 0 1px 2px var(--shade)"
           },
           "dark": {
-            "background": "oklch(1 0 0 / 0.16)",
+            "background": "var(--plate)",
             "borderWidth": 0,
             "shadow": "inset 0 2px 0 -1px var(--edge-light), 0 1px 2px var(--shade)"
           }

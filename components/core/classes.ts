@@ -209,7 +209,10 @@ export function choiceRowClass(c: ResolvedControls, invalid = false): string {
   return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, invalid), STATE_DISABLED);
 }
 
-/** A checkbox or radio as a card, which shows by its edge and its fill that it is chosen. */
+/**
+ * A checkbox or radio as a card, which shows by its edge and its fill that it is chosen, unless the theme gives a
+ * chosen one a face of its own.
+ */
 export function choiceCardClass(c: ResolvedControls, o: { chosen: boolean; invalid?: boolean }): string {
   return cx(
     "group flex-row items-start gap-(--space-control-gap) p-(--space-container)",

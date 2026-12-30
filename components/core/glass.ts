@@ -5,7 +5,14 @@ import { platform, type ViewStyle } from "nsh";
 
 import type { Layer } from "../../theme";
 import { formatOklch, parseColor, stack, toOklch } from "../../theme/color";
-import { type ControlInteractionProps, controlStateStyles, readColor, scaleColorAlpha } from "./faces";
+import {
+  cardFinish,
+  type ControlInteractionProps,
+  controlStateStyles,
+  cornerCurve,
+  readColor,
+  scaleColorAlpha,
+} from "./faces";
 import { layerPaint, onPage, osVersion, supportsCssBlur } from "./layers";
 import { isContrastHigh } from "./theme";
 
@@ -131,6 +138,18 @@ export function glassSurface(glass: Glass | undefined, options: GlassOptions = {
 export function plateFinish(glass: Glass | undefined): ViewStyle {
   if (!isGlass(glass)) return controlStateStyles("segmented-plate").style ?? {};
   return { backgroundColor: readColor("glass-plate"), borderWidth: 0, boxShadow: "none" };
+}
+
+/** A checkbox or radio as a card, in the theme's own finish or as glass, where a veil marks what is chosen. */
+export function choiceCardFinish(
+  glass: Glass | undefined,
+  o: { chosen: boolean; invalid: boolean },
+): Pick<ControlInteractionProps, "style" | "hoverStyle"> {
+  const surface = glassSurface(glass, { chosen: o.chosen, keepsEdge: o.invalid, shadow: "content" });
+  return {
+    style: { borderCurve: cornerCurve(), ...(surface?.style ?? cardFinish(o)) },
+    hoverStyle: surface?.hoverStyle,
+  };
 }
 
 /**

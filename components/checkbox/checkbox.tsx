@@ -20,8 +20,8 @@ import { Checkbox as BaseCheckbox, type CheckboxProps as BaseCheckboxProps } fro
 
 import {
   animateSpring,
-  cardFinish,
   checkboxMetrics,
+  choiceCardFinish,
   cornerCurve,
   createStrokeDraw,
   cx,
@@ -124,7 +124,7 @@ function Choice(props: ChoiceProps) {
 
   const metrics = () => checkboxMetrics();
   const card = computed(() =>
-    variant() === "card" ? glassSurface(props.glass, { keepsEdge: visible() || invalid(), shadow: "content" }) : null,
+    variant() === "card" ? choiceCardFinish(props.glass, { chosen: visible(), invalid: invalid() }) : null,
   );
   const box = computed(() =>
     variant() === "card"
@@ -155,17 +155,7 @@ function Choice(props: ChoiceProps) {
       class={cx(part("container"), props.class)}
       hoverStyle={card()?.hoverStyle}
       focusVisibleStyle={focusRingStyle(invalid())}
-      style={[
-        variant() === "card"
-          ? {
-              borderCurve: cornerCurve(),
-              ...cardFinish(),
-              ...card()?.style,
-              ...pressMotion(),
-            }
-          : null,
-        props.style ?? null,
-      ]}
+      style={[variant() === "card" ? { ...card()?.style, ...pressMotion() } : null, props.style ?? null]}
       indicatorClass={part("box")}
       indicatorStyle={{
         borderCurve: cornerCurve(),

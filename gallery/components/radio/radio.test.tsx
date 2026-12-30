@@ -16,6 +16,16 @@ test("2. card variant selects option on press", async () => {
   await app.waitFor("text:mode relay");
 });
 
+test("2b. a chosen card is raised and drops its line", async () => {
+  const app = await open("./radio.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:mode direct");
+  const [chosen, other] = ["id:tiles-direct", "id:tiles-relay"].map((id) => app.viewStyle(id));
+  expect(chosen?.backgroundColor).not.toBe(other?.backgroundColor);
+  // The bottom edge is see-through, and the top one is the light.
+  expect(chosen?.borderColors?.[2]).not.toBe(other?.borderColors?.[2]);
+  expect(chosen?.borderColors?.[0]).not.toBe(chosen?.borderColors?.[2]);
+});
+
 test("3. invalid horizontal RadioGroup renders its radios side by side", async () => {
   const app = await open("./radio.fixture.tsx", { platform: "macos" });
   await app.waitFor("text:mode direct");

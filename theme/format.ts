@@ -80,7 +80,9 @@ export type InteractiveFace = { [S in (typeof FACE_STATES)[number]]?: FaceRecipe
 export const STILL_FACES = [
   // An entry field, and the trigger of a select or a date field, which stands in the same column.
   "field",
+  // A checkbox or radio as a card, and the same while it is chosen.
   "card",
+  "cardChosen",
   "segmentedTrack",
   "segmentedPlate",
   // What is hollow: the track of a switch, and an empty checkbox or radio.

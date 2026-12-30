@@ -334,11 +334,11 @@ component that has a fill ([decision 0020](../decisions/0020-layers-and-glass.md
 - **At most a dozen blurs on one screen.** NSH 0.11.1 on Android records what lies behind each blur with the blurs before it, so the
   work doubles with each one: 12 are fine, 24 take about a second to draw, and about 40 end the app with no memory left. Every blur counts:
   a component with `glass`, a translucent `Panel`, an open popup and each of the 3 bands of a `ScrollEdge`.
-- **What a border says stays:** the red line of an error, the edge of a chosen card and the divider of a docked panel are drawn on
+- **What a border says stays:** the red line of an error and the divider of a docked panel are drawn on
   glass too.
 - **On a track of glass every label has `foreground`,** chosen or not, because muted text is made for the page.
 - **What is chosen on glass is a veil,** `glass-plate`, which lets the glass through: the plate of a SegmentedControl
-  and a pressed toggle, alone or in a group. Under Material it is a veil of `primary`. Glass in the main color is for the
+  a pressed toggle, alone or in a group, and a chosen choice card. Under Material it is a veil of `primary`. Glass in the main color is for the
   main button and for marks such as a Switch, so a toggle that is on never looks like the main button.
 - **High contrast and a terminal ignore it.**
 - **Without a fill there is no `glass`:** `Text`, `Icon`, `Link`, `Separator`, `Spinner`, `Skeleton`, `Field`.
