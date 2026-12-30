@@ -1,7 +1,7 @@
 // Slider: nsh/base Slider supporting single-value and two-thumb ranges, horizontal and vertical axes,
 // FieldContext inheritance, custom thumb rendering, and tabular numeric readout.
 
-import { computed, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, locale, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import {
   Slider as BaseSlider,
   type SliderProps as BaseSliderProps,
@@ -9,7 +9,6 @@ import {
 } from "nsh/base";
 
 import {
-  activeLocale,
   cx,
   fieldControl,
   focusRingStyle,
@@ -75,8 +74,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
   const geom = computed(() => sliderMetrics());
   const thumbFx = computed(() => sliderThumbInteraction());
 
-  const formatOne = (n: number) =>
-    props.formatValue ? props.formatValue(n) : Math.round(n).toLocaleString(activeLocale());
+  const formatOne = (n: number) => (props.formatValue ? props.formatValue(n) : Math.round(n).toLocaleString(locale()));
   const shownValue = (): SliderValue => props.value ?? innerValue() ?? props.min ?? 0;
   const displayValue = () => {
     const v = shownValue();

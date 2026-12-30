@@ -2,11 +2,20 @@
 // optional label/value header, 10% step screen-reader announcements, spring fill glide,
 // and style-appropriate indeterminate motion (dual staggered chase vs single ping-pong sweep).
 
-import { announce, cleanup, createAnimatedValue, effect, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import {
+  announce,
+  cleanup,
+  createAnimatedValue,
+  effect,
+  locale,
+  type StyleProp,
+  Text,
+  View,
+  type ViewStyle,
+} from "nsh";
 import { Progress as BaseProgress } from "nsh/base";
 
 import {
-  activeLocale,
   cx,
   fontWeightFor,
   type Glass,
@@ -77,7 +86,7 @@ export function Progress(props: ProgressProps) {
   });
 
   const formatPercent = (v: number) =>
-    (Math.round(v) / 100).toLocaleString(activeLocale(), {
+    (Math.round(v) / 100).toLocaleString(locale(), {
       style: "percent",
       maximumFractionDigits: 0,
     });

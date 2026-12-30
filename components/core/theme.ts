@@ -8,8 +8,6 @@ import {
   batch,
   cleanup,
   context,
-  locale,
-  localeSettings,
   platform,
   reduceMotion,
   setColorScheme,
@@ -18,6 +16,7 @@ import {
   untracked,
   type ViewRef,
 } from "nsh";
+import { setLocale } from "nsh/i18n";
 
 import {
   type Accent,
@@ -53,7 +52,10 @@ export type Preferences = {
   readonly appearance: AppearancePreference;
   readonly theme: string;
   readonly accent: AccentPreference;
-  /** `"system"` to follow OS `locale()`, or an explicit BCP-47 locale tag (e.g. `"zh-CN"`, `"en-US"`). */
+  /**
+   * `"system"` to follow the device, or a BCP-47 tag (e.g. `"zh-CN"`) to show the whole app in, as NSH `setLocale`
+   * does.
+   */
   readonly locale: string;
   readonly contrast: ContrastPreference;
   readonly motion: MotionPreference;
@@ -140,7 +142,6 @@ const nativeControlsSignal = signal(false);
 const nativeControlsSupportedSignal = signal(false);
 
 const preferencesSignal = signal<Preferences>(DEFAULT_PREFERENCES);
-const localePrefSignal = signal<string>("system");
 const motionPrefSignal = signal<MotionPreference>("system");
 const hapticsPrefSignal = signal(true);
 const densityPrefSignal = signal<DensityPreference>("auto");
@@ -176,21 +177,6 @@ export const isCompactSizing = () => compactSizingSignal();
 
 /** Serializable snapshot of the active UI preferences. */
 export const currentPreferences = () => preferencesSignal();
-
-/** Effective BCP-47 locale honoring `preferences.locale` (`"system"` delegates to NSH `locale()`). */
-export const activeLocale = (): string => {
-  const pref = localePrefSignal();
-  return pref === "system" ? locale() : pref;
-};
-
-/**
- * The languages words are shown in, most preferred first. Apart from `activeLocale`: a user can read English and have
- * the formats of another region.
- */
-export const activeLanguages = (): readonly string[] => {
-  const pref = localePrefSignal();
-  return pref === "system" ? localeSettings().languages : [pref];
-};
 
 /** Effective motion strength honoring `preferences.motion` and OS `reduceMotion()`. */
 export const effectiveMotionMode = (): "full" | "reduced" | "none" => {
@@ -442,11 +428,13 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
           : next.accent;
 
     batch(() => {
+      // First: it throws on a tag that is not BCP 47, before anything has changed. Only a change of the preference
+      // reaches NSH, so an app that calls `setLocale` itself keeps its choice.
+      if (next.locale !== prev.locale) setLocale(next.locale === "system" ? null : next.locale);
       if (next.appearance !== lastAppearance) {
         lastAppearance = next.appearance;
         setColorScheme(next.appearance);
       }
-      if (localePrefSignal() !== next.locale) localePrefSignal.set(next.locale);
       if (motionPrefSignal() !== next.motion) motionPrefSignal.set(next.motion);
       if (hapticsPrefSignal() !== next.haptics) hapticsPrefSignal.set(next.haptics);
       if (densityPrefSignal() !== next.density) densityPrefSignal.set(next.density);

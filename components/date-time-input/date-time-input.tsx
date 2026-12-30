@@ -4,6 +4,7 @@
 
 import {
   computed,
+  locale,
   localeSettings,
   signal,
   type StyleProp,
@@ -22,7 +23,6 @@ import {
 } from "nsh/base";
 
 import {
-  activeLocale,
   buttonRadius,
   cornerCurve,
   cx,
@@ -157,7 +157,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
   });
 
   const localeFormat = (iso: string, options: Intl.DateTimeFormatOptions): string =>
-    new Intl.DateTimeFormat(activeLocale(), { ...options, timeZone: "UTC" }).format(new Date(`${toSecond(iso)}Z`));
+    new Intl.DateTimeFormat(locale(), { ...options, timeZone: "UTC" }).format(new Date(`${toSecond(iso)}Z`));
 
   const displayText = (): string => {
     const value = dateValue();

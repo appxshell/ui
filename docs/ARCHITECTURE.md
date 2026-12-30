@@ -65,7 +65,7 @@ gallery/                    NSH workbench app consuming `xshell-ui` by public ex
   App.tsx                   workbench shell and 4-axis live switcher
   sections/                 modular showcase sections
   COMPARISON.md             how each component differs from its shadcn-nsh counterpart
-  components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`
+  components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`; `language/` tests what crosses components
 showcase/                   NSH app of whole pages that check the design language, by public export names
   App.tsx                   the window: which page fills it, and the settings that switch its look
   pages/                    the sample product's home and its website

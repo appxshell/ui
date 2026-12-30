@@ -12,7 +12,7 @@ export * from "./color-picker";
 export * from "./command";
 export {
   type AccentPreference,
-  activeLocale,
+  addUiStrings,
   animateSpring,
   type AppearancePreference,
   type ApplyOptions,
@@ -41,6 +41,8 @@ export {
   registerNativeControls,
   resetPreferences,
   springMotion,
+  type UiStringKey,
+  type UiStrings,
   type SpringRole,
   type SpringSpec,
   springSpec,
