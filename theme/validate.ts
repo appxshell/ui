@@ -3,22 +3,27 @@
 // file in theme/presets/). Pure, with no NSH import.
 
 import { BASE_CSS_VARS, BASE_MODES, SIZE_FLOORS } from "./base";
-import { contrast, cssFunction, mix, parseColor } from "./color";
+import { contrast, cssFunction, flatten, parseColor } from "./color";
 import {
   COMPONENT_OVERRIDES,
   CONTRAST_MIN,
   CONTRAST_PAIRS,
+  CONTROL_OPTIONS,
   type CssVarSection,
+  FACE_STATES,
   type FaceRecipe,
+  INTERACTIVE_FACES,
   LAYERS,
   NSH_KEPT,
   REQUIRED_COLORS,
   SPEC_VERSION,
+  STILL_FACES,
   SYNTAX_KEYS,
   TERMINAL_COLORS,
   type ThemeFile,
+  VAR_NAME,
 } from "./format";
-import { evaluateColors, parentOf, type ResolveOptions, resolveTheme } from "./resolve";
+import { type Appearance, evaluateColors, parentOf, type ResolveOptions, resolveTheme } from "./resolve";
 
 export type Finding = { check: "format" | "completeness" | "references" | "contrast" | "safety"; message: string };
 
@@ -124,9 +129,29 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
   if (file.ui.dynamicSurface !== undefined && typeof file.ui.dynamicSurface !== "boolean") {
     errors.push({ check: "format", message: "ui.dynamicSurface must be a boolean" });
   }
+  // The theme it builds on, whose paints it can use too.
+  let parent: ThemeFile | undefined;
+  try {
+    parent = parentOf(file, options.builtins);
+  } catch (e) {
+    errors.push({ check: "completeness", message: (e as Error).message });
+  }
+  if (
+    parent &&
+    options.builtins &&
+    !options.builtins.some((b) => b.ui.id === file.ui.extends && b.ui.kind !== "user")
+  ) {
+    errors.push({ check: "completeness", message: "only a built-in theme can be extended" });
+  }
+  const paintNames = (appearance: Appearance) =>
+    new Set([
+      ...Object.keys(parent?.ui.paints?.[appearance] ?? {}),
+      ...Object.keys(file.ui.paints?.[appearance] ?? {}),
+    ]);
+  const paints = { light: paintNames("light"), dark: paintNames("dark") };
   const ctl = file.ui.controls;
   const NON_OKLCH = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
-  const checkPaint = (where: string, value: unknown) => {
+  const checkPaint = (where: string, value: unknown, known: (name: string) => boolean = knownToken) => {
     if (value === undefined) return;
     if (typeof value !== "string") {
       errors.push({ check: "format", message: `${where}: expected a color or token string` });
@@ -142,12 +167,14 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
       errors.push({ check: "format", message: `${where}: color must use OKLCH (${v})` });
       return;
     }
-    if (v === "transparent") return;
+    for (const [, name] of v.matchAll(VAR_NAME)) {
+      if (!known(name!)) errors.push({ check: "references", message: `${where}: --${name} is no token or paint` });
+    }
     if (parseColor(v, () => ({ r: 0, g: 0, b: 0, a: 1 })) === null) {
       errors.push({ check: "format", message: `${where}: ${JSON.stringify(value)} is not a valid OKLCH color` });
     }
   };
-  const checkShadow = (where: string, value: unknown) => {
+  const checkShadow = (where: string, value: unknown, appearance?: Appearance) => {
     if (value === undefined) return;
     if (typeof value !== "string") {
       errors.push({ check: "format", message: `${where}: expected a CSS shadow string` });
@@ -156,15 +183,36 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     if (NON_OKLCH.test(value)) {
       errors.push({ check: "format", message: `${where}: shadow colors must use OKLCH` });
     }
+    for (const [, name] of value.matchAll(VAR_NAME)) {
+      if (!appearance || !paints[appearance].has(name!)) {
+        errors.push({
+          check: "references",
+          message: `${where}: --${name} is no paint of ${appearance ?? "a shadow that light and dark share"}`,
+        });
+      }
+    }
   };
-  const checkRecipe = (where: string, recipe: FaceRecipe | undefined) => {
+  const checkRecipe = (where: string, recipe: FaceRecipe | undefined, appearance: Appearance) => {
     if (!recipe) return;
-    checkPaint(`${where}.background`, recipe.background);
-    checkPaint(`${where}.border`, recipe.border);
-    checkPaint(`${where}.borderTop`, recipe.borderTop);
-    checkPaint(`${where}.borderBottom`, recipe.borderBottom);
-    checkShadow(`${where}.shadow`, recipe.shadow);
+    const known = (name: string) => knownToken(name) || paints[appearance].has(name);
+    checkPaint(`${where}.background`, recipe.background, known);
+    checkPaint(`${where}.border`, recipe.border, known);
+    checkPaint(`${where}.borderTop`, recipe.borderTop, known);
+    checkPaint(`${where}.borderBottom`, recipe.borderBottom, known);
+    checkShadow(`${where}.shadow`, recipe.shadow, appearance);
   };
+  for (const [appearance, named] of Object.entries(file.ui.paints ?? {})) {
+    if (appearance !== "light" && appearance !== "dark") {
+      errors.push({ check: "format", message: `ui.paints.${appearance} is not light or dark` });
+      continue;
+    }
+    for (const [name, value] of Object.entries(named)) {
+      const where = `ui.paints.${appearance}.${name}`;
+      if (!/^[a-z][a-z0-9-]*$/.test(name)) errors.push({ check: "format", message: `${where}: not a lowercase name` });
+      if (knownToken(name)) errors.push({ check: "format", message: `${where}: the name is a token's` });
+      checkPaint(where, value);
+    }
+  }
   if (ctl) {
     const checkEnum = (field: string, value: unknown, allowed: readonly string[]) => {
       if (value !== undefined && (typeof value !== "string" || !allowed.includes(value))) {
@@ -174,46 +222,31 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         });
       }
     };
-    checkEnum("cornerCurve", ctl.cornerCurve, ["continuous", "circular"]);
-    checkEnum("fieldEdge", ctl.fieldEdge, ["box", "bevel-underline", "filled-underline"]);
-    checkEnum("listSelectedMark", ctl.listSelectedMark, ["tint", "bar"]);
-    checkEnum("spinnerKind", ctl.spinnerKind, ["ring", "spokes", "arc"]);
-    checkEnum("progressSweep", ctl.progressSweep, ["pingpong", "dual"]);
-    checkEnum("focusStyle", ctl.focusStyle, ["ring", "halo", "double", "underline"]);
-    checkEnum("tooltipSurface", ctl.tooltipSurface, ["popover", "inverse"]);
-    checkEnum("badgeShape", ctl.badgeShape, ["control", "pill"]);
-    checkEnum("segmentedCapsule", ctl.segmentedCapsule, ["never", "touch", "always"]);
-    checkEnum("menuHighlight", ctl.menuHighlight, ["accent", "selection", "primary"]);
-    checkEnum("menuSelectedMark", ctl.menuSelectedMark, ["check", "pill"]);
-    checkEnum("switch.style", ctl.switch?.style, ["default", "outlined", "borderless", "tonal"]);
-    checkEnum("slider.style", ctl.slider?.style, ["default", "pill", "ringed", "tonal"]);
-    checkEnum("choice.radioDotInteraction", ctl.choice?.radioDotInteraction, ["none", "settle", "scale"]);
+    for (const [path, allowed] of Object.entries(CONTROL_OPTIONS)) {
+      const value = path
+        .split(".")
+        .reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], ctl);
+      checkEnum(path, value, allowed);
+    }
 
-    checkShadow("ui.controls.tooltipShadow.light", ctl.tooltipShadow?.light);
-    checkShadow("ui.controls.tooltipShadow.dark", ctl.tooltipShadow?.dark);
+    checkShadow("ui.controls.tooltipShadow.light", ctl.tooltipShadow?.light, "light");
+    checkShadow("ui.controls.tooltipShadow.dark", ctl.tooltipShadow?.dark, "dark");
     if (ctl.faces) {
-      const surfaces = ["field", "card", "segmentedTrack", "segmentedPlate", "groove", "mark", "knob"] as const;
-      const interactive = ["primary", "secondary", "trigger", "ghost"] as const;
-      const known: readonly string[] = [...surfaces, ...interactive];
+      const known: readonly string[] = [...STILL_FACES, ...INTERACTIVE_FACES];
       for (const name of Object.keys(ctl.faces)) {
         if (!known.includes(name)) {
           errors.push({ check: "format", message: `ui.controls.faces.${name} is not one of ${known.join(", ")}` });
         }
       }
-      for (const slot of surfaces) {
-        const entry = ctl.faces[slot];
-        if (!entry) continue;
-        checkRecipe(`ui.controls.faces.${slot}.light`, entry.light);
-        checkRecipe(`ui.controls.faces.${slot}.dark`, entry.dark);
-      }
-      for (const slot of interactive) {
-        const entry = ctl.faces[slot];
-        if (!entry) continue;
-        for (const mode of ["light", "dark"] as const) {
-          const face = entry[mode];
-          if (!face) continue;
-          for (const st of ["rest", "hover", "active", "disabled"] as const) {
-            checkRecipe(`ui.controls.faces.${slot}.${mode}.${st}`, face[st]);
+      checkEnum("faces.trigger.from", ctl.faces.trigger?.from, ["secondary"]);
+      for (const appearance of ["light", "dark"] as const) {
+        for (const face of STILL_FACES) {
+          checkRecipe(`ui.controls.faces.${face}.${appearance}`, ctl.faces[face]?.[appearance], appearance);
+        }
+        for (const face of INTERACTIVE_FACES) {
+          for (const state of FACE_STATES) {
+            const recipe = ctl.faces[face]?.[appearance]?.[state];
+            checkRecipe(`ui.controls.faces.${face}.${appearance}.${state}`, recipe, appearance);
           }
         }
       }
@@ -252,8 +285,8 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
     const shadow = settings?.shadow;
     if (typeof shadow === "string") checkShadow(`ui.layers.${layer}.shadow`, shadow);
     else if (shadow && typeof shadow === "object") {
-      checkShadow(`ui.layers.${layer}.shadow.light`, shadow.light);
-      checkShadow(`ui.layers.${layer}.shadow.dark`, shadow.dark);
+      checkShadow(`ui.layers.${layer}.shadow.light`, shadow.light, "light");
+      checkShadow(`ui.layers.${layer}.shadow.dark`, shadow.dark, "dark");
     }
   }
   for (const [where, section] of sections(file)) {
@@ -310,19 +343,6 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
   }
 
   // Completeness.
-  let parent: ThemeFile | undefined;
-  try {
-    parent = parentOf(file, options.builtins);
-  } catch (e) {
-    errors.push({ check: "completeness", message: (e as Error).message });
-  }
-  if (
-    parent &&
-    options.builtins &&
-    !options.builtins.some((b) => b.ui.id === file.ui.extends && b.ui.kind !== "user")
-  ) {
-    errors.push({ check: "completeness", message: "only a built-in theme can be extended" });
-  }
   if (!file.ui.extends) {
     for (const appearance of ["light", "dark"] as const) {
       for (const name of REQUIRED_COLORS) {
@@ -371,7 +391,7 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
         if (!fg || !fill) continue;
         // A translucent fill reads over the page it sits on.
         const page = colors.get("background");
-        const bg = fill.a < 1 && page ? mix({ ...fill, a: 1 }, page, fill.a, "srgb") : fill;
+        const bg = fill.a < 1 && page ? flatten(fill, page) : fill;
         const min = pair.min === "body" && contrastHigh ? CONTRAST_MIN["body-high"] : CONTRAST_MIN[pair.min];
         const ratio = contrast(fg, bg);
         if (ratio < min) {

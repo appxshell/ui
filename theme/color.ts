@@ -308,6 +308,11 @@ export function mix(a: Rgba, b: Rgba, weight: number, space: "oklch" | "oklab" |
   return fromOklch({ l: ca.l * wa + cb.l * wb, c: ca.c * wa + cb.c * wb, h: ca.h + dh * wb, a: alpha });
 }
 
+/** `top` over `bottom` as the renderer lays one color on another, in sRGB; as see-through as `bottom` is. */
+export function flatten(top: Rgba, bottom: Rgba): Rgba {
+  return mix({ ...top, a: 1 }, bottom, top.a, "srgb");
+}
+
 /** `top` drawn over `bottom`, which lets as much through as the two do together. */
 export function stack(top: Rgba, bottom: Rgba): Rgba {
   const below = bottom.a * (1 - top.a);

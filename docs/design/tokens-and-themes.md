@@ -148,7 +148,8 @@ The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH co
   `line-strong`) as veils of ink. High contrast makes those fills opaque.
 - **One role has one value.** A theme writes the token, and every component with that role reads it: no control has a
   second value of its own, and a built-in theme writes nothing that it would inherit anyway. `controls.faces` holds only
-  what no token says, such as a shadow, a bevel or the opacity of a pressed button.
+  what no token says, such as a shadow, a bevel or the opacity of a pressed button. A color that several faces and shadows
+  of one theme share is written once, as a [paint](#paints).
 - A color value is any CSS color NSH can read; built-in themes always use `oklch()`.
 - No hue appears in a name; there is no `blue`, for example. Hues appear only in a theme's values.
 
@@ -459,6 +460,24 @@ A theme is one `.theme.json` with two sections: `cssVars` and `ui`.
   and blur per layer, motion curves and spring parameters, and `controls`. cssVars cannot hold
   shadows, curves and blurs, so they live here and are converted together when importing other formats.
 
+#### Paints
+
+`ui.paints` gives names to the colors that a theme's faces and shadows share, in `light` and `dark`. A color of
+`controls.faces`, and a shadow written for `light` or `dark`, uses one as `var(--<name>)`:
+
+```json
+{
+  "paints": { "light": { "shade": "oklch(0 0 0 / 0.1)" }, "dark": { "shade": "oklch(0 0 0 / 0.3)" } },
+  "controls": { "faces": { "card": { "light": { "shadow": "0 1px 2px var(--shade)" } } } }
+}
+```
+
+A paint belongs to its theme: components and `cssVars` cannot read it, and it cannot have the name of a token. What more
+than one theme or any component needs is a token.
+
+A select trigger that looks like a secondary button says so with `"trigger": { "from": "secondary" }` and writes only what
+differs. Without `from` and without fills of its own, a trigger does not answer the pointer.
+
 One theme is one file: light and dark are the two sections of `cssVars`, and high contrast, touch and compact are in
 `ui.modes`, so importing one file brings a complete look.
 
@@ -492,7 +511,8 @@ NSH (as of 0.11.1) reports no Increase Contrast setting, so until it does, the a
 ### Inheritance
 
 A user theme can inherit one built-in theme with `ui.extends` and write only the tokens it changes. Merging starts from
-the inherited theme's `cssVars` and `ui`, then lays this file's values on top, section by section and mode by mode. Only
+the inherited theme's `cssVars` and `ui`, then lays this file's values on top, key by key at any depth; a list, such as
+the two numbers of a spring, is replaced whole. Only
 one level of inheritance is allowed, and a user theme cannot inherit another user theme, so importing one file never
 needs a second file.
 
@@ -625,7 +645,8 @@ After import, every theme is stored in ui's own format; export produces only thi
   the `ui.spec` version.
 - **Completeness:** without `extends`, all 13 required colors have values; with `extends`, the inherited theme is a
   built-in theme.
-- **References:** `var()` references only tokens in the spec or `system-*`; there are no circular references.
+- **References:** `var()` references only tokens in the spec or `system-*`, and in faces and shadows the theme's paints; there are
+  no circular references.
 - **Contrast:** in all four combinations of light/dark × contrast, body text pairs are at least 4.5:1, and large text
   and icons at least 3:1; under high contrast, body text is at least 7:1.
 - **Safety:** the file holds only data, no scripts, and references no external files or URLs; fonts are given by name
