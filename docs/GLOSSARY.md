@@ -108,16 +108,16 @@ A token on a fixed list that tunes one kind of component inside a theme, such as
 
 **Layer**:
 One of the five stacking planes, bottom to top: base, content, chrome, modal, float. Each component belongs to one
-layer, whose theme settings decide its background, border and shadow, and on window chrome the blur of what lies behind. Apps pick components, not layers.
+layer, whose theme settings decide its background, border and shadow, and on window chrome and what floats the blur of what lies behind. Apps pick components, not layers.
 _Avoid_: tier, z-index, elevation level, nesting depth
 
 **Card**:
-A content group on the content layer.
+A content group. On the page it is on the content layer; above the page, or as `soft`, it is a flat tint of what it stands on.
 _Avoid_: surface, panel
 
 **Panel**:
-A pane of window chrome that holds text and controls. With an `edge` it is docked: a title bar, sidebar or bottom bar. Without one
-it floats over the page and casts a shadow.
+A pane beside or over the page that holds text and controls. With an `edge` it is window chrome: a title bar, sidebar or bottom bar.
+Without one it floats, on the layer and with the look of a popup.
 _Avoid_: bar (as a component name), card, surface
 
 **Glass**:

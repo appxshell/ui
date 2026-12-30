@@ -28,7 +28,11 @@ export type ResizablePanelGroupProps = {
 };
 
 const partOf = (props: ResizablePanelGroupProps, name: ResizablePart) =>
-  look(resizableLook, name, { divider: props.divider ?? true, disabled: Boolean(props.disabled) });
+  look(resizableLook, name, {
+    vertical: props.orientation === "vertical",
+    divider: props.divider ?? true,
+    disabled: Boolean(props.disabled),
+  });
 
 export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
   return (

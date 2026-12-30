@@ -95,7 +95,9 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 Five fixed layers from bottom to top: `base` → `content` → `chrome` → `modal` → `float`.
 
 - **Light appearance** distinguishes layers with crisp borders (`line` / `border`), surface tint contrast (`background`
-  vs `card`), and shadows on `modal` and `float`. A theme may give `content` a smaller one, as Shell UI does.
+  vs `card`), and shadows on `modal` and `float`. A theme may give `content` a smaller one, as Shell UI and Material do.
+- **One shadow per stack:** only a card on the page is raised. In an overlay, a floating Panel or another card it is flat, a 5% tint of
+  the text color, because the surface it is part of has the shadow.
 - **Dark appearance** distinguishes layers primarily through OKLCH lightness steps (+0.02 to +0.03 per step above
   `base`), keeping shadows restrained so surfaces never look muddy.
 - **Glass never lies on glass:** do not give `glass` to a control that sits on a `Panel` or another glass surface.

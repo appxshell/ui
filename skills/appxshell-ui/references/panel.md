@@ -2,15 +2,15 @@
 
 # Panel
 
-A pane of window chrome: a title bar, sidebar or bottom bar when docked to an edge, or a free pane for floating tools (`xshell-ui`).
+A title bar, sidebar or bottom bar when docked to an edge, or a free pane for floating tools (`xshell-ui`).
 
 ## Usage
 
 - **With an `edge`** it is a title bar, sidebar or bottom bar: square, and a bar has a divider on its content side. A
   sidebar stands out by its color and has that line under high contrast alone.
 - **Without one** it is free: a floating toolbar, playback controls on a video, a caption on a photo.
-- It draws the theme's window chrome: translucent over a blur under Shell UI and Apple, solid under WinUI and Material.
-  With `glass` it is the host's own glass where the host has one. Use `glass="clear"` on pictures and video only.
+- Docked, it draws the theme's window chrome: translucent over a blur under Shell UI and Apple, solid under WinUI and Material.
+  Free, it looks as a popup does: almost opaque, so that it can hold a list or a form. With `glass` it is the host's own glass where the host has one. Use `glass="clear"` on pictures and video only.
 - Do not put glass controls in a glass panel: glass does not stack. Under high contrast every panel is opaque.
 
 Search terms: panel, bar, title bar, toolbar, header, sidebar, navigation rail, bottom bar, chrome, glass, frosted, overlay on image, media controls, caption, blur.
@@ -29,12 +29,12 @@ Search terms: panel, bar, title bar, toolbar, header, sidebar, navigation rail, 
 
 ### `PanelProps`
 
-| Name                                                         | Type                                            | Default                                | Description                                                                                                |
-| ------------------------------------------------------------ | ----------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `edge`                                                       | `"top" \| "bottom" \| "left" \| "right"`        | —                                      | The window edge the panel is docked to. It sets the look only: position the panel with layout classes.     |
-| `radius`                                                     | `"none" \| "control" \| "container" \| "modal"` | `"container"`, `"none"` with an `edge` | Corner radius preset.                                                                                      |
-| `glass`                                                      | `boolean \| "clear"`                            | `false`                                | Draws the pane as the host's own glass where it has one. Without it the pane is the theme's window chrome. |
-| `class`, `style`, `children`, `accessibilityLabel`, `testID` | —                                               | —                                      | Layout, content and accessibility props.                                                                   |
+| Name                                                         | Type                                            | Default                                | Description                                                                                            |
+| ------------------------------------------------------------ | ----------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `edge`                                                       | `"top" \| "bottom" \| "left" \| "right"`        | —                                      | The window edge the panel is docked to. It sets the look only: position the panel with layout classes. |
+| `radius`                                                     | `"none" \| "control" \| "container" \| "modal"` | `"container"`, `"none"` with an `edge` | Corner radius preset.                                                                                  |
+| `glass`                                                      | `boolean \| "clear"`                            | `false`                                | Draws the pane as the host's own glass where it has one. Without it the pane has the theme's own fill. |
+| `class`, `style`, `children`, `accessibilityLabel`, `testID` | —                                               | —                                      | Layout, content and accessibility props.                                                               |
 
 ## Examples
 

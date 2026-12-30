@@ -27,6 +27,7 @@ import {
   grabberMetrics,
   iconSize,
   look,
+  RaisedContext,
   sheetChromeProps,
   titleBarInset,
   ToolbarContext,
@@ -190,7 +191,7 @@ export function Sheet(props: SheetProps) {
         <If when={props.children}>
           {(body) => (
             <View class={part("body")} style={isVerticalEdge() ? undefined : { flex: 1 }}>
-              {body()}
+              <RaisedContext.Provider value={() => true}>{body()}</RaisedContext.Provider>
             </View>
           )}
         </If>

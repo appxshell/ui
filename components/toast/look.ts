@@ -2,7 +2,7 @@
 // action slot and dismiss control, plus viewport stack container.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, FLOAT_SURFACE, FLOAT_TEXT, surfaceCornerClass } from "../core";
+import { cx, FLOAT_TEXT, surfaceCornerClass } from "../core";
 
 export type ToastPart =
   "card" | "starting" | "ending" | "swiping" | "icon" | "content" | "title" | "description" | "actions";
@@ -12,7 +12,6 @@ export function toastLook(part: ToastPart, _o: Record<string, never>, c: Resolve
     case "card":
       return cx(
         "flex-row items-start gap-(--space-control-gap) p-(--space-container)",
-        FLOAT_SURFACE,
         surfaceCornerClass(c, "container"),
       );
     case "starting":

@@ -69,9 +69,9 @@ const CORE_FILES = new Set([
 
 /**
  * Components allowed to handle keys, focus or presses themselves: behavior is nsh/base's, which has no field label and
- * no clear button that gives the focus back to its input.
+ * no clear button, or button that removes a chosen value, that gives the focus back to its input.
  */
-const BEHAVIOR_ALLOW = new Set<string>(["field", "input"]);
+const BEHAVIOR_ALLOW = new Set<string>(["field", "input", "select"]);
 
 /** Apps in this repository that use ui as any app does: by its export names, imported by nothing. */
 const APPS = ["gallery", "showcase"];

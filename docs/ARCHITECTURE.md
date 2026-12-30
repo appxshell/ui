@@ -88,7 +88,7 @@ _Adapters_: each component's pure `look.ts`, pure `classes.ts` helpers
 
 **Layers** (`components/core/layers.ts`): turns the theme's color, blur and shadow of a layer into styles. The only file that
 asks whether a host can blur; one that cannot gets the color the layer makes on the page
-_Adapters_: `Panel` and `Card` directly, overlays through `components/core/overlay-chrome.ts`
+_Adapters_: `Panel` (`paneSurface`) and `Card` (`cardSurface`) directly, overlays through `components/core/overlay-chrome.ts`
 
 **Glass** (`components/core/glass.ts`): `glassSurface(glass, options)` gives the styles of any component whose app asked for
 `glass`, or null when it keeps its own fill (decision 0020). The only file that asks for the host's own glass

@@ -40,9 +40,9 @@
     "paints": {
       "light": {
         "raised-hover": "oklch(1 0 0 / 0.8)",
-        "raised-pressed": "oklch(0.3 0.02 265 / 0.1)",
         "edge-light": "oklch(1 0 0 / 0.8)",
         "edge-light-filled": "oklch(1 0 0 / 0.3)",
+        "edge-light-surface": "oklch(1 0 0 / 0.9)",
         "shade": "oklch(0.25 0.03 265 / 0.14)",
         "shade-faint": "oklch(0.25 0.03 265 / 0.06)",
         "shade-far": "oklch(0.3 0.06 265 / 0.28)",
@@ -51,9 +51,9 @@
       },
       "dark": {
         "raised-hover": "oklch(1 0 0 / 0.12)",
-        "raised-pressed": "oklch(1 0 0 / 0.16)",
         "edge-light": "oklch(1 0 0 / 0.11)",
         "edge-light-filled": "oklch(1 0 0 / 0.2)",
+        "edge-light-surface": "oklch(1 0 0 / 0.16)",
         "shade": "oklch(0 0 0 / 0.1)",
         "shade-far": "oklch(0 0 0 / 0.6)",
         "groove-shade": "oklch(0 0 0 / 0.38)"
@@ -62,8 +62,8 @@
     "layers": {
       "content": {
         "shadow": {
-          "light": "inset 0 1px 0 oklch(1 0 0 / 0.9), 0 1px 2px var(--shade-faint), 0 12px 32px -14px var(--shade-far)",
-          "dark": "inset 0 1px 0 oklch(1 0 0 / 0.16), 0 1px 2px var(--shade), 0 12px 32px -14px var(--shade-far)"
+          "light": "inset 0 2px 0 -1px var(--edge-light-surface), 0 1px 2px var(--shade-faint), 0 12px 32px -14px var(--shade-far)",
+          "dark": "inset 0 2px 0 -1px var(--edge-light-surface), 0 1px 2px var(--shade), 0 12px 32px -14px var(--shade-far)"
         }
       },
       "chrome": {
@@ -72,20 +72,20 @@
           "dark": "blur(26px)"
         },
         "shadow": {
-          "light": "inset 0 1px 0 oklch(1 0 0 / 0.35)",
-          "dark": "inset 0 1px 0 oklch(1 0 0 / 0.04)"
+          "light": "inset 0 2px 0 -1px oklch(1 0 0 / 0.35)",
+          "dark": "inset 0 2px 0 -1px oklch(1 0 0 / 0.04)"
         }
       },
       "modal": {
         "shadow": {
-          "light": "0 24px 60px -18px var(--shade-far), 0 6px 16px -6px var(--shade)",
-          "dark": "0 24px 60px -18px var(--shade-far), 0 6px 16px -6px oklch(0 0 0 / 0.22)"
+          "light": "inset 0 2px 0 -1px var(--edge-light-surface), 0 24px 60px -18px var(--shade-far), 0 6px 16px -6px var(--shade)",
+          "dark": "inset 0 2px 0 -1px var(--edge-light-surface), 0 24px 60px -18px var(--shade-far), 0 6px 16px -6px oklch(0 0 0 / 0.22)"
         }
       },
       "float": {
         "shadow": {
-          "light": "0 12px 32px -12px oklch(0.3 0.03 265 / 0.22), 0 2px 6px -2px oklch(0.25 0.03 265 / 0.1)",
-          "dark": "0 12px 32px -12px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.2)"
+          "light": "inset 0 2px 0 -1px var(--edge-light-surface), 0 12px 32px -12px oklch(0.3 0.03 265 / 0.22), 0 2px 6px -2px oklch(0.25 0.03 265 / 0.1)",
+          "dark": "inset 0 2px 0 -1px var(--edge-light-surface), 0 12px 32px -12px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.2)"
         }
       }
     },
@@ -139,32 +139,31 @@
         "primary": {
           "light": {
             "rest": {
-              "shadow": "inset 0 1px 0 var(--edge-light-filled), 0 1px 2px var(--shade)"
+              "shadow": "inset 0 2px 0 -1px var(--edge-light-filled), 0 1px 2px var(--shade)"
             },
             "active": {
-              "shadow": "inset 0 1px 0 var(--edge-light-filled), 0 1px 1px var(--shade-faint)"
+              "shadow": "inset 0 2px 0 -1px var(--edge-light-filled), 0 1px 1px var(--shade-faint)"
             }
           },
           "dark": {
             "rest": {
-              "shadow": "inset 0 1px 0 var(--edge-light-filled), 0 1px 2px var(--shade)"
+              "shadow": "inset 0 2px 0 -1px var(--edge-light-filled), 0 1px 2px var(--shade)"
             },
             "active": {
-              "shadow": "inset 0 1px 0 var(--edge-light-filled), 0 1px 1px var(--shade)"
+              "shadow": "inset 0 2px 0 -1px var(--edge-light-filled), 0 1px 1px var(--shade)"
             }
           }
         },
         "secondary": {
           "rest": {
             "background": "token:field",
-            "shadow": "inset 0 1px 0 var(--edge-light), 0 1px 2px var(--shade)"
+            "shadow": "inset 0 2px 0 -1px var(--edge-light), 0 1px 2px var(--shade)"
           },
           "hover": {
             "background": "var(--raised-hover)"
           },
           "active": {
-            "background": "var(--raised-pressed)",
-            "shadow": "none"
+            "background": "var(--raised-hover)"
           }
         },
         "field": {
@@ -177,9 +176,7 @@
             "background": "var(--raised-hover)"
           },
           "active": {
-            "background": "var(--raised-pressed)",
-            "borderTop": "transparent",
-            "shadow": "none"
+            "background": "var(--raised-hover)"
           }
         },
         "card": {
@@ -203,9 +200,16 @@
           }
         },
         "segmentedPlate": {
-          "background": "token:field",
-          "borderWidth": 0,
-          "shadow": "inset 0 1px 0 var(--edge-light), 0 1px 2px var(--shade)"
+          "light": {
+            "background": "token:field",
+            "borderWidth": 0,
+            "shadow": "inset 0 2px 0 -1px var(--edge-light), 0 1px 2px var(--shade)"
+          },
+          "dark": {
+            "background": "oklch(1 0 0 / 0.16)",
+            "borderWidth": 0,
+            "shadow": "inset 0 2px 0 -1px var(--edge-light), 0 1px 2px var(--shade)"
+          }
         },
         "groove": {
           "light": {
@@ -216,23 +220,17 @@
           }
         },
         "mark": {
-          "shadow": "inset 0 1px 0 var(--edge-light-filled)"
+          "shadow": "inset 0 2px 0 -1px var(--edge-light-filled)"
         },
         "knob": {
-          "light": {
-            "border": "transparent",
-            "shadow": "0 1px 2px oklch(0.3 0.06 265 / 0.3)"
-          },
-          "dark": {
-            "background": "oklch(0.97 0 0)",
-            "border": "transparent",
-            "shadow": "0 1px 2px oklch(0 0 0 / 0.14)"
-          }
+          "background": "oklch(0.99 0 0)",
+          "border": "transparent",
+          "shadow": "0 0 1px var(--shade-far), 0 2px 6px -1px var(--shade-far)"
         }
       },
       "tooltipShadow": {
-        "light": "0 10px 24px -10px oklch(0.3 0.06 265 / 0.28), 0 3px 8px -3px oklch(0.25 0.03 265 / 0.14)",
-        "dark": "0 10px 24px -10px oklch(0 0 0 / 0.6), 0 3px 8px -3px oklch(0 0 0 / 0.22)"
+        "light": "inset 0 2px 0 -1px var(--edge-light-surface), 0 10px 24px -10px oklch(0.3 0.06 265 / 0.28), 0 3px 8px -3px oklch(0.25 0.03 265 / 0.14)",
+        "dark": "inset 0 2px 0 -1px var(--edge-light-surface), 0 10px 24px -10px oklch(0 0 0 / 0.6), 0 3px 8px -3px oklch(0 0 0 / 0.22)"
       }
     }
   },
@@ -262,6 +260,7 @@
       "accent": "color-mix(in oklch, var(--primary) 10%, transparent)",
       "primary-subtle": "color-mix(in oklch, var(--primary) 20%, transparent)",
       "border": "oklch(0.3 0.02 265 / 0.13)",
+      "line": "oklch(0.3 0.02 265 / 0.08)",
       "input": "var(--groove)",
       "destructive": "oklch(0.51 0.2 24)",
       "info": "oklch(0.48 0.145 252)",
@@ -282,7 +281,10 @@
       "glass-bg": "var(--layer-chrome-bg)",
       "card": "oklch(0.958 0.005 265)",
       "popover": "oklch(0.985 0.003 265)",
-      "layer-content-border": "transparent"
+      "layer-float-bg": "color-mix(in oklch, var(--popover) 86%, transparent)",
+      "layer-content-border": "transparent",
+      "layer-modal-border": "transparent",
+      "layer-float-border": "transparent"
     },
     "dark": {
       "background": "oklch(0.16 0 0)",
@@ -297,6 +299,7 @@
       "accent": "color-mix(in oklch, var(--primary) 16%, transparent)",
       "primary-subtle": "color-mix(in oklch, var(--primary) 30%, transparent)",
       "border": "oklch(1 0 0 / 0.11)",
+      "line": "oklch(1 0 0 / 0.07)",
       "input": "var(--groove)",
       "destructive": "oklch(0.56 0.195 24)",
       "destructive-ink": "oklch(0.72 0.16 22)",
@@ -317,7 +320,10 @@
       "groove": "oklch(1 0 0 / 0.13)",
       "layer-chrome-bg": "oklch(0.11 0 0 / 0.5)",
       "glass-bg": "var(--layer-chrome-bg)",
-      "layer-content-border": "transparent"
+      "layer-float-bg": "color-mix(in oklch, var(--popover) 86%, transparent)",
+      "layer-content-border": "transparent",
+      "layer-modal-border": "transparent",
+      "layer-float-border": "transparent"
     }
   }
 }

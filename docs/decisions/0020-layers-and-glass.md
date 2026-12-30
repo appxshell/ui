@@ -4,6 +4,7 @@
 [0013](0013-derived-material-scale.md), [0014](0014-materials-per-appearance.md), [0015](0015-filled-glass-controls.md),
 [0016](0016-cover-scope-and-panel.md), [0017](0017-solid-end-of-intensity.md), [0018](0018-css-before-wgsl.md) and
 [0019](0019-materials-by-layer.md). What still holds of them is repeated here.
+Point 2 is changed by [0028](0028-one-look-for-what-floats.md): what floats is almost opaque.
 
 ## Context
 

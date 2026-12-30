@@ -1,18 +1,17 @@
-// Section: one card of the gallery, and the parts it is made of. Each part shows one component.
+// Section: one kind of component, straight on the page so that a Card in it looks as it does in an app, and the parts it is
+// made of. Each part shows one component.
 
 import { type JSX, View } from "nsh";
-import { Card, Text } from "xshell-ui";
+import { Text } from "xshell-ui";
 
 export function Section(props: { title: string; class?: string; children: JSX.Element }) {
   return (
-    <Card class={["p-(--space-container)", props.class ?? ""].join(" ")}>
-      <View class="gap-6">
-        <Text role="title" headingLevel={2}>
-          {props.title}
-        </Text>
-        {props.children}
-      </View>
-    </Card>
+    <View class={["gap-6", props.class ?? ""].join(" ")}>
+      <Text role="title" headingLevel={2}>
+        {props.title}
+      </Text>
+      {props.children}
+    </View>
   );
 }
 

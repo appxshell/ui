@@ -32,7 +32,7 @@ type GlassStyles = {
   style: ViewStyle;
   hoverStyle?: ViewStyle;
   activeStyle?: ViewStyle;
-  /** The glass grows under a press, so the control must not sink. */
+  /** The glass grows under a press by itself, so the control must not be scaled too. */
   swells: boolean;
 };
 
@@ -131,6 +131,14 @@ export function glassSurface(glass: Glass | undefined, options: GlassOptions = {
 export function plateFinish(glass: Glass | undefined): ViewStyle {
   if (!isGlass(glass)) return controlStateStyles("segmented-plate").style ?? {};
   return { backgroundColor: readColor("glass-plate"), borderWidth: 0, boxShadow: "none" };
+}
+
+/**
+ * A chosen value in a field, over its `selection` fill: raised as a secondary button where the theme raises that, or on
+ * glass the flat veil of what is chosen in a track.
+ */
+export function chipFinish(glass: Glass | undefined): ViewStyle {
+  return isGlass(glass) ? plateFinish(glass) : (controlStateStyles("button-secondary").style ?? {});
 }
 
 /**

@@ -52,3 +52,19 @@ test("5. the rows are apart, and a chip is as far from the start of the field as
   const [first, second] = ["Singapore", "Frankfurt"].map((name) => app.layout(`role:option[${name}]`)!);
   expect(second!.y - first!.y - first!.height).toBe(2);
 });
+
+test("6. removing a chip while typing leaves the focus, and the look of the field, as they were", async () => {
+  const app = await open("./combobox.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:tags tokyo");
+  const edge = () => app.viewStyle("id:several")?.borderColors?.[0];
+  const rest = edge();
+  await app.press("id:several-input");
+  await app.waitFor("text:Singapore");
+  await app.press("text:Singapore");
+  await app.waitFor("text:tags tokyo,singapore");
+  const focused = edge();
+  expect(focused).not.toBe(rest);
+  await app.press("role:button[Remove Tokyo]");
+  await app.waitFor("text:tags singapore");
+  expect(edge()).toBe(focused);
+});

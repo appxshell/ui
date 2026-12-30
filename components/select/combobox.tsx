@@ -5,6 +5,7 @@ import { Button as BaseButton, Combobox as BaseCombobox, type ComboboxRef } from
 
 import {
   bindPress,
+  chipFinish,
   chipMetrics,
   cornerCurve,
   cx,
@@ -112,7 +113,19 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
   const state = computed(() =>
     fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
   );
-  const chips = computed(() => chipMetrics(Boolean(props.leading)));
+  const leading = computed(() => props.leading);
+  const chips = computed(() => {
+    const { row, chip } = chipMetrics(Boolean(leading()));
+    return { row, chip: { ...chip, ...chipFinish(props.glass) } };
+  });
+
+  // The button that removes a chip goes with it, so the focus it took from the input returns there.
+  let focused = false;
+  const remove = (value: string) => {
+    const typing = focused;
+    choose(values().filter((one) => one !== value));
+    if (typing) untracked(inputRef)?.focus();
+  };
 
   return (
     <BaseCombobox
@@ -130,6 +143,12 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       loading={props.loading}
       placeholder={props.multiple && values().length ? undefined : (props.placeholder ?? uiString("search"))}
       onOpenChange={(event) => open.set(event.open)}
+      onFocusIn={() => {
+        focused = true;
+      }}
+      onFocusOut={() => {
+        focused = false;
+      }}
       presentation={pickerPresentation()}
       offset={4}
       margin={8}
@@ -140,7 +159,6 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       inputTestID={props.testID === undefined ? undefined : props.testID + "-input"}
       class={cx(part("trigger"), props.class)}
       hoverStyle={state().hoverStyle}
-      activeStyle={state().activeStyle}
       focusWithinStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {
@@ -155,7 +173,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       inputStyle={fieldInputColors()}
       prefix={
         <>
-          <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
+          <If when={leading()}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
           <If when={props.multiple && values().length > 0}>
             <View class={part("chips")} style={chips().row}>
               <Each of={values()} key={(value) => value}>
@@ -171,7 +189,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
                       class={part("chipRemove")}
                       focusVisibleStyle={focusRingStyle()}
                       style={fieldButtonMetrics()}
-                      {...bindPress(() => choose(values().filter((one) => one !== value())))}
+                      {...bindPress(() => remove(value()))}
                     >
                       <Icon name="x" size={iconSize("sm")} tone="muted" />
                     </BaseButton>

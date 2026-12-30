@@ -208,6 +208,8 @@ function deriveTonalSurface(
   const chromaScale = seed.c < 0.015 ? 0 : 1;
   const h = seed.h;
   const tone = (l: number, c: number) => formatOklch({ l, c: c * chromaScale, h, a: 1 });
+  // Fills, which are translucent so that a control shows on a card and on a sheet as it does on the page.
+  const veil = (l: number, c: number, a: number) => formatOklch({ l, c: c * chromaScale, h, a });
   const byContrast = (high: string, normal: string) => (contrastHigh ? high : normal);
   const surfaceBorder = byContrast("var(--border)", "transparent");
   const surfaceBorders = {
@@ -223,9 +225,9 @@ function deriveTonalSurface(
       card: tone(0.967, 0.013),
       popover: "var(--chrome)",
       "layer-modal-bg": tone(0.9325, 0.016),
-      muted: tone(0.914, 0.017),
+      muted: veil(0.45, 0.07, 0.13),
       // Very low-chroma tinted neutral grey for borderless Secondary buttons (harmonizes with dynamic canvas).
-      secondary: tone(0.924, 0.012),
+      secondary: veil(0.45, 0.055, 0.11),
       accent: tone(0.934, 0.024),
       selection: tone(0.895, 0.052),
       border: byContrast(tone(0.42, 0.017), tone(0.858, 0.016)),
@@ -246,9 +248,9 @@ function deriveTonalSurface(
     card: tone(0.2265, 0.012),
     popover: "var(--chrome)",
     "layer-modal-bg": tone(0.286, 0.015),
-    muted: tone(0.33, 0.015),
+    muted: veil(0.92, 0.036, 0.195),
     // Very low-chroma tinted dark neutral grey for borderless Secondary buttons.
-    secondary: tone(0.308, 0.012),
+    secondary: veil(0.92, 0.022, 0.165),
     accent: tone(0.296, 0.024),
     selection: tone(0.375, 0.056),
     border: byContrast(tone(0.74, 0.017), tone(0.355, 0.015)),
@@ -324,6 +326,20 @@ function paintReader(colors: Map<string, Rgba>, paints: Record<string, string> =
   const named = new Map(Object.entries(paints).map(([name, value]) => [name, concrete(value)]));
   return (value) => concrete(value.replaceAll(VAR_NAME, (whole, name: string) => named.get(name) ?? whole));
 }
+
+/** A shadow without its `inset` parts, the light on the edge. */
+const dropLight = (shadow = "none") =>
+  shadow
+    .split(/,(?![^(]*\))/)
+    .filter((part) => !part.includes("inset"))
+    .join(",")
+    .trim();
+
+/** `dropLight` in both appearances. */
+const withoutLight = ({ light, dark }: { light?: string; dark?: string }) => ({
+  light: dropLight(light),
+  dark: dropLight(dark),
+});
 
 /** `node` with every text under a `light` or `dark` key read by the reader of that appearance. */
 function materialize<T>(node: T, readers: Record<Appearance, PaintReader>, read?: PaintReader): T {
@@ -492,8 +508,13 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
   if (contrastHigh) {
     // High contrast draws every layer solid.
     for (const layer of LAYERS) delete layers[layer].filter;
-    // A card gets a strong line, which its light would double.
-    delete layers.content.shadow;
+    // Cards and overlays get a strong line, which the light on their edge would double.
+    for (const layer of ["content", "modal", "float"] as const) {
+      const { shadow } = layers[layer];
+      if (typeof shadow === "string") layers[layer].shadow = dropLight(shadow);
+      else if (shadow) layers[layer].shadow = withoutLight(shadow);
+    }
+    controls.tooltipShadow = withoutLight(controls.tooltipShadow);
     // A half-transparent halo is too faint for high contrast, which draws the solid ring.
     if (controls.focusStyle === "halo") controls.focusStyle = "ring";
   }

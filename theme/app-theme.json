@@ -14,7 +14,7 @@
       "input-radius": "var(--radius)",
       "textarea-radius": "var(--input-radius)",
       "focus-ring-width": 2,
-      "press-scale": 0.97,
+      "press-scale": 1.04,
       "control-sm": "24px",
       "control-md": "28px",
       "control-lg": "32px",

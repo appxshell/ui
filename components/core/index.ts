@@ -18,13 +18,10 @@ export {
   FIELD_PLACEHOLDER,
   FIELD_VALUE,
   fieldCornerClass,
-  FLOAT_SURFACE,
   FLOAT_TEXT,
   MODAL_PARTS,
-  MODAL_SURFACE,
   optionClass,
   type OptionPart,
-  popupClass,
   ROW_TEXT,
   surfaceCornerClass,
   type SurfaceRadius,
@@ -69,8 +66,8 @@ export {
   scaleColorAlpha,
 } from "./faces";
 export { look, type Look } from "./look";
-export { fieldStateStyles, type Glass, glassSurface, isGlass, plateFinish } from "./glass";
-export { chromeSurface, FULL_BLEED, layerSurface } from "./layers";
+export { chipFinish, fieldStateStyles, type Glass, glassSurface, isGlass, plateFinish } from "./glass";
+export { cardSurface, FULL_BLEED, paneSurface } from "./layers";
 export { type ScrollEdgeSide, scrollShade } from "./scroll-shade";
 export {
   modalChromeProps,
@@ -169,6 +166,7 @@ export {
   resetPreferences,
   isContrastHigh,
   supportsNativeControls,
+  RaisedContext,
   ToolbarContext,
   useNativeControl,
 } from "./theme";

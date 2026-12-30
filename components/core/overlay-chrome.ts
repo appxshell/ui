@@ -4,17 +4,17 @@ import { horizontalSizeClass, safeArea, type ViewStyle } from "nsh";
 import { titleBar } from "nsh/desktop";
 
 import type { EnterPreset } from "../../theme";
-import { modeKey, readColor, readNumber } from "./faces";
-import { type Glass, glassSurface, isGlass } from "./glass";
-import { layerSurface, surfaceCornerRadius } from "./layers";
+import { cornerCurve, modeKey, readColor, readNumber } from "./faces";
+import { type Glass, glassSurface } from "./glass";
+import { overlaySurface, surfaceCornerRadius } from "./layers";
 import { calmTransition, springMotion } from "./motion";
 import { currentControls, currentMotion, effectiveMotionMode, isTouchDevice } from "./theme";
 
 /** The panel of an overlay on its layer or as glass, whose content never sets its least width. */
-const overlaySurface = (layer: "modal" | "float", glass: Glass | undefined, tint?: string): ViewStyle => ({
+const overlayPanel = (layer: "modal" | "float", glass: Glass | undefined): ViewStyle => ({
   minWidth: 0,
-  ...layerSurface(layer),
-  ...glassSurface(glass, { shadow: layer, tint })?.style,
+  borderCurve: cornerCurve(),
+  ...(glassSurface(glass, { shadow: layer })?.style ?? overlaySurface(layer)),
 });
 
 /**
@@ -53,13 +53,19 @@ export function menuPresentation(asked?: PopupPresentation | "auto"): PopupPrese
 }
 
 /**
- * What a popup changes as a sheet: it meets the edge of the screen with square corners, and its content clears the safe
- * area. The room below stays while the keyboard is up, since NSH lifts a sheet by the keyboard less that room.
+ * The panel of a menu, a list of options or a calendar. Its padding makes up for a line it does not have, so that its
+ * rows line up with the control that opens it. A sheet is a modal at the edge of the screen: it has square corners
+ * there, and its content clears the safe area. The room below stays while the keyboard is up, since NSH lifts a sheet
+ * by the keyboard less that room.
  */
-function sheetEdgeStyle(): ViewStyle {
+function rowsPanel(glass: Glass | undefined, presentation: PopupPresentation): ViewStyle {
+  const panel = overlayPanel(presentation === "sheet" ? "modal" : "float", glass);
+  const pad = readNumber("space-popup") + readNumber("stroke-hairline") - (panel.borderWidth ?? 0);
+  if (presentation === "popover") return { ...panel, padding: pad };
   const area = safeArea();
-  const pad = readNumber("space-popup");
   return {
+    ...panel,
+    paddingTop: pad,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
     paddingLeft: area.left + pad,
@@ -68,13 +74,15 @@ function sheetEdgeStyle(): ViewStyle {
   };
 }
 
-/** The surface of a popup or menu, its scrim, and its entrance and exit from `motion.popupEnter`. */
-export function popupChromeProps(glass?: Glass, presentation: PopupPresentation = "popover"): PopupChromeProps {
+/**
+ * The surface of a popup, its scrim, and its entrance and exit from `motion.popupEnter`. One that holds rows says how
+ * it opens; one that holds the app's own content does not, and pads it itself.
+ */
+export function popupChromeProps(glass?: Glass, rows?: PopupPresentation): PopupChromeProps {
   const { starting, ending } = enterStates(currentMotion().popupEnter);
   return {
     popupStyle: {
-      ...overlaySurface("float", glass),
-      ...(presentation === "sheet" ? sheetEdgeStyle() : {}),
+      ...(rows ? rowsPanel(glass, rows) : overlayPanel("float", glass)),
       ...springMotion("smooth", "opacity, transform"),
     },
     popupStartingStyle: starting,
@@ -103,10 +111,20 @@ export function tooltipChromeProps(glass?: Glass): TooltipChromeProps {
     transitionDuration: tooltipDuration,
     transitionTimingFunction: "ease-out",
   };
+  const inverse = ctl.tooltipSurface === "inverse";
+  const surface: ViewStyle = glassSurface(glass, { shadow: "float", tint: inverse ? "foreground" : undefined })
+    ?.style ?? {
+    ...overlaySurface("float"),
+    ...(inverse
+      ? { backgroundColor: readColor("foreground"), backdropFilter: undefined, borderColor: "transparent" }
+      : {}),
+    boxShadow: ctl.tooltipShadow[modeKey()],
+  };
   return {
     style: {
-      ...overlaySurface("float", glass, ctl.tooltipSurface === "inverse" ? "foreground" : undefined),
-      ...(isGlass(glass) ? {} : { boxShadow: ctl.tooltipShadow[modeKey()] }),
+      minWidth: 0,
+      borderCurve: cornerCurve(),
+      ...surface,
       ...transition,
     },
     startingStyle: starting,
@@ -125,7 +143,7 @@ export function modalChromeProps(glass?: Glass): ModalChromeProps {
   const { scale = 1, y = 0 } = currentMotion().dialogEnter;
   return {
     scrimStyle: { backgroundColor: readColor("scrim") },
-    panelStyle: overlaySurface("modal", glass),
+    panelStyle: overlayPanel("modal", glass),
     enterFrom: { scale, y },
   };
 }
@@ -185,11 +203,11 @@ export function sheetChromeProps(side: "bottom" | "top" | "left" | "right", glas
 
   return {
     scrimStyle: { backgroundColor: readColor("scrim") },
-    panelStyle: { ...overlaySurface("modal", glass), ...corners },
+    panelStyle: { ...overlayPanel("modal", glass), ...corners },
   };
 }
 
 /** The surface of a toast and the spring it comes and goes with. */
 export function toastChromeProps(glass?: Glass): ViewStyle {
-  return { ...overlaySurface("float", glass), ...springMotion("smooth", "opacity, transform") };
+  return { ...overlayPanel("float", glass), ...springMotion("smooth", "opacity, transform") };
 }

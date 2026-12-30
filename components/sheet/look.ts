@@ -1,7 +1,7 @@
 // Sheet's look: edge-docked modal drawer panel, top grabber handle, header, scrollable body and footer.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, GRABBER_BAR, MODAL_PARTS, MODAL_SURFACE } from "../core";
+import { cx, GRABBER_BAR, MODAL_PARTS } from "../core";
 
 export type SheetPart =
   | "backdrop"
@@ -20,7 +20,7 @@ export function sheetLook(part: SheetPart, _o: Record<string, never>, _c: Resolv
     case "backdrop":
       return "absolute inset-0";
     case "panel":
-      return cx("gap-(--space-container-gap) p-(--space-container)", MODAL_SURFACE);
+      return "gap-(--space-container-gap) p-(--space-container)";
     case "grabber":
       return "items-center justify-center pb-(--space-part-gap)";
     case "grabberBar":

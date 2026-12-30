@@ -10,8 +10,8 @@ import {
   POPUP_HEADING,
   POPUP_SEPARATOR,
   POPUP_SHORTCUT,
-  popupClass,
   STATE_DISABLED,
+  surfaceCornerClass,
   TYPE,
 } from "../core";
 
@@ -37,7 +37,7 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
   const curve = cornerClass(c);
   switch (part) {
     case "popup":
-      return cx("gap-(--space-row-gap)", popupClass(c));
+      return cx("gap-(--space-row-gap)", surfaceCornerClass(c, "container"));
     case "backdrop":
       return "absolute inset-0";
     case "grabber":

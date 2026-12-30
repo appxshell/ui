@@ -1,7 +1,7 @@
 // The look of Dialog and AlertDialog: centered modal container, scrim backdrop, header, body and action footer from tokens.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, MODAL_PARTS, MODAL_SURFACE, surfaceCornerClass, TYPE } from "../core";
+import { cx, MODAL_PARTS, surfaceCornerClass, TYPE } from "../core";
 
 export type DialogPart =
   | "backdrop"
@@ -23,11 +23,7 @@ export function dialogLook(part: DialogPart, _o: Record<string, never>, c: Resol
     case "center":
       return "flex-1 items-center justify-center p-(--space-container)";
     case "panel":
-      return cx(
-        "w-full gap-(--space-container-gap) p-(--space-container)",
-        MODAL_SURFACE,
-        surfaceCornerClass(c, "modal"),
-      );
+      return cx("w-full gap-(--space-container-gap) p-(--space-container)", surfaceCornerClass(c, "modal"));
     case "header":
       return MODAL_PARTS.header;
     case "headerText":

@@ -8,7 +8,7 @@ Theme-calibrated transition styles, physics springs, looping keyframes, and mobi
 
 Attach consistent, Reduce-Motion-aware transitions, spring physics, and tactile haptics to custom compositions built with `xshell-ui`.
 
-Search terms: motion, pressMotion, surfaceMotion, springMotion, springSpec, animateSpring, loopMotion, haptic, animation, spring, reduce motion.
+Search terms: motion, springMotion, springSpec, animateSpring, loopMotion, haptic, animation, spring, reduce motion.
 
 ## When not to use
 
@@ -24,8 +24,6 @@ Search terms: motion, pressMotion, surfaceMotion, springMotion, springSpec, anim
 | Name            | Type                                                                           | Default                           | Description                                                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `motion`        | `(duration?: Duration, curve?: Curve, property?: string) => ViewStyle`         | `"fast"`, `"standard"`, `"all"`   | Returns a timed transition style from active theme tokens; degrades to `{ transitionProperty: "none", transitionDuration: 0 }` under Reduce Motion. |
-| `pressMotion`   | `() => ViewStyle`                                                              | —                                 | Timed color/border/opacity/transform transition for tactile pressable controls (`duration-fast`, `press` curve).                                    |
-| `surfaceMotion` | `() => ViewStyle`                                                              | —                                 | Timed color/border/opacity transition without transform scaling (fields, rows, links).                                                              |
 | `springMotion`  | `(role?: SpringRole, property?: string) => ViewStyle`                          | `"snappy"`, `"transform"`         | Native physics spring transition (`smooth`, `snappy`, or `bouncy`) respecting Reduce Motion.                                                        |
 | `springSpec`    | `(role?: SpringRole) => { stiffness: number; damping: number }`                | `"snappy"`                        | Reads the active theme's numeric spring parameters.                                                                                                 |
 | `animateSpring` | `(value: AnimatedValue, to: number, role?: SpringRole) => Promise<void>`       | `"snappy"`                        | Imperatively animates an NSH `AnimatedValue` with the theme's spring physics, or snaps immediately under Reduce Motion.                             |
@@ -36,14 +34,13 @@ Search terms: motion, pressMotion, surfaceMotion, springMotion, springSpec, anim
 
 ```tsx
 import { View } from "nsh";
-import { haptic, springMotion, surfaceMotion } from "xshell-ui";
+import { haptic, springMotion } from "xshell-ui";
 
 export function AnimatedCard(props: { active: boolean }) {
   return (
     <View
       class="bg-card rounded-(--radius-container) p-4"
       style={{
-        ...surfaceMotion(),
         ...springMotion("snappy", "transform"),
         transform: [{ scale: props.active ? 1.02 : 1 }],
       }}

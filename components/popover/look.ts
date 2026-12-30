@@ -1,14 +1,14 @@
-// Popover's look: anchored float panel reading popover surface, hairline edge, radius and header typography.
+// Popover's look: anchored float panel with its padding, radius and header typography.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, FLOAT_SURFACE, FLOAT_TEXT, surfaceCornerClass } from "../core";
+import { cx, FLOAT_TEXT, surfaceCornerClass } from "../core";
 
 export type PopoverPart = "popup" | "header" | "title" | "description" | "body";
 
 export function popoverLook(part: PopoverPart, _o: Record<string, never>, c: ResolvedControls): string {
   switch (part) {
     case "popup":
-      return cx("gap-(--space-control-gap) p-(--space-container)", FLOAT_SURFACE, surfaceCornerClass(c, "container"));
+      return cx("gap-(--space-control-gap) p-(--space-container)", surfaceCornerClass(c, "container"));
     case "header":
       return "gap-(--space-row-gap)";
     case "title":

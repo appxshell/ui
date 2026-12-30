@@ -15,7 +15,7 @@ nsh/base `Combobox`, which filters, moves through the list and keeps the choice.
 | `leading`     | An optional icon before the text         |
 | `input`       | The text the user types                  |
 | `chips`       | The row of chosen values with `multiple` |
-| `chip`        | One value, on `selection`                |
+| `chip`        | One value                                |
 | `chipLabel`   | Its label                                |
 | `chipRemove`  | The button that removes it               |
 | `clearButton` | The button that clears the choice        |
@@ -32,6 +32,8 @@ The props are in [combobox.md](../../../docs/reference/combobox.md).
 - The field follows `fieldEdge`, the popup looks like that of Select.
 - Chips wrap, and the field grows with them. They are as far from its start as from its top, and their text lines up with
   the list.
+- A chip lies on `selection` and is raised where the theme raises a secondary button; on glass it is the veil of what is chosen.
+- The field does not look pressed: one types in it.
 - The rows of the list are `space-row-gap` apart.
 
 ## Acceptance
@@ -41,3 +43,4 @@ The props are in [combobox.md](../../../docs/reference/combobox.md).
 3. Several values are chips, each with a button that removes it.
 4. Takes its name from the field and can be disabled.
 5. The rows of the list are apart, and a chip is as far from the start of the field as from its top.
+6. Removing a chip while typing leaves the focus, and the look of the field, as they were.

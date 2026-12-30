@@ -40,6 +40,7 @@ export type Motion = {
   enter?: string;
   exit?: string;
   standard?: string;
+  /** `spring(stiffness, damping)`, which gives a control a little bounce as it is let go, or a curve. */
   press?: string;
   smooth?: Spring;
   snappy?: Spring;

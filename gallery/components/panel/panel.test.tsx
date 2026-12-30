@@ -22,10 +22,13 @@ const alpha = (color: string) => Number.parseInt(color.slice(7, 9) || "ff", 16) 
 const sides = (app: App, id: string) =>
   (app.viewStyle(`id:${id}`)?.borderWidths ?? [0, 0, 0, 0]).map((width) => width > 0);
 
-test("1. lets the page through as the theme's window chrome does", async () => {
-  for (const theme of ["shellui", "apple"] as const)
+test("1. free it lets a little of the page through, as a popup does, and docked much more", async () => {
+  for (const theme of ["shellui", "apple"] as const) {
     // oxlint-disable-next-line no-await-in-loop -- one theme at a time
-    expect(alpha(fill(await fixture({ theme }), "default-face"))).toBeLessThan(0.95);
+    const app = await fixture({ theme });
+    expect(alpha(fill(app, "default-face"))).toBeCloseTo(0.86, 2);
+    expect(alpha(fill(app, "top-face"))).toBeLessThan(0.8);
+  }
   for (const theme of ["material", "winui"] as const)
     // oxlint-disable-next-line no-await-in-loop -- one theme at a time
     expect(alpha(fill(await fixture({ theme }), "default-face"))).toBe(1);

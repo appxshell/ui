@@ -81,8 +81,8 @@ export function surfaceMotion(properties: string = SURFACE_PROPERTIES): ViewStyl
 }
 
 /**
- * Tactile press transition for interactive controls with `--press-scale` feedback (honors theme `duration-fast` and
- * `motion.press` curve without color overshoot).
+ * Tactile press transition for controls that grow to `press-scale`, on the theme's `motion.press`: a spring, which
+ * times itself, or a curve over `duration-fast`. NSH times all properties of a view alike, so colors follow it too.
  */
 export function pressMotion(properties: string = DEFAULT_PROPERTIES): ViewStyle {
   return motion("fast", "press", properties);

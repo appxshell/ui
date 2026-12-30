@@ -177,7 +177,7 @@ function App() {
       >
         <View
           testID="gallery-content"
-          class={isNarrow() ? "w-full min-w-0 gap-4 overflow-hidden px-4" : "w-full min-w-0 gap-5 px-6"}
+          class={isNarrow() ? "w-full min-w-0 gap-10 overflow-hidden px-4" : "w-full min-w-0 gap-12 px-6"}
           style={{
             width: "100%",
             maxWidth: "100%",
@@ -195,7 +195,7 @@ function App() {
             <InputsSection />
           </If>
           <If when={shows("display")}>
-            <View class={isNarrow() ? "gap-4" : "flex-row items-stretch gap-5"}>
+            <View class={isNarrow() ? "gap-10" : "flex-row items-start gap-6"}>
               <FeedbackSection class={isNarrow() ? undefined : "min-w-0 flex-1"} />
               <TypeSection class={isNarrow() ? undefined : "min-w-0 flex-1"} />
             </View>

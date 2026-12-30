@@ -81,7 +81,7 @@ recognized: import warns and ignores it. Card, Popover, menus and Dialog have no
 | `input-radius`     | Corner radius of text fields, select boxes and date entry | `var(--radius)`       |
 | `textarea-radius`  | Corner radius of a text field of several lines            | `var(--input-radius)` |
 | `focus-ring-width` | Width of the focus ring, halo, frame or field underline   | `2`                   |
-| `press-scale`      | Scale when pressed                                        | `0.97`                |
+| `press-scale`      | Scale when pressed                                        | `1.04`                |
 
 The whole list lives in cssVars. How the current list row is marked is structure, so it is not on this list; it is
 `ui.controls.listSelectedMark`.
@@ -261,46 +261,54 @@ weight and tracking are set by the theme. Names follow NSH's `text-<step>` form,
 
 ### Layers and glass
 
-The UI has exactly five layers. They are where a thing sits, not a nesting depth: a card inside a card is still
-`content`. Each component belongs to one layer, and apps pick a component rather than a layer; background, edge line, blur
+The UI has exactly five layers. They are where a thing sits, not a nesting depth: a card inside a card is no
+layer of its own but a flat tint, and so is one in an overlay. Each component belongs to one layer, and apps pick a component rather than a layer; background, edge line, blur
 and shadow come from the layer. The table lists the layers in stacking order, bottom to top; the order is fixed and is not a
 token.
 
-| Layer     | What goes in it                                 | Component                                             | How it shows elevation                                                          | What lies behind it                              |
-| --------- | ----------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `base`    | Window background                               | The window and its root view                          | Lowest layer                                                                    | Nothing: the page is opaque                      |
-| `content` | Cards, grouped lists                            | `Card`                                                | Edge line or background difference; a soft shadow where the theme gives one     | Hidden                                           |
-| `chrome`  | Top bars, sidebars, bottom bars, floating tools | `Panel`                                               | A bar has a divider on its content side; a free panel has the shadow of `float` | Shows through, blurred, under Shell UI and Apple |
-| `modal`   | Dialog, Sheet, with a scrim below               | `Dialog`, `Sheet`                                     | Shadow and scrim                                                                | Hidden, or almost                                |
-| `float`   | Popups, toasts, tooltips                        | `Popover`, `Menu`, `Select` popup, `Toast`, `Tooltip` | Shadow and edge line                                                            | Hidden, or almost                                |
+| Layer     | What goes in it                                                 | Component                                                                        | How it shows elevation                                                             | What lies behind it                                    |
+| --------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `base`    | Window background                                               | The window and its root view                                                     | Lowest layer                                                                       | Nothing: the page is opaque                            |
+| `content` | Cards, grouped lists                                            | `Card`                                                                           | Edge line, light or background difference; a soft shadow where the theme gives one | Hidden                                                 |
+| `chrome`  | Top bars, sidebars, bottom bars                                 | `Panel` with an `edge`                                                           | A bar has a divider on its content side                                            | Shows through, blurred, under Shell UI and Apple       |
+| `modal`   | Dialog, Sheet, a list that opens as a sheet, with a scrim below | `Dialog`, `Sheet`                                                                | Shadow and scrim                                                                   | Hidden                                                 |
+| `float`   | Popups, toasts, tooltips, floating tools                        | `Popover`, `Menu`, `Select` popup, `Toast`, `Tooltip`, `Panel` without an `edge` | Shadow, and an edge line or light                                                  | A hint of its color, blurred, under Shell UI and Apple |
 
 Each layer has two tokens, both optional:
 
 - `layer-<layer>-bg`: the layer's background. When not written, base uses `background`, content uses `card`, chrome uses
   `chrome`, and modal and float use `popover`. A theme may write it translucent, and high contrast makes it opaque.
-- `layer-<layer>-border`: edge line color. When it is `transparent`, a card has no line at all. When not written, content, modal and float use `border`,
+- `layer-<layer>-border`: edge line color. When it is `transparent`, the surface has no line at all. When not written, content, modal and float use `border`,
   and chrome uses `line`.
 
 NSH cssVars cannot hold a blur or a shadow, so they go in the theme file's `ui.layers.<layer>`. Write one value for both
 appearances, or `{ "light": …, "dark": … }`:
 
-- `filter`: on `chrome` only, the blur of what lies behind it: `blur(26px)`, with or without `saturate(180%)`.
+- `filter`: on `chrome` only, the blur of what lies behind it: `blur(26px)`, with or without `saturate(180%)`. A translucent `float`
+  has the same one, so a theme has a single blur.
 - `shadow`: on every layer but `base`. Its `inset` parts are the light on the edge of the surface.
 
 #### Rules
 
-- **The thinner the layer, the less text it holds.** Window chrome holds a few labels, so it lets the page through. A popup
-  holds rows to read, so it is opaque, and so is a card.
+- **The thinner the layer, the less text it holds.** A docked bar holds a few labels, so it lets half of the page through. A popup
+  holds rows to read, so it lets through a hint of color and no shapes. A card, a dialog and a sheet are opaque: they hold the most, and
+  a scrim hides what lies behind the last two. See [decision 0028](../decisions/0028-one-look-for-what-floats.md).
 - **A translucent layer is blurred or it is solid.** A host that cannot blur (Linux, Android before 12, a terminal) gets the color the
   layer makes on the page.
+- **Fills are translucent.** `muted` and `secondary` tint what they lie on, so a button or a track shows on a card, on a sheet and on a
+  flat card. An opaque gray disappears on a surface of the same gray. WinUI keeps opaque ones, whose controls have a line or a strong
+  track of their own.
 - **One edge per surface.** A card or an overlay has either a line or light in its shadow (a ring or an `inset` part), never both, so
-  it does not look like two panes. Under high contrast a card has the line.
+  it does not look like two panes. Under high contrast it has the line and not the light.
 - In dark appearance, elevation comes mainly from background color: a layer without a color of its own is lifted in OKLCH
   lightness above the page. In light appearance it comes from edge lines and shadows.
 - Recessed parts such as field fills and tracks use `field` and `muted`; these are component fills, not layers.
 
 This follows three systems: Material 3 shows elevation with background color; Fluent 2 keeps
 content solid; Apple lets only bars and overlays through.
+
+`line` parts two things and `border` goes around one. Every divider is a `stroke-hairline` in `line`: Separator, the handle of a
+Resizable, and the lines in a menu, a toolbar and a sheet. A theme may make `line` fainter than `border`, as Shell UI does.
 
 #### Glass
 
@@ -322,7 +330,7 @@ component that has a fill ([decision 0020](../decisions/0020-layers-and-glass.md
 - **Glass goes on the few parts that float.** Do not put it on a row of a long list, nor glass on glass.
 - **At most a dozen blurs on one screen.** NSH 0.11.1 on Android records what lies behind each blur with the blurs before it, so the
   work doubles with each one: 12 are fine, 24 take about a second to draw, and about 40 end the app with no memory left. Every blur counts:
-  a component with `glass`, a translucent `Panel` and each of the 3 bands of a `ScrollEdge`.
+  a component with `glass`, a translucent `Panel`, an open popup and each of the 3 bands of a `ScrollEdge`.
 - **What a border says stays:** the red line of an error, the edge of a chosen card and the divider of a docked panel are drawn on
   glass too.
 - **On a track of glass every label has `foreground`,** chosen or not, because muted text is made for the page.
@@ -334,11 +342,11 @@ component that has a fill ([decision 0020](../decisions/0020-layers-and-glass.md
 
 One place, `components/core/glass.ts`, knows what the host can do:
 
-| Host                                   | `glass` is drawn as                                                                                  | Under a press                                        |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| iOS 26, macOS 26, Android 13 and later | The system's own glass (`glassEffect`), tinted with the component's color (`glassTintColor`)         | A button swells instead of sinking, on macOS from 27 |
-| Other hosts that can blur              | A `backdropFilter` blur under `glass-bg`, or under the component's color at 86%, with `glass-border` | As a solid control                                   |
-| Linux, Android before 12               | The color this makes on the page, solid                                                              | As a solid control                                   |
+| Host                                   | `glass` is drawn as                                                                                  | Under a press                                           |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| iOS 26, macOS 26, Android 13 and later | The system's own glass (`glassEffect`), tinted with the component's color (`glassTintColor`)         | The system swells and lights a button, on macOS from 27 |
+| Other hosts that can blur              | A `backdropFilter` blur under `glass-bg`, or under the component's color at 86%, with `glass-border` | As a solid control                                      |
+| Linux, Android before 12               | The color this makes on the page, solid                                                              | As a solid control                                      |
 
 The blur is that of the theme's window chrome, or 24 points where it has none. Clear glass blurs by 8 points and has 45% of
 the opacity. Android's glass stays light in a dark app, so there glass without a color is tinted with `glass-bg`.
@@ -349,6 +357,7 @@ the opacity. Android's glass stays light in a dark app, so there glass without a
 | -------------------------- | ---------------------------- | ------------------------------------ |
 | The desktop                | `backdrop` of NSH's `Window` | The app; off by default              |
 | The page, behind a bar     | `Panel` with an `edge`       | The theme's `chrome` layer           |
+| A hint of the page         | Popups, `Panel` without one  | The theme's `float` layer            |
 | Content that scrolls away  | `ScrollEdge`                 | The theme's `chrome` layer           |
 | What lies behind a control | `glass`                      | The app, on the few parts that float |
 
@@ -374,14 +383,16 @@ Durations use the five steps of the NSH design guide. They are values, written i
 NSH cssVars cannot hold curves and springs, so they go in the theme file's `ui.motion`, and a theme can tune them:
 
 - Curves: `enter` uses deceleration (ease-out) for entering, `exit` uses acceleration (ease-in) for leaving, `standard`
-  is for changes that stay in place, and `press` is for pressing, default `cubic-bezier(0.22, 1, 0.36, 1)`.
+  is for changes that stay in place.
+- `press` is a spring, `spring(600, 24)`, with a little bounce. The built-in themes leave it and `press-scale` as they are, so that a
+  press feels the same in all of them; an imported theme may write its own, a curve included.
 - Springs: `smooth` and `snappy` have no bounce, `bouncy` has a little bounce; each sets stiffness and damping, and look
   files read them through NSH's `spring(stiffness, damping)` transition.
 
 When to use which:
 
-- Color and opacity of a control always use curves. A press uses the `press` curve: a solid control goes to `press-scale`
-  (0.95 to 0.97), and the system's own glass swells by itself.
+- Color and opacity of a control use curves. A press uses `press`: a control grows to `press-scale`,
+  and the system's own glass swells by itself.
 - Springs are for whatever moves: overlays opening and closing, a plate or thumb that travels, dragging, settling after a
   fling. A Popover, Menu, Select dropdown and Dialog use `smooth`. How far they come is the theme's: `popupEnter` and
   `dialogEnter` give a scale and an offset, and a popup leaves half as far. A Tooltip is too small and brief for a spring
@@ -549,7 +560,6 @@ needs a second file.
     "motion": {
       "enter": "cubic-bezier(0, 0, 0.2, 1)",
       "exit": "cubic-bezier(0.4, 0, 1, 1)",
-      "press": "cubic-bezier(0.22, 1, 0.36, 1)",
       "snappy": [500, 30],
       "smooth": [300, 30],
       "bouncy": [400, 18]
@@ -676,13 +686,13 @@ values carried over from the matching shadcn-nsh themes. Platform themes borrow 
 follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44, and motion by NSH's five
 durations and usage. Feeling right to use comes before copying platform specs literally.
 
-| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                   | Layers                                                                                                                                            |
-| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                       | Bars and sidebars at 72% over a 30-point blur; opaque overlays with a half-point ring in their shadow                                             |
-| WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                           | All opaque; shadows under overlays                                                                                                                |
-| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                     | All opaque: Material 3's container tones of the accent color, page `surface`, cards `low`, bars, sidebars and overlays `container`, modals `high` |
-| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                         | All opaque, with the shadows every theme starts from (`BASE_LAYERS`)                                                                              |
-| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; cool grays in light and neutral ones in dark; panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | Bars and sidebars at about half over a 26-point blur; overlays at 96%, opaque cards, both with a lit edge ([Shell UI](shell-ui.md))               |
+| Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                   | Layers                                                                                                                                                                       |
+| ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                       | Bars and sidebars at 72% over a 30-point blur; gray cards on a white page without a line; opaque overlays with a half-point ring in their shadow                             |
+| WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                           | All opaque; shadows under overlays                                                                                                                                           |
+| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                     | All opaque: Material 3's container tones of the accent color, page `surface`, cards `low` with the shadow of level 1, bars, sidebars and overlays `container`, modals `high` |
+| Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                         | All opaque, with the shadows every theme starts from (`BASE_LAYERS`)                                                                                                         |
+| Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; cool grays in light and neutral ones in dark; panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | Bars and sidebars at about half over a 26-point blur; overlays at 96%, opaque cards, both with a lit edge ([Shell UI](shell-ui.md))                                          |
 
 The shadcn-nsh nsh-gallery theme is not carried over. Any future built-in theme meets the same completeness
 bar and is registered in this table.
@@ -696,7 +706,7 @@ bar and is registered in this table.
 - **Shadows, blurs, motion curves and springs live in the `ui` section of the theme file**, because cssVars
   cannot hold these values.
 - **Motion follows NSH:** durations 120 / 180 / 240 / 360 / 500 ms; curves time
-  color, opacity and presses, springs time whatever moves, overlays included, and the bouncy spring is only for small
+  color and opacity, springs time whatever moves, overlays and presses included, and the bouncy spring is only for small
   confirmations.
 - **Apps pick components, not layers.** The theme gives each layer its color, blur and shadow (decision 0011). The one choice of
   material an app has is `glass` (decision 0020).

@@ -111,6 +111,14 @@ describe("built-in themes", () => {
     expect(r.motion.enter).toBe("cubic-bezier(0.23, 1, 0.32, 1)");
     expect(r.adjustments).toEqual([]);
   });
+
+  test("a press feels the same in every theme: the control grows a little, on a spring", () => {
+    for (const file of [SHELL_UI, APPLE, WINUI, MATERIAL]) {
+      const r = resolveTheme(file, { builtins: BUILT_INS });
+      expect(r.cssVars.theme["press-scale"]).toBe(1.04);
+      expect(r.motion.press).toBe("spring(600, 24)");
+    }
+  });
   test("Shell UI dark mode preserves physical lighting: raised knobs & plates stay brighter than tracks", () => {
     const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
     const dark = evaluateColors(r.cssVars.theme, r.cssVars.dark);
@@ -311,7 +319,6 @@ describe("resolution", () => {
     expect(winuiDesktop.cssVars.theme["duration-fast"]).toBe(167);
     expect(winuiDesktop.cssVars.theme["duration-base"]).toBe(250);
     expect(winuiDesktop.cssVars.theme["duration-slow"]).toBe(333);
-    expect(winuiDesktop.cssVars.theme["press-scale"]).toBe(1);
     expect(winuiTouch.cssVars.theme["control-md"]).toBe("40px");
 
     const m3Desktop = resolveTheme(MATERIAL, { builtins: BUILT_INS, touch: false });
@@ -531,14 +538,15 @@ describe("layers (decision 0020)", () => {
   };
   const filterOf = ({ filter }: LayerSettings, mode: "light" | "dark") =>
     typeof filter === "object" ? filter[mode] : filter;
-  test("bars and sidebars are thin blurred glass, and pages, cards and overlays solid", () => {
+  test("the less text a layer holds, the more it lets through, and only Shell UI and Apple let any", () => {
     expect(LAYERS).toEqual(["base", "content", "chrome", "modal", "float"]);
     for (const mode of ["light", "dark"] as const) {
       for (const file of [SHELL_UI, APPLE]) {
         const { layers } = resolveTheme(file, { builtins: BUILT_INS });
         expect(filterOf(layers.chrome, mode)).toStartWith("blur(");
         expect(layerColor(file, "chrome", mode).a).toBeLessThan(0.8);
-        for (const layer of ["base", "content", "modal", "float"]) expect(layerColor(file, layer, mode).a).toBe(1);
+        expect(layerColor(file, "float", mode).a).toBeCloseTo(0.86, 2);
+        for (const layer of ["base", "content", "modal"]) expect(layerColor(file, layer, mode).a).toBe(1);
       }
       for (const file of [WINUI, MATERIAL]) {
         const { layers } = resolveTheme(file, { builtins: BUILT_INS });
@@ -685,15 +693,15 @@ describe("layers (decision 0020)", () => {
       }
     }
   });
-  test("Shell UI's overlays have an edge line, which high contrast makes stronger", () => {
+  test("Shell UI's overlays have a line under high contrast alone, in place of the light on their edge", () => {
     for (const mode of ["light", "dark"] as const)
       for (const layer of ["modal", "float"]) {
         const alpha = (contrastHigh: boolean) => {
           const { cssVars } = resolveTheme(SHELL_UI, { builtins: BUILT_INS, contrastHigh });
           return evaluateColors(cssVars.theme, cssVars[mode]).get(`layer-${layer}-border`)!.a;
         };
-        expect(alpha(false)).toBeGreaterThan(0);
-        expect(alpha(true)).toBeGreaterThan(alpha(false));
+        expect(alpha(false)).toBe(0);
+        expect(alpha(true)).toBe(1);
       }
   });
   test("Shell UI's selection and hover are veils of the product color, and its cards lie lighter than the page", () => {
