@@ -194,7 +194,7 @@ export function buttonContentClasses(o: { ghost: boolean; iconOnly?: boolean; ha
       (o.ghost
         ? "px-(--space-control-x)"
         : o.hasIcon
-          ? "pr-(--space-button-x) pl-(--space-button-icon-x)"
+          ? "ps-(--space-button-icon-x) pe-(--space-button-x)"
           : "px-(--space-button-x)"),
   );
 }

@@ -92,7 +92,8 @@ export function dateTimeInputLook(part: DateTimeInputPart, o: DateTimeInputLookO
     case "timeRow":
       return "flex-row items-center justify-between gap-(--space-control-gap) px-(--space-menu-x) pt-(--space-control-gap) pb-(--space-part-gap)";
     case "timeField":
-      return "flex-row items-center";
+      // Hours stand left of the minutes in every language.
+      return "flex-row items-center rtl:flex-row-reverse rtl:justify-end";
     case "timeLabel":
       return cx("text-muted-foreground", TYPE.label);
     case "weekday":

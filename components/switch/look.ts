@@ -15,7 +15,8 @@ export function switchLook(part: SwitchPart, o: SwitchLookOptions, c: ResolvedCo
       return choiceRowClass(c, o.invalid);
     case "track":
       return cx(
-        "relative rounded-full",
+        // Mirrored as a whole, so the thumb still travels from the start.
+        "relative rounded-full rtl:-scale-x-100",
         o.invalid
           ? "bg-groove border-destructive border-(length:--stroke-control)"
           : style === "outlined"

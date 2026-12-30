@@ -156,6 +156,8 @@ export function Progress(props: ProgressProps) {
         trackClass={part("track")}
         trackStyle={{
           height: progressTrackHeight(),
+          // The bar is laid out from the left: `barWrap` mirrors it.
+          direction: "ltr",
           ...markFinish(false),
           // A line inside the track would narrow the bar.
           ...glassSurface(props.glass, { keepsEdge: true, shadow: null })?.style,
@@ -164,7 +166,7 @@ export function Progress(props: ProgressProps) {
         indicatorStyle={indicatorStyle()}
       />
       <If when={props.indeterminate && dualMode()}>
-        <View class={part("dualOverlay")} style={{ height: progressTrackHeight() }}>
+        <View class={part("dualOverlay")} style={{ height: progressTrackHeight(), direction: "ltr" }}>
           <View
             class={part("fill")}
             style={{

@@ -195,7 +195,8 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
                 class={part("plate")}
                 style={{
                   borderCurve: cornerCurve(geometry().plateRadius),
-                  start: 0,
+                  // `plateX` is measured from the left, whichever way the text runs.
+                  left: 0,
                   width: plate()?.width ?? 0,
                   borderRadius: geometry().plateRadius,
                   transform: [{ translateX: plateX }, { scaleX: plateStretch }],

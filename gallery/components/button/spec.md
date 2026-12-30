@@ -59,3 +59,4 @@ announced busy.
 13. Glass is translucent in the color of its variant, and clear glass lets more through.
 14. Under high contrast glass has its solid fill back.
 15. In Shell UI and Apple no variant has a line of its own at rest; high contrast gives a quiet button one.
+16. Right to left, the smaller room stays on the side of the icon (`language` tests).

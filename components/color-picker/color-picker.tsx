@@ -214,7 +214,8 @@ export function ColorPicker(props: ColorPickerProps) {
             accessibilityLabel={uiString("colorValue")}
             testID={partID("value")}
             class={part("text")}
-            style={inputStyle()}
+            // "#" stands before the digits in every language.
+            style={{ ...inputStyle(), direction: "ltr" }}
           />
         </If>
         {/* Keyed by the format too, so a field never changes its channel while it holds text. */}

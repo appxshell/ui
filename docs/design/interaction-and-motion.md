@@ -123,3 +123,15 @@ Every release verifies five preferences across built-in themes:
 3. **Reduce Motion:** all transitions behind `motion-safe:`; static `Spinner` / `Skeleton` fallback.
 4. **Reduce Transparency:** NSH does not report it. An app offers high contrast instead, which draws every layer and all glass solid.
 5. **Dynamic Type / Text Scale:** containers expand cleanly up to 200% with no clipped labels.
+
+## 7. Languages and reading direction
+
+One preference, `Preferences.locale`, sets the language of the app: its texts, formats, built-in words and reading direction.
+
+- **Start and end mirror.** In a right-to-left language rows, padding, icons beside text and the knob of a Switch change sides,
+  Progress and Slider fill from the right, and chevrons turn around. Look files say `start` and `end`, not `left` and `right`.
+- **A named side stays.** `side="left"` of a Sheet and `edge="left"` of a Panel are the physical edges; an app that wants the leading edge picks
+  the side by the reading direction.
+- **What reads the same everywhere stays left to right:** digits, times, key names, code, addresses and color values.
+- **Texts grow.** A translation can be much longer than the English, so a control takes the width of its text, and none has a
+  fixed width for a word.

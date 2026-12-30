@@ -283,6 +283,7 @@ export function DateTimeInput(props: DateTimeInputProps) {
         accessibilityDescribedBy={describedBy()}
         accessibilityState={{ invalid: invalid(), disabled: disabled() }}
         testID={props.testID}
+        class={part("timeField")}
         segmentClass={part("segment")}
         separatorClass={part("separator")}
       />

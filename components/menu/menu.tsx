@@ -230,7 +230,9 @@ export function MenuItem(props: MenuItemProps) {
         {props.label}
       </Text>
       <If when={props.shortcut}>
-        <Text class={part("itemShortcut")}>{shortcutLabel(props.shortcut!)}</Text>
+        <Text class={part("itemShortcut")} style={{ writingDirection: "ltr" }}>
+          {shortcutLabel(props.shortcut!)}
+        </Text>
       </If>
       <If when={!usePill() && props.checked}>
         <Glyph token={props.destructive ? "destructive-ink" : "primary-ink"}>
