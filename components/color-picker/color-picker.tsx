@@ -92,6 +92,18 @@ export function ColorPicker(props: ColorPickerProps) {
 
   const chosen = signal<Format | undefined>(undefined);
   const format = (): Format => chosen() ?? props.format ?? "hex";
+  /**
+   * The fill of the format lies in the field's line and its free pixel: their corners share a center, and the name is
+   * in line with the text of other fields.
+   */
+  const formatShape = () => {
+    const radius = Math.max(0, fieldRadius() - readNumber("stroke-hairline") - 1);
+    return {
+      paddingStart: readNumber("space-field-x") - 1,
+      borderTopStartRadius: radius,
+      borderBottomStartRadius: radius,
+    };
+  };
   const inputStyle = () => ({ flexBasis: 0, minWidth: 0, ...fieldInputColors() });
 
   const Slider = (slider: { channel: "hue" | "alpha"; label: string }) => (
@@ -157,6 +169,7 @@ export function ColorPicker(props: ColorPickerProps) {
         </ColorEyeDropper>
       </View>
       <View
+        testID={partID("field")}
         class={part("field")}
         hoverStyle={state().hoverStyle}
         focusWithinStyle={fieldFocusWithinStyle()}
@@ -176,7 +189,7 @@ export function ColorPicker(props: ColorPickerProps) {
               testID={partID("format")}
               class={part("format")}
               focusVisibleStyle={focusRingStyle()}
-              style={{ borderTopStartRadius: fieldRadius(), borderBottomStartRadius: fieldRadius() }}
+              style={formatShape()}
             >
               <Text class={part("formatName")}>{format().toUpperCase()}</Text>
               <Icon name="chevron-down" size={iconSize("sm")} tone="muted" />

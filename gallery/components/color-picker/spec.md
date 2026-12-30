@@ -41,3 +41,4 @@ The props are in [color-picker.md](../../../docs/reference/color-picker.md).
 2. The hue slider answers a drag.
 3. Alpha adds a slider, and disabled stops every part.
 4. Another format shows its channels, a number typed in one sets the color, and `formatted` stays as `format` says.
+5. The fill of the format is as far from the start of the field as from its top and bottom.
