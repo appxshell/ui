@@ -5,12 +5,12 @@ test("1. a drag of the handle resizes the panels within their limits", async () 
   await app.waitFor("text:sizes none");
   const side = () => Math.round(app.layout("id:side")?.width ?? 0);
   expect(side()).toBe(200);
-  await app.drag("role:adjustable[Resize panels]", { x: 50, y: 0 });
+  await app.drag("role:splitter[Resize panels]", { x: 50, y: 0 });
   expect(side()).toBe(250);
   await app.waitFor("text:sizes 250,349");
-  await app.drag("role:adjustable[Resize panels]", { x: 200, y: 0 });
+  await app.drag("role:splitter[Resize panels]", { x: 200, y: 0 });
   expect(side()).toBe(300);
-  await app.drag("role:adjustable[Resize panels]", { x: -280, y: 0 });
+  await app.drag("role:splitter[Resize panels]", { x: -280, y: 0 });
   expect(side()).toBe(120);
 });
 

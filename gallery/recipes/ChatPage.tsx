@@ -1,6 +1,6 @@
 // Recipe: a conversation with a box to write in. Copy it and put the app's own messages in.
 // The whole conversation is one `selectable` View, so a selection can run from one message into the next. What is
-// selected can be quoted, from a bar over it where the platform says where it is, and from the system's menu everywhere.
+// selected can be quoted, from a bar over it where the platform says where it is, and from the selection's menu everywhere.
 
 import {
   type Bounds,
@@ -63,7 +63,13 @@ export function ChatPage(props: ChatPageProps) {
         ref={(el) => (conversation = el)}
         class="flex-1"
         selectable
-        selectionMenu={[{ label: "Quote", onSelect: quote }]}
+        // In place of the system's menu, so it names what it keeps of that one
+        contextMenu={[
+          { role: "copy" },
+          { role: "selectAll" },
+          { type: "separator" },
+          { label: "Quote", onSelect: quote },
+        ]}
         onSelectionChange={({ text, pageBounds, dragging }) => selected.set({ text, at: pageBounds, dragging })}
       >
         {/* "bottom" opens at the newest message and stays there until the user scrolls up */}
