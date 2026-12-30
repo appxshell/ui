@@ -99,7 +99,7 @@ flowchart TD
 
 - **Names of controls:** a `FieldLabel` names the control in its `Field`, and pressing it focuses that control or toggles a `Checkbox` or `Switch`. It is
   never a keyboard stop or an announced button. A disabled field dims control and texts, not the container.
-- **Validation timing:** validate on blur or submit (never flash red errors on the first keystroke); clear an error as
+- **Validation timing:** validate on blur (`onBlur` of the text fields) or submit (never flash red errors on the first keystroke); clear an error as
   soon as the value becomes valid. Help goes in `FieldDescription`, what is wrong in `FieldError`, which takes its place.
 - **Wait-time feedback thresholds:**
   - `< 150 ms`: no loading indicator (feels instant).

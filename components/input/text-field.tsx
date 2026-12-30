@@ -49,6 +49,10 @@ export type TextFieldProps = {
   onChange?: (event: { value: string }) => void;
   /** Return was pressed, outside IME composition. */
   onSubmit?: (event: { value: string }) => void;
+  /** The field took the focus. */
+  onFocus?: () => void;
+  /** The field lost the focus: the time to check what was typed. */
+  onBlur?: () => void;
   placeholder?: string;
   /** Increment to play a horizontal reject shake on failed submission. */
   reject?: number;
@@ -168,6 +172,8 @@ export function TextField(props: TextFieldProps & SingleLineProps & MultilinePro
           props.onChange?.({ value: event.value });
         }}
         onSubmit={(event) => props.onSubmit?.({ value: event.text })}
+        onFocus={props.onFocus}
+        onBlur={props.onBlur}
         onPaste={props.onPaste}
         onCompositionChange={props.onCompositionChange}
         onContentSizeChange={(event) => {
