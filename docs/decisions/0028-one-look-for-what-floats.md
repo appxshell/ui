@@ -12,7 +12,7 @@ three surfaces above the page, three materials.
 
 1. **A Panel without an `edge` is on the layer `float`,** with the fill, blur, edge and shadow of a popup. With one it stays window chrome.
 2. **`float` is 86% opaque over the blur of window chrome,** under Shell UI and Apple. It takes on the color of the page and shows none
-   of its shapes. WinUI and Material keep their solid ones. A theme writes one blur, on `chrome`.
+   of its shapes. On Windows it is at least 96% opaque, as NSH advises for popups there. WinUI and Material keep their solid ones. A theme writes one blur, on `chrome`.
 3. **Cards, dialogs and sheets are opaque,** and so is a list that opens as a sheet on a phone. They hold the most text, and there is nothing to
    see behind a scrim.
 4. **Under Shell UI every raised surface has the same edge:** light on its top and a shadow that grows with the layer, no line. Under high contrast all

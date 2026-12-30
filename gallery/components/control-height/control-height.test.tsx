@@ -34,7 +34,7 @@ async function fixture(
   theme: string,
   density: string,
   contrast = "normal",
-  platform: "macos" | "ios" | "android" = "macos",
+  platform: "macos" | "windows" | "ios" | "android" = "macos",
 ) {
   const app = await open("./control-height.fixture.tsx", { storage: { theme, density, contrast }, platform });
   await app.waitFor("id:shortcut");
@@ -158,9 +158,9 @@ for (const theme of Object.keys(HEIGHTS)) {
   }
 }
 
-test("a menu lets a little of the page through beside what opens it, and none as a sheet on a phone", async () => {
+test("a menu lets a little of the page through beside what opens it, hardly any on Windows, and none as a sheet on a phone", async () => {
   const fills = [];
-  for (const platform of ["macos", "ios"] as const) {
+  for (const platform of ["macos", "windows", "ios"] as const) {
     // oxlint-disable-next-line no-await-in-loop -- one platform at a time
     const app = await fixture("shellui", "comfortable", "normal", platform);
     // oxlint-disable-next-line no-await-in-loop -- one platform at a time
@@ -169,7 +169,7 @@ test("a menu lets a little of the page through beside what opens it, and none as
     await app.waitFor("id:menu-row");
     fills.push(app.viewStyle("role:menu")?.backgroundColor ?? "");
   }
-  expect(fills.map((fill) => fill.slice(7))).toEqual(["db", "ff"]);
+  expect(fills.map((fill) => fill.slice(7))).toEqual(["db", "f5", "ff"]);
 });
 
 test("a phone keeps touch sizing under compact density", async () => {

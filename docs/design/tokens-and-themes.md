@@ -296,6 +296,8 @@ appearances, or `{ "light": …, "dark": … }`:
 - **The thinner the layer, the less text it holds.** A docked bar holds a few labels, so it lets half of the page through. A popup
   holds rows to read, so it lets through a hint of color and no shapes. A card, a dialog and a sheet are opaque: they hold the most, and
   a scrim hides what lies behind the last two. See [decision 0028](../decisions/0028-one-look-for-what-floats.md).
+- **On Windows a popup is nearly opaque.** Whatever the theme writes, `float` is at least 96% opaque there, as NSH advises for
+  popups over the materials of that system. The theme file does not change.
 - **A translucent layer is blurred or it is solid.** A host that cannot blur (Linux, Android before 12, a terminal) gets the color the
   layer makes on the page.
 - **Fills are translucent.** `muted` and `secondary` tint what they lie on, so a button or a track shows on a card, on a sheet and on a
