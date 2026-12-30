@@ -123,6 +123,10 @@ describe("gate", () => {
     const handled = copy();
     component(handled, "badge", "export function Badge() { return <View onPress={() => open.set(true)} />; }\n");
     expect(checks(handled)).toContain("behavior");
+
+    const bound = copy();
+    component(bound, "badge", "export function Badge() { return <View {...bindPress(() => open.set(true))} />; }\n");
+    expect(checks(bound)).toContain("behavior");
   });
 
   test("theme importing components is blocked", () => {

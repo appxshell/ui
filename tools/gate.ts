@@ -73,6 +73,9 @@ const CORE_FILES = new Set([
  */
 const BEHAVIOR_ALLOW = new Set<string>(["field", "input", "select"]);
 
+/** Components with a button of their own, such as one that closes them, whose press `bindPress` handles. */
+const OWN_BUTTON_ALLOW = new Set<string>(["collapsible", "dialog", "sheet", "toast"]);
+
 /** Apps in this repository that use ui as any app does: by its export names, imported by nothing. */
 const APPS = ["gallery", "showcase"];
 
@@ -290,7 +293,10 @@ export function checkTokens(root: string): GateFinding[] {
   return out;
 }
 
-/** A press may only be passed on: to the caller's `onPress` or `onChange`, or to the `onSelect` of the parent part. */
+/**
+ * A press may only be passed on: to the caller's `onPress` or `onChange`, or to the `onSelect` of the parent part. A
+ * few components have a button of their own.
+ */
 export function checkBehavior(root: string): GateFinding[] {
   const out: GateFinding[] = [];
   for (const file of componentFiles(root).filter((f) => f.endsWith(".tsx"))) {
@@ -301,7 +307,8 @@ export function checkBehavior(root: string): GateFinding[] {
       .forEach((line, i) => {
         const m =
           /\b(onKey\w*|keymap|onFocus|onBlur|onPressDown|onPressUp|PanResponder)\b|\.focus\(/.exec(line) ??
-          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*(?:props\.onChange\?\.|\w+\.onSelect)\()/.exec(line);
+          /\bonPress=\{(?!props\.onPress\}|\(\)\s*=>\s*(?:props\.onChange\?\.|\w+\.onSelect)\()/.exec(line) ??
+          (OWN_BUTTON_ALLOW.has(name) ? null : /\bbindPress\(/.exec(line));
         if (m)
           out.push({
             check: "behavior",
