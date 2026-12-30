@@ -47,3 +47,27 @@ test("5. SegmentedControl and ToggleGroup take the name and the disabled state",
   expect(app.accessibility("id:panels")?.name).toBe("Panels");
   expect(app.enabled("id:panels-log")).toBe(false);
 });
+
+test("6. an error is announced as it appears where the platform does not read it by itself", async () => {
+  const said = async (platform: "ios" | "android" | "windows" | "macos" | "web") => {
+    const messages: string[] = [];
+    const app = await open("./field.fixture.tsx", {
+      platform,
+      modules: { nsh: { announce: (message: string) => void messages.push(message) } },
+    });
+    await app.waitFor("id:live-error");
+    expect(app.accessibility("id:live-error")?.role).toBe("alert");
+    await app.type("id:live-input", "Ada");
+    await app.waitFor("id:live-description");
+    messages.length = 0;
+    await app.clear("id:live-input");
+    await app.waitFor("id:live-error");
+    // Still the same error: it is not read again.
+    await app.type("id:live-input", " ");
+    await app.type("id:live-input", "  ");
+    return messages;
+  };
+  const once = ["Enter a name"];
+  expect(await Promise.all([said("ios"), said("android"), said("windows")])).toEqual([once, once, once]);
+  expect(await Promise.all([said("macos"), said("web")])).toEqual([[], []]);
+});

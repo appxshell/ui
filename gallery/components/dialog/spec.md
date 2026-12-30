@@ -25,5 +25,5 @@ Both wrap `nsh/base` `Dialog` on the `modal` layer: a scrim and a centered panel
 
 1. It has two buttons and no close button, and the focus starts on Cancel.
 2. Escape cancels and a press outside does nothing.
-3. It stays open while the action runs. A failure is shown and can be tried again.
+3. It stays open while the action runs. A failure is shown, announced once, and can be tried again.
 4. `confirmDisabled` holds the agreeing button back.

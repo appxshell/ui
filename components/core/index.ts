@@ -144,7 +144,7 @@ export {
   startSweep,
   surfaceMotion,
 } from "./motion";
-export { shortcutLabel, uiString } from "./strings";
+export { announceAlert, shortcutLabel, uiString } from "./strings";
 export {
   type AccentPreference,
   activeLocale,

@@ -1,9 +1,9 @@
 // AlertDialog acceptance tests.
 
-import { expect, open, test } from "nsh/test";
+import { expect, open, type OpenOptions, test } from "nsh/test";
 
-const start = async () => {
-  const app = await open("./alert-dialog.fixture.tsx", { platform: "macos", width: 800, height: 600 });
+const start = async (options: OpenOptions = {}) => {
+  const app = await open("./alert-dialog.fixture.tsx", { platform: "macos", width: 800, height: 600, ...options });
   await app.waitFor("id:ask-revoke");
   return app;
 };
@@ -77,4 +77,21 @@ test("6. Cancel is in the app's language", async () => {
   await app.press("id:ask-revoke");
   await app.waitFor("id:revoke-cancel");
   expect(app.accessibility("id:revoke-cancel")?.name).toBe("取消");
+});
+
+test("7. a failure is announced once where the platform does not read it by itself", async () => {
+  const said = async (platform: "ios" | "macos") => {
+    const messages: string[] = [];
+    const app = await start({
+      platform,
+      modules: { nsh: { announce: (message: string) => void messages.push(message) } },
+    });
+    await app.press("id:ask-delete");
+    await app.waitFor("id:delete-confirm");
+    await app.press("id:delete-confirm");
+    await app.waitFor("id:delete-error");
+    return messages;
+  };
+  expect(await said("ios")).toEqual(["The server did not answer."]);
+  expect(await said("macos")).toEqual([]);
 });

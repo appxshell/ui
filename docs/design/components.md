@@ -308,8 +308,11 @@ order:
 - **Polite announcements:** save completed, the result count after filtering, Progress completion, ordinary Toasts.
 - **Assertive announcements:** error Toasts, failed submission. An assertive announcement interrupts whatever the screen
   reader is saying, so it is used only for things that need immediate attention.
-- **Form errors:** a field's error appears on blur or after submit, is attached to the field and is announced with it,
-  not separately. When a submission fails, announce once how many places need fixing and move focus to the first one.
+- **Form errors:** a field's error appears on blur or after submit. It is announced once as it appears (again only when
+  its text changes), and stays attached to the field, so it is read again with it. macOS and the Web read a
+  `role="alert"` by themselves; on the other platforms ui calls `announce`, and never adds a live region to the same
+  text. The error of an AlertDialog follows the same rule. When a submission fails, announce once how many places need
+  fixing and move focus to the first one.
 - **No repeats:** the same event is announced at most once per second.
 - **Built-in text is localized:** interface labels, placeholders and announcements use the localised string table, in the first of the user's preferred languages it has (English, Simplified Chinese, Traditional Chinese), else in English. Numbers and dates follow `activeLocale()`, whose region can differ from that language. Explicit props win.
 
