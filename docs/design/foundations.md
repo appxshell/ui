@@ -76,6 +76,11 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
     Android).
   - Visual controls smaller than `hit-min` extend their pressable area via `hitSlop` without distorting layout. The rows of a menu
     or a list lie against each other, so each is a whole hit target high.
+- **What lies centered in a small control lies there to the pixel.** Sizes are in points, and at 125% or 150% a point is
+  no whole pixel: a dot of 10 in a ring of 20 is 15 pixels in 30, which leaves 7 on one side and 8 on the other. So the
+  outer part gets a whole number of pixels, and the inner one the nearest size that leaves the same on both sides
+  (`onPixels` in `components/core/metrics.ts`). It holds for the dot of a radio, the mark of a checkbox and the knob of a
+  switch or slider, in every theme.
 - **Density:** Standard is the default. Compact (`control-sm/md/lg` = 20 / 24 / 28 pt, `space-control-x` = 8 pt,
   `space-button-x` = 10 pt) is the user's choice for the whole app and tightens pointer sizing only.
 

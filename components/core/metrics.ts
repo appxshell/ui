@@ -2,7 +2,7 @@
 // weights (NSH parses `font-(number:--x)` as fontFamily), and Pointer (desktop) vs Touch (mobile)
 // per-control geometry driven explicitly by the resolved theme's `controls` and `motion` data.
 
-import { type Accessor, fontScale, platform, type Size, token, type ViewStyle, windowSize } from "nsh";
+import { type Accessor, fontScale, pixelRatio, platform, type Size, token, type ViewStyle, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 
 import {
@@ -24,6 +24,18 @@ const ANDROID_HIT_MIN = 48;
 function hitMin(): number {
   const min = readNumber("hit-min");
   return isTouchSizing() && platform.os === "android" ? Math.max(min, ANDROID_HIT_MIN) : min;
+}
+
+/**
+ * A length on whole device pixels. One that lies centered in another (`within`) differs from it by an even number of
+ * them: at 150% a dot of 10 in a ring of 20 is 15 pixels in 30, and the system would push it half a pixel to one side.
+ */
+function onPixels(length: number, within?: number): number {
+  const ratio = pixelRatio();
+  const exact = length * ratio;
+  let pixels = Math.round(exact);
+  if (within !== undefined && (Math.round(within * ratio) - pixels) % 2 !== 0) pixels += exact < pixels ? -1 : 1;
+  return pixels / ratio;
 }
 
 /** How far presses count past a standard control so its hit target reaches `hitMin`. */
@@ -90,8 +102,15 @@ export function switchMetrics(checked: boolean, invalid = false): SwitchGeometry
   const { style } = sw;
   const defaultBorder = style === "borderless" || style === "tonal" ? 0 : 1;
   const themeBorder = sw.edge ? (checked ? sw.edge.on : sw.edge.off) : defaultBorder;
-  const border = invalid || (isContrastHigh() && style === "default") ? Math.max(1, themeBorder) : themeBorder;
-  const [width, height, thumbW, thumbH] = sw.sizes[tier];
+  const border = onPixels(
+    invalid || (isContrastHigh() && style === "default") ? Math.max(1, themeBorder) : themeBorder,
+  );
+  const [trackW, trackH, knobW, knobH] = sw.sizes[tier];
+  const width = onPixels(trackW);
+  const height = onPixels(trackH);
+  // Both sides follow the height of the track, so that a round knob stays round.
+  const thumbW = onPixels(knobW, trackH);
+  const thumbH = onPixels(knobH, trackH);
   if (sw.edge && sw.edge.off !== sw.edge.on) {
     // Center thumb on each pill end-cap center (x = h/2 off, x = w - h/2 on) so off/on border shifts never jitter.
     const left = Math.max(0, height / 2 - border - thumbW / 2);
@@ -118,10 +137,10 @@ export function switchMetrics(checked: boolean, invalid = false): SwitchGeometry
 export function checkboxMetrics() {
   const touch = isTouchSizing();
   const cfg = currentControls().choice.checkboxBox;
-  const side = touch ? cfg.touch : cfg.pointer;
+  const side = onPixels(touch ? cfg.touch : cfg.pointer);
   return {
     box: { width: side, height: side, borderRadius: touch ? cfg.radiusTouch : cfg.radiusPointer },
-    mark: { size: Math.max(10, side - 4), strokeWidth: 3.5 },
+    mark: { size: onPixels(Math.max(10, side - 4), side), strokeWidth: 3.5 },
   };
 }
 
@@ -228,8 +247,8 @@ export function toneColorFor(tone: SemanticTone): string {
 export function radioMetrics() {
   const touch = isTouchSizing();
   const cfg = currentControls().choice.radioOuter;
-  const outer = touch ? cfg.touch : cfg.pointer;
-  const dot = touch ? cfg.dotTouch : cfg.dotPointer;
+  const outer = onPixels(touch ? cfg.touch : cfg.pointer);
+  const dot = onPixels(touch ? cfg.dotTouch : cfg.dotPointer, outer);
   return {
     ring: { width: outer, height: outer, borderRadius: outer / 2 },
     dot: { width: dot, height: dot, borderRadius: dot / 2 },
@@ -280,17 +299,13 @@ export function iconButtonSize(): number {
 export function sliderMetrics() {
   const tier = isTouchSizing() ? "touch" : "pointer";
   const cfg = currentControls().slider.sizes[tier];
+  const track = onPixels(cfg.track);
+  const width = onPixels(cfg.thumbW, cfg.track);
+  const height = onPixels(cfg.thumbH, cfg.track);
   return {
-    track: { height: cfg.track, borderRadius: cfg.track / 2 },
-    thumb: {
-      width: cfg.thumbW,
-      height: cfg.thumbH,
-      borderRadius: Math.min(cfg.thumbW, cfg.thumbH) / 2,
-    },
-    bandHeight: Math.max(
-      cfg.thumbH + 8,
-      tier === "touch" ? hitMin() : isCompactSizing() ? readNumber("control-md") : 28,
-    ),
+    track: { height: track, borderRadius: track / 2 },
+    thumb: { width, height, borderRadius: Math.min(width, height) / 2 },
+    bandHeight: Math.max(height + 8, tier === "touch" ? hitMin() : isCompactSizing() ? readNumber("control-md") : 28),
   };
 }
 
