@@ -12,6 +12,7 @@ import {
   type Glass,
   glassSurface,
   look,
+  markFinish,
   progressSweepDuration,
   progressSweepMode,
   progressTrackHeight,
@@ -146,6 +147,7 @@ export function Progress(props: ProgressProps) {
         trackClass={part("track")}
         trackStyle={{
           height: progressTrackHeight(),
+          ...markFinish(false),
           // A line inside the track would narrow the bar.
           ...glassSurface(props.glass, { keepsEdge: true, shadow: null })?.style,
         }}

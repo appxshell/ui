@@ -17,6 +17,7 @@ import {
   glassSurface,
   haptic,
   look,
+  markFinish,
   sliderMetrics,
   sliderThumbInteraction,
   springMotion,
@@ -144,6 +145,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
           class={part("groove")}
           style={{
             ...railStyle(),
+            ...markFinish(false),
             ...glassSurface(props.glass, { shadow: null })?.style,
           }}
         />
