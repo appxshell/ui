@@ -48,7 +48,8 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 - **Monospace and tabular numbers:** code, hashes, peer IDs and terminal snippets use `font-mono`. Live metrics
   (latency, counts, clocks, sizes) set `fontVariant: ["tabular-nums"]` (`Text` `tabular` prop).
 - **Dynamic text scaling:** containers grow with text up to 200% system text scale; truncation is permitted only where
-  full text is immediately accessible (tooltip, detail pane, copy).
+  full text is immediately accessible (tooltip, detail pane, copy). A long option or command in a list therefore wraps
+  under a finger, which has no tooltip; under a pointer it stays on one line. A chosen value stays on one line in its field.
 
 ## 3. Layout, 4-point grid, sizing and density
 

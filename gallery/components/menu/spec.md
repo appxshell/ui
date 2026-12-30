@@ -17,3 +17,4 @@ Wraps `nsh/base` `Menu`, `ContextMenu`, `Submenu`, `MenuItem` and `MenuSeparator
 5. A field that a keyboard choice opens with `autoFocus` keeps the focus as the menu closes.
 6. Items with `checked` keep the menu open, so several can be set in one go.
 7. As a sheet its last item ends above the home indicator; on a wide tablet it stays at its trigger (`phone-panels` tests).
+8. Under a finger a long command wraps; under a pointer it stays on one line (`phone-panels` tests).
