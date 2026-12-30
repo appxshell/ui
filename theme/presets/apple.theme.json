@@ -12,13 +12,11 @@
       "contrast-high": {
         "light": {
           "muted-foreground": "oklch(0.36 0.006 286.23)",
-          "border": "oklch(0.45 0.003 286.37)",
-          "input": "var(--border)"
+          "border": "oklch(0.45 0.003 286.37)"
         },
         "dark": {
           "muted-foreground": "oklch(0.86 0.01 286.13)",
-          "border": "oklch(0.72 0.005 286.11)",
-          "input": "var(--border)"
+          "border": "oklch(0.72 0.005 286.11)"
         }
       },
       "input-touch": {
@@ -35,20 +33,28 @@
         }
       }
     },
+    "paints": {
+      "light": {
+        "hairline": "oklch(0 0 0 / 0.08)"
+      },
+      "dark": {
+        "hairline": "oklch(1 0 0 / 0.12)"
+      }
+    },
     "layers": {
       "chrome": {
         "filter": "blur(30px) saturate(180%)"
       },
       "modal": {
         "shadow": {
-          "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)",
-          "dark": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 18px 48px oklch(0 0 0 / 0.5)"
+          "light": "0 0 0 0.5px var(--hairline), 0 18px 48px oklch(0 0 0 / 0.2)",
+          "dark": "0 0 0 0.5px var(--hairline), 0 18px 48px oklch(0 0 0 / 0.5)"
         }
       },
       "float": {
         "shadow": {
-          "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
-          "dark": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 8px 24px oklch(0 0 0 / 0.42)"
+          "light": "0 0 0 0.5px var(--hairline), 0 8px 24px oklch(0 0 0 / 0.14)",
+          "dark": "0 0 0 0.5px var(--hairline), 0 8px 24px oklch(0 0 0 / 0.42)"
         }
       }
     },
@@ -73,8 +79,8 @@
       "spinnerKind": "spokes",
       "focusStyle": "halo",
       "tooltipShadow": {
-        "light": "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 4px 14px oklch(0 0 0 / 0.12)",
-        "dark": "0 0 0 0.5px oklch(1 0 0 / 0.12), 0 4px 14px oklch(0 0 0 / 0.38)"
+        "light": "0 0 0 0.5px var(--hairline), 0 4px 14px oklch(0 0 0 / 0.12)",
+        "dark": "0 0 0 0.5px var(--hairline), 0 4px 14px oklch(0 0 0 / 0.38)"
       },
       "badgeShape": "pill",
       "segmentedCapsule": "touch",
