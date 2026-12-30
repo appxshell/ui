@@ -172,6 +172,9 @@ export function cornerCurve(radius = 0): "circular" | "continuous" {
   return radius >= CAPSULE_RADIUS ? "circular" : currentControls().cornerCurve;
 }
 
+/** Width of every form of keyboard focus: ring, halo, frame and the line under a field. */
+const focusWidth = () => readNumber("focus-ring-width");
+
 /**
  * Keyboard `focusVisibleStyle` of a theme with `controls.focusStyle: "double"`: a `foreground` frame with a line of
  * `background` inside it, so that one of the two stands out on any color.
@@ -179,7 +182,7 @@ export function cornerCurve(radius = 0): "circular" | "continuous" {
 export function focusRingStyle(invalid = false): ViewStyle {
   if (currentControls().focusStyle !== "double") return {};
   const outer = readColor(invalid ? "destructive" : "foreground");
-  return { boxShadow: `0 0 0 1px ${readColor("background")}, 0 0 0 3px ${outer}` };
+  return { boxShadow: `0 0 0 1px ${readColor("background")}, 0 0 0 ${1 + focusWidth()}px ${outer}` };
 }
 
 /**
@@ -193,11 +196,10 @@ export function fieldRestRingStyle(invalid = false, readOnly = false): ViewStyle
     return { outlineStyle: "none", outlineWidth: 0 };
   }
   const tone = invalid ? readColor("destructive") : readColor("primary-ink");
-  const isHalo = style === "halo";
   return {
     outlineStyle: "none",
-    outlineWidth: isHalo ? 3 : 2,
-    outlineOffset: isHalo ? 0 : -1,
+    outlineWidth: focusWidth(),
+    outlineOffset: style === "halo" ? 0 : -1,
     outlineColor: scaleColorAlpha(tone, 0.004),
   };
 }
@@ -216,7 +218,7 @@ export function fieldFocusWithinStyle(invalid = false, readOnly = false): ViewSt
     return {
       backgroundColor: readColor("card"),
       borderBottomColor: tone,
-      borderBottomWidth: 2,
+      borderBottomWidth: focusWidth(),
       outlineStyle: "none",
       outlineWidth: 0,
     };
@@ -224,7 +226,7 @@ export function fieldFocusWithinStyle(invalid = false, readOnly = false): ViewSt
   if (style === "underline") {
     return {
       borderBottomColor: tone,
-      borderBottomWidth: 2,
+      borderBottomWidth: focusWidth(),
       outlineStyle: "none",
       outlineWidth: 0,
     };
@@ -236,7 +238,7 @@ export function fieldFocusWithinStyle(invalid = false, readOnly = false): ViewSt
       // The light a theme gives the top edge goes with the rest of it.
       borderTopColor: halo,
       outlineStyle: "solid",
-      outlineWidth: 3,
+      outlineWidth: focusWidth(),
       outlineOffset: 0,
       outlineColor: halo,
     };
@@ -244,7 +246,7 @@ export function fieldFocusWithinStyle(invalid = false, readOnly = false): ViewSt
   return {
     borderColor: tone,
     outlineStyle: "solid",
-    outlineWidth: 2,
+    outlineWidth: focusWidth(),
     outlineOffset: -1,
     outlineColor: tone,
   };

@@ -80,7 +80,7 @@ recognized: import warns and ignores it. Card, Popover, menus and Dialog have no
 | `button-radius`    | Corner radius of buttons                                  | `var(--radius)`       |
 | `input-radius`     | Corner radius of text fields, select boxes and date entry | `var(--radius)`       |
 | `textarea-radius`  | Corner radius of a text field of several lines            | `var(--input-radius)` |
-| `focus-ring-width` | Focus ring width                                          | `2`                   |
+| `focus-ring-width` | Width of the focus ring, halo, frame or field underline   | `2`                   |
 | `press-scale`      | Scale when pressed                                        | `0.97`                |
 
 The whole list lives in cssVars. How the current list row is marked is structure, so it is not on this list; it is
