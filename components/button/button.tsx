@@ -113,10 +113,7 @@ function ButtonBody(p: {
 }) {
   const state = () => p.state();
   const icon = computed(() => p.props.icon);
-  const pending = createPendingPress(
-    () => p.props.onPress,
-    () => Boolean(p.props.busy),
-  );
+  const pending = createPendingPress(p.props);
   const options = () => ({
     variant: p.variant(),
     expanded: Boolean(p.props.expanded),
@@ -133,7 +130,7 @@ function ButtonBody(p: {
     <BaseButton
       {...rest}
       {...pending.pressProps()}
-      disabled={p.props.disabled || pending.active()}
+      disabled={p.props.disabled}
       busy={pending.active()}
       expanded={p.props.expanded}
       accessibilityLabel={p.props.accessibilityLabel}
@@ -240,10 +237,7 @@ export type IconButtonProps = Omit<BaseButtonProps, (typeof ICON_BUTTON_KEYS)[nu
 export function IconButton(props: IconButtonProps) {
   const inToolbar = ToolbarContext() !== null;
   const variant = () => props.variant ?? "ghost";
-  const pending = createPendingPress(
-    () => props.onPress,
-    () => Boolean(props.busy),
-  );
+  const pending = createPendingPress(props);
   const options = () => ({
     variant: variant(),
     expanded: Boolean(props.expanded),
@@ -263,7 +257,7 @@ export function IconButton(props: IconButtonProps) {
     <BaseButton
       {...rest}
       {...pending.pressProps()}
-      disabled={props.disabled || pending.active()}
+      disabled={props.disabled}
       busy={pending.active()}
       expanded={props.expanded}
       accessibilityLabel={props.accessibilityLabel}

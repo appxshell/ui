@@ -30,15 +30,15 @@ held selection belongs to `Toggle` / `ToggleGroup`.
 | `accessibilityLabel`, `accessibilityHint`, `testID` | `string`                                                 | none          |
 
 `primary` is the one main action of a view, filled with the accent; `secondary` is a neutral fill; `ghost` has no fill
-until hovered or pressed; `destructive` fills with the destructive color. A busy button refuses presses and is
-announced busy.
+until hovered or pressed; `destructive` fills with the destructive color. A busy button refuses presses, is
+announced busy and keeps the keyboard focus: a disabled one gives it up.
 
 ## Looks
 
 - Height is `control-md` (pointer vs touch sizing from the active theme); the hit target reaches `hit-min` through `hitSlop`, without changing the visible size.
 - Radius is `button-radius`, continuous corners. Label is the `text-label` step at `font-weight-label`.
 - Pressed: the fill deepens, except where a theme leaves a raised button's as it is, and, behind `motion-safe:`, the button grows to `press-scale` on the theme's `press`, a spring.
-- Focus follows the `focus` switch: a `ring` of `focus-ring-width` in `ring`, or an `underline`.
+- Focus follows `focusStyle`. It is an outline, which no shadow of the surface hides; WinUI's double frame is a shadow of its own.
 - `control-inset: inset` adds an inner shadow to the secondary fill.
 - Disabled is drawn at 50% opacity; busy at 70%.
 
@@ -48,7 +48,7 @@ announced busy.
 2. A press runs the action once.
 3. On the desktop, Tab reaches it and Return presses it.
 4. Disabled takes no press, is reported disabled and is drawn dimmed.
-5. Busy is reported busy and takes no press.
+5. Busy is reported busy, takes no press and stays in the Tab order.
 6. The four variants draw four different fills; plain draws none at rest.
 7. Themes change values only, such as the radius: Shell UI's button is a capsule.
 8. Pointer sizing on the desktop (32 points for `md`), touch sizing on a phone (44 points).
@@ -60,3 +60,4 @@ announced busy.
 14. Under high contrast glass has its solid fill back.
 15. In Shell UI and Apple no variant has a line of its own at rest; high contrast gives a quiet button one.
 16. Right to left, the smaller room stays on the side of the icon (`language` tests).
+17. The focus stays on a button while its action runs and after it.

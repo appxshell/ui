@@ -198,7 +198,7 @@ Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing
 | Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark), which hover and press leave alone; never loud solid blocks                                                                                                                                  | `selected: true`            |
 | Invalid         | `destructive` border + `destructive` focus ring                                                                                                                                                                                                            | `invalid: true` + described |
 | Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                                                                                                                                   | `readonly`                  |
-| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                                                                                                                                                                                    | `disabled` / `busy`         |
+| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), presses refused; busy keeps the focus                                                                                                                                                                      | `disabled` / `busy`         |
 
 ### Shell UI motion signature
 

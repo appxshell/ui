@@ -12,7 +12,7 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 | Priority | State         | NSH selector / prop                | Visual rule                                                                                                    | Screen reader          |
 | -------- | ------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | 1        | Disabled      | `disabled:`                        | `opacity-50`; suppresses hover, active and focus styling                                                       | `disabled: true`       |
-| 2        | Busy          | `aria-busy:`                       | `opacity-70`; presses refused; optional `Spinner`                                                              | `busy: true`           |
+| 2        | Busy          | `aria-busy:`                       | `opacity-70`; presses refused, focus kept; optional `Spinner`                                                  | `busy: true`           |
 | 3        | Read-only     | `readOnly` prop                    | Recessed `muted` fill, transparent border, focus ring suppressed                                               | `readonly`             |
 | 4        | Invalid       | `invalid` prop                     | `border-destructive`, and focus in `destructive`                                                               | `invalid: true`        |
 | 5        | Active        | `active:`                          | `accent-active`, one step deeper than hover; tactile controls also grow to `press-scale` behind `motion-safe:` | —                      |
@@ -49,6 +49,8 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 - **One Escape, one layer:** pressing Escape closes only the topmost open overlay and returns focus to its trigger.
 - **Focus never vanishes:** when an item is deleted or a dialog closes, focus moves deterministically to the next item
   or back to the opener.
+- **Busy keeps the focus, disabled gives it up.** A control whose own action runs is `busy`, never `disabled` for that time, or the keyboard
+  user starts again from the top of the page.
 - **Focus is an outline.** A shadow of the surface, such as that of a raised button, would replace a ring that is itself a shadow. Only the
   double frame of WinUI is one, and it brings the shadow of the surface along. The gate holds this.
 

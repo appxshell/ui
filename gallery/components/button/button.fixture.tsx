@@ -70,6 +70,8 @@ function Fixture() {
           onPress={add(1000)}
           onPressDown={() => blockedEvents.update((n) => n + 1)}
         />
+        <Button testID="pending" label="Sync" onPress={() => new Promise((done) => setTimeout(done, 300))} />
+        <Button testID="after-pending" label="Next" onPress={add(10_000)} />
         <Text testID="count">{"count " + count()}</Text>
         <Text testID="ref-state">
           {`refs ${refNode() ? "set" : "none"} ${iconRef() ? "set" : "none"} icon ${iconClicks()} base ${baseEvents()} blocked ${blockedEvents()}`}

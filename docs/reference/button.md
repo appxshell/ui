@@ -7,8 +7,9 @@ One-shot action controls (`Button`, `IconButton`) wrapping `nsh/base` `Button` (
 Do one thing on each press. `label` says what that is ("Save host", not "OK").
 
 - **`variant` decides the color and `glass` the material:** a floating button over scrolling content or a picture takes `glass`, one on a page, card or bar none.
-- **Return the action's Promise from `onPress`.** The button stays `busy` and takes no second press until it settles. It does not report a failure: catch it in `onPress` and say so, in a `Toast` or in text beside the button.
+- **Return the action's Promise from `onPress`.** The button stays `busy`, keeps the keyboard focus and takes no second press until it settles. It does not report a failure: catch it in `onPress` and say so, in a `Toast` or in text beside the button.
 - **A disabled button takes no focus,** so nothing on it can say why. Put the reason in text beside it, or leave it enabled and say what is missing on a press.
+- **A busy trigger still opens its `Menu` or `Popover`,** because the popup hears the press itself. Where it must not, set `disabled` too.
 
 Search terms: action, submit, cta, icon button, press, pending, busy, glass button, floating button, on a photo.
 
@@ -31,7 +32,7 @@ Search terms: action, submit, cta, icon button, press, pending, busy, glass butt
 | `icon`               | `JSX.Element`                                          | —             | Optional leading icon (omit `tone` so it inherits button foreground).                                                                      |
 | `expanded`           | `boolean`                                              | `false`       | Keeps hover/active fill while an anchored menu or popover is open (`aria-expanded`).                                                       |
 | `disabled`           | `boolean`                                              | `false`       | Disables presses and dims to 50% opacity.                                                                                                  |
-| `busy`               | `boolean`                                              | `false`       | Shows a centered spinner without width jump, refuses presses, and dims to 70% opacity.                                                     |
+| `busy`               | `boolean`                                              | `false`       | Shows a centered spinner without width jump, refuses presses, keeps the focus, and dims to 70% opacity.                                    |
 | `glass`              | `boolean \| "clear"`                                   | `false`       | Draws the button as glass, tinted with the color of its `variant`.                                                                         |
 | `class`              | `string`                                               | —             | Extra container classes.                                                                                                                   |
 | `style`              | `StyleProp<ViewStyle>`                                 | —             | Inline container style.                                                                                                                    |

@@ -38,10 +38,13 @@ test("4. disabled takes no press, is reported and is dimmed", async () => {
   expect(Math.abs((app.viewStyle("id:disabled")?.effectiveOpacity ?? 1) - 0.5)).toBeLessThan(0.01);
 });
 
-test("5. busy is reported and takes no press", async () => {
+test("5. busy is reported, takes no press and stays in the Tab order", async () => {
   const app = await fixture();
   expect(app.accessibility("id:busy")?.busy).toBe(true);
-  expect(app.enabled("id:busy")).toBe(false);
+  expect(app.accessibility("id:busy")?.disabled ?? false).toBe(false);
+  await app.press("id:busy");
+  await app.wait(50);
+  expect(app.shows("text:count 0")).toBe(true);
 });
 
 test("6. the variants draw different fills; plain draws none at rest", async () => {
@@ -111,7 +114,7 @@ test("12. Button base props pass through while disabled and busy still block pre
   await app.press("id:secondary");
   await app.waitFor("text:refs set set icon 0 base 1 blocked 0");
   await expect(app.press("id:disabled")).rejects.toThrow();
-  await expect(app.press("id:busy")).rejects.toThrow();
+  await app.press("id:busy");
   await app.wait(50);
   expect(app.shows("text:refs set set icon 0 base 1 blocked 0")).toBe(true);
 });
@@ -143,3 +146,24 @@ for (const theme of ["shellui", "apple"])
     await app.press("id:contrast");
     await app.waitUntil(() => line("secondary") === 1);
   });
+
+test("17. a button keeps the focus while its action runs and after it", async () => {
+  const app = await fixture();
+  const busy = () => app.accessibility("id:pending")?.busy === true;
+  // The last two stops of the page: a press of the pointer gives no focus on macOS.
+  await app.keyboard.press("shift+tab");
+  await app.keyboard.press("shift+tab");
+  await app.keyboard.press("enter");
+  await app.waitUntil(busy);
+  await app.keyboard.press("tab");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:count 10000");
+  await app.keyboard.press("shift+tab");
+  await app.waitUntil(() => !busy());
+  await app.keyboard.press("enter");
+  await app.waitUntil(busy);
+  await app.waitUntil(() => !busy());
+  await app.keyboard.press("tab");
+  await app.keyboard.press("enter");
+  await app.waitFor("text:count 20000");
+});

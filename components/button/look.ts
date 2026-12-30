@@ -18,7 +18,16 @@ export type ButtonLookOptions = {
   swells?: boolean;
 };
 
+const BUSY_FILL: Record<ButtonVariant, string> = {
+  primary: "bg-primary",
+  secondary: "bg-secondary",
+  ghost: "",
+  destructive: "bg-destructive",
+};
+
+/** A busy button keeps the fill it has at rest: it takes no press, so it does not answer the pointer. */
 function fill(o: ButtonLookOptions): string {
+  if (o.busy) return BUSY_FILL[o.variant];
   switch (o.variant) {
     case "primary":
       return "bg-primary hover:bg-primary/90 active:bg-primary/80";
@@ -51,9 +60,9 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
         fill(o),
       );
     case "label":
-      return cx("select-none", TYPE.label, textColor(o), activeLabelClass(c));
+      return cx("select-none", TYPE.label, textColor(o), !o.busy && activeLabelClass(c));
     case "icon":
-      return cx("size-(--icon-md) items-center justify-center", textColor(o), activeLabelClass(c));
+      return cx("size-(--icon-md) items-center justify-center", textColor(o), !o.busy && activeLabelClass(c));
     case "spinnerOverlay":
       return "absolute inset-0 items-center justify-center";
   }
