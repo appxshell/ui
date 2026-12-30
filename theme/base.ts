@@ -231,6 +231,7 @@ export const BASE_CONTROLS: ResolvedControls = {
   dimLabelOnPress: false,
   segmentedCapsule: "never",
   segmentedFit: "inset",
+  scrollbar: "system",
   progressHeight: { pointer: 4, touch: 6 },
   listRowHeight: 32,
   menuHighlight: "accent",
