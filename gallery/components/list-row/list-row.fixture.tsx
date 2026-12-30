@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, Text, View, type ViewRef } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Button, Card, Checkbox, ListGroup, ListRow, Switch } from "xshell-ui";
+import { applyTheme, Button, Card, Checkbox, ListGroup, ListRow, type ListRowDropMark, Switch } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
@@ -20,6 +20,7 @@ function Fixture() {
   const refNode = signal<ViewRef | null>(null);
   const baseEvents = signal(0);
   const blockedEvents = signal(0);
+  const mark = signal<ListRowDropMark | undefined>(undefined);
   void Storage.getItem("theme").then((theme) => {
     applyTheme(THEMES[theme as keyof typeof THEMES] ?? shellUi);
     ready.set(true);
@@ -90,6 +91,19 @@ function Fixture() {
             </ListRow>
           </ListGroup>
         </Card>
+        <ListGroup>
+          <ListRow testID="drop-first" title="First" dragValue="first" onPress={() => count.update((c) => c + 1000)} />
+          <ListRow
+            testID="drop-second"
+            title="Second"
+            dropMark={mark()}
+            canDrop={() => true}
+            onDragOver={(e) => mark.set(e.x < e.width / 3 ? "into" : e.y > e.height / 2 ? "after" : "before")}
+            onDragLeave={() => mark.set(undefined)}
+            onDrop={() => mark.set(undefined)}
+          />
+        </ListGroup>
+        <Text testID="mark">{"mark " + (mark() ?? "none")}</Text>
         <Button testID="focus-ref" label="Focus ref" onPress={() => refNode()?.focus()} />
         <Text testID="state">{"current " + current() + " count " + count()}</Text>
         <Text>{["done", done(), "sync", sync()].join(" ")}</Text>

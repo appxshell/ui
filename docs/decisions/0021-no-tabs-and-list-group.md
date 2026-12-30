@@ -1,6 +1,6 @@
 # 0021 SegmentedControl replaces Tabs, and ListGroup spaces list rows
 
-2026-12-29. Accepted.
+2026-12-29. Accepted. Point 4 changed by [0029](0029-list-row-draws-its-drag.md).
 
 ## Context
 

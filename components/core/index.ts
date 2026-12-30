@@ -75,7 +75,7 @@ export {
   isGlass,
   plateFinish,
 } from "./glass";
-export { cardSurface, FULL_BLEED, paneSurface } from "./layers";
+export { cardSurface, FULL_BLEED, overlaySurface, paneSurface } from "./layers";
 export { type ScrollEdgeSide, scrollShade } from "./scroll-shade";
 export {
   modalChromeProps,

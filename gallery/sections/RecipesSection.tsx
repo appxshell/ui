@@ -6,6 +6,7 @@ import { Button, Text } from "xshell-ui";
 import { FormPage } from "../recipes/FormPage";
 import { GroupedList, type Host } from "../recipes/GroupedList";
 import { LoadingPage, type Message } from "../recipes/LoadingPage";
+import { ReorderList, type Task } from "../recipes/ReorderList";
 import { StackPage } from "../recipes/StackPage";
 import { COLUMN, Columns, Part, Section } from "./Section";
 
@@ -22,6 +23,10 @@ const MESSAGES: readonly Message[] = [
   { id: "3", from: "Sam Okafor", text: "The notes are in the shared folder." },
 ];
 
+const TASKS: readonly Task[] = ["Write the notes", "Check the build", "Send the release", "Thank the testers"].map(
+  (title, i) => ({ id: String(i), title }),
+);
+
 /** The window a recipe would fill. */
 function Frame(props: { children: JSX.Element }) {
   return <View class="border-border h-100 overflow-hidden rounded-(--radius-container) border">{props.children}</View>;
@@ -32,6 +37,7 @@ export function RecipesSection() {
   const selected = signal("0");
   const saved = signal("");
   const visit = signal(1);
+  const tasks = signal(TASKS);
   /** The first load of each visit fails, so the way to try again shows too. */
   const loader = () => {
     let tries = 0;
@@ -42,7 +48,7 @@ export function RecipesSection() {
       });
   };
   return (
-    <Section title="Recipes: GroupedList · FormPage · StackPage · LoadingPage">
+    <Section title="Recipes: GroupedList · FormPage · StackPage · LoadingPage · ReorderList">
       <Columns>
         <Part class={COLUMN} title="GroupedList" detail="A long list in groups. Press a row for longer for its menu.">
           <Frame>
@@ -80,6 +86,9 @@ export function RecipesSection() {
             </Each>
           </Frame>
           <Button label="Load again" onPress={() => visit.update((n) => n + 1)} />
+        </Part>
+        <Part class={COLUMN} title="ReorderList" detail="Drag a row, or move it from its menu.">
+          <ReorderList accessibilityLabel="Tasks" tasks={tasks()} onReorder={(next) => tasks.set(next)} />
         </Part>
       </Columns>
     </Section>
