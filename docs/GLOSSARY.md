@@ -89,7 +89,7 @@ _Avoid_: X Shell theme, default theme, ui.xshell (the library)
 
 **Controls (`ui.controls`)**:
 The validated structural and surface-recipe data inside a theme (`fieldEdge`, `listSelectedMark`,
-`segmentedCapsule`, `focusStyle`, `cornerCurve`, `spinnerKind`, `progressSweep`, `menuHighlight`,
+`segmentedCapsule`, `segmentedFit`, `focusStyle`, `cornerCurve`, `spinnerKind`, `progressSweep`, `menuHighlight`,
 `switch`, `slider`, `choice`, `faces`) that every look reads directly.
 _Avoid_: style, style switch, variant
 

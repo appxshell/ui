@@ -48,6 +48,7 @@ These fields of `ui.controls` change structure. A theme that leaves one out take
 | `menuSelectedMark`             | How the selected item in Menu and Select lists is marked                                                          | `check`, `pill`                              |
 | `menuHighlight`                | The fill of the active row in Menu and Select lists                                                               | `accent`, `selection`, `primary`             |
 | `segmentedCapsule`             | Where SegmentedControl and ToggleGroup are capsules                                                               | `never`, `touch`, `always`                   |
+| `segmentedFit`                 | Whether the plate stands off its track, or fills it to the edge                                                   | `inset`, `flush`                             |
 | `cornerCurve`                  | The curve of corners                                                                                              | `continuous`, `circular`                     |
 | `badgeShape`, `tooltipSurface` | The shape of a badge and the surface of a tooltip                                                                 | `control`, `pill`; `popover`, `inverse`      |
 | `spinnerKind`, `progressSweep` | How waiting is drawn                                                                                              | `ring`, `spokes`, `arc`; `pingpong`, `dual`  |
@@ -183,9 +184,11 @@ compact density and WinUI tighten. Pages use NSH's spacing steps (`gap-2`, `p-3`
 
 A control height is the outer height: the border is part of it, so a control with an edge is exactly as tall as one
 without. A group that draws a track (SegmentedControl, ToggleGroup) is itself `control-md` tall, and the
-parts inside it are smaller. The plate in a track sits 3 points from its outer edge on all four sides, whatever the width
+parts inside it are no taller. The plate in a track sits 3 points from its outer edge on all four sides, whatever the width
 of the track's own border or of the line around glass, and its corners are concentric: both are capsules, or the plate's radius is the track's less 3.
-Both controls share these numbers in every theme, in both looks and both input tiers (`trackMetrics`).
+In Material the plate is as tall as the track (`segmentedFit: "flush"`), up to a line around it if there is one. Such a
+track has no line but a small shadow.
+Both controls share these numbers in both looks and both input tiers (`trackMetrics`).
 
 The default is standard density. Compact is the user's choice for the whole app (`Preferences.density: "compact"`), so
 controls that sit side by side always share one height. Its values are in the `density-compact` mode: control heights

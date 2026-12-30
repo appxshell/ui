@@ -113,6 +113,7 @@ export const CONTROL_OPTIONS = {
   tooltipSurface: ["popover", "inverse"],
   badgeShape: ["control", "pill"],
   segmentedCapsule: ["never", "touch", "always"],
+  segmentedFit: ["inset", "flush"],
   menuHighlight: ["accent", "selection", "primary"],
   menuSelectedMark: ["check", "pill"],
   "switch.style": ["default", "outlined", "borderless", "tonal"],
@@ -220,6 +221,8 @@ export type ControlsSettings = {
   dimLabelOnPress?: boolean;
   /** Where SegmentedControl and ToggleGroup are capsules: `"never"`, `"touch"`, or `"always"`. */
   segmentedCapsule?: Option<"segmentedCapsule">;
+  /** Whether the plate stands off its track, or fills it to the edge. */
+  segmentedFit?: Option<"segmentedFit">;
   /** Progress bar track thickness in points across pointer & touch. */
   progressHeight?: { pointer?: number; touch?: number };
   /** Desktop single-line list row min height in points. */

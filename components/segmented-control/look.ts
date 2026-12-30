@@ -8,6 +8,8 @@ export type SegmentedControlPart = "container" | "frame" | "plate" | "segment" |
 export type SegmentedControlLookOptions = {
   fill: boolean;
   hasPlate: boolean;
+  /** The plate fills the track to its edge. */
+  flush: boolean;
   /** The track is glass, over which muted words are hard to read. */
   glass: boolean;
 };
@@ -28,7 +30,8 @@ export function segmentedControlLook(
         STATE_DISABLED,
       );
     case "frame":
-      return "pointer-events-none absolute";
+      // A plate at the edge must not spring past it.
+      return cx("pointer-events-none absolute", o.flush && "overflow-hidden", curve);
     case "plate":
       return cx("bg-card border-border absolute top-0 bottom-0 border-(length:--stroke-hairline)", curve);
     case "segment":
