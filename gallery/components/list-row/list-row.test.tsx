@@ -132,3 +132,18 @@ test("15. children replace the lines and the title stays the name", async () => 
   expect(app.shows("text:Ada Lovelace")).toBe(true);
   expect(app.accessibility("id:custom")?.name).toBe("Ada");
 });
+
+test("16. a dragged row fades and its title follows the pointer; the marks move no row", async () => {
+  const app = await fixture();
+  const rest = app.layout("id:drop-second");
+  const step = (rest?.y ?? 0) - (app.layout("id:drop-first")?.y ?? 0);
+  expect(app.viewStyle("id:drop-first-drag")?.opacity ?? 1).toBe(1);
+  await app.dragAndHold("id:drop-first", { x: 0, y: step - 6 });
+  await app.waitFor("text:mark before");
+  expect(app.viewStyle("id:drop-first-drag")?.opacity).toBeCloseTo(0.4);
+  expect(app.texts("text:First").length).toBe(2);
+  expect(app.layout("id:drop-second")).toEqual(rest);
+  await app.drop();
+  await app.waitFor("text:mark none");
+  expect(app.texts("text:First").length).toBe(1);
+});

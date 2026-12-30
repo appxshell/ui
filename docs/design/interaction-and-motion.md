@@ -167,6 +167,10 @@ One preference, `Preferences.locale`, sets the language of the app: its texts, f
   button counts. A Dialog does so for its own body.
 - **Drags follow the finger** and can be turned back until it lifts. What a drag sets, such as a Slider or a Resizable, can also be
   set with the keys.
+- **What is dragged fades in its place, and a copy follows the pointer** on the surface of what floats. A line in the gap says it goes between two
+  rows, an outline that it goes into one. Neither moves a row, and there is none where letting go would change nothing.
+- **An order set by a drag has "Move up" and "Move down"** in the menu of the row and in its `accessibilityActions`, and the new place is announced.
+  `gallery/recipes/ReorderList.tsx` shows it.
 
 ## 9. Haptics and sound
 

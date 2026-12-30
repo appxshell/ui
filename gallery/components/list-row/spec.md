@@ -11,16 +11,19 @@ keys.
 
 ## Parts
 
-| Part        | What it is                                                       |
-| ----------- | ---------------------------------------------------------------- |
-| `group`     | ListGroup: the distance to the edge and between rows             |
-| `container` | The row: background, radius, focus                               |
-| `indicator` | The bar at the start of the current row, where the theme has one |
-| `leading`   | An optional icon, picture or control before the text             |
-| `content`   | The column holding the title and the subtitle, or `children`     |
-| `title`     | The first line                                                   |
-| `subtitle`  | An optional second line                                          |
-| `trailing`  | An optional value, badge, chevron or control after the text      |
+| Part          | What it is                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `group`       | ListGroup: the distance to the edge and between rows                                           |
+| `container`   | The row: background, radius, focus                                                             |
+| `indicator`   | The bar at the start of the current row, where the theme has one                               |
+| `leading`     | An optional icon, picture or control before the text                                           |
+| `content`     | The column holding the title and the subtitle, or `children`                                   |
+| `title`       | The first line                                                                                 |
+| `subtitle`    | An optional second line                                                                        |
+| `trailing`    | An optional value, badge, chevron or control after the text                                    |
+| `dragBox`     | A View around the row that is dragged and takes drops, there only with `dragValue` or `onDrop` |
+| `dropLine`    | The line in the gap before or after the row                                                    |
+| `dragPreview` | The title on the surface of what floats, unless the app draws its own                          |
 
 ## Props
 
@@ -35,6 +38,8 @@ The props are in [list-row.md](../../../docs/reference/list-row.md).
   the `focus` switch. A row without `onPress` draws none of them.
 - The bar of a theme whose mark is `bar` lies over the row's edge and takes no room.
 - Title is the `text-body` step in `foreground`; subtitle the `text-detail` step in `muted-foreground`.
+- Dragged, the row is drawn at 40% opacity. `dropMark` draws a line of `space-row-gap` in the gap, or an outline, in
+  `primary-ink`; neither moves a row.
 - Disabled is drawn at 50% opacity.
 
 ## Acceptance
@@ -55,3 +60,4 @@ The props are in [list-row.md](../../../docs/reference/list-row.md).
 13. Without `onPress` it is no button and does not answer the pointer.
 14. A control in the row takes its own press.
 15. `children` replace the lines, and the title stays the row's name.
+16. A dragged row fades and its title follows the pointer; the marks move no row.

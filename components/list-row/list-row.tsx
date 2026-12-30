@@ -9,12 +9,14 @@ import {
   cornerCurve,
   currentControls,
   cx,
+  type DragDropProps,
   listRowMetrics,
   look,
+  overlaySurface,
   springMotion,
   surfaceMotion,
 } from "../core";
-import { listRowLook, type ListRowPart } from "./look";
+import { type ListRowDropMark, listRowLook, type ListRowPart } from "./look";
 
 type ListRowOwnProps = {
   /** The first line, and the row's name to a screen reader. */
@@ -31,6 +33,11 @@ type ListRowOwnProps = {
   disabled?: boolean;
   /** Runs when the row is pressed. Without it the row is not a button and does not answer the pointer. */
   onPress?: () => void;
+  /**
+   * Marks where what is dragged over the row would land: a line in the gap `"before"` or `"after"` it, or an outline
+   * around the row it would go `"into"`. The app sets it from `onDragOver`.
+   */
+  dropMark?: ListRowDropMark;
   class?: string;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
@@ -46,6 +53,7 @@ const LIST_ROW_KEYS = [
   "selected",
   "disabled",
   "onPress",
+  "dropMark",
   "class",
   "style",
   "accessibilityLabel",
@@ -60,11 +68,21 @@ const LIST_ROW_KEYS = [
   "disabledStyle",
 ] as const;
 
-export type ListRowProps = Omit<BaseButtonProps, (typeof LIST_ROW_KEYS)[number]> & ListRowOwnProps;
+const DRAG_KEYS = [
+  "dragValue",
+  "dragPreview",
+  "canDrop",
+  "onDragEnter",
+  "onDragOver",
+  "onDragLeave",
+  "onDrop",
+] as const satisfies readonly (keyof DragDropProps)[];
+
+export type ListRowProps = Omit<BaseButtonProps, (typeof LIST_ROW_KEYS)[number]> & DragDropProps & ListRowOwnProps;
 
 export function ListRow(props: ListRowProps) {
   const pressable = () => props.onPress !== undefined;
-  const part = (name: ListRowPart) => look(listRowLook, name, { pressable: pressable() });
+  const part = (name: ListRowPart) => look(listRowLook, name, { pressable: pressable(), dropMark: props.dropMark });
   const state = computed(() => controlStateStyles("button-ghost"));
   // A selected row keeps its fill under the pointer; one that a bar marks is as quiet as the others.
   const holdsFill = () => Boolean(props.selected) && currentControls().listSelectedMark !== "bar";
@@ -72,7 +90,17 @@ export function ListRow(props: ListRowProps) {
     { borderCurve: cornerCurve(), ...surfaceMotion(), minHeight: listRowMetrics(Boolean(props.subtitle)).minHeight },
     props.style ?? null,
   ];
-  const [, rest] = split(props as BaseButtonProps & ListRowOwnProps, LIST_ROW_KEYS);
+  const [drag, others] = split(props, DRAG_KEYS);
+  const [, rest] = split(others as BaseButtonProps & ListRowOwnProps, LIST_ROW_KEYS);
+
+  // What moves with the pointer: the app's own picture of the item, or its title on the surface of what floats.
+  const dragPreview = () =>
+    props.dragPreview ??
+    (props.dragValue === undefined ? undefined : (
+      <View class={part("dragPreview")} style={overlaySurface("float")}>
+        <Text class={part("title")}>{props.title}</Text>
+      </View>
+    ));
 
   const Parts = () => (
     <>
@@ -96,7 +124,7 @@ export function ListRow(props: ListRowProps) {
     </>
   );
 
-  return (
+  const Row = () => (
     <If
       when={pressable()}
       else={
@@ -130,6 +158,24 @@ export function ListRow(props: ListRowProps) {
         </If>
         <Parts />
       </BaseButton>
+    </If>
+  );
+
+  // nsh/base Button takes no part in a drag, so a View around the row does.
+  return (
+    <If when={props.dragValue !== undefined || props.onDrop !== undefined} else={<Row />}>
+      <View
+        {...drag}
+        dragPreview={dragPreview()}
+        disabled={props.disabled}
+        testID={props.testID === undefined ? undefined : props.testID + "-drag"}
+        class={part("dragBox")}
+      >
+        <Row />
+        <If when={props.dropMark === "before" || props.dropMark === "after"}>
+          <View class={part("dropLine")} />
+        </If>
+      </View>
     </If>
   );
 }
