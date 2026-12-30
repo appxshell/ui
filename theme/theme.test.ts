@@ -510,6 +510,16 @@ describe("resolution", () => {
     for (const bad of ["min()", "min(c", "min(c,)", "min(c 0.02)"])
       expect(of(vivid, `oklch(from {primary} 0.9 ${bad} h)`)).toBeNull();
   });
+  test("a resolved theme holds no color that NSH cannot read, in shadows too", () => {
+    for (const file of BUILT_INS) {
+      const { cssVars, layers, controls } = resolveTheme(file, { builtins: BUILT_INS });
+      expect(JSON.stringify({ cssVars, layers, controls })).not.toMatch(/from \{|var\(--(?:shade|edge|groove-)/);
+    }
+    const { shadow } = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).layers.float;
+    expect((shadow as { light: string }).light).toMatch(
+      /^inset 0 2px 0 -1px oklch\(1 0 0 \/ 0\.9\), 0 12px 32px -12px oklch\(0\.3 0 [\d.]+ \/ 0\.22\), 0 2px 6px -2px oklch\(/,
+    );
+  });
   test("modal and float carry shadows, and content only where its theme gives one", () => {
     const r = resolveTheme(INK, { builtins: BUILT_INS });
     expect(r.layers.content.shadow).toBeUndefined();
@@ -584,13 +594,31 @@ describe("layers (decision 0020)", () => {
       }
     }
   });
-  test("Shell UI's overlays have the color of a field on a card, so a select and its list match", () => {
+  test("a field or raised button is lighter than every layer of Shell UI it lies on", () => {
     const { cssVars } = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
     for (const mode of ["light", "dark"] as const) {
-      const colors = evaluateColors(cssVars.theme, cssVars[mode]);
-      const field = toOklch(flatten(colors.get("field")!, colors.get("card")!));
-      for (const layer of ["modal", "float"])
-        expect(Math.abs(toOklch(layerColor(SHELL_UI, layer, mode)).l - field.l)).toBeLessThan(0.005);
+      const field = evaluateColors(cssVars.theme, cssVars[mode]).get("field")!;
+      for (const layer of ["base", "content", "modal", "float"]) {
+        const under = { ...layerColor(SHELL_UI, layer, mode), a: 1 };
+        expect(toOklch(flatten(field, under)).l - toOklch(under).l).toBeGreaterThan(0.015);
+      }
+    }
+  });
+  test("Shell UI's gray has a trace of the accent's hue, and none without an accent", () => {
+    const accents = [undefined, "oklch(0.5876 0.1389 241.966)", "oklch(0.6034 0.1281 71.378)"];
+    for (const accent of accents) {
+      const { cssVars } = resolveTheme(SHELL_UI, {
+        builtins: BUILT_INS,
+        ...(accent && { accent: { light: accent, dark: accent } }),
+      });
+      for (const mode of ["light", "dark"] as const) {
+        const colors = evaluateColors(cssVars.theme, cssVars[mode]);
+        for (const name of ["background", "chrome", "card", "popover", "layer-chrome-bg"]) {
+          const gray = toOklch(colors.get(name)!);
+          expect(gray.c).toBeCloseTo(accent ? 0.002 : 0, 3);
+          if (accent) expect(gray.h).toBeCloseTo(toOklch(parseColor(accent)!).h, 1);
+        }
+      }
     }
   });
 

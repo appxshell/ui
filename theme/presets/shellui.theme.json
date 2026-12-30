@@ -11,9 +11,9 @@
     "modes": {
       "contrast-high": {
         "light": {
-          "muted-foreground": "oklch(0.35 0.01 265)",
-          "border": "oklch(0.45 0.01 265)",
-          "input": "oklch(0.38 0.01 265)"
+          "muted-foreground": "oklch(0.35 0 0)",
+          "border": "oklch(0.45 0 0)",
+          "input": "oklch(0.38 0 0)"
         },
         "dark": {
           "muted-foreground": "oklch(0.86 0 0)",
@@ -43,14 +43,14 @@
         "edge-light": "oklch(1 0 0 / 0.8)",
         "edge-light-filled": "oklch(1 0 0 / 0.3)",
         "edge-light-surface": "oklch(1 0 0 / 0.9)",
-        "shade": "oklch(0.25 0.03 265 / 0.14)",
-        "shade-faint": "oklch(0.25 0.03 265 / 0.06)",
-        "shade-far": "oklch(0.3 0.06 265 / 0.28)",
-        "groove-shade": "oklch(0.3 0.06 265 / 0.19)",
+        "shade": "oklch(from {primary} 0.25 min(c, 0.009) h / 0.14)",
+        "shade-faint": "oklch(from {primary} 0.25 min(c, 0.009) h / 0.06)",
+        "shade-far": "oklch(from {primary} 0.3 min(c, 0.017) h / 0.28)",
+        "groove-shade": "oklch(from {primary} 0.3 min(c, 0.017) h / 0.19)",
         "groove-light": "oklch(1 0 0 / 0.85)",
-        "hollow": "oklch(0.3 0.02 265 / 0.03)",
+        "hollow": "oklch(from {primary} 0.3 min(c, 0.006) h / 0.03)",
         "mark-light": "oklch(1 0 0 / 0.16)",
-        "shade-near": "oklch(0.25 0.03 265 / 0.14)"
+        "shade-near": "oklch(from {primary} 0.25 min(c, 0.009) h / 0.14)"
       },
       "dark": {
         "raised-hover": "oklch(1 0 0 / 0.12)",
@@ -93,7 +93,7 @@
       },
       "float": {
         "shadow": {
-          "light": "inset 0 2px 0 -1px var(--edge-light-surface), 0 12px 32px -12px oklch(0.3 0.03 265 / 0.22), 0 2px 6px -2px oklch(0.25 0.03 265 / 0.1)",
+          "light": "inset 0 2px 0 -1px var(--edge-light-surface), 0 12px 32px -12px oklch(from {primary} 0.3 min(c, 0.009) h / 0.22), 0 2px 6px -2px oklch(from {primary} 0.25 min(c, 0.009) h / 0.1)",
           "dark": "inset 0 2px 0 -1px var(--edge-light-surface), 0 12px 32px -12px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.2)"
         }
       }
@@ -256,17 +256,17 @@
       "space-container": "16px"
     },
     "light": {
-      "background": "oklch(0.925 0.007 265)",
-      "chrome": "oklch(0.947 0.006 265)",
-      "muted": "oklch(0.3 0.02 265 / 0.07)",
+      "background": "oklch(from {primary} 0.92 min(c, 0.002) h)",
+      "chrome": "oklch(from {primary} 0.942 min(c, 0.002) h)",
+      "muted": "oklch(from {primary} 0.3 min(c, 0.006) h / 0.07)",
       "foreground": "oklch(0.16 0 0)",
       "muted-foreground": "oklch(0.47 0 0)",
       "primary": "oklch(0.2 0 0)",
-      "secondary": "oklch(0.3 0.02 265 / 0.09)",
+      "secondary": "oklch(from {primary} 0.3 min(c, 0.006) h / 0.09)",
       "accent": "color-mix(in oklch, var(--primary) 10%, transparent)",
       "primary-subtle": "color-mix(in oklch, var(--primary) 20%, transparent)",
-      "border": "oklch(0.3 0.02 265 / 0.13)",
-      "line": "oklch(0.3 0.02 265 / 0.08)",
+      "border": "oklch(from {primary} 0.3 min(c, 0.006) h / 0.13)",
+      "line": "oklch(from {primary} 0.3 min(c, 0.006) h / 0.08)",
       "input": "var(--groove)",
       "destructive": "oklch(0.51 0.2 24)",
       "info": "oklch(0.48 0.145 252)",
@@ -280,29 +280,29 @@
           "font_style": "italic"
         }
       },
-      "line-strong": "oklch(0.3 0.02 265 / 0.14)",
+      "line-strong": "oklch(from {primary} 0.3 min(c, 0.006) h / 0.14)",
       "field": "oklch(1 0 0 / 0.55)",
-      "groove": "oklch(0.3 0.02 265 / 0.18)",
-      "layer-chrome-bg": "oklch(0.975 0.004 265 / 0.44)",
+      "groove": "oklch(from {primary} 0.3 min(c, 0.006) h / 0.18)",
+      "layer-chrome-bg": "oklch(from {primary} 0.97 min(c, 0.002) h / 0.44)",
       "glass-bg": "var(--layer-chrome-bg)",
-      "card": "oklch(0.958 0.005 265)",
-      "popover": "oklch(0.985 0.003 265)",
+      "card": "oklch(from {primary} 0.953 min(c, 0.002) h)",
+      "popover": "oklch(from {primary} 0.962 min(c, 0.002) h)",
       "layer-float-bg": "color-mix(in oklch, var(--popover) 86%, transparent)",
       "layer-content-border": "transparent",
       "layer-modal-border": "transparent",
       "layer-float-border": "transparent"
     },
     "dark": {
-      "background": "oklch(0.16 0 0)",
-      "chrome": "oklch(0.135 0 0)",
-      "card": "oklch(0.229 0 0)",
-      "popover": "oklch(0.295 0 0)",
+      "background": "oklch(from {primary} 0.195 min(c, 0.002) h)",
+      "chrome": "oklch(from {primary} 0.17 min(c, 0.002) h)",
+      "card": "oklch(from {primary} 0.245 min(c, 0.002) h)",
+      "popover": "oklch(from {primary} 0.265 min(c, 0.002) h)",
       "layer-modal-bg": "var(--popover)",
       "muted": "oklch(1 0 0 / 0.07)",
       "foreground": "oklch(0.985 0 0)",
       "muted-foreground": "oklch(0.72 0 0)",
       "secondary": "oklch(1 0 0 / 0.1)",
-      "accent": "color-mix(in oklch, var(--primary) 16%, transparent)",
+      "accent": "color-mix(in oklch, var(--primary) 17%, transparent)",
       "primary-subtle": "color-mix(in oklch, var(--primary) 30%, transparent)",
       "border": "oklch(1 0 0 / 0.11)",
       "line": "oklch(1 0 0 / 0.07)",
@@ -324,7 +324,7 @@
       "line-strong": "oklch(1 0 0 / 0.08)",
       "field": "oklch(1 0 0 / 0.07)",
       "groove": "oklch(1 0 0 / 0.18)",
-      "layer-chrome-bg": "oklch(0.11 0 0 / 0.5)",
+      "layer-chrome-bg": "oklch(from {primary} 0.11 min(c, 0.002) h / 0.5)",
       "glass-bg": "var(--layer-chrome-bg)",
       "layer-float-bg": "color-mix(in oklch, var(--popover) 86%, transparent)",
       "layer-content-border": "transparent",
