@@ -1,6 +1,6 @@
 // Daybook's sidebar: search, three spans of days, the projects and the sync state. Every row does something.
 
-import { keymap, platform, Scroll, View } from "nsh";
+import { platform, Scroll, View } from "nsh";
 import {
   Icon,
   IconButton,
@@ -24,7 +24,7 @@ export const TOGGLE_SIDEBAR = "mod+b";
 export function SidebarToggle(props: { open: boolean; testID: string; onPress: () => void }) {
   const label = () => (props.open ? t("收起侧栏", "Hide the sidebar") : t("打开侧栏", "Show the sidebar"));
   return (
-    <TooltipTrigger label={label()} shortcut={platform.desktop ? keymap.label(TOGGLE_SIDEBAR) : undefined}>
+    <TooltipTrigger label={label()} shortcut={platform.desktop ? TOGGLE_SIDEBAR : undefined}>
       <IconButton
         testID={props.testID}
         variant="ghost"

@@ -17,7 +17,6 @@ export function segmentedControlLook(
   o: SegmentedControlLookOptions,
   c: ResolvedControls,
 ): string {
-  const bevelPlate = Boolean(c.faces.segmentedPlate);
   const curve = cornerClass(c);
   switch (part) {
     case "container":
@@ -31,10 +30,7 @@ export function segmentedControlLook(
     case "frame":
       return "pointer-events-none absolute";
     case "plate":
-      if (bevelPlate) {
-        return cx("bg-card border-border absolute top-0 bottom-0 border-(length:--stroke-hairline)", curve);
-      }
-      return cx("bg-card border-border absolute top-0 bottom-0 border-(length:--stroke-hairline) shadow-sm", curve);
+      return cx("bg-card border-border absolute top-0 bottom-0 border-(length:--stroke-hairline)", curve);
     case "segment":
       return cx(
         "group relative flex-row items-center justify-center gap-(--space-control-gap)",

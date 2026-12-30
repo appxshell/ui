@@ -3,7 +3,7 @@
 import type { ResolvedControls } from "../../theme";
 import { cornerClass, cx, FLOAT_SURFACE, TYPE } from "../core";
 
-export type TooltipPart = "bubble" | "label" | "shortcut";
+export type TooltipPart = "bubble" | "label";
 export function tooltipLook(part: TooltipPart, _o: Record<string, never>, c: ResolvedControls): string {
   const inverse = c.tooltipSurface === "inverse";
   switch (part) {
@@ -16,7 +16,5 @@ export function tooltipLook(part: TooltipPart, _o: Record<string, never>, c: Res
       );
     case "label":
       return cx(TYPE.detail, inverse ? "text-background" : "text-popover-foreground");
-    case "shortcut":
-      return cx("font-mono", TYPE.caption, inverse ? "text-background/70" : "text-muted-foreground");
   }
 }

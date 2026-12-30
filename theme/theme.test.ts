@@ -679,8 +679,9 @@ describe("layers (decision 0020)", () => {
       const trigger = resolveTheme(WINUI, { builtins: BUILT_INS }).controls.faces.trigger![mode]!;
       let last = alpha(trigger.rest!.background!);
       for (const state of ["hover", "active"] as const) {
-        expect(alpha(trigger[state]!.background!)).toBeGreaterThanOrEqual(last);
-        last = alpha(trigger[state]!.background!);
+        const next = alpha(trigger[state]!.background!);
+        expect(next).toBeGreaterThanOrEqual(last);
+        last = next;
       }
     }
   });
@@ -747,6 +748,21 @@ describe("layers (decision 0020)", () => {
 });
 
 describe("inheritance", () => {
+  test("a face written once is light and dark, also over a parent that has one for each", () => {
+    const child = (faces: unknown) =>
+      ({ ui: { ...SHELL_UI.ui, id: "child", extends: SHELL_UI.ui.id, controls: { faces } }, cssVars: {} }) as ThemeFile;
+    const parent = resolveTheme(SHELL_UI, { builtins: BUILT_INS }).controls.faces.primary!;
+    const { primary } = resolveTheme(child({ primary: { active: { opacity: 0.5 } } }), { builtins: BUILT_INS }).controls
+      .faces;
+    for (const mode of ["light", "dark"] as const) {
+      expect(primary![mode]!.active!.opacity).toBe(0.5);
+      expect(primary![mode]!.rest).toEqual(parent[mode]!.rest);
+    }
+    const bad = validateTheme(JSON.stringify(child({ mark: { shadow: "0 1px 2px var(--gloom)" } })), {
+      builtins: BUILT_INS,
+    });
+    expect(bad.errors.map((e) => e.message).join()).toContain("--gloom");
+  });
   test("extending a theme deep-merges nested ui.controls faces and switch overrides without losing parent keys", () => {
     const custom: ThemeFile = {
       ui: {

@@ -117,7 +117,13 @@ test("7. a phone searches in a glass bar at the foot of the page, and adds a tas
   await app.waitUntil(() => !app.shows("id:task-1"));
   expect(app.shows("id:task-3")).toBe(true);
   expect(app.shows("id:focus")).toBe(false);
+  // The bar rises with the keyboard for its own field, and makes way for one of the page, which it would cover.
+  await app.setKeyboardHeight(300);
+  expect(app.shows("id:home-foot")).toBe(true);
   await app.press("id:home-new");
+  await app.waitUntil(() => !app.shows("id:home-foot"));
+  await app.setKeyboardHeight(0);
+  await app.waitFor("id:home-foot");
   await app.keyboard.press("a");
   await app.keyboard.press("enter");
   await app.waitFor("id:task-11");

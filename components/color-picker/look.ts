@@ -4,17 +4,34 @@ import type { ResolvedControls } from "../../theme";
 import {
   cornerClass,
   cx,
-  FIELD_LAYOUT,
   fieldEdgeClasses,
   fieldHovers,
   focusClasses,
+  iconButtonClass,
   POINTER_FILL,
   STATE_DISABLED,
   TYPE,
 } from "../core";
 
 export type ColorPickerPart =
-  "container" | "area" | "panel" | "slider" | "track" | "thumb" | "row" | "preview" | "field" | "dropper" | "swatch";
+  | "container"
+  | "area"
+  | "panel"
+  | "sliders"
+  | "slider"
+  | "track"
+  | "thumb"
+  | "row"
+  | "preview"
+  | "dropper"
+  | "field"
+  | "format"
+  | "formatName"
+  | "divider"
+  | "text"
+  | "number"
+  | "unit"
+  | "swatch";
 
 export function colorPickerLook(part: ColorPickerPart, _o: Record<string, never>, c: ResolvedControls): string {
   switch (part) {
@@ -24,6 +41,8 @@ export function colorPickerLook(part: ColorPickerPart, _o: Record<string, never>
       return "w-full";
     case "panel":
       return cx("rounded-(--radius)", cornerClass(c));
+    case "sliders":
+      return "flex-1 gap-(--space-part-gap)";
     case "slider":
       return "w-full justify-center";
     case "track":
@@ -37,18 +56,29 @@ export function colorPickerLook(part: ColorPickerPart, _o: Record<string, never>
       return cx("border-line rounded-(--radius) border-(length:--stroke-hairline)", cornerClass(c));
     case "field":
       return cx(
-        "text-foreground min-h-(--control-md) flex-1",
-        FIELD_LAYOUT,
+        "min-h-(--control-md) w-full flex-row items-center py-px",
         fieldEdgeClasses(c, { hover: fieldHovers(c) }),
-        TYPE.body,
       );
-    case "dropper":
+    case "format":
       return cx(
-        "size-(--control-md) items-center justify-center rounded-(--button-radius) disabled:hidden",
-        cornerClass(c),
+        "flex-row items-center gap-(--space-part-gap) self-stretch ps-(--space-field-x) pe-(--space-control-gap)",
         POINTER_FILL,
         focusClasses(c),
       );
+    case "formatName":
+      return cx("text-foreground select-none", TYPE.body);
+    case "divider":
+      return "bg-line w-(--stroke-hairline) self-stretch";
+    case "text":
+      return cx("text-foreground flex-1 self-stretch px-(--space-field-x)", TYPE.body);
+    // Even shares of the field, whatever number they hold.
+    case "number":
+      return cx("text-foreground flex-1 self-stretch text-center tabular-nums", TYPE.body);
+    case "unit":
+      return cx("text-muted-foreground pe-(--space-control-gap) select-none", TYPE.detail);
+    case "dropper":
+      // Where the screen cannot be read, it is disabled.
+      return cx(iconButtonClass(c), "disabled:hidden");
     case "swatch":
       return "border-line rounded-full border-(length:--stroke-hairline)";
   }

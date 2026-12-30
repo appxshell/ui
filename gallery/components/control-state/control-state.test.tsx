@@ -56,9 +56,13 @@ for (const theme of ["apple", "winui", "material"]) {
 for (const theme of ["shellui", "apple", "winui", "material"]) {
   test(`${theme}: what is chosen keeps its fill under the pointer`, async () => {
     const app = await fixture(theme);
-    const toggle = fill(app, "toggle-pressed");
+    // Shell UI's outlined toggle is a hollow, and what is chosen is the plate in it.
+    const chosen = theme === "shellui" ? "toggle-pressed-plate" : "toggle-pressed";
+    const toggle = fill(app, chosen);
+    expect(toggle).toBeDefined();
     expect(toggle).not.toBe(fill(app, "toggle"));
-    expect(await hovered(app, "toggle-pressed")).toBe(toggle);
+    await app.hover("id:toggle-pressed");
+    expect(fill(app, chosen)).toBe(toggle);
     const row = fill(app, "row-selected");
     const other = await hovered(app, "row");
     // WinUI marks the row with a bar, and its fill is that of any row under the pointer.

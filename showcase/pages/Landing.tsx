@@ -2,7 +2,7 @@
 // but the ink, the corner ratio, the light from above and the motion curves stay those of
 // page 1. Daybook is a made-up product, and the page says so.
 
-import { type JSX, Scroll, type ScrollRef, signal, View } from "nsh";
+import { type JSX, Scroll, type ScrollRef, signal, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 import { isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
 import { Button, Card, effectiveMotionMode, motion, Panel, Text, toast } from "xshell-ui";
@@ -180,7 +180,7 @@ export function Landing(props: { picture: AccentPicture; frame: WindowFrame }) {
       accessibilityLabel={item.label}
       onPress={item.onPress}
       class="rounded-(--button-radius) px-3 py-2"
-      focusVisibleStyle={{ outlineWidth: 2, outlineColor: settled() ? "var(--ring)" : ON_FIELD }}
+      focusVisibleStyle={{ outlineWidth: 2, outlineColor: settled() ? token("ring") : ON_FIELD }}
     >
       <Text role="label" style={{ ...(settled() ? {} : { color: ON_FIELD }), ...motion("fast", "enter", "color") }}>
         {item.label}

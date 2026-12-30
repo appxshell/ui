@@ -3,10 +3,10 @@
 // own value wins when written and the derived value follows when not.
 
 import type {
-  ControlFaces,
   ControlsSettings,
   CssVars,
   CssVarSection,
+  FacesByAppearance,
   Modes,
   Motion,
   SwitchControls,
@@ -212,7 +212,7 @@ type DeepRequired<T> = T extends readonly unknown[]
 /** Every setting has a value here, so readers need no default of their own; only faces and two switch settings may not. */
 export type ResolvedControls = DeepRequired<Omit<ControlsSettings, "switch" | "faces">> & {
   switch: DeepRequired<Pick<SwitchControls, "style" | "sizes">> & Pick<SwitchControls, "edge" | "thumbScale">;
-  faces: ControlFaces;
+  faces: FacesByAppearance;
 };
 
 export const BASE_CONTROLS: ResolvedControls = {

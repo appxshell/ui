@@ -15,7 +15,7 @@ export type SyntaxGroup = { [key: string]: SyntaxStyle };
 export type CssVars = { theme?: CssVarSection; light?: CssVarSection; dark?: CssVarSection };
 
 /** A value per appearance. */
-export type ByAppearance<T> = { light?: T; dark?: T };
+type ByAppearance<T> = { light?: T; dark?: T };
 
 /** Value shared across appearances or specialized per light/dark appearance. */
 export type AppearanceValue<T> = T | ByAppearance<T>;
@@ -163,7 +163,8 @@ export type ChoiceControls = {
   radioOuter?: { pointer?: number; touch?: number; dotPointer?: number; dotTouch?: number };
 };
 
-export type ControlFaces = {
+/** The faces with a recipe for each appearance, as resolution and the components read them. */
+export type FacesByAppearance = {
   [F in (typeof STILL_FACES)[number]]?: ByAppearance<FaceRecipe>;
 } & {
   [F in (typeof INTERACTIVE_FACES)[number]]?: ByAppearance<InteractiveFace>;
@@ -171,6 +172,26 @@ export type ControlFaces = {
   /** `from`: starts as that face, so that the theme writes only what differs. */
   trigger?: { from?: "secondary" };
 };
+
+/** The faces as a theme writes them: a recipe that light and dark share is written once, without the two keys. */
+export type ControlFaces = {
+  [F in (typeof STILL_FACES)[number]]?: AppearanceValue<FaceRecipe>;
+} & {
+  [F in (typeof INTERACTIVE_FACES)[number]]?: AppearanceValue<InteractiveFace>;
+} & {
+  trigger?: { from?: "secondary" };
+};
+
+/** `faces` with every recipe that light and dark share given to both. */
+export function facesByAppearance(faces: ControlFaces): FacesByAppearance {
+  return Object.fromEntries<unknown>(
+    Object.entries(faces).map(([name, face]) => {
+      if ("light" in face || "dark" in face) return [name, face];
+      const { from, ...shared } = face as { from?: string };
+      return [name, { ...(from ? { from } : {}), light: shared, dark: shared }];
+    }),
+  );
+}
 
 export type ControlsSettings = {
   /** Corner curve family: `"continuous"` (squircle) or `"circular"` (standard arc). */
@@ -223,7 +244,7 @@ export type Modes = {
   "density-compact"?: CssVars;
 };
 
-export type ThemeKind = "platform" | "builtin" | "user";
+type ThemeKind = "platform" | "builtin" | "user";
 
 export type UiSection = {
   id: string;

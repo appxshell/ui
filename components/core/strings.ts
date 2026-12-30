@@ -1,5 +1,7 @@
 // Built-in interface words, localised from the active locale preference.
 
+import { keymap } from "nsh";
+
 import { activeLocale } from "./theme";
 
 type UiStringKey =
@@ -9,6 +11,8 @@ type UiStringKey =
   | "notifications"
   | "clear"
   | "clearSelection"
+  | "showPassword"
+  | "hidePassword"
   | "search"
   | "select"
   | "noMatches"
@@ -31,6 +35,14 @@ type UiStringKey =
   | "hue"
   | "opacity"
   | "colorValue"
+  | "colorFormat"
+  | "red"
+  | "green"
+  | "blue"
+  | "saturation"
+  | "lightness"
+  | "brightness"
+  | "chroma"
   | "pickFromScreen"
   | "morePeople";
 
@@ -43,6 +55,8 @@ const STRINGS: Record<UiStringKey, Record<UiStringLocale, string>> = {
   notifications: { en: "Notifications", "zh-Hans": "通知", "zh-Hant": "通知" },
   clear: { en: "Clear", "zh-Hans": "清除", "zh-Hant": "清除" },
   clearSelection: { en: "Clear selection", "zh-Hans": "清除选择", "zh-Hant": "清除選擇" },
+  showPassword: { en: "Show password", "zh-Hans": "显示密码", "zh-Hant": "顯示密碼" },
+  hidePassword: { en: "Hide password", "zh-Hans": "隐藏密码", "zh-Hant": "隱藏密碼" },
   search: { en: "Search…", "zh-Hans": "搜索…", "zh-Hant": "搜尋…" },
   select: { en: "Select…", "zh-Hans": "选择…", "zh-Hant": "選擇…" },
   noMatches: { en: "No matches", "zh-Hans": "无匹配项", "zh-Hant": "無符合項目" },
@@ -69,6 +83,14 @@ const STRINGS: Record<UiStringKey, Record<UiStringLocale, string>> = {
   hue: { en: "Hue", "zh-Hans": "色相", "zh-Hant": "色相" },
   opacity: { en: "Opacity", "zh-Hans": "不透明度", "zh-Hant": "不透明度" },
   colorValue: { en: "Color value", "zh-Hans": "颜色值", "zh-Hant": "顏色值" },
+  colorFormat: { en: "Color format", "zh-Hans": "颜色格式", "zh-Hant": "顏色格式" },
+  red: { en: "Red", "zh-Hans": "红", "zh-Hant": "紅" },
+  green: { en: "Green", "zh-Hans": "绿", "zh-Hant": "綠" },
+  blue: { en: "Blue", "zh-Hans": "蓝", "zh-Hant": "藍" },
+  saturation: { en: "Saturation", "zh-Hans": "饱和度", "zh-Hant": "飽和度" },
+  lightness: { en: "Lightness", "zh-Hans": "明度", "zh-Hant": "明度" },
+  brightness: { en: "Brightness", "zh-Hans": "亮度", "zh-Hant": "亮度" },
+  chroma: { en: "Chroma", "zh-Hans": "彩度", "zh-Hant": "彩度" },
   pickFromScreen: { en: "Pick a color from the screen", "zh-Hans": "从屏幕取色", "zh-Hant": "從螢幕取色" },
   morePeople: { en: "{n} more", "zh-Hans": "另外 {n} 人", "zh-Hant": "另外 {n} 人" },
 };
@@ -87,3 +109,6 @@ export function uiString(key: UiStringKey, params: Readonly<Record<string, strin
     String(params[name] ?? ""),
   );
 }
+
+/** Keys in `nsh/keymap` notation as the platform writes them: `"mod+k"` is `⌘K` or `Ctrl+K`. */
+export const shortcutLabel = (keys: string) => keymap.label(keys);

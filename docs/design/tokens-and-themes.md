@@ -345,15 +345,16 @@ the opacity. Android's glass stays light in a dark app, so there glass without a
 
 #### Blur and materials, by what shows through
 
-| What shows through         | Drawn by                     | Who decides                              |
-| -------------------------- | ---------------------------- | ---------------------------------------- |
-| The desktop                | `backdrop` of NSH's `Window` | The app; off by default                  |
-| The page, behind a bar     | `Panel` with an `edge`       | The theme's `chrome` layer               |
-| Content that scrolls away  | `ScrollEdge`                 | The theme's `chrome` layer, and the host |
-| What lies behind a control | `glass`                      | The app, on the few parts that float     |
+| What shows through         | Drawn by                     | Who decides                          |
+| -------------------------- | ---------------------------- | ------------------------------------ |
+| The desktop                | `backdrop` of NSH's `Window` | The app; off by default              |
+| The page, behind a bar     | `Panel` with an `edge`       | The theme's `chrome` layer           |
+| Content that scrolls away  | `ScrollEdge`                 | The theme's `chrome` layer           |
+| What lies behind a control | `glass`                      | The app, on the few parts that float |
 
 - **`ScrollEdge` follows the `chrome` layer and has no token of its own.** With a `filter` there it blurs, more toward the
-  edge; without one, on a host that cannot blur and under high contrast it fades to the page's color. iOS 26 draws its own.
+  edge; without one, on a host that cannot blur and under high contrast it fades to the page's color. iOS 26's own effect
+  is not used: it takes its shape from the controls, so a bar with only a title has next to none.
 - **One blur per place.** A `ScrollEdge` takes the place of a `Panel` over the same content, never lies under one.
 - **Components never set `macos={{ backdrop }}` or `windows={{ backdrop }}`.** They draw one platform each, and the macOS one
   covers glass and blur ([decision 0022](../decisions/0022-scroll-edge.md)).
@@ -474,6 +475,9 @@ A theme is one `.theme.json` with two sections: `cssVars` and `ui`.
 
 A paint belongs to its theme: components and `cssVars` cannot read it, and it cannot have the name of a token. What more
 than one theme or any component needs is a token.
+
+A face whose recipe is the same in light and dark is written once, without the two keys, as the `shadow` and `filter` of a
+layer are; its paints then need a value in both.
 
 A select trigger that looks like a secondary button says so with `"trigger": { "from": "secondary" }` and writes only what
 differs. Without `from` and without fills of its own, a trigger does not answer the pointer.

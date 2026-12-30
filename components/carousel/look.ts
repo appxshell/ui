@@ -1,7 +1,7 @@
 // Carousel's look: the slides, and under them the buttons around a dot for each slide.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, focusClasses, POINTER_FILL, STATE_DISABLED, surfaceCornerClass } from "../core";
+import { cx, focusClasses, iconButtonClass, surfaceCornerClass } from "../core";
 
 export type CarouselPart = "container" | "content" | "slide" | "controls" | "step" | "dots" | "dotItem" | "dot";
 
@@ -17,13 +17,7 @@ export function carouselLook(part: CarouselPart, _o: Record<string, never>, c: R
     case "controls":
       return "flex-row items-center justify-center gap-(--space-control-gap)";
     case "step":
-      return cx(
-        "size-(--control-md) items-center justify-center rounded-(--button-radius)",
-        cornerClass(c),
-        POINTER_FILL,
-        focusClasses(c),
-        STATE_DISABLED,
-      );
+      return iconButtonClass(c);
     case "dots":
       return "flex-row flex-wrap items-center justify-center";
     case "dotItem":

@@ -2,7 +2,7 @@
 
 import { mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
-import { applyTheme, Field, FieldLabel, Input } from "xshell-ui";
+import { applyTheme, Field, FieldLabel, Input, Textarea } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
 import shellUi from "xshell-ui/themes/shellui";
 
@@ -27,7 +27,7 @@ function Fixture() {
         />
         <Input testID="search" accessibilityLabel="Search hosts" defaultValue="tokyo" clearable />
         <Input testID="plain" accessibilityLabel="Plain" />
-        <Input testID="several" accessibilityLabel="Several lines" multiline />
+        <Textarea testID="several" accessibilityLabel="Several lines" />
         <Input testID="disabled" accessibilityLabel="Disabled" disabled defaultValue="Off" />
         <Input testID="readonly" accessibilityLabel="Read only" readOnly defaultValue="Kept" />
         <Input testID="invalid" accessibilityLabel="Invalid" invalid defaultValue="Wrong" />

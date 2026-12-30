@@ -8,9 +8,9 @@ import {
   FIELD_LAYOUT,
   FIELD_PLACEHOLDER,
   FIELD_VALUE,
+  fieldButtonClass,
   fieldEdgeClasses,
-  focusClasses,
-  POINTER_FILL,
+  OPTION_LIST,
   POPUP_HEADING,
   popupClass,
   STATE_DISABLED,
@@ -60,7 +60,7 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
     case "chevronWrap":
       return "items-center justify-center";
     case "clearButton":
-      return cx("items-center justify-center rounded-full", POINTER_FILL, STATE_DISABLED);
+      return fieldButtonClass(c);
     case "backdrop":
       return "absolute inset-0";
     case "popup":
@@ -75,18 +75,18 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
         "text-foreground placeholder:text-muted-foreground",
       );
     case "list":
-      return "gap-(--space-row-gap)";
+      return OPTION_LIST;
     case "groupHeader":
       return POPUP_HEADING;
     // The chosen values of a Combobox that takes several, on as many lines as they need.
     case "chips":
-      return "shrink flex-row flex-wrap items-center gap-(--space-part-gap) py-(--space-part-gap)";
+      return "shrink flex-row flex-wrap items-center gap-(--space-part-gap)";
     case "chip":
-      return "bg-selection max-w-full flex-row items-center gap-(--space-part-gap) rounded-full px-(--space-control-gap)";
+      return "bg-selection max-w-full flex-row items-center gap-(--space-part-gap) rounded-full pe-(--space-control-gap)";
     case "chipLabel":
       return cx("text-foreground shrink select-none", TYPE.detail);
     case "chipRemove":
-      return cx("shrink-0 items-center justify-center rounded-full", POINTER_FILL, focusClasses(c));
+      return fieldButtonClass(c);
     // The chips beside it leave it room to type in.
     case "input":
       return cx("text-foreground placeholder:text-muted-foreground min-w-(--control-sm) flex-1", TYPE.body);

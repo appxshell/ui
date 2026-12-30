@@ -5,7 +5,7 @@ import { platform, type ViewStyle } from "nsh";
 
 import type { Layer } from "../../theme";
 import { formatOklch, parseColor, stack, toOklch } from "../../theme/color";
-import { type ControlInteractionProps, controlStateStyles, readColor } from "./faces";
+import { type ControlInteractionProps, controlStateStyles, readColor, scaleColorAlpha } from "./faces";
 import { layerPaint, onPage, osVersion, supportsCssBlur } from "./layers";
 import { isContrastHigh } from "./theme";
 
@@ -59,11 +59,6 @@ function supportsNativeGlass(): boolean {
   return platform.os === "android" && osVersion() >= 33;
 }
 
-function withAlpha(color: string, factor: number): string {
-  const parsed = parseColor(color);
-  return parsed ? formatOklch(toOklch({ ...parsed, a: Math.min(1, parsed.a * factor) })) : color;
-}
-
 /** A translucent color with the plate of what is chosen over it. */
 function underPlate(color: string): string {
   const [plate, below] = [parseColor(readColor("glass-plate")), parseColor(color)];
@@ -71,7 +66,7 @@ function underPlate(color: string): string {
 }
 
 const veil = (percent: number): ViewStyle => ({
-  backgroundColor: withAlpha(readColor("foreground"), percent / 100),
+  backgroundColor: scaleColorAlpha(readColor("foreground"), percent / 100),
 });
 
 /** Whether a component is drawn as glass: the app asked for it, and contrast is not high. */
@@ -83,7 +78,7 @@ export function glassSurface(glass: Glass | undefined, options: GlassOptions = {
   const clear = glass === "clear";
   const effect = clear ? "clear" : "regular";
   const tint = options.tint ? readColor(options.tint) : undefined;
-  const plain = withAlpha(readColor("glass-bg"), clear ? CLEAR_ALPHA : 1);
+  const plain = scaleColorAlpha(readColor("glass-bg"), clear ? CLEAR_ALPHA : 1);
 
   if (supportsNativeGlass()) {
     const reacts = platform.os !== "macos" || osVersion() >= 27;
@@ -112,8 +107,8 @@ export function glassSurface(glass: Glass | undefined, options: GlassOptions = {
     const color = options.chosen
       ? underPlate(plain)
       : tint
-        ? withAlpha(tint, TINT_ALPHA[state])
-        : withAlpha(plain, PLAIN_ALPHA[state]);
+        ? scaleColorAlpha(tint, TINT_ALPHA[state])
+        : scaleColorAlpha(plain, PLAIN_ALPHA[state]);
     return { backgroundColor: blurs ? color : onPage(color) };
   };
   return {

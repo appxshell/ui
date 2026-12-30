@@ -2,10 +2,18 @@
 // weights (NSH parses `font-(number:--x)` as fontFamily), and Pointer (desktop) vs Touch (mobile)
 // per-control geometry driven explicitly by the resolved theme's `controls` and `motion` data.
 
-import { token, type ViewStyle } from "nsh";
+import { fontScale, token, type ViewStyle } from "nsh";
 
-import { controlStateStyles, knobFinish, readColor, readNumber } from "./faces";
+import {
+  type ControlInteractionProps,
+  controlStateStyles,
+  cornerCurve,
+  knobFinish,
+  readColor,
+  readNumber,
+} from "./faces";
 import { type Glass, glassSurface } from "./glass";
+import { pressMotion } from "./motion";
 import { currentControls, currentMotion, isCompactSizing, isContrastHigh, isTouchSizing } from "./theme";
 
 /** How far presses count past a standard control so its hit target reaches `hit-min`. */
@@ -30,9 +38,16 @@ export function fieldRadius(multiline = false): number {
   return readNumber(multiline ? "textarea-radius" : "input-radius");
 }
 
-/** Size of body text, for the line height of a field that grows with its text. */
-export function bodyFontSize(): number {
-  return readNumber("text-body");
+/**
+ * A field of several lines around text this high: one line stands in the middle of a control, and more lines keep that
+ * distance to the top and the bottom.
+ */
+export function textareaMetrics(text: number, minRows = 1, maxRows = 5) {
+  const line = readNumber("text-body--line-height") * fontScale();
+  const edge = readNumber("stroke-hairline");
+  const paddingVertical = Math.max(readNumber("space-part-gap"), (readNumber("control-md") - line) / 2 - edge);
+  const shown = Math.max(minRows * line, Math.min(text, maxRows * line));
+  return { paddingVertical, height: shown + 2 * (paddingVertical + edge) };
 }
 
 type SwitchGeometry = {
@@ -111,7 +126,7 @@ export function selectPopupMetrics() {
   const touch = isTouchSizing();
   const compact = isCompactSizing();
   const controlH = readNumber("control-md");
-  const clearSide = touch ? 28 : 20;
+  const { width: clearSide } = fieldButtonMetrics();
   const { menuRowHeight: rowCfg, menuSelectedMark } = currentControls();
   const end = readNumber("space-menu-x");
   const start = end + (menuSelectedMark === "pill" ? PILL_GUTTER : 0);
@@ -196,6 +211,41 @@ export function radioMetrics() {
   return {
     ring: { width: outer, height: outer, borderRadius: outer / 2 },
     dot: { width: dot, height: dot, borderRadius: dot / 2 },
+  };
+}
+
+/** The states of a button drawn with `iconButtonClass`, which are those of a ghost IconButton. */
+export function iconButtonProps(): ControlInteractionProps & { hitSlop: number } {
+  const { style, ...states } = controlStateStyles("button-ghost");
+  return {
+    ...states,
+    style: { borderCurve: cornerCurve(buttonRadius()), ...style, ...pressMotion() },
+    hitSlop: hitSlopFor(),
+  };
+}
+
+/**
+ * Size of a button drawn with `fieldButtonClass`. It takes no more of the row than its icon, so the text keeps its
+ * room.
+ */
+export function fieldButtonMetrics() {
+  const side = isTouchSizing() ? 28 : 20;
+  return { width: side, height: side, marginHorizontal: (iconSize("sm") - side) / 2 };
+}
+
+/**
+ * The chosen values in a field that takes several: as far from its start as from its top, so that their corners share a
+ * center with the field's, and their text in line with that of the list below.
+ */
+export function chipMetrics(afterLeading: boolean) {
+  const gap = readNumber("space-row-gap");
+  const line = readNumber("stroke-hairline");
+  // The field's own line and the pixel it keeps free inside it.
+  const inset = gap + 2 * line;
+  const outdent = readNumber("space-field-x") - gap - line;
+  return {
+    row: { paddingVertical: gap, marginStart: afterLeading ? 0 : -outdent },
+    chip: { height: readNumber("control-md") - 2 * inset, paddingStart: outdent },
   };
 }
 
@@ -318,6 +368,12 @@ export function skeletonLineHeight(): number {
 /** Distance of a sheet's content, or of a toast, from the edges of the window: the padding of any container. */
 export function containerPadding(): number {
   return readNumber("space-container");
+}
+
+/** Size of a key cap: at least square, a little taller than the caption in it, with half the corners of a control. */
+export function kbdMetrics() {
+  const side = readNumber("text-caption--line-height") + 2;
+  return { height: side, minWidth: side, borderRadius: Math.min(readNumber("radius"), side) / 2 };
 }
 
 /** Default padding for Badge. */

@@ -3,6 +3,7 @@ import { expect, open, test } from "nsh/test";
 test("1. renders initial shortcut, empty placeholder, and disabled state", async () => {
   const app = await open("./shortcut-input.fixture.tsx", { platform: "macos" });
   await app.waitFor("text:binding ctrl+shift+k");
+  for (const key of ["⌃", "⇧", "K"]) expect(app.shows("text:" + key)).toBe(true);
   expect(app.shows("text:Record key…")).toBe(true);
   expect(app.enabled("id:main")).toBe(true);
   expect(app.enabled("id:disabled")).toBe(false);

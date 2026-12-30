@@ -24,6 +24,7 @@ import {
   Select,
   Submenu,
   Text,
+  Textarea,
   toast,
 } from "xshell-ui";
 
@@ -271,10 +272,8 @@ export function TaskDetail(props: { book: Daybook; task: Task; onRemove: (task: 
       </Field>
       <Field>
         <FieldLabel>{t("备注", "Notes")}</FieldLabel>
-        <Input
+        <Textarea
           testID="detail-note"
-          multiline
-          grow={5}
           placeholder={t("补充一点细节", "Add some detail")}
           value={say(props.task.note)}
           onChange={({ value }) => update({ note: [value, value] })}

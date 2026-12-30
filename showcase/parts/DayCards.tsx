@@ -9,7 +9,6 @@ import {
   Field,
   FieldLabel,
   FieldSet,
-  Input,
   ListGroup,
   ListRow,
   Progress,
@@ -19,8 +18,8 @@ import {
   Skeleton,
   Switch,
   Text,
+  Textarea,
   toast,
-  ToggleGroup,
 } from "xshell-ui";
 
 import { type Daybook, EVENTS, TODAY, TOMORROW } from "../lib/daybook";
@@ -176,7 +175,7 @@ export function RemindersCard(props: { shortcut: string; onShortcut: (keys: stri
 type Mood = "good" | "fine" | "tired";
 
 export function NoteCard() {
-  const mood = signal<readonly Mood[]>(["good"]);
+  const mood = signal<Mood>("good");
   const draft = signal("");
   const saved = signal("");
   const save = () => {
@@ -189,7 +188,7 @@ export function NoteCard() {
       <View class="gap-3 p-4">
         <View class="flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle>{t("今天过得怎么样", "How was today")}</CardTitle>
-          <ToggleGroup
+          <SegmentedControl
             testID="note-mood"
             accessibilityLabel={t("今天的感觉", "Mood")}
             items={[
@@ -206,10 +205,9 @@ export function NoteCard() {
             {saved()}
           </Text>
         </If>
-        <Input
+        <Textarea
           testID="note-draft"
-          multiline
-          grow={6}
+          maxRows={6}
           accessibilityLabel={t("今天的记录", "Today's note")}
           placeholder={t("写两句，只给自己看", "A line or two, just for you")}
           value={draft()}

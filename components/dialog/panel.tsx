@@ -142,7 +142,6 @@ export function DialogPanel(props: DialogPanelProps) {
             <If when={props.onClosePress}>
               <IconButton
                 variant="ghost"
-                class={part("close")}
                 style={besideHeading("text-title")}
                 accessibilityLabel={uiString("close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}

@@ -136,7 +136,6 @@ export function Toast(props: ToastProps) {
         <If when={props.onDismiss}>
           <IconButton
             variant="ghost"
-            class={part("close")}
             accessibilityLabel={uiString("dismiss")}
             icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
             {...bindPress(props.onDismiss)}

@@ -1,7 +1,7 @@
 // Showcase page 1: Daybook's home, the app at working intensity. It uses every xshell-ui component for a job it would have
 // in a real product, so their looks are judged together. It sizes itself by its own box, so the home page can embed it.
 
-import { cleanup, effect, keymap, platform, Scroll, signal, View } from "nsh";
+import { cleanup, effect, keyboardFrame, keymap, platform, Scroll, signal, View } from "nsh";
 import {
   AlertDialog,
   Button,
@@ -59,6 +59,13 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
   /** A phone's own page searches in a bar that floats over its foot, within reach of a thumb. */
   const floating = () => props.frame !== undefined && !platform.desktop && narrow();
   const searching = () => floating() && book.query().trim() !== "";
+
+  /**
+   * The bar at the foot rises with the keyboard. It would cover a field of the page that takes the text, so it makes
+   * way.
+   */
+  const footFocused = signal(false);
+  const footed = () => floating() && (keyboardFrame().height === 0 || footFocused());
 
   const edges = createScrollEdges();
   const navigating = signal(false);
@@ -176,7 +183,6 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
           class="flex-1"
           keyboardShouldPersistTaps="handled"
           scrollEventThrottle={16}
-          ref={edges.ref}
           onScroll={edges.onScroll}
         >
           <View
@@ -282,10 +288,7 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
                 />
               </Popover>
               <If when={!floating()}>
-                <TooltipTrigger
-                  label={t("新待办", "New task")}
-                  shortcut={platform.desktop ? keymap.label(NEW_TASK) : undefined}
-                >
+                <TooltipTrigger label={t("新待办", "New task")} shortcut={platform.desktop ? NEW_TASK : undefined}>
                   <Button
                     testID="home-new"
                     variant="primary"
@@ -303,11 +306,13 @@ export function Home(props: { picture: AccentPicture; frame?: WindowFrame }) {
           edge="bottom"
           testID="home-bottom"
           class="absolute inset-x-0 bottom-0 justify-end"
-          style={{ minHeight: floating() ? 120 : 40, marginBottom: "env(keyboard-inset-height)" }}
+          style={{ minHeight: footed() ? 120 : 40, marginBottom: "env(keyboard-inset-height)" }}
         >
-          <If when={floating()}>
+          <If when={footed()}>
             <View
               testID="home-foot"
+              onFocusIn={() => footFocused.set(true)}
+              onFocusOut={() => footFocused.set(false)}
               class="flex-row items-center gap-2 px-3 pt-2"
               style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
             >

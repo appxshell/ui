@@ -30,7 +30,9 @@ The props are in [combobox.md](../../../docs/reference/combobox.md).
 ## Looks
 
 - The field follows `fieldEdge`, the popup looks like that of Select.
-- Chips wrap, and the field grows with them.
+- Chips wrap, and the field grows with them. They are as far from its start as from its top, and their text lines up with
+  the list.
+- The rows of the list are `space-row-gap` apart.
 
 ## Acceptance
 
@@ -38,3 +40,4 @@ The props are in [combobox.md](../../../docs/reference/combobox.md).
 2. Says when nothing matches.
 3. Several values are chips, each with a button that removes it.
 4. Takes its name from the field and can be disabled.
+5. The rows of the list are apart, and a chip is as far from the start of the field as from its top.

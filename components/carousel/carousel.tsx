@@ -11,7 +11,7 @@ import {
   CarouselPrevious,
 } from "nsh/base";
 
-import { cx, focusRingStyle, iconSize, look, surfaceMotion, uiString } from "../core";
+import { cx, focusRingStyle, iconButtonProps, iconSize, look, surfaceMotion, uiString } from "../core";
 import { Icon } from "../icon";
 import { carouselLook, type CarouselPart } from "./look";
 
@@ -74,8 +74,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
             accessibilityLabel={uiString("previousSlide")}
             testID={partID("previous")}
             class={part("step")}
-            focusVisibleStyle={focusRingStyle()}
-            style={surfaceMotion()}
+            {...iconButtonProps()}
           >
             <Icon name="chevron-left" />
           </CarouselPrevious>
@@ -98,8 +97,7 @@ export function Carousel<T>(props: CarouselProps<T>) {
             accessibilityLabel={uiString("nextSlide")}
             testID={partID("next")}
             class={part("step")}
-            focusVisibleStyle={focusRingStyle()}
-            style={surfaceMotion()}
+            {...iconButtonProps()}
           >
             <Icon name="chevron-right" />
           </CarouselNext>

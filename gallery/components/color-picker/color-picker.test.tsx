@@ -24,3 +24,14 @@ test("3. alpha adds a slider, and disabled stops every part", async () => {
   expect(app.shows("id:picker-alpha")).toBe(false);
   expect(app.enabled("id:clear-value")).toBe(false);
 });
+
+test("4. another format shows its channels, and formatted stays as format says", async () => {
+  const app = await open("./color-picker.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:color #ff0000");
+  await app.press("id:picker-format");
+  await app.press("role:menuitemradio[RGB]");
+  await app.waitFor("id:picker-green-value");
+  expect(app.shows("id:picker-value")).toBe(false);
+  await app.type("id:picker-green-value", "255");
+  await app.waitFor("text:color #ffff00");
+});

@@ -1,7 +1,7 @@
 // Command's look: a search row under a hairline, and rows as in a menu.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, POPUP_HEADING, TYPE } from "../core";
+import { cx, OPTION_LIST, POPUP_HEADING, POPUP_SEPARATOR, POPUP_SHORTCUT, TYPE } from "../core";
 
 export type CommandPart = "container" | "searchBar" | "search" | "list" | "separator" | "heading" | "shortcut";
 
@@ -18,16 +18,12 @@ export function commandLook(part: CommandPart, _o: Record<string, never>, c: Res
     case "search":
       return cx("text-foreground placeholder:text-muted-foreground flex-1 self-stretch", TYPE.body);
     case "list":
-      return "gap-(--space-row-gap)";
+      return OPTION_LIST;
     case "separator":
-      return "my-(--space-part-gap) h-(--stroke-hairline) bg-line";
+      return POPUP_SEPARATOR;
     case "heading":
       return POPUP_HEADING;
     case "shortcut":
-      return cx(
-        "text-muted-foreground font-mono select-none",
-        TYPE.caption,
-        primary && "group-focus:text-primary-foreground/80",
-      );
+      return cx(POPUP_SHORTCUT, primary && "group-focus:text-primary-foreground/80");
   }
 }

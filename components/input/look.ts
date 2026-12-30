@@ -1,9 +1,18 @@
 // Input's look: a well obeying `controls.fieldEdge`, or a flat muted one when it is read-only.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, fieldCornerClass, fieldEdgeClasses, fieldHovers, STATE_DISABLED, TYPE } from "../core";
+import {
+  cornerClass,
+  cx,
+  fieldButtonClass,
+  fieldCornerClass,
+  fieldEdgeClasses,
+  fieldHovers,
+  STATE_DISABLED,
+  TYPE,
+} from "../core";
 
-export type InputPart = "container" | "input" | "placeholder" | "leading" | "trailing";
+export type InputPart = "container" | "input" | "placeholder" | "leading" | "trailing" | "button";
 export type InputLookOptions = {
   multiline: boolean;
   invalid: boolean;
@@ -26,9 +35,7 @@ function surfaceAndEdge(o: InputLookOptions, c: ResolvedControls): string {
 function contentLayout(o: InputLookOptions): string {
   return cx(
     "flex-row gap-(--space-control-gap)",
-    o.multiline
-      ? "items-start px-(--space-control-x) py-(--space-part-gap)"
-      : "items-center px-(--space-field-x) py-px",
+    o.multiline ? "items-start px-(--space-control-x)" : "items-center px-(--space-field-x) py-px",
   );
 }
 
@@ -43,5 +50,7 @@ export function inputLook(part: InputPart, o: InputLookOptions, c: ResolvedContr
     case "leading":
     case "trailing":
       return cx("items-center justify-center", "text-muted-foreground");
+    case "button":
+      return fieldButtonClass(c);
   }
 }

@@ -9,7 +9,7 @@ import {
   controlStateStyles,
   cornerCurve,
   cx,
-  FieldContext,
+  fieldControl,
   fontWeightFor,
   ForegroundTokenContext,
   type Glass,
@@ -50,7 +50,10 @@ type ToggleOwnProps = {
   pressed?: boolean;
   /** Runs when the user toggles the pressed state. */
   onChange?: (event: { pressed: boolean }) => void;
-  /** Visual variant: `"outline"` (default) or `"ghost"` (bare; default in a `Toolbar`). */
+  /**
+   * Visual variant: `"outline"` (default; a line around it, or a hollow where the tracks are sunk) or `"ghost"` (bare;
+   * default in a `Toolbar`).
+   */
   variant?: ToggleVariant;
   /**
    * Draws the toggle as glass, with the plate of a chosen segment on it while pressed. In a `"ghost"` group the track
@@ -109,6 +112,7 @@ export function Toggle(props: ToggleProps) {
     hasIcon: Boolean(icon()),
     inTrack: inTrack(),
     raised: raised(),
+    sunk: sunk(),
     glass: onGlass(),
     swells: glass()?.swells,
   });
@@ -131,11 +135,18 @@ export function Toggle(props: ToggleProps) {
   const outlined = () => !inTrack() && variant() === "outline";
   /** In a theme that raises its buttons it is raised while on; elsewhere the plate would be lost on the page. */
   const raised = () => !inTrack() && Boolean(controlStateStyles("button-secondary").style?.boxShadow);
+  const trackShadow = () => controlStateStyles("segmented-track").style?.boxShadow;
+  /**
+   * In a theme whose tracks are sunk, an outlined toggle is a track of its own: a hollow, with the plate of a chosen
+   * segment in it while on. High contrast needs a line, and glass has its own plate.
+   */
+  const sunk = () => outlined() && raised() && !onGlass() && !isContrastHigh() && Boolean(trackShadow());
   const face = () => {
     const own = controlStateStyles("button-ghost", { held: pressed() });
     const plate = plateFinish(group?.glass());
     if (inTrack())
       return { ...own, style: { ...own.style, ...(pressed() ? plate : { borderWidth: plate.borderWidth }) } };
+    if (sunk()) return { ...own, style: { ...own.style, boxShadow: trackShadow() } };
     // The line is a shadow, so that it takes no room and gives way to the light of a raised plate. High contrast keeps it.
     const line = `inset 0 0 0 ${readNumber("stroke-hairline")}px ${readColor("border")}`;
     const finish = {
@@ -178,12 +189,26 @@ export function Toggle(props: ToggleProps) {
         props.style ?? null,
       ]}
     >
+      <If when={sunk() && pressed()}>
+        <View
+          testID={props.testID === undefined ? undefined : props.testID + "-plate"}
+          class={part("plate")}
+          style={{
+            top: trackMetrics().padding,
+            bottom: trackMetrics().padding,
+            start: trackMetrics().padding,
+            end: trackMetrics().padding,
+            borderRadius: trackMetrics().plateRadius,
+            borderCurve: cornerCurve(trackMetrics().plateRadius),
+            ...plateFinish(undefined),
+          }}
+        />
+      </If>
       <If when={icon()}>
-        {(el) => (
-          <View class={part("icon")}>
-            <ForegroundTokenContext.Provider value={iconToken}>{el()}</ForegroundTokenContext.Provider>
-          </View>
-        )}
+        <View class={part("icon")}>
+          {/* Read again here, so that the icon is made where it takes this color. */}
+          <ForegroundTokenContext.Provider value={iconToken}>{props.icon}</ForegroundTokenContext.Provider>
+        </View>
       </If>
       <If when={props.label}>
         <Text
@@ -231,16 +256,13 @@ export type ToggleGroupProps<T extends string = string> = {
 };
 
 export function ToggleGroup<T extends string = string>(props: ToggleGroupProps<T>) {
-  const field = FieldContext();
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const { disabled, describedBy, accessibleLabel } = fieldControl(props);
   const variant = () => props.variant ?? "ghost";
   const multiple = () => Boolean(props.multiple);
   const deselectable = () => props.deselectable ?? true;
 
   const toolbar = ToolbarContext();
-  // An outlined toggle has its own line, and a toolbar's surface holds the bare ones, so neither needs a track.
+  // An outlined toggle stands by itself, and a toolbar's surface holds the bare ones, so neither needs a track.
   const tracked = () => variant() === "ghost" && !toolbar;
   const geometry = () => trackMetrics({ glass: props.glass });
   const part = (name: TogglePart) =>

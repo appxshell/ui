@@ -4,6 +4,8 @@ const PHONE = { width: 390, height: 844, safeArea: { top: 47, bottom: 34 } };
 const KEYBOARD = 336;
 /** `space-popup`, and the hairline around a panel. */
 const MARGIN = 4 + 1;
+/** `space-row-gap`, which each row of a list has below itself: the list reaches that far below its last row. */
+const ROW_GAP = 2;
 
 async function fixture(options: OpenOptions = PHONE): Promise<App> {
   const app = await open("./phone-panels.fixture.tsx", { platform: "ios", ...options });
@@ -32,9 +34,8 @@ test("1. the last row of every bottom panel ends above the home indicator", asyn
   await app.press("id:select");
   await app.waitFor("text:Frankfurt · eu-central-1");
   await app.wait(600);
-  const list = all(panel(app)).find((node) => node.type === "scroll");
   expect(panel(app).frame.y + panel(app).frame.height).toBe(PHONE.height);
-  expect((list?.frame.y ?? 0) + (list?.frame.height ?? 0)).toBe(end);
+  expect(bottomOf(app, "role:option[A region whose name is longer than any phone is wide · ap-northeast-1]")).toBe(end);
 
   const calendar = await fixture();
   await calendar.press("id:date");
@@ -63,7 +64,7 @@ test("2. a panel clears the keyboard, and a long list the top of the screen", as
   await app.wait(600);
   const list = all(panel(app)).find((node) => node.type === "scroll");
   expect(panel(app).frame.y).toBe(PHONE.safeArea.top);
-  expect((list?.frame.y ?? 0) + (list?.frame.height ?? 0)).toBe(PHONE.height - KEYBOARD - MARGIN);
+  expect((list?.frame.y ?? 0) + (list?.frame.height ?? 0)).toBe(PHONE.height - KEYBOARD - MARGIN + ROW_GAP);
 
   const sheet = await fixture({ ...PHONE, keyboardHeight: KEYBOARD });
   await sheet.press("id:sheet");

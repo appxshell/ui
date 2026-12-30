@@ -64,11 +64,44 @@ export const STATE_DRAGGING = "data-dragging:opacity-40";
 /** The two fills of a quiet control under the pointer: `accent`, and deeper while it is pressed. */
 export const POINTER_FILL = "hover:bg-accent active:bg-accent-active";
 
+/** The corners, focus, press and disabled state every button shares. Glass that swells under a press does not sink. */
+export function buttonShellClass(c: ResolvedControls, o: { sinks: boolean; busy?: boolean } = { sinks: true }): string {
+  return cx(
+    "group relative rounded-(--button-radius)",
+    cornerClass(c),
+    focusClasses(c),
+    o.sinks && "motion-safe:active:scale-(--press-scale)",
+    o.busy ? STATE_BUSY : STATE_DISABLED,
+  );
+}
+
+/** A button inside another component that shows only an icon: it looks as a ghost IconButton does. */
+export function iconButtonClass(c: ResolvedControls): string {
+  return cx(buttonShellClass(c), "size-(--control-md) items-center justify-center", POINTER_FILL);
+}
+
+/** A small round button in an entry field, sized by `fieldButtonMetrics`: clear, show, remove. */
+export function fieldButtonClass(c: ResolvedControls): string {
+  return cx("shrink-0 items-center justify-center rounded-full", POINTER_FILL, focusClasses(c));
+}
+
+/** The line between two groups of rows in a menu or a list of commands. */
+export const POPUP_SEPARATOR = "my-(--space-part-gap) h-(--stroke-hairline) bg-line";
+
+/** The keys at the end of a row in a menu or a list of commands: text, since a key cap would stand out from the row. */
+export const POPUP_SHORTCUT = cx("text-muted-foreground select-none", TYPE.caption);
+
 /** Heading of a group of rows in a menu or a list of options; the inset at the sides is that of the rows. */
 export const POPUP_HEADING = cx("text-muted-foreground pt-(--space-control-gap) pb-(--space-part-gap)", TYPE.caption);
 
 /** The parts of a row in a list one chooses from, whose highlight, under the keys or the pointer, is `focus:`. */
 export type OptionPart = "item" | "content" | "pill" | "label" | "check" | "checkRest" | "checkFocused" | "empty";
+
+/**
+ * The list of those rows. nsh/base puts no gap between them, so each row has it below itself, and the list gives back
+ * that of the last one.
+ */
+export const OPTION_LIST = "-mb-(--space-row-gap)";
 
 /** A row of a list one chooses from, obeying `menuHighlight` and `menuSelectedMark`. */
 export function optionClass(part: OptionPart, c: ResolvedControls): string {
@@ -77,7 +110,7 @@ export function optionClass(part: OptionPart, c: ResolvedControls): string {
   switch (part) {
     case "item":
       return cx(
-        "group rounded-(--radius)",
+        "group mb-(--space-row-gap) rounded-(--radius)",
         cornerClass(c),
         primary
           ? "focus:bg-primary"

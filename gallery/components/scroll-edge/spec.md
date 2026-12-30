@@ -5,7 +5,7 @@ The spec summary for ScrollEdge, as growth rule 3 asks. The design spec's row is
 
 ## Wraps
 
-NSH primitive `View`, with iOS 26's scroll edge effect where there is one.
+NSH primitive `View`.
 
 ## Parts
 

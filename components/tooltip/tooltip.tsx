@@ -4,13 +4,14 @@
 import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import { Tooltip as BaseTooltip, type TooltipProps as BaseTooltipProps } from "nsh/base";
 
-import { cx, type Glass, look, tooltipChromeProps } from "../core";
+import { currentControls, cx, ForegroundTokenContext, type Glass, look, tooltipChromeProps } from "../core";
+import { Kbd } from "../kbd";
 import { tooltipLook, type TooltipPart } from "./look";
 
 export type TooltipProps = {
   /** Short hint text displayed inside the bubble. */
   label?: string;
-  /** Optional keyboard shortcut hint displayed beside the label. */
+  /** The keys that do the same, as `nsh/keymap` names them: `"mod+c"`. They show as key caps beside the label. */
   shortcut?: string;
   /** Custom content inside the tooltip bubble (overrides `label`). */
   children?: JSX.Element;
@@ -33,6 +34,7 @@ export type TooltipProps = {
 export function Tooltip(props: TooltipProps) {
   const chrome = computed(() => tooltipChromeProps(props.glass));
   const part = (name: TooltipPart) => look(tooltipLook, name, {});
+  const capToken = () => (currentControls().tooltipSurface === "inverse" ? "background" : "muted-foreground");
 
   return (
     <BaseTooltip
@@ -56,7 +58,11 @@ export function Tooltip(props: TooltipProps) {
           <>
             <Text class={part("label")}>{props.label ?? ""}</Text>
             <If when={props.shortcut}>
-              <Text class={part("shortcut")}>{props.shortcut}</Text>
+              {(keys) => (
+                <ForegroundTokenContext.Provider value={capToken}>
+                  <Kbd keys={keys()} />
+                </ForegroundTokenContext.Provider>
+              )}
             </If>
           </>
         }

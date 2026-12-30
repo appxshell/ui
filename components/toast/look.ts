@@ -5,7 +5,7 @@ import type { ResolvedControls } from "../../theme";
 import { cx, FLOAT_SURFACE, FLOAT_TEXT, surfaceCornerClass } from "../core";
 
 export type ToastPart =
-  "card" | "starting" | "ending" | "swiping" | "icon" | "content" | "title" | "description" | "actions" | "close";
+  "card" | "starting" | "ending" | "swiping" | "icon" | "content" | "title" | "description" | "actions";
 export type ToastTone = "neutral" | "info" | "success" | "warning" | "destructive";
 export function toastLook(part: ToastPart, _o: Record<string, never>, c: ResolvedControls): string {
   switch (part) {
@@ -31,7 +31,5 @@ export function toastLook(part: ToastPart, _o: Record<string, never>, c: Resolve
       return FLOAT_TEXT.description;
     case "actions":
       return "flex-row items-center gap-(--space-part-gap)";
-    case "close":
-      return "rounded-full";
   }
 }

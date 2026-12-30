@@ -22,7 +22,7 @@ import {
   cornerCurve,
   currentControls,
   cx,
-  FieldContext,
+  fieldControl,
   focusRingStyle,
   fontWeightFor,
   type Glass,
@@ -79,13 +79,9 @@ export type RadioGroupProps<T extends string = string> = {
 };
 
 export function RadioGroup<T extends string = string>(props: RadioGroupProps<T>) {
-  const field = FieldContext();
+  const { disabled, invalid, describedBy, accessibleLabel } = fieldControl(props);
   const variant = () => props.variant ?? "default";
   const orientation = () => props.orientation ?? "vertical";
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const invalid = () => Boolean(props.invalid || field?.invalid());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const groupClass = () =>
     look(radioLook, "group", {
       variant: variant(),
@@ -158,10 +154,10 @@ export type RadioProps = {
 
 export function Radio(props: RadioProps) {
   const group = GroupContext();
-  const field = FieldContext();
+  const own = fieldControl(props);
   const checked = () => (group ? group.value() === props.value : Boolean(props.checked));
-  const disabled = () => Boolean(props.disabled || group?.disabled() || field?.disabled());
-  const invalid = () => Boolean(props.invalid || group?.invalid() || field?.invalid());
+  const disabled = () => group?.disabled() || own.disabled();
+  const invalid = () => group?.invalid() || own.invalid();
   const variant = () => props.variant ?? group?.variant() ?? "default";
   const options = () => ({
     variant: variant(),

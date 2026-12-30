@@ -1,13 +1,13 @@
 // ShortcutInput: nsh/base ShortcutInput styled as a theme-calibrated field recorder with
 // FieldContext inheritance and selection haptic feedback on capture.
 
-import { cleanup, computed, signal, type StyleProp, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, signal, type StyleProp, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import { ShortcutInput as BaseShortcutInput, type ShortcutInputProps as BaseShortcutInputProps } from "nsh/base";
 
 import {
   cornerCurve,
   cx,
-  FieldContext,
+  fieldControl,
   fieldFocusWithinStyle,
   fieldRadius,
   fieldRestRingStyle,
@@ -19,6 +19,7 @@ import {
   surfaceMotion,
   uiString,
 } from "../core";
+import { Kbd } from "../kbd";
 import { shortcutInputLook, type ShortcutInputPart } from "./look";
 
 export type ShortcutInputProps = {
@@ -48,13 +49,10 @@ export type ShortcutInputProps = {
 };
 
 export function ShortcutInput(props: ShortcutInputProps) {
-  const field = FieldContext();
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const invalid = () => Boolean(props.invalid || field?.invalid());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const inputRef = signal<ViewRef | null>(null);
-  if (field) cleanup(field.register({ element: inputRef }));
+  const { disabled, invalid, describedBy, accessibleLabel } = fieldControl(props, { element: inputRef });
+  const innerValue = signal(untracked(() => props.defaultValue ?? ""));
+  const keys = () => props.value ?? innerValue();
   const part = (name: ShortcutInputPart) =>
     look(shortcutInputLook, name, {
       invalid: invalid(),
@@ -94,9 +92,17 @@ export function ShortcutInput(props: ShortcutInputProps) {
         class={part("input")}
         onChange={(event) => {
           haptic("selection");
+          innerValue.set(event.value);
           props.onChange?.({ value: event.value });
         }}
       />
+      <If when={keys()}>
+        {(shown) => (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" class={part("caps")}>
+            <Kbd keys={shown()} />
+          </View>
+        )}
+      </If>
     </View>
   );
 }

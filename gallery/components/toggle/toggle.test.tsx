@@ -43,19 +43,25 @@ test("5. base press hook passes through and disabled keeps blocking", async () =
   expect(app.shows("text:ref set base 1 blocked 0")).toBe(true);
 });
 
-test("6. off only the outlined one has a line, and on both have the plate of a chosen segment, at the same size", async () => {
+test("6. the outlined one is a hollow that holds the plate of a chosen segment while on, and the bare one is the plate", async () => {
   const app = await fixture();
   const plate = app.viewStyle("id:views-plate");
-  const off = app.viewStyle("id:main");
+  const track = app.viewStyle("id:marks");
   const width = app.layout("id:main")?.width;
-  expect(off?.boxShadow ?? []).not.toEqual([]);
-  expect(off?.boxShadow).not.toEqual(plate?.boxShadow);
+  const hollow = () => {
+    expect(app.viewStyle("id:main")?.backgroundColor).toBe(track?.backgroundColor);
+    expect(app.viewStyle("id:main")?.boxShadow).toEqual(track?.boxShadow);
+  };
+  expect(track?.boxShadow ?? []).not.toEqual([]);
+  hollow();
+  expect(app.viewStyle("id:main-plate")).toBeNull();
   expect(app.viewStyle("id:bare")?.boxShadow ?? []).toEqual([]);
   await app.press("id:main");
   await app.waitFor("text:pressed yes");
   await app.hover("id:main");
   await app.wait(400);
-  for (const id of ["main", "bare"]) {
+  hollow();
+  for (const id of ["main-plate", "bare"]) {
     expect(app.viewStyle(`id:${id}`)?.backgroundColor).toBe(plate?.backgroundColor);
     expect(app.viewStyle(`id:${id}`)?.boxShadow).toEqual(plate?.boxShadow);
   }

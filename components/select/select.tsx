@@ -2,24 +2,13 @@
 // searchable filtering, group headers, empty state, rotating chevron, cleanable clear button,
 // and theme-calibrated popup/sheet chrome.
 
-import {
-  cleanup,
-  computed,
-  type JSX,
-  signal,
-  type StyleProp,
-  Text,
-  untracked,
-  View,
-  type ViewRef,
-  type ViewStyle,
-} from "nsh";
+import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import { Select as BaseSelect, type SelectProps as BaseSelectProps } from "nsh/base";
 
 import {
   cornerCurve,
   cx,
-  FieldContext,
+  fieldControl,
   fieldInputColors,
   fieldRadius,
   fieldRestRingStyle,
@@ -77,17 +66,12 @@ export type SelectProps<T extends string = string> = {
 };
 
 export function Select<T extends string = string>(props: SelectProps<T>) {
-  const field = FieldContext();
   const open = signal(false);
   const innerValue = signal<T | null>(untracked(() => props.defaultValue ?? null));
   const isControlled = () => props.value !== undefined;
   const currentValue = (): T | null => (isControlled() ? (props.value ?? null) : innerValue());
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const invalid = () => Boolean(props.invalid || field?.invalid());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const triggerRef = signal<ViewRef | null>(null);
-  if (field) cleanup(field.register({ element: triggerRef }));
+  const { disabled, invalid, describedBy, accessibleLabel } = fieldControl(props, { element: triggerRef });
   const selectedItem = () => props.items.find((it) => it.value === currentValue());
   const showClear = () => Boolean(props.cleanable && !disabled() && selectedItem());
   // What holds much text takes glass that is not clear.

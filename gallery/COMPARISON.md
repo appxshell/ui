@@ -29,8 +29,9 @@ smaller with fewer dependencies; a larger one says why.
 | slider            | yes         | Wraps `nsh/base` Slider with a thumb per theme (`controls.slider`), spring feedback and an optional readout                                              |
 | select            | yes         | Wraps `nsh/base` Select; the trigger is a field following `fieldEdge`, and the popup looks like the region it opens from                                 |
 | date-time-input   | yes         | Wraps `nsh/base` TimeField for time and DatePicker for dates; larger because it holds the popup calendar, which shadcn-nsh keeps in its own component    |
-| shortcut-input    | —           | New atom wrapping `nsh/base` ShortcutInput with `fieldEdge`, `FieldContext` inheritance and haptic capture                                               |
-| tooltip           | yes         | Wraps `nsh/base` Tooltip with desktop hover and focus hints and an optional shortcut badge                                                               |
+| shortcut-input    | —           | New atom wrapping `nsh/base` ShortcutInput with `fieldEdge`, `FieldContext` inheritance, haptic capture and the keys as a Kbd                            |
+| kbd               | yes         | Takes the keys in `nsh/keymap` notation, not caps the app writes; one component instead of a cap and a group                                             |
+| tooltip           | yes         | Wraps `nsh/base` Tooltip with desktop hover and focus hints and an optional shortcut as a Kbd                                                            |
 | popover           | yes         | Wraps `nsh/base` Popover with the theme's `float` layer, an entrance and an optional header                                                              |
 | menu              | yes         | `Menu`, `ContextMenu`, `Submenu`, `MenuItem`, `MenuLabel` and `MenuSeparator`, following `menuSelectedMark` and `menuHighlight`                          |
 | dialog            | yes         | `Dialog` for a task and `AlertDialog` for a question, on one panel; the question brings its two buttons, the wait for the action and its error           |

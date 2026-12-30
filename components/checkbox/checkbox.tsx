@@ -26,6 +26,7 @@ import {
   createStrokeDraw,
   cx,
   FieldContext,
+  fieldControl,
   focusRingStyle,
   fontWeightFor,
   type Glass,
@@ -75,26 +76,20 @@ export type CheckboxProps = CheckboxBaseProps &
   );
 
 function Choice(props: ChoiceProps) {
-  const field = FieldContext();
+  const field = fieldControl(props, {
+    press: () => {
+      if (disabled()) return;
+      haptic("selection");
+      props.onChange?.({ checked: !props.checked });
+    },
+  });
+  const { disabled, invalid, describedBy } = field;
   const variant = () => props.variant ?? "default";
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const invalid = () => Boolean(field?.invalid());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const visible = () => Boolean(props.indeterminate || props.checked);
   const options = () => ({ variant: variant(), lit: visible(), invalid: invalid() });
   const part = (name: CheckboxPart) => look(checkboxLook, name, options());
-  if (field) {
-    cleanup(
-      field.register({
-        press: () => {
-          if (disabled()) return;
-          haptic("selection");
-          props.onChange?.({ checked: !props.checked });
-        },
-      }),
-    );
-  }
-  const accessibleLabel = () => props.accessibilityLabel ?? (props.label ? undefined : field?.label());
+  // Its own label is read as its name, so the one of the Field is not.
+  const accessibleLabel = () => (props.label ? props.accessibilityLabel : field.accessibleLabel());
   const initialVisible = untracked(visible);
   const progress = createAnimatedValue(initialVisible ? 1 : 0);
   const drawProgress = createStrokeDraw(visible);
@@ -268,13 +263,11 @@ export type CheckboxGroupProps<T extends string = string> = {
 
 export function CheckboxGroup<T extends string = string>(props: CheckboxGroupProps<T>) {
   const field = FieldContext();
+  const { disabled, describedBy, accessibleLabel } = fieldControl(props);
   const internal = signal<T[]>(untracked(() => [...(props.defaultValue ?? [])]));
   const selected = (): readonly T[] => props.value ?? internal();
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
   const variant = () => props.variant ?? "default";
   const orientation = () => props.orientation ?? "vertical";
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const part = (name: CheckboxPart) =>
     look(checkboxLook, name, {
       variant: variant(),

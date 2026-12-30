@@ -11,7 +11,7 @@ function Fixture() {
   const latency = signal(12);
   return (
     <View class="bg-background flex-1 items-start gap-4 p-6">
-      <TooltipTrigger testID="tip" label="Copy SSH command" shortcut="⌘C" open={shown()}>
+      <TooltipTrigger testID="tip" label="Copy SSH command" shortcut="mod+c" open={shown()}>
         <Button testID="toggle-tip" label="Hover me" onPress={() => shown.update((v) => !v)} />
       </TooltipTrigger>
       <TooltipTrigger testID="tip-disabled" label="Hidden hint" open disabled>

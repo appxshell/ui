@@ -178,7 +178,6 @@ export function Sheet(props: SheetProps) {
             <If when={props.closeButton ?? true}>
               <IconButton
                 variant="ghost"
-                class={part("close")}
                 style={besideHeading("text-title")}
                 accessibilityLabel={uiString("close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}

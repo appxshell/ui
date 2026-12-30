@@ -12,7 +12,6 @@ export type SheetPart =
   | "headerText"
   | "title"
   | "description"
-  | "close"
   | "body"
   | "footer";
 
@@ -34,8 +33,6 @@ export function sheetLook(part: SheetPart, _o: Record<string, never>, _c: Resolv
       return MODAL_PARTS.title;
     case "description":
       return MODAL_PARTS.description;
-    case "close":
-      return "rounded-full";
     case "body":
       return "flex-1 gap-(--space-control-gap)";
     case "footer":

@@ -3,7 +3,6 @@
 // `fieldEdge` styling, native mobile pickers and a localised display value.
 
 import {
-  cleanup,
   computed,
   localeSettings,
   signal,
@@ -27,7 +26,7 @@ import {
   buttonRadius,
   cornerCurve,
   cx,
-  FieldContext,
+  fieldControl,
   fieldFocusWithinStyle,
   fieldRadius,
   fieldRestRingStyle,
@@ -122,14 +121,11 @@ function today(): string {
 }
 
 export function DateTimeInput(props: DateTimeInputProps) {
-  const field = FieldContext();
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const invalid = () => Boolean(props.invalid || field?.invalid());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const mode = (): DateTimeInputMode => props.mode ?? "time";
   const triggerRef = signal<ViewRef | null>(null);
-  if (field) cleanup(field.register({ element: () => (mode() === "time" ? null : triggerRef()) }));
+  const { disabled, invalid, describedBy, accessibleLabel } = fieldControl(props, {
+    element: () => (mode() === "time" ? null : triggerRef()),
+  });
   const innerValue = signal<string | null>(untracked(() => props.defaultValue ?? (mode() === "time" ? "09:30" : null)));
   const currentValue = () => props.value ?? innerValue();
   const nativePicker = () =>
