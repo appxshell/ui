@@ -1,14 +1,14 @@
 // The chrome of the overlays: the surface of each on its layer, its scrim, and how it comes and goes.
 
-import type { ViewStyle } from "nsh";
+import { horizontalSizeClass, safeArea, type ViewStyle } from "nsh";
 import { titleBar } from "nsh/desktop";
 
 import type { EnterPreset } from "../../theme";
-import { modeKey, readColor } from "./faces";
+import { modeKey, readColor, readNumber } from "./faces";
 import { type Glass, glassSurface, isGlass } from "./glass";
 import { layerSurface, surfaceCornerRadius } from "./layers";
 import { calmTransition, springMotion } from "./motion";
-import { currentControls, currentMotion, effectiveMotionMode } from "./theme";
+import { currentControls, currentMotion, effectiveMotionMode, isTouchDevice } from "./theme";
 
 /** The panel of an overlay on its layer or as glass, whose content never sets its least width. */
 const overlaySurface = (layer: "modal" | "float", glass: Glass | undefined, tint?: string): ViewStyle => ({
@@ -40,11 +40,43 @@ type PopupChromeProps = {
   scrimStyle: ViewStyle;
 };
 
+/** Where a popup opens: at its trigger, or as a sheet at the bottom of the screen. */
+export type PopupPresentation = "popover" | "sheet";
+
+/** A list of options or a calendar is a sheet on every phone and tablet. */
+export const pickerPresentation = (): PopupPresentation => (isTouchDevice() ? "sheet" : "popover");
+
+/** A menu is a sheet only where the width is compact, unless the app asks for one of the two. */
+export function menuPresentation(asked?: PopupPresentation | "auto"): PopupPresentation {
+  if (asked && asked !== "auto") return asked;
+  return isTouchDevice() && horizontalSizeClass() === "compact" ? "sheet" : "popover";
+}
+
+/**
+ * What a popup changes as a sheet: it meets the edge of the screen with square corners, and its content clears the safe
+ * area. The room below stays while the keyboard is up, since NSH lifts a sheet by the keyboard less that room.
+ */
+function sheetEdgeStyle(): ViewStyle {
+  const area = safeArea();
+  const pad = readNumber("space-popup");
+  return {
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    paddingLeft: area.left + pad,
+    paddingRight: area.right + pad,
+    paddingBottom: area.bottom + pad,
+  };
+}
+
 /** The surface of a popup or menu, its scrim, and its entrance and exit from `motion.popupEnter`. */
-export function popupChromeProps(glass?: Glass): PopupChromeProps {
+export function popupChromeProps(glass?: Glass, presentation: PopupPresentation = "popover"): PopupChromeProps {
   const { starting, ending } = enterStates(currentMotion().popupEnter);
   return {
-    popupStyle: { ...overlaySurface("float", glass), ...springMotion("smooth", "opacity, transform") },
+    popupStyle: {
+      ...overlaySurface("float", glass),
+      ...(presentation === "sheet" ? sheetEdgeStyle() : {}),
+      ...springMotion("smooth", "opacity, transform"),
+    },
     popupStartingStyle: starting,
     popupEndingStyle: ending,
     scrimStyle: { backgroundColor: readColor("scrim") },

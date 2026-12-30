@@ -29,6 +29,7 @@ import {
   hitSlopFor,
   iconSize,
   look,
+  pickerPresentation,
   popupChromeProps,
   selectPopupMetrics,
   setRef,
@@ -117,8 +118,9 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
     else props.onChange?.({ value: (next[0] ?? null) as T | null });
   };
 
-  const chrome = computed(() => popupChromeProps(Boolean(props.glass)));
-  const part = (name: SelectPart) => look(selectLook, name, { invalid: invalid(), open: open() });
+  const chrome = computed(() => popupChromeProps(Boolean(props.glass), pickerPresentation()));
+  const part = (name: SelectPart) =>
+    look(selectLook, name, { invalid: invalid(), open: open(), multiple: props.multiple });
   const dims = computed(() => selectPopupMetrics());
   const state = computed(() =>
     fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
@@ -141,6 +143,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       loading={props.loading}
       placeholder={props.multiple && values().length ? undefined : (props.placeholder ?? uiString("search"))}
       onOpenChange={(event) => open.set(event.open)}
+      presentation={pickerPresentation()}
       offset={4}
       margin={8}
       disabled={disabled()}
@@ -154,7 +157,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       focusWithinStyle={fieldFocusWithinStyle(invalid())}
       style={[
         {
-          borderCurve: cornerCurve(fieldRadius()),
+          borderCurve: cornerCurve(fieldRadius(props.multiple)),
           ...state().style,
           ...fieldRestRingStyle(invalid()),
           ...surfaceMotion(),
@@ -171,7 +174,9 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
               <Each of={values()} key={(value) => value}>
                 {(value) => (
                   <View class={part("chip")} style={{ height: chipHeight() }}>
-                    <Text class={part("chipLabel")}>{labelOf(value())}</Text>
+                    <Text class={part("chipLabel")} style={{ numberOfLines: 1 }}>
+                      {labelOf(value())}
+                    </Text>
                     <BaseButton
                       disabled={disabled()}
                       accessibilityLabel={uiString("remove", { label: labelOf(value()) })}

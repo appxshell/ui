@@ -22,17 +22,17 @@ Search terms: carousel, slider, slideshow, gallery, pager, swipe, onboarding.
 
 ### `CarouselProps<T>`
 
-| Name                       | Type                                 | Default  | Description                                                                       |
-| -------------------------- | ------------------------------------ | -------- | --------------------------------------------------------------------------------- |
-| `accessibilityLabel`       | `string`                             | required | What the slides are: "Product photos".                                            |
-| `items`                    | `readonly T[]`                       | required | What the slides show.                                                             |
-| `itemLabel`                | `(item: T) => string`                | required | What a slide shows, for a screen reader: "Front view".                            |
-| `renderItem`               | `(item: T) => JSX.Element`           | required | Draws a slide.                                                                    |
-| `index`                    | `number`                             | —        | The slide shown, from 0, when the app keeps it.                                   |
-| `defaultIndex`             | `number`                             | `0`      | The slide shown at first.                                                         |
-| `onChange`                 | `(event: { index: number }) => void` | —        | Another slide shows.                                                              |
-| `loop`                     | `boolean`                            | `false`  | The first slide follows the last.                                                 |
-| `class`, `style`, `testID` | —                                    | —        | Styling and test hooks. The buttons take `<testID>-previous` and `<testID>-next`. |
+| Name                       | Type                                 | Default  | Description                                                                                                      |
+| -------------------------- | ------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `accessibilityLabel`       | `string`                             | required | What the slides are: "Product photos".                                                                           |
+| `items`                    | `readonly T[]`                       | required | What the slides show.                                                                                            |
+| `itemLabel`                | `(item: T) => string`                | required | What a slide shows, for a screen reader: "Front view".                                                           |
+| `renderItem`               | `(item: T) => JSX.Element`           | required | Draws a slide.                                                                                                   |
+| `index`                    | `number`                             | —        | The slide shown, from 0, when the app keeps it.                                                                  |
+| `defaultIndex`             | `number`                             | `0`      | The slide shown at first.                                                                                        |
+| `onChange`                 | `(event: { index: number }) => void` | —        | Another slide shows.                                                                                             |
+| `loop`                     | `boolean`                            | `false`  | The first slide follows the last.                                                                                |
+| `class`, `style`, `testID` | —                                    | —        | Styling and test hooks. The slides take `<testID>-content`, the buttons `<testID>-previous` and `<testID>-next`. |
 
 ## Examples
 

@@ -120,7 +120,8 @@ type CachedEntry = {
 const RESOLVE_CACHE = new WeakMap<ThemeFile, Map<string, CachedEntry>>();
 const MAX_ENTRIES_PER_FILE = 32;
 
-const defaultTouch = () => platform.idiom === "phone" || platform.idiom === "pad";
+/** Whether this is a phone or a tablet, however it is drawn. */
+export const isTouchDevice = () => platform.idiom === "phone" || platform.idiom === "pad";
 
 const DEFAULT_LAYERS = Object.fromEntries(
   LAYERS.map((layer) => [layer, { ...BASE_LAYERS[layer] }]),
@@ -131,7 +132,7 @@ const controlsSignal = signal<ResolvedControls>(BASE_CONTROLS);
 const motionSignal = signal<ResolvedTheme["motion"]>(BASE_MOTION);
 const layersSignal = signal<ResolvedTheme["layers"]>(DEFAULT_LAYERS);
 const contrastHighSignal = signal(false);
-const touchSizingSignal = signal(defaultTouch());
+const touchSizingSignal = signal(isTouchDevice());
 const compactSizingSignal = signal(false);
 const nativeControlsSignal = signal(false);
 const nativeControlsSupportedSignal = signal(false);
@@ -301,7 +302,7 @@ export function applyTheme(file: ThemeFile = defaultTheme(platform.os), options:
   // Untracked: a component that applies a theme in its body must not re-run when what it read moves.
   return untracked(() => {
     const contrastHigh = options.contrastHigh ?? false;
-    const touch = options.touch ?? defaultTouch();
+    const touch = options.touch ?? isTouchDevice();
     const compact = !touch && (options.compact ?? false);
     const ownPlatform = matchesHostPlatform(file);
     const nativeSupported = hasNativeControlHost() && ownPlatform;
@@ -389,7 +390,7 @@ export function applyPreferences(patch: PreferencesPatch = {}, options: ApplyPre
     const themeFile = findThemeByKey(next.theme, options.themes);
     const contrastHigh = next.contrast === "high";
     const compact = next.density === "compact";
-    const touch = next.density === "auto" || compact ? defaultTouch() : next.density === "touch";
+    const touch = next.density === "auto" || compact ? isTouchDevice() : next.density === "touch";
     const sysAccent = accentColor();
     const resolvedAccent: Accent | undefined =
       next.accent === "theme"

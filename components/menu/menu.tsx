@@ -25,6 +25,7 @@ import {
   haptic,
   iconSize,
   look,
+  menuPresentation,
   popupChromeProps,
   selectPopupMetrics,
 } from "../core";
@@ -59,14 +60,15 @@ export type MenuProps = {
 };
 
 export function Menu(props: MenuProps) {
-  const chrome = computed(() => popupChromeProps(props.glass));
+  const presentation = () => menuPresentation(props.presentation);
+  const chrome = computed(() => popupChromeProps(props.glass, presentation()));
   const part = (name: MenuPart) => look(menuLook, name, {});
 
   return (
     <BaseMenu
       open={props.open}
       defaultOpen={props.defaultOpen}
-      presentation={props.presentation ?? "auto"}
+      presentation={presentation()}
       placement={props.placement ?? "bottom"}
       align={props.align ?? "start"}
       offset={props.offset ?? 4}
@@ -120,14 +122,15 @@ export type ContextMenuProps = {
 };
 
 export function ContextMenu(props: ContextMenuProps) {
-  const chrome = computed(() => popupChromeProps(props.glass));
+  const presentation = () => menuPresentation(props.presentation);
+  const chrome = computed(() => popupChromeProps(props.glass, presentation()));
   const part = (name: MenuPart) => look(menuLook, name, {});
 
   return (
     <BaseContextMenu
       open={props.open}
       disabled={props.disabled}
-      presentation={props.presentation ?? "auto"}
+      presentation={presentation()}
       offset={props.offset ?? 4}
       margin={props.margin ?? 8}
       closeOnPressOutside={props.closeOnPressOutside}

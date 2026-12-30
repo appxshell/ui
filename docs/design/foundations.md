@@ -64,6 +64,10 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 
 - **A panel of rows has `space-popup` (4 pt) around them;** a panel of content has `space-container`, and so has a sheet
   or a toast toward the edge of the window, past the safe area.
+- **A panel at the bottom of a phone reaches the edge of the screen; what is in it does not.** Its lower corners are
+  square, and its last row ends `space-popup` above the safe area, or above the keyboard while that is up. On its side a
+  phone keeps the rows clear of the notch too. This is the component's work (`popupChromeProps`, `Sheet`), never the
+  app's.
 - **Sizing follows input, not OS:**
   - Pointer sizing (`control-sm/md/lg` = 24 / 28 / 32 pt by default and 24 / 32 / 40 pt under Shell UI,
     `icon-sm/md/lg` = 12 / 16 / 20 pt).

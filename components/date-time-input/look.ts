@@ -99,7 +99,8 @@ export function dateTimeInputLook(part: DateTimeInputPart, o: DateTimeInputLookO
       return cx("select-none", "text-muted-foreground", TYPE.caption);
     case "day":
       return cx(
-        "group h-(--control-md) min-w-(--control-md) shrink-0 items-center justify-center rounded-(--button-radius) select-none",
+        // As wide as it is high however wide the sheet of a phone is, so a round day stays a circle.
+        "group h-(--control-md) min-w-(--control-md) flex-none items-center justify-center rounded-(--button-radius) select-none",
         "text-foreground",
         TYPE.body,
         POINTER_FILL,
