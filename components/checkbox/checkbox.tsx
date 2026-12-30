@@ -155,7 +155,12 @@ function Choice(props: ChoiceProps) {
       class={cx(part("container"), props.class)}
       hoverStyle={card()?.hoverStyle}
       focusVisibleStyle={focusRingStyle(invalid())}
-      style={[variant() === "card" ? { ...card()?.style, ...pressMotion() } : null, props.style ?? null]}
+      style={[
+        variant() === "card"
+          ? { ...card()?.style, ...pressMotion() }
+          : { borderRadius: metrics().box.borderRadius, borderCurve: cornerCurve() },
+        props.style ?? null,
+      ]}
       indicatorClass={part("box")}
       indicatorStyle={{
         borderCurve: cornerCurve(),

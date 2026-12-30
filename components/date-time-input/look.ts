@@ -9,7 +9,7 @@ import {
   FIELD_VALUE,
   fieldEdgeClasses,
   fieldHovers,
-  focusClasses,
+  partFocusClasses,
   POINTER_FILL,
   STATE_DISABLED,
   surfaceCornerClass,
@@ -105,10 +105,7 @@ export function dateTimeInputLook(part: DateTimeInputPart, o: DateTimeInputLookO
         "text-foreground",
         TYPE.body,
         POINTER_FILL,
-        // `DatePicker` takes no focus style for a day, so the double frame, which is one, becomes a plain ring here.
-        c.focusStyle === "double"
-          ? "focus-visible:ring-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:outline-none"
-          : focusClasses(c),
+        partFocusClasses(c),
         "selected:bg-primary selected:hover:bg-primary selected:active:bg-primary selected:text-primary-foreground",
         "data-today:border-primary data-today:border-(length:--stroke-hairline)",
         "data-outside:text-muted-foreground/60",

@@ -232,7 +232,11 @@ export function choiceItemsClass(orientation: "vertical" | "horizontal" | undefi
 
 /** A checkbox or radio with its label, and a switch. */
 export function choiceRowClass(c: ResolvedControls, invalid = false): string {
-  return cx("group flex-row items-center gap-(--space-control-gap)", focusClasses(c, invalid), STATE_DISABLED);
+  return cx(
+    "group flex-row items-center gap-(--space-control-gap) rounded-(--radius)",
+    focusClasses(c, invalid),
+    STATE_DISABLED,
+  );
 }
 
 /**
@@ -307,17 +311,30 @@ export function fieldEdgeClasses(
  * - `"halo"`: tight translucent halo directly around the control (no offset gap)
  * - `"double"`: composite double high-contrast frame via `focusRingStyle()` in core/faces.ts
  * - `"ring"`, `"underline"`: offset focus ring around the control
+ *
+ * It is an outline and not a `ring-*` class, which is a shadow: the light and shadow a theme gives a raised or sunk
+ * control are an inline `boxShadow`, and that would take the place of the ring.
  */
 export function focusClasses(c: ResolvedControls, invalid = false): string {
   if (c.focusStyle === "halo") {
     return cx(
-      "focus-visible:ring-(length:--focus-ring-width)",
-      invalid ? "focus-visible:ring-destructive/50" : "focus-visible:ring-ring/50",
+      "focus-visible:outline-(length:--focus-ring-width)",
+      invalid ? "focus-visible:outline-destructive/50" : "focus-visible:outline-ring/50",
     );
   }
   if (c.focusStyle === "double") return "focus-visible:outline-none";
   return cx(
-    "ring-offset-background focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-offset-2",
-    invalid ? "focus-visible:ring-destructive" : "focus-visible:ring-ring",
+    "focus-visible:outline-(length:--focus-ring-width) focus-visible:outline-offset-2",
+    invalid ? "focus-visible:outline-destructive" : "focus-visible:outline-ring",
   );
+}
+
+/**
+ * The same for a part that `nsh/base` styles by classes alone, such as a day or a slider's thumb: the double frame is
+ * an inline style, so there it is one plain ring.
+ */
+export function partFocusClasses(c: ResolvedControls): string {
+  return c.focusStyle === "double"
+    ? "focus-visible:outline-(length:--focus-ring-width) focus-visible:outline-foreground"
+    : focusClasses(c);
 }

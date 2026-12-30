@@ -30,6 +30,7 @@ export {
   fieldEdgeClasses,
   fieldHovers,
   focusClasses,
+  partFocusClasses,
   GRABBER_BAR,
   iconButtonClass,
   POINTER_FILL,

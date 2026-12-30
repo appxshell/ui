@@ -97,6 +97,14 @@ describe("gate", () => {
     expect(checks(root)).toContain("conventions");
   });
 
+  test("a focus ring drawn as a shadow is blocked", () => {
+    for (const cls of ["focus-visible:ring-ring", "group-focus-visible:ring-2"]) {
+      const root = copy();
+      component(root, "badge", "export function Badge() { return 1; }\n", `export const look = () => "${cls}";\n`);
+      expect(checks(root)).toContain("conventions");
+    }
+  });
+
   test("destructured props are blocked", () => {
     const root = copy();
     component(root, "badge", "export function Badge({ label }: { label: string }) { return label; }\n");

@@ -49,7 +49,7 @@ export function colorPickerLook(part: ColorPickerPart, _o: Record<string, never>
       return "rounded-full";
     // A light and a dark line, so one of them shows on any color.
     case "thumb":
-      return "border-background ring-foreground/40 dark:border-foreground dark:ring-background/40 rounded-full border-(length:--focus-ring-width) ring-(length:--stroke-hairline) focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-ring";
+      return "border-background ring-foreground/40 dark:border-foreground dark:ring-background/40 rounded-full border-(length:--focus-ring-width) ring-(length:--stroke-hairline) focus-visible:outline-(length:--focus-ring-width) focus-visible:outline-ring";
     case "row":
       return "flex-row flex-wrap items-center gap-(--space-control-gap)";
     case "preview":

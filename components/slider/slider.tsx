@@ -11,7 +11,6 @@ import {
 import {
   cx,
   fieldControl,
-  focusRingStyle,
   type Glass,
   glassSurface,
   haptic,
@@ -165,7 +164,6 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
           accessibilityLabel={accessibleLabel()}
           startAccessibilityLabel={props.startAccessibilityLabel}
           accessibilityDescribedBy={describedBy()}
-          focusVisibleStyle={focusRingStyle()}
           testID={props.testID}
           class={part("slider")}
           trackClass={part("track")}

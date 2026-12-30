@@ -14,7 +14,7 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 | 1        | Disabled      | `disabled:`                        | `opacity-50`; suppresses hover, active and focus styling                                                       | `disabled: true`       |
 | 2        | Busy          | `aria-busy:`                       | `opacity-70`; presses refused; optional `Spinner`                                                              | `busy: true`           |
 | 3        | Read-only     | `readOnly` prop                    | Recessed `muted` fill, transparent border, focus ring suppressed                                               | `readonly`             |
-| 4        | Invalid       | `invalid` prop                     | `border-destructive` + `ring-destructive` when focused                                                         | `invalid: true`        |
+| 4        | Invalid       | `invalid` prop                     | `border-destructive`, and focus in `destructive`                                                               | `invalid: true`        |
 | 5        | Active        | `active:`                          | `accent-active`, one step deeper than hover; tactile controls also grow to `press-scale` behind `motion-safe:` | —                      |
 | 6        | Hover         | `hover:`                           | `accent` on a quiet control, 90% of the fill on one in the color of its role, a denser fill on glass           | —                      |
 | 7        | Focus-visible | `focus-visible:` / `focus-within:` | Halo, ring, double frame or underline, per `focusStyle`; one form for all fields                               | Focused                |
@@ -49,6 +49,8 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 - **One Escape, one layer:** pressing Escape closes only the topmost open overlay and returns focus to its trigger.
 - **Focus never vanishes:** when an item is deleted or a dialog closes, focus moves deterministically to the next item
   or back to the opener.
+- **Focus is an outline.** A shadow of the surface, such as that of a raised button, would replace a ring that is itself a shadow. Only the
+  double frame of WinUI is one, and it brings the shadow of the surface along. The gate holds this.
 
 ## 3. Motion choreography
 
