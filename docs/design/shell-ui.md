@@ -183,7 +183,7 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
   checkbox is filled; the others are a plain ring. Touch sizes are Shell UI's own: checkbox, radio and slider thumb are 20.
 - **Compact (the user's choice, pointer only)**: the whole app tightens (`control-md: 24 pt`, `space-control-x: 8 pt`,
   `space-field-x: 10 pt`, `space-button-x: 12 pt`, menu rows 24, list rows 28). Touch devices keep touch sizing to honor
-  the 44 pt hit-target floor.
+  the 44 pt hit-target floor (48 pt on Android).
 
 ## 6. Interaction state matrix and precision motion
 
