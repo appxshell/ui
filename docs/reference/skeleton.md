@@ -6,6 +6,8 @@ Content-shaped loading placeholder wrapping NSH `View` (`xshell-ui`).
 
 Preserve layout stability while async content loads using pulsing `line`, `rect`, or `circle` placeholders that stop animating under Reduce Motion.
 
+`gallery/recipes/LoadingPage.tsx` in the ui.xshell repository is a page to copy: it waits a moment before it shows placeholders, fades them out as the content fades in, and offers another try when loading fails.
+
 Search terms: shimmer, loading placeholder, skeleton.
 
 ## When not to use
