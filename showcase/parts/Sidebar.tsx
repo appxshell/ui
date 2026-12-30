@@ -105,12 +105,12 @@ export function Sidebar(props: {
           <Text role="caption" tone="muted">
             {t("项目", "Projects")}
           </Text>
-          <TooltipTrigger label={t("新建项目", "New project")}>
+          <TooltipTrigger label={t("新建项目…", "New project…")}>
             <IconButton
               testID="project-new"
               variant="ghost"
               icon={<Icon name="plus" size={14} />}
-              accessibilityLabel={t("新建项目", "New project")}
+              accessibilityLabel={t("新建项目…", "New project…")}
               onPress={props.onNewProject}
             />
           </TooltipTrigger>

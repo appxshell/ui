@@ -95,8 +95,7 @@ behaviors ui needs; only field association is wired by ui itself.
 | Announcement                       | NSH `announce` and `accessibilityLiveRegion`                                                                                                                                                                                                 |
 | Field association                  | No existing piece: ui's Field joins its parts: the control takes its name from FieldLabel and its description or error through `accessibilityDescribedBy`, and a press on the label focuses the only control or toggles a Checkbox or Switch |
 
-Haptics are left to the future Haptics and sound section and use NSH's haptics API; ui makes no haptics component of its
-own.
+Haptics and sound follow [their section](interaction-and-motion.md#9-haptics-and-sound); ui has no component for either.
 
 ## Atoms v0
 
