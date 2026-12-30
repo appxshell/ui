@@ -48,7 +48,7 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
   by `nsh/base` `Input`).
 - **One Escape, one layer:** pressing Escape closes only the topmost open overlay and returns focus to its trigger.
 - **Focus never vanishes:** when an item is deleted or a dialog closes, focus moves deterministically to the next item
-  or back to the opener.
+  or back to the opener. A list belongs to the app, so the app moves it there: `gallery/recipes/GroupedList.tsx` shows how.
 - **Busy keeps the focus, disabled gives it up.** A control whose own action runs is `busy`, never `disabled` for that time, or the keyboard
   user starts again from the top of the page.
 - **Focus is an outline.** A shadow of the surface, such as that of a raised button, would replace a ring that is itself a shadow. Only the
