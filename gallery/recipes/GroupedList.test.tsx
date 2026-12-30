@@ -41,3 +41,14 @@ test("4. without items it says so", async () => {
   await app.press("id:clear");
   await app.waitFor("text:No hosts");
 });
+
+test("5. the focus moves to the row after the one removed", async () => {
+  const app = await fixture();
+  await app.press("id:more-1");
+  await app.waitFor("text:Remove");
+  await app.keyboard.press("down");
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => !app.shows("id:host-1") && !app.shows("text:Remove"));
+  await app.keyboard.press("enter");
+  await app.waitUntil(() => app.accessibility("id:host-2")?.selected === true);
+});

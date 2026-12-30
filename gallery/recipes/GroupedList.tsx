@@ -1,8 +1,9 @@
 // Recipe: a long list in groups, on a card per group. Copy it and put the app's own rows in.
 // NSH List mounts only the rows in view and hands one to another item as it scrolls, so what an item is (chosen, pinned)
-// lives in the app's data by its id, never in a signal made inside the row.
+// lives in the app's data by its id, never in a signal made inside the row. The focus follows the same rule: when a row
+// goes, the id of its neighbour is kept, and the row that shows that one takes the focus.
 
-import { computed, List, View } from "nsh";
+import { computed, effect, List, signal, View, type ViewRef } from "nsh";
 import { ContextMenu, Icon, IconButton, ListRow, Menu, MenuItem, Separator, Text } from "xshell-ui";
 
 export type Host = { id: string; name: string; address: string; group: string };
@@ -42,9 +43,25 @@ export function GroupedList(props: GroupedListProps) {
   const lines = computed(() => linesOf(props.hosts));
   const headings = computed(() => lines().flatMap((line, i) => (line.kind === "heading" ? [i] : [])));
 
+  // The row that is to take the focus of one that went.
+  const focusNext = signal<string>();
+  const removeHost = (id: string) => {
+    const rows = lines().filter((line) => line.kind === "host");
+    const at = rows.findIndex((line) => line.id === id);
+    focusNext.set((rows[at + 1] ?? rows[at - 1])?.id);
+    props.onRemove(id);
+  };
+
   const HostRow = (row: { line: HostLine }) => {
     const host = () => row.line.host;
-    const remove = () => props.onRemove(host().id);
+    const view = signal<ViewRef | null>(null);
+    effect(() => {
+      const target = view();
+      if (!target || focusNext() !== host().id) return;
+      focusNext.set(undefined);
+      target.focus();
+    });
+    const remove = () => removeHost(host().id);
     const items = () => <MenuItem label="Remove" destructive onSelect={remove} />;
     return (
       <View
@@ -58,6 +75,7 @@ export function GroupedList(props: GroupedListProps) {
           trigger={
             <ListRow
               testID={"host-" + host().id}
+              ref={view}
               title={host().name}
               subtitle={host().address}
               selected={props.selected === host().id}
