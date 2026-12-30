@@ -6,7 +6,7 @@ A row of controls that is one stop of the Tab key (`Toolbar`), with groups (`Too
 
 Group three or more controls that act on the same thing: formatting over an editor, the tools of a canvas. Tab reaches the toolbar once and the arrow keys move among its items, so a long one does not slow down the way through the page.
 
-A toolbar has no surface of its own. Put it in a `Panel`: with an `edge` it is a bar of the window, without one it floats. Use `variant="ghost"` for its buttons and toggles, and give icon-only ones an `accessibilityLabel`. Keep the actions used most, and put the others in a `Menu` at the end.
+A toolbar has no surface of its own. Put it in a `Panel`: with an `edge` it is a bar of the window, without one it floats. Its buttons and toggles are bare without a `variant`, and only a toggle that is on has the main color. A `ToggleGroup` in it draws no track. Give icon-only items an `accessibilityLabel`. Keep the actions used most, and put the others in a `Menu` at the end.
 
 Search and other text fields stay outside: they need the arrow keys for themselves.
 
@@ -56,11 +56,11 @@ import { Icon, IconButton, Panel, Toggle, Toolbar, ToolbarGroup, ToolbarSeparato
 <Panel>
   <Toolbar accessibilityLabel="Editor">
     <ToolbarGroup accessibilityLabel="Insert">
-      <IconButton variant="ghost" accessibilityLabel="Add" icon={<Icon name="plus" size={14} />} onPress={add} />
-      <IconButton variant="ghost" accessibilityLabel="Find" icon={<Icon name="search" size={14} />} onPress={find} />
+      <IconButton accessibilityLabel="Add" icon={<Icon name="plus" size={14} />} onPress={add} />
+      <IconButton accessibilityLabel="Find" icon={<Icon name="search" size={14} />} onPress={find} />
     </ToolbarGroup>
     <ToolbarSeparator />
-    <Toggle variant="ghost" label="Wrap" pressed={wrap()} onChange={({ pressed }) => wrap.set(pressed)} />
+    <Toggle label="Wrap" pressed={wrap()} onChange={({ pressed }) => wrap.set(pressed)} />
   </Toolbar>
 </Panel>;
 ```

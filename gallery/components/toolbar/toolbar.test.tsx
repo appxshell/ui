@@ -32,3 +32,22 @@ test("3. a separator runs across the direction of the toolbar", async () => {
   expect(line?.height).toBeGreaterThan(line?.width ?? 0);
   expect(column?.width).toBeGreaterThan(column?.height ?? 0);
 });
+
+test("4. buttons and toggles are bare by default, and what a popover in it shows is not", async () => {
+  const app = await open("./toolbar.fixture.tsx", { platform: "macos" });
+  await app.waitFor("id:inside");
+  const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
+  const raised = fill("before");
+  expect(raised).toBeDefined();
+  for (const id of ["bold", "search", "save", "more"]) expect(fill(id)).not.toBe(raised);
+  expect(fill("inside")).toBe(raised);
+});
+
+test("5. a toggle group in it draws no track and follows its direction", async () => {
+  const app = await open("./toolbar.fixture.tsx", { platform: "macos" });
+  await app.waitFor("id:group-a");
+  const [group, a, b] = ["group", "group-a", "group-b"].map((id) => app.layout(`id:${id}`));
+  expect(a?.y).toBe(group?.y);
+  expect(b?.y).toBeGreaterThan(a?.y ?? 0);
+  expect(b?.x).toBe(a?.x);
+});

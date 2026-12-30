@@ -92,20 +92,15 @@ export function ActionsSection() {
         </Row>
       </Part>
       <Part title="Toolbar" detail="One stop of the Tab key; the arrow keys move inside it.">
-        <Panel class="self-start p-(--space-popup)">
+        <Panel class="self-start">
           <Toolbar testID="demo-toolbar" accessibilityLabel="Editor">
             <ToolbarGroup accessibilityLabel="View">
-              <Toggle variant="ghost" label="Wrap" pressed={wrap()} onChange={({ pressed }) => wrap.set(pressed)} />
-              <Toggle
-                variant="ghost"
-                label="Minimap"
-                pressed={minimap()}
-                onChange={({ pressed }) => minimap.set(pressed)}
-              />
+              <Toggle label="Wrap" pressed={wrap()} onChange={({ pressed }) => wrap.set(pressed)} />
+              <Toggle label="Minimap" pressed={minimap()} onChange={({ pressed }) => minimap.set(pressed)} />
             </ToolbarGroup>
             <ToolbarSeparator />
-            <IconButton variant="ghost" accessibilityLabel="Find" icon={<Icon name="search" size={14} />} />
-            <IconButton variant="ghost" accessibilityLabel="Settings" icon={<Icon name="settings" size={14} />} />
+            <IconButton accessibilityLabel="Find" icon={<Icon name="search" size={14} />} />
+            <IconButton accessibilityLabel="Settings" icon={<Icon name="settings" size={14} />} />
           </Toolbar>
         </Panel>
       </Part>

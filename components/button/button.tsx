@@ -19,6 +19,7 @@ import {
   iconSize,
   look,
   pressMotion,
+  ToolbarContext,
 } from "../core";
 import { Spinner } from "../spinner";
 import { buttonLook, type ButtonPart, type ButtonVariant } from "./look";
@@ -28,7 +29,10 @@ type ButtonOwnProps = {
   label: string;
   /** Runs once per press. If it returns a Promise, the button enters busy/pending state until settled. */
   onPress?: () => unknown;
-  /** Semantic action intent: `primary` for a view's main action, `secondary` (default), `ghost`, or `destructive`. */
+  /**
+   * Semantic action intent: `primary` for a view's main action, `secondary` (default), `ghost` (default in a
+   * `Toolbar`), or `destructive`.
+   */
   variant?: ButtonVariant;
   /** Draws the button as glass, tinted with the color of its `variant`. */
   glass?: Glass;
@@ -88,17 +92,26 @@ const GLASS_TINT: Partial<Record<ButtonVariant, string>> = {
   destructive: "destructive",
 };
 
-/** The label color of a button, for the icon in it. On glass a ghost label is as dark as any other. */
-const foregroundToken = (variant: ButtonVariant, glass: Glass | undefined) =>
-  FOREGROUND_TOKEN[variant === "ghost" && glassSurface(glass) ? "secondary" : variant];
+/** The label color of a button, for the icon in it. */
+const foregroundToken = (variant: ButtonVariant, neutral: boolean) =>
+  FOREGROUND_TOKEN[variant === "ghost" && neutral ? "secondary" : variant];
 
-const stateStyles = (variant: ButtonVariant, props: { expanded?: boolean; glass?: Glass }) => {
+/**
+ * The styles of a button's states. The accent of a ghost label is made to read on the page, not on glass, and in a
+ * toolbar it says that a toggle is on, so in both the label is `neutral`.
+ */
+const stateStyles = (variant: ButtonVariant, props: { expanded?: boolean; glass?: Glass }, inToolbar: boolean) => {
   const own = controlStateStyles(`button-${variant}`, { held: Boolean(props.expanded) });
   const glass = glassSurface(props.glass, { tint: GLASS_TINT[variant], interactive: true });
-  return { ...own, glass: glass !== null, swells: false, ...glass };
+  return { ...own, neutral: inToolbar || glass !== null, swells: false, ...glass };
 };
 
-function ButtonBody(p: { props: ButtonProps; variant: () => ButtonVariant }) {
+function ButtonBody(p: {
+  props: ButtonProps;
+  variant: () => ButtonVariant;
+  state: () => ReturnType<typeof stateStyles>;
+}) {
+  const state = () => p.state();
   const icon = computed(() => p.props.icon);
   const pending = createPendingPress(
     () => p.props.onPress,
@@ -110,11 +123,10 @@ function ButtonBody(p: { props: ButtonProps; variant: () => ButtonVariant }) {
     hasIcon: Boolean(icon()),
     disabled: Boolean(p.props.disabled),
     busy: pending.active(),
-    glass: state().glass,
+    neutral: state().neutral,
     swells: state().swells,
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
-  const state = computed(() => stateStyles(p.variant(), p.props));
   const [, rest] = split(p.props as BaseButtonProps & ButtonOwnProps, BUTTON_KEYS);
 
   return (
@@ -168,11 +180,13 @@ function ButtonBody(p: { props: ButtonProps; variant: () => ButtonVariant }) {
 }
 
 export function Button(props: ButtonProps) {
-  const variant = () => props.variant ?? "secondary";
-  const fgToken = () => foregroundToken(variant(), props.glass);
+  const inToolbar = ToolbarContext() !== null;
+  const variant = () => props.variant ?? (inToolbar ? "ghost" : "secondary");
+  const state = computed(() => stateStyles(variant(), props, inToolbar));
+  const fgToken = () => foregroundToken(variant(), state().neutral);
   return (
     <ForegroundTokenContext.Provider value={fgToken}>
-      <ButtonBody props={props} variant={variant} />
+      <ButtonBody props={props} variant={variant} state={state} />
     </ForegroundTokenContext.Provider>
   );
 }
@@ -224,6 +238,7 @@ const ICON_BUTTON_KEYS = [
 export type IconButtonProps = Omit<BaseButtonProps, (typeof ICON_BUTTON_KEYS)[number]> & IconButtonOwnProps;
 
 export function IconButton(props: IconButtonProps) {
+  const inToolbar = ToolbarContext() !== null;
   const variant = () => props.variant ?? "ghost";
   const pending = createPendingPress(
     () => props.onPress,
@@ -235,13 +250,13 @@ export function IconButton(props: IconButtonProps) {
     iconOnly: true,
     disabled: Boolean(props.disabled),
     busy: pending.active(),
-    glass: state().glass,
+    neutral: state().neutral,
     swells: state().swells,
   });
   const part = (name: ButtonPart) => look(buttonLook, name, options());
   const side = () => iconButtonSize();
-  const state = computed(() => stateStyles(variant(), props));
-  const fgToken = () => foregroundToken(variant(), props.glass);
+  const state = computed(() => stateStyles(variant(), props, inToolbar));
+  const fgToken = () => foregroundToken(variant(), state().neutral);
   const [, rest] = split(props as BaseButtonProps & IconButtonOwnProps, ICON_BUTTON_KEYS);
 
   return (
