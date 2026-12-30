@@ -10,7 +10,7 @@ Show choices or items that stay in view: a sidebar, a list of hosts, a settings 
 
 A row with `onPress` is a button. One without is plain content: it does not answer the pointer, and a `Switch` in `trailing` is all there is to press. A control in `leading` or `trailing` takes its own press and leaves the row's alone; the selected fill still covers the whole row.
 
-For a contact, a file or a message, fill the slots or pass `children`. For a long list, give the rows to NSH `List`, which mounts only those in view.
+For a contact, a file or a message, fill the slots or pass `children`. For a long list, give the rows to NSH `List`, which mounts only those in view. It reuses a row for another item as the list scrolls, so keep what a row remembers (checked, open, a draft) in the data, by the id of its item, not in a signal inside the row. `gallery/recipes/GroupedList.tsx` in the ui.xshell repository is a list of groups to copy.
 
 Search terms: list item, listbox, sidebar item, settings row, cell, contact, menu row.
 

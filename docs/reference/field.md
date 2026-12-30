@@ -20,7 +20,7 @@ FieldSet                 related items under one heading
 - **A `FieldError` with text marks the control as invalid** and takes the place of the `FieldDescription`. Without text it shows nothing, so it can stay in the tree: `<FieldError>{error()}</FieldError>`.
 - **In a row, the order decides the side:** a `Checkbox` goes before its name, the `Switch` of a setting after it. A name with a description goes in a `FieldContent`, which stacks the two. An `Input` in a row takes its width from its `class`.
 - **A `FieldError` is read by the screen reader once as it appears** and when its text changes, so the app does not announce it.
-- Checking values and submitting them is up to the app. Check a text field in its `onBlur`, not on each keystroke.
+- Checking values and submitting them is up to the app. Check a text field in its `onBlur`, not on each keystroke. `gallery/recipes/FormPage.tsx` in the ui.xshell repository is a form page that keeps clear of the keyboard, to copy.
 
 Every part has to be inside a `Field`. There is no separate label component: NSH has no `htmlFor`, so a name outside a `Field` would belong to nothing.
 
