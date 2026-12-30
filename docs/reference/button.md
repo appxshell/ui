@@ -4,7 +4,11 @@ One-shot action controls (`Button`, `IconButton`) wrapping `nsh/base` `Button` (
 
 ## Usage
 
-Trigger a single action on press. `variant` decides the color and `glass` the material: a floating button over scrolling content or a picture takes `glass`, one on a page, card or bar none. Returning a Promise from `onPress` automatically puts the button into a `busy` spinner state until settled while preventing duplicate clicks.
+Do one thing on each press. `label` says what that is ("Save host", not "OK").
+
+- **`variant` decides the color and `glass` the material:** a floating button over scrolling content or a picture takes `glass`, one on a page, card or bar none.
+- **Return the action's Promise from `onPress`.** The button stays `busy` and takes no second press until it settles. It does not report a failure: catch it in `onPress` and say so, in a `Toast` or in text beside the button.
+- **A disabled button takes no focus,** so nothing on it can say why. Put the reason in text beside it, or leave it enabled and say what is missing on a press.
 
 Search terms: action, submit, cta, icon button, press, pending, busy, glass button, floating button, on a photo.
 

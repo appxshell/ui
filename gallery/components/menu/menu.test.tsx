@@ -21,6 +21,18 @@ test("2. disabled item refuses activation", async () => {
   expect(app.enabled("id:item-disabled")).toBe(false);
 });
 
+test("3. checked items stay open, so several can be set in one go", async () => {
+  const app = await open("./menu.fixture.tsx", { platform: "macos" });
+  await app.waitFor("id:menu-trigger");
+  await app.press("id:menu-trigger");
+  await app.waitFor("id:item-pin");
+  await app.press("id:item-pin");
+  await app.waitFor("text:pinned false, by date");
+  await app.press("id:item-by-name");
+  await app.waitFor("text:pinned false, by name");
+  expect(app.shows("id:item-pin")).toBe(true);
+});
+
 for (const [kind, opens] of [
   ["menu", "live-trigger"],
   ["context", "live-context"],

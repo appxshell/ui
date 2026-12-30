@@ -1,8 +1,10 @@
-// Inputs: Input, Field, FieldSet, Select, DateTimeInput and ShortcutInput.
+// Inputs: Input, Field, FieldSet, Select, Combobox, DateTimeInput, ShortcutInput and ColorPicker.
 
 import { signal, View } from "nsh";
 import {
   Button,
+  ColorPicker,
+  Combobox,
   DateTimeInput,
   Field,
   FieldDescription,
@@ -90,6 +92,43 @@ function Selects() {
   );
 }
 
+const SWATCHES = [
+  { color: "#ef4444", name: "Red" },
+  { color: "#f59e0b", name: "Amber" },
+  { color: "#22c55e", name: "Green" },
+  { color: "#3b82f6", name: "Blue" },
+  { color: "#8b5cf6", name: "Violet" },
+];
+
+function Comboboxes() {
+  const region = signal<string | null>("tokyo");
+  const mirrors = signal<readonly string[]>(["singapore", "frankfurt"]);
+  return (
+    <>
+      <Field>
+        <FieldLabel>Type to find one</FieldLabel>
+        <Combobox
+          testID="demo-combobox"
+          items={REGIONS}
+          value={region()}
+          onChange={({ value }) => region.set(value)}
+          cleanable
+        />
+      </Field>
+      <Field>
+        <FieldLabel>Several</FieldLabel>
+        <Combobox
+          testID="demo-combobox-several"
+          multiple
+          items={REGIONS}
+          value={mirrors()}
+          onChange={({ value }) => mirrors.set(value)}
+        />
+      </Field>
+    </>
+  );
+}
+
 function DateTimes() {
   const time = signal("09:30");
   const date = signal("2026-12-24");
@@ -120,7 +159,7 @@ function DateTimes() {
 export function InputsSection() {
   const shortcut = signal("ctrl+shift+k");
   return (
-    <Section title="Inputs: Input · Select · DateTimeInput · ShortcutInput · Field">
+    <Section title="Inputs: Input · Select · Combobox · DateTimeInput · ShortcutInput · ColorPicker · Field">
       <Columns>
         <Part class={COLUMN} title="Input and Field">
           <Inputs />
@@ -140,6 +179,21 @@ export function InputsSection() {
         </View>
         <Part class={COLUMN} title="DateTimeInput">
           <DateTimes />
+        </Part>
+      </Columns>
+      <Columns>
+        <Part class={COLUMN} title="Combobox">
+          <Comboboxes />
+        </Part>
+        <Part class={COLUMN} title="ColorPicker" detail="Put it in a Popover to open it from a button.">
+          <ColorPicker
+            testID="demo-color"
+            accessibilityLabel="Accent"
+            defaultValue="#3b82f6cc"
+            alpha
+            swatches={SWATCHES}
+            class="max-w-80"
+          />
         </Part>
       </Columns>
     </Section>

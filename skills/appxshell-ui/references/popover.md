@@ -6,17 +6,22 @@ Anchored non-modal floating panel wrapping `nsh/base` `Popover` (`xshell-ui`).
 
 ## Usage
 
-Show rich details, diagnostics, or compact settings anchored to a trigger on the theme's popup surface, with Escape/outside-press dismissal.
+Edit or explore something beside its trigger: a few settings, a filter, the details of a status. The page stays in view and can be used.
+
+- Escape and a press outside close it, and the focus goes back to the trigger.
+- With a form inside, focus its first field from `onOpen`.
+- **With unsaved work,** set `closeOnEscape` and `closeOnPressOutside` to `false` while there is any, and ask in an `AlertDialog` from `onCancel`.
 
 Search terms: flyout, callout, anchored panel, floating card.
 
 ## When not to use
 
-| Need                               | Use instead                  |
-| ---------------------------------- | ---------------------------- |
-| Short read-only hover/focus hint   | `Tooltip` / `TooltipTrigger` |
-| Action command list                | `Menu`                       |
-| Blocking task requiring focus trap | `Dialog`                     |
+| Need                                  | Use instead                  |
+| ------------------------------------- | ---------------------------- |
+| Short read-only hover/focus hint      | `Tooltip` / `TooltipTrigger` |
+| Action command list                   | `Menu`                       |
+| A task that needs the whole attention | `Dialog`                     |
+| A question before an action           | `AlertDialog`                |
 
 ## API
 

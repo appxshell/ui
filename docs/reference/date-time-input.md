@@ -4,7 +4,7 @@ Date and time entry. Time mode is segmented entry wrapping `nsh/base` `TimeField
 
 ## Usage
 
-Capture a time (`"HH:mm"`), a date (`"YYYY-MM-DD"`) or a dateTime (`"YYYY-MM-DDTHH:mm"`) value. Inside a `Field`, the field label names the unlabeled segmented entry, trigger or native picker. Date modes show the value and calendar names using the active locale and NSH's `Intl`; an app lists its languages in `nsh.json` (`locales`) so NSH bundles their data (an unbundled language formats as English). Date bounds disable days outside them, and picked or edited values outside the bounds clamp to the nearest allowed value; a date-only `max` includes the whole day in dateTime. A value that does not fit the mode shows the placeholder. Controlled and uncontrolled values are shown as given.
+Let the user enter a time (`"HH:mm"`), a date (`"YYYY-MM-DD"`) or a dateTime (`"YYYY-MM-DDTHH:mm"`) value. Inside a `Field`, the field label names the unlabeled segmented entry, trigger or native picker. Date modes show the value and calendar names using the active locale and NSH's `Intl`; an app lists its languages in `nsh.json` (`locales`) so NSH bundles their data (an unbundled language formats as English). Date bounds disable days outside them, and picked or edited values outside the bounds clamp to the nearest allowed value; a date-only `max` includes the whole day in dateTime. A value that does not fit the mode shows the placeholder. Controlled and uncontrolled values are shown as given.
 
 Search terms: time field, time input, date picker, date entry, calendar popup, clock, schedule.
 

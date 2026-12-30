@@ -38,9 +38,17 @@ export const ATOMS = [
   "skeleton",
   "card",
   "panel",
+  "avatar",
+  "carousel",
+  "collapsible",
+  "color-picker",
+  "command",
+  "resizable",
+  "toolbar",
+  "tree",
 ] as const;
 export const OVERLAYS = ["popover", "menu", "tooltip", "toast", "dialog", "sheet"] as const;
-const CAPS = { atoms: 24, overlays: 6 };
+const CAPS = { atoms: 32, overlays: 6 };
 
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
@@ -58,8 +66,11 @@ const CORE_FILES = new Set([
   "theme.ts",
 ]);
 
-/** Components allowed to handle keys, focus or presses themselves: behavior is nsh/base's, which has no field label. */
-const BEHAVIOR_ALLOW = new Set<string>(["field"]);
+/**
+ * Components allowed to handle keys, focus or presses themselves: behavior is nsh/base's, which has no field label and
+ * no clear button that gives the focus back to its input.
+ */
+const BEHAVIOR_ALLOW = new Set<string>(["field", "input"]);
 
 /** Apps in this repository that use ui as any app does: by its export names, imported by nothing. */
 const APPS = ["gallery", "showcase"];

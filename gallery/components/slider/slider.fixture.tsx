@@ -6,6 +6,7 @@ import shellUi from "xshell-ui/themes/shellui";
 function Fixture() {
   untracked(() => applyTheme(shellUi));
   const volume = signal(64);
+  const price = signal<[number, number]>([20, 80]);
   const time = signal(1_700_000_000.25);
   const refNode = signal<{ focus: () => void } | null>(null);
   const timeRef = signal<{ focus: () => void } | null>(null);
@@ -21,6 +22,12 @@ function Fixture() {
         ref={(el) => refNode.set(el)}
       />
       <Slider testID="disabled" accessibilityLabel="Locked gain" value={40} disabled />
+      <Slider
+        accessibilityLabel="Maximum price"
+        startAccessibilityLabel="Minimum price"
+        value={price()}
+        onChange={({ value: v }) => price.set(v)}
+      />
       <Field testID="field">
         <FieldLabel testID="field-label">Field output gain</FieldLabel>
         <Slider testID="field-named" value={volume()} onChange={({ value: v }) => volume.set(v)} />

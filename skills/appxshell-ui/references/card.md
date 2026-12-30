@@ -15,12 +15,12 @@ Search terms: card, panel, group, container, surface, drop zone.
 
 ## When not to use
 
-| Need                                                  | Use instead                            |
-| ----------------------------------------------------- | -------------------------------------- |
-| Top bars, sidebars, bottom bars and floating toolbars | `Panel`                                |
-| Content that opens above the page                     | `Dialog`, `Sheet`, `Popover` or `Menu` |
-| The window's root background                          | A `View` with `bg-background`          |
-| Spacing without a visible group                       | Flex `gap-*` classes                   |
+| Need                                                  | Use instead                                           |
+| ----------------------------------------------------- | ----------------------------------------------------- |
+| Top bars, sidebars, bottom bars and floating toolbars | `Panel`                                               |
+| Content that opens above the page                     | `Dialog`, `AlertDialog`, `Sheet`, `Popover` or `Menu` |
+| The window's root background                          | A `View` with `bg-background`                         |
+| Spacing without a visible group                       | Flex `gap-*` classes                                  |
 
 ## API
 

@@ -4,16 +4,23 @@ Command menus (`Menu`, `ContextMenu`, `MenuItem`, `MenuLabel`, `MenuSeparator`, 
 
 ## Usage
 
-Present anchored dropdown command menus or right-click/long-press context menus with keyboard navigation, shortcuts, checkable/radio items, submenus, and the theme's popup surface.
+Offer actions and settings from a button (`Menu`), or from a secondary click or a long press on an area (`ContextMenu`).
+
+- **An item is an action.** Choosing it closes the menu.
+- **An item with `checked` is a setting,** or one of several with `role="menuitemradio"`. The menu stays open, so several can be set in one go. Use `closeOnSelect` where the choice ends the task, such as moving an item elsewhere.
+- **`shortcut` is only shown.** The app binds the keys itself.
+- **Nothing is only in a `ContextMenu`:** give each of its actions a visible way too.
+- A `Dialog` opened by an item stands outside the menu.
 
 Search terms: dropdown menu, context menu, right-click menu, submenu, action menu.
 
 ## When not to use
 
-| Need                                | Use instead |
-| ----------------------------------- | ----------- |
-| Choosing a form field value         | `Select`    |
-| Rich non-list details or mini forms | `Popover`   |
+| Need                                  | Use instead                           |
+| ------------------------------------- | ------------------------------------- |
+| Choosing a form field value           | `Select`                              |
+| Asking before a destructive item runs | `AlertDialog`, opened from `onSelect` |
+| Rich non-list details or mini forms   | `Popover`                             |
 
 ## API
 
@@ -34,16 +41,17 @@ Search terms: dropdown menu, context menu, right-click menu, submenu, action men
 
 ### `MenuItemProps`
 
-| Name                                             | Type                        | Default                    | Description                                           |
-| ------------------------------------------------ | --------------------------- | -------------------------- | ----------------------------------------------------- |
-| `label`                                          | `string`                    | required                   | Command label.                                        |
-| `icon`                                           | `JSX.Element`               | —                          | Optional leading icon.                                |
-| `shortcut`                                       | `string`                    | —                          | Trailing shortcut text (e.g. `"⌘K"`).                 |
-| `onSelect`                                       | `() => void`                | —                          | Runs when chosen.                                     |
-| `checked`                                        | `boolean`                   | —                          | Shows selection mark (check or pill per theme).       |
-| `role`                                           | `BaseMenuItemProps["role"]` | —                          | Set `"menuitemradio"` for mutually exclusive options. |
-| `destructive`, `disabled`, `closeOnSelect`       | `boolean`                   | `false` / `false` / `true` | Destructive styling, disabled state, close behavior.  |
-| `accessibilityLabel`, `class`, `style`, `testID` | —                           | —                          | Accessibility and styling props.                      |
+| Name                                             | Type                        | Default                             | Description                                           |
+| ------------------------------------------------ | --------------------------- | ----------------------------------- | ----------------------------------------------------- |
+| `label`                                          | `string`                    | required                            | Command label.                                        |
+| `icon`                                           | `JSX.Element`               | —                                   | Optional leading icon.                                |
+| `shortcut`                                       | `string`                    | —                                   | Trailing shortcut text (e.g. `"⌘K"`).                 |
+| `onSelect`                                       | `() => void`                | —                                   | Runs when chosen.                                     |
+| `checked`                                        | `boolean`                   | —                                   | Shows selection mark (check or pill per theme).       |
+| `role`                                           | `BaseMenuItemProps["role"]` | —                                   | Set `"menuitemradio"` for mutually exclusive options. |
+| `destructive`, `disabled`                        | `boolean`                   | `false`                             | Destructive styling and disabled state.               |
+| `closeOnSelect`                                  | `boolean`                   | `false` with `checked`, else `true` | Choosing it closes the menu.                          |
+| `accessibilityLabel`, `class`, `style`, `testID` | —                           | —                                   | Accessibility and styling props.                      |
 
 ### `MenuLabelProps`, `MenuSeparatorProps`, `SubmenuProps`
 

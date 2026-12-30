@@ -6,7 +6,7 @@ Mutually exclusive single-choice controls (`RadioGroup`, `Radio`) wrapping `nsh/
 
 ## Usage
 
-Let users pick exactly one option from a short visible list, either as standard radio rings or bordered `card` options, with `FieldContext` invalid/disabled inheritance. `RadioGroup` takes the `Field` label as its accessible name when none is set; a standalone `Radio` is named by its own label and reports presses through `onChange`.
+Let the user choose one option from a short list, where seeing them all helps to decide. Choose the likely one beforehand if there is one. Options are drawn as standard radio rings or bordered `card` options, with `FieldContext` invalid/disabled inheritance. `RadioGroup` takes the `Field` label as its accessible name when none is set; a standalone `Radio` is named by its own label and reports presses through `onChange`.
 
 Search terms: radio group, single choice, option cards.
 

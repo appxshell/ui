@@ -9,6 +9,8 @@ export {
   choiceItemsClass,
   choiceRowClass,
   cornerClass,
+  currentRowBarClass,
+  currentRowClass,
   cx,
   FIELD_LAYOUT,
   FIELD_PLACEHOLDER,
@@ -18,6 +20,8 @@ export {
   FLOAT_TEXT,
   MODAL_PARTS,
   MODAL_SURFACE,
+  optionClass,
+  type OptionPart,
   popupClass,
   ROW_TEXT,
   surfaceCornerClass,
@@ -53,6 +57,7 @@ export {
   primaryAccentColor,
   quietEdge,
   setRef,
+  readColor,
   registerNativeControls,
 } from "./faces";
 export { look, type Look } from "./look";

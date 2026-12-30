@@ -6,7 +6,7 @@ Binary on/off setting control wrapping `nsh/base` `Switch` with optional OS mobi
 
 ## Usage
 
-Toggle an immediate binary setting on or off. On matching mobile platform themes (`Apple` on iOS, `Material` on Android), delegates to the registered native adapter (`registerNativeControls()`) unless `native={false}`. Its name is a `FieldLabel` in the same horizontal `Field`, which also toggles it, or an `accessibilityLabel` where it stands without a visible name, as in a `ListRow`.
+Turn a setting on or off, taking effect as soon as it changes. The name says what the setting is and stays the same in both states. On matching mobile platform themes (`Apple` on iOS, `Material` on Android), delegates to the registered native adapter (`registerNativeControls()`) unless `native={false}`. Its name is a `FieldLabel` in the same horizontal `Field`, which also toggles it, or an `accessibilityLabel` where it stands without a visible name, as in a `ListRow`.
 
 Search terms: toggle switch, boolean setting, on off.
 

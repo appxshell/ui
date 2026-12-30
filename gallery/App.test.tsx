@@ -38,7 +38,7 @@ test("1. desktop gallery renders every section and switches across all axes", as
   await app.press("id:nav-contrast");
   expect(app.shows("id:demo-shortcut")).toBe(true);
   expect(app.shows("text:Sync tasks")).toBe(true);
-  expect(app.shows("text:Actions: Button · Toggle · Link")).toBe(true);
+  expect(app.shows("text:Actions: Button · Toggle · Toolbar · Link")).toBe(true);
   expect(app.shows("text:Choices: Switch · Checkbox · Radio · Slider")).toBe(true);
   expect(app.shows("text:Layers: Panel · Card · ScrollEdge")).toBe(true);
 });

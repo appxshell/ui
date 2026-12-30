@@ -1,58 +1,29 @@
-// Dialog: nsh/base Dialog wrapping a centered modal surface with scrim, focus trap,
-// optional close button, alertdialog confirmation semantics, and platform-calibrated spring entrance.
+// Dialog: a focused task over the page, which the user may leave at any time.
 
-import {
-  cleanup,
-  computed,
-  createAnimatedValue,
-  effect,
-  type JSX,
-  keyboardFrame,
-  safeAreaInsets,
-  type StyleProp,
-  Text,
-  untracked,
-  View,
-  type ViewStyle,
-  windowSize,
-} from "nsh";
-import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
+import type { JSX, StyleProp, ViewStyle } from "nsh";
+import type { DialogProps as BaseDialogProps } from "nsh/base";
 
-import { IconButton } from "../button";
-import {
-  animateSpring,
-  besideHeading,
-  bindPress,
-  cx,
-  fontWeightFor,
-  type Glass,
-  iconSize,
-  look,
-  modalChromeProps,
-  titleBarInset,
-  uiString,
-} from "../core";
-import { Icon } from "../icon";
-import { dialogLook, type DialogPart } from "./look";
+import type { Glass } from "../core";
+import { DialogPanel } from "./panel";
 
-const DEFAULT_MAX_WIDTH = 460;
+const MAX_WIDTH = 460;
 
 export type DialogProps = {
   /** Controlled open state. */
   open: boolean;
-  /** Runs when the user requests closing via Escape, backdrop press or the close button. */
+  /** Runs when the user closes it: Escape, a press outside or the close button. */
   onOpenChange?: BaseDialogProps["onOpenChange"];
-  /** Accessible dialog title shown at the top of the modal. */
+  /** Runs when the user tries to leave by Escape or a press outside, also when `closeOn*` refuses it. */
+  onCancel?: () => void;
+  /** Names the task. Also the dialog's name for screen readers. */
   title: string;
-  /** Optional supporting explanation read after the title. */
+  /** What the task needs or does, read after the title. */
   description?: string;
-  /** Modal body content. */
+  /** The task. It scrolls when it is too long, and the title and footer stay. */
   children?: JSX.Element;
-  /** Action buttons placed at the trailing edge of the footer. */
+  /** The buttons that finish the task, the main one last. */
   footer?: JSX.Element;
-  /** `"dialog"` (default) or `"alertdialog"` for urgent / destructive confirmations. */
-  role?: "dialog" | "alertdialog";
-  /** Shows a top-right dismiss button (default `true` for dialog, `false` for alertdialog). */
+  /** Shows a close button beside the title (default `true`). */
   closeButton?: boolean;
   closeOnEscape?: boolean;
   closeOnBackdropPress?: boolean;
@@ -64,103 +35,26 @@ export type DialogProps = {
 };
 
 export function Dialog(props: DialogProps) {
-  const chrome = computed(() => modalChromeProps(props.glass));
-  const part = (name: DialogPart) => look(dialogLook, name, {});
-  const role = () => props.role ?? "dialog";
-  const closeButtonVisible = () => props.closeButton ?? role() !== "alertdialog";
-  const closeOnBackdrop = () => props.closeOnBackdropPress ?? role() !== "alertdialog";
-
-  const enter = createAnimatedValue(untracked(() => (props.open ? 1 : 0)));
-  let lastOpen = untracked(() => props.open);
-
-  effect(() => {
-    const next = props.open;
-    if (next && !lastOpen) {
-      lastOpen = true;
-      enter.set(0);
-      void animateSpring(enter, 1, "smooth");
-    } else if (!next && lastOpen) {
-      lastOpen = false;
-    }
-  });
-  cleanup(() => void enter.stop());
-
-  const panelScale = computed(() =>
-    enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.scale, 1] }),
-  );
-  const panelY = computed(() => enter.interpolate({ inputRange: [0, 1], outputRange: [chrome().enterFrom.y, 0] }));
-
-  const insets = safeAreaInsets();
-  const maxPanelHeight = () =>
-    Math.max(
-      0,
-      windowSize().height -
-        insets().top -
-        titleBarInset("top") -
-        Math.max(insets().bottom, keyboardFrame().height) -
-        48,
-    );
-
+  const close = () => props.onOpenChange?.({ open: false, reason: "cancel" });
   return (
-    <BaseDialog
+    <DialogPanel
+      role="dialog"
       open={props.open}
-      role={role()}
-      animation="fade"
-      accessibilityLabel={props.title}
-      accessibilityDescription={props.description}
-      closeOnEscape={props.closeOnEscape ?? true}
-      closeOnBackdropPress={closeOnBackdrop()}
       onOpenChange={props.onOpenChange}
+      onCancel={props.onCancel}
+      onClosePress={(props.closeButton ?? true) ? close : undefined}
+      closeOnEscape={props.closeOnEscape ?? true}
+      closeOnBackdropPress={props.closeOnBackdropPress ?? true}
+      title={props.title}
+      description={props.description}
+      footer={props.footer}
+      maxWidth={MAX_WIDTH}
+      glass={props.glass}
+      class={props.class}
+      style={props.style}
       testID={props.testID}
-      backdropClass={part("backdrop")}
-      backdropStyle={chrome().scrimStyle}
-      class={part("center")}
     >
-      <View
-        testID={props.testID === undefined ? undefined : props.testID + "-panel"}
-        class={cx(part("panel"), props.class)}
-        style={[
-          {
-            maxWidth: DEFAULT_MAX_WIDTH,
-            maxHeight: maxPanelHeight(),
-            ...chrome().panelStyle,
-            opacity: enter,
-            transform: [{ scale: panelScale() }, { translateY: panelY() }],
-          },
-          props.style ?? null,
-        ]}
-      >
-        <View class={part("header")}>
-          <View class={part("headerText")}>
-            <Text
-              role="header"
-              accessibilityLevel={2}
-              class={part("title")}
-              style={{ fontWeight: fontWeightFor("title") }}
-            >
-              {props.title}
-            </Text>
-            <If when={props.description}>
-              <Text class={part("description")}>{props.description}</Text>
-            </If>
-          </View>
-          <If when={closeButtonVisible()}>
-            <IconButton
-              variant="ghost"
-              class={part("close")}
-              style={besideHeading("text-title")}
-              accessibilityLabel={uiString("close")}
-              icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
-              testID={props.testID === undefined ? undefined : props.testID + "-close"}
-              {...bindPress(() => props.onOpenChange?.({ open: false, reason: "cancel" }))}
-            />
-          </If>
-        </View>
-
-        <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
-
-        <If when={props.footer}>{(footer) => <View class={part("footer")}>{footer()}</View>}</If>
-      </View>
-    </BaseDialog>
+      {props.children}
+    </DialogPanel>
   );
 }

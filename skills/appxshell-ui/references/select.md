@@ -6,16 +6,17 @@ Popup listbox selector wrapping `nsh/base` `Select` (`xshell-ui`).
 
 ## Usage
 
-Let users pick one option from a list with optional search filtering (by `label` and `keywords`), option groups, leading icon, clearable reset, and automatic `FieldContext` wiring. Inside a `Field`, the field label names an unlabeled trigger and pressing it focuses the trigger without opening the popup. On desktop (NSH 0.11+), the dropdown grows to fit its widest item without truncating.
+Let the user choose one option from a list that is too long, or not important enough, to stay in view. It has optional search filtering (by `label` and `keywords`), option groups, leading icon, clearable reset, and automatic `FieldContext` wiring. Inside a `Field`, the field label names an unlabeled trigger and pressing it focuses the trigger without opening the popup. On desktop (NSH 0.11+), the dropdown grows to fit its widest item without truncating.
 
-Search terms: dropdown, picker, combobox, listbox, select.
+Search terms: dropdown, picker, listbox, select.
 
 ## When not to use
 
-| Need                             | Use instead                        |
-| -------------------------------- | ---------------------------------- |
-| Running action commands          | `Menu`                             |
-| Always-visible 2–4 option choice | `RadioGroup` or `SegmentedControl` |
+| Need                                             | Use instead                        |
+| ------------------------------------------------ | ---------------------------------- |
+| Running action commands                          | `Menu`                             |
+| Finding an option by typing, or choosing several | `Combobox`                         |
+| Always-visible 2–4 option choice                 | `RadioGroup` or `SegmentedControl` |
 
 ## API
 

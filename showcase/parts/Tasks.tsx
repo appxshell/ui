@@ -58,6 +58,7 @@ function TaskMenu(props: { book: Daybook; task: Task }) {
               label={say(project().name)}
               role="menuitemradio"
               checked={props.task.project === project().id}
+              closeOnSelect
               onSelect={() => props.book.update(props.task.id, { project: project().id })}
             />
           )}

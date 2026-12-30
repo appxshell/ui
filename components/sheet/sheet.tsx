@@ -42,6 +42,8 @@ export type SheetProps = {
   defaultOpen?: boolean;
   /** Runs when the sheet opens or closes. */
   onOpenChange?: BaseSheetProps["onOpenChange"];
+  /** Runs when the user tries to leave by Escape, a press outside or a swipe, also when `closeOn*` refuses it. */
+  onCancel?: () => void;
   /** Screen edge the drawer docks to (default `"bottom"`). */
   side?: SheetSide;
   /** Accessible title shown at the top of the sheet. */
@@ -138,6 +140,7 @@ export function Sheet(props: SheetProps) {
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
       accessibilityLabel={props.accessibilityLabel ?? props.title ?? uiString("sheet")}
       onOpenChange={(event) => setOpen(event.open, event.reason)}
+      onCancel={props.onCancel}
       testID={props.testID}
       backdropClass={part("backdrop")}
       backdropStyle={chrome().scrimStyle}

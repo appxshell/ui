@@ -276,8 +276,8 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
               disabled: it.disabled,
             }))}
             selectedIndex={selectedIndex()}
-            disabled={props.disabled}
-            accessibilityLabel={props.accessibilityLabel}
+            disabled={disabled()}
+            accessibilityLabel={accessibleLabel()}
             testID={props.testID}
             style={{
               accentColor: primaryAccentColor(),

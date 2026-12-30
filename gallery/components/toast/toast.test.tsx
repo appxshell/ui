@@ -39,3 +39,18 @@ test("3. hovered toast pauses, and dismissing the last toast releases the pause"
   await app.clock!.runFor(2000);
   await app.waitUntil(() => !app.shows("text:Timed toast"));
 });
+
+test("4. a toast is swiped away toward its own edge", async () => {
+  const app = await open("./toast.fixture.tsx", { platform: "macos" });
+  await app.waitFor("id:push-error");
+  await app.press("id:push-error");
+  await app.waitFor("text:Handshake failed");
+  await app.drag("text:Handshake failed", { x: 160, y: 0 });
+  await app.waitUntil(() => !app.shows("text:Handshake failed"));
+
+  await app.press("id:move-left");
+  await app.press("id:push-error");
+  await app.waitFor("text:Handshake failed");
+  await app.drag("text:Handshake failed", { x: -160, y: 0 });
+  await app.waitUntil(() => !app.shows("text:Handshake failed"));
+});

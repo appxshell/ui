@@ -9,6 +9,7 @@ function Fixture() {
   applyTheme(shellUi);
   const chosen = signal("none");
   const pinned = signal(true);
+  const order = signal("date");
   const sessions = signal(["tokyo"]);
   const renaming = signal(false);
   // The only child of its menu, so each menu has to follow the list it reads.
@@ -30,6 +31,13 @@ function Fixture() {
         <MenuLabel label="Session" />
         <MenuItem testID="item-rename" label="Rename" shortcut="⌘R" onSelect={() => chosen.set("rename")} />
         <MenuItem testID="item-pin" label="Pin tab" checked={pinned()} onSelect={() => pinned.update((v) => !v)} />
+        <MenuItem
+          testID="item-by-name"
+          label="By name"
+          role="menuitemradio"
+          checked={order() === "name"}
+          onSelect={() => order.set("name")}
+        />
         <MenuItem testID="item-disabled" label="Archive" disabled onSelect={() => chosen.set("archive")} />
         <MenuSeparator />
         <MenuItem testID="item-delete" label="Delete" destructive onSelect={() => chosen.set("delete")} />
@@ -44,6 +52,7 @@ function Fixture() {
       <If when={renaming()}>
         <Input testID="rename-field" accessibilityLabel="Tab name" autoFocus />
       </If>
+      <Text>{`pinned ${pinned()}, by ${order()}`}</Text>
       <Text testID="chosen">{"chosen " + chosen()}</Text>
     </View>
   );

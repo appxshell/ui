@@ -4,7 +4,7 @@ Multi-select boolean controls (`Checkbox`, `CheckboxGroup`) wrapping `nsh/base` 
 
 ## Usage
 
-Let users select zero, one, or multiple independent options, optionally linked to a parent select-all checkbox with automatic `indeterminate` ("mixed") state. A `Checkbox` is the box alone. Its name is a `FieldLabel` beside it in a horizontal `Field`, which also toggles it, or an `accessibilityLabel` where it stands without a visible name, as in a `ListRow`. A card (`variant="card"`) and the options of a `CheckboxGroup` carry their own text; the group takes the name of its `Field`.
+Let the user agree to something, or choose any number of options from a list, to be sent with the form. Checkboxes can be linked to a parent select-all checkbox with automatic `indeterminate` ("mixed") state. A `Checkbox` is the box alone. Its name is a `FieldLabel` beside it in a horizontal `Field`, which also toggles it, or an `accessibilityLabel` where it stands without a visible name, as in a `ListRow`. A card (`variant="card"`) and the options of a `CheckboxGroup` carry their own text; the group takes the name of its `Field`.
 
 Search terms: check, multi-select, indeterminate, select all, choice card.
 

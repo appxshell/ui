@@ -78,8 +78,9 @@ Choose an overlay strictly by the user's relationship to underlying context:
 ```mermaid
 flowchart TD
   Q1{"Needs user decision\nto continue?"}
-  Q1 -- Yes --> Q2{"Quick confirmation\nor multi-field task?"}
-  Q2 -- Quick --> Dialog["Dialog (layer: modal)\nCentered + scrim + focus trap"]
+  Q1 -- Yes --> Q2{"A question, or\na task?"}
+  Q2 -- Question --> AlertDialog["AlertDialog (layer: modal)\nCentered, starts on Cancel, needs an answer"]
+  Q2 -- Short task --> Dialog["Dialog (layer: modal)\nCentered, can be left at any time"]
   Q2 -- Task / Mobile flow --> Sheet["Sheet (layer: modal)\nBottom drawer (touch) / Side sheet (pointer)"]
   Q1 -- No --> Q3{"Transient feedback\nwithout blocking?"}
   Q3 -- Yes --> Toast["Toast (layer: float)\nCorner (pointer) / Top-bottom (touch)"]
@@ -99,11 +100,13 @@ flowchart TD
   - `< 150 ms`: no loading indicator (feels instant).
   - `150 ms – 1 s`: inline `Spinner` or `Button` `busy` state.
   - `> 1 s`: `Skeleton` matching final layout or determinate `Progress` with a cancel path when possible.
+- **Unsaved work:** while there is any, a dialog, sheet or popover refuses to close and asks in an `AlertDialog`.
 - **Destructive actions (three tiers):**
   1. _Reversible_ (archive, mute, hide): execute immediately + `Toast` with Undo.
-  2. _Costly or shared_ (delete session, revoke paired device): `Dialog` (`alertdialog`) naming the target and using a
-     `destructive` action button.
-  3. _Irreversible / high impact_ (wipe keys, delete workspace): `Dialog` requiring explicit typed confirmation.
+  2. _Costly or shared_ (delete session, revoke paired device): `AlertDialog` naming the target, with a `destructive`
+     button named after the action.
+  3. _Irreversible / high impact_ (wipe keys, delete workspace): `AlertDialog` with a word to type first
+     (`confirmDisabled`).
 
 ## 6. Accessibility and system preferences checklist
 

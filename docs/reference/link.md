@@ -4,7 +4,7 @@ Navigation link wrapping `nsh/base` `Link` (`xshell-ui`).
 
 ## Usage
 
-Render an inline or standalone hyperlink with animated hover underline and optional trailing external arrow.
+Take the user somewhere: another page, a website. The label says where it goes, also when read by itself. It has an animated hover underline and optional trailing external arrow.
 
 Search terms: anchor, hyperlink, url, navigation link.
 

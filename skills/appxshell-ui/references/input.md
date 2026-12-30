@@ -6,7 +6,9 @@ Single-line and multiline text input wrapping `nsh/base` `Input` (`xshell-ui`).
 
 ## Usage
 
-Collect text, passwords, or filter queries with theme-calibrated `fieldEdge` borders, `FieldContext` invalid/disabled inheritance, auto-growing multiline support, optional clear button (works controlled and uncontrolled with IME composition commit), and damped horizontal reject shake.
+Let the user type a short value, or a longer text with `multiline`, with theme-calibrated `fieldEdge` borders, `FieldContext` invalid/disabled inheritance, auto-growing multiline support, optional clear button (works controlled and uncontrolled with IME composition commit), and damped horizontal reject shake.
+
+A placeholder is an example, not a name. Put a character count or a format in a `FieldDescription`.
 
 Inside a `Field`, the `FieldLabel` names the input and pressing it focuses the input. Search terms: input, text input, textarea, search box, password, clearable.
 

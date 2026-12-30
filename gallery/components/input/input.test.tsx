@@ -117,3 +117,11 @@ test("15. a Shell UI field is a capsule, and one of several lines a rounded box"
   expect(shell.viewStyle(box("several"))?.cornerRadii?.[0]).toBe(16);
   expect(apple.viewStyle(box("several"))?.cornerRadii?.[0]).toBe(apple.viewStyle(box("plain"))?.cornerRadii?.[0]);
 });
+
+test("16. clearing the text keeps the focus in the field", async () => {
+  const app = await fixture();
+  await app.press("label:Clear");
+  await app.waitUntil(() => app.value("id:search") === "");
+  await app.keyboard.press("a");
+  await app.waitUntil(() => app.value("id:search") === "a");
+});

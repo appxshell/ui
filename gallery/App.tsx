@@ -32,6 +32,7 @@ import winui from "xshell-ui/themes/winui";
 
 import { ActionsSection } from "./sections/ActionsSection";
 import { ChoicesSection } from "./sections/ChoicesSection";
+import { ContentSection } from "./sections/ContentSection";
 import { FeedbackSection } from "./sections/FeedbackSection";
 import { GlassSection } from "./sections/GlassSection";
 import { InputsSection } from "./sections/InputsSection";
@@ -197,6 +198,7 @@ function App() {
               <FeedbackSection class={isNarrow() ? undefined : "min-w-0 flex-1"} />
               <TypeSection class={isNarrow() ? undefined : "min-w-0 flex-1"} />
             </View>
+            <ContentSection />
             <OverlaysSection />
             <LayersSection narrow={isNarrow()} />
             <GlassSection />

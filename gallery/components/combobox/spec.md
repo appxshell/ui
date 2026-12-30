@@ -1,0 +1,40 @@
+# Combobox
+
+The spec summary for Combobox, as growth rule 3 asks. The design spec's row is in
+[components.md](../../../docs/design/components.md) ("Atoms v0").
+
+## Wraps
+
+nsh/base `Combobox`, which filters, moves through the list and keeps the choice. It lives in `components/select/` and shares the options, the popup and the field look of Select.
+
+## Parts
+
+| Part          | What it is                               |
+| ------------- | ---------------------------------------- |
+| `trigger`     | The field                                |
+| `leading`     | An optional icon before the text         |
+| `input`       | The text the user types                  |
+| `chips`       | The row of chosen values with `multiple` |
+| `chip`        | One value, on `selection`                |
+| `chipLabel`   | Its label                                |
+| `chipRemove`  | The button that removes it               |
+| `clearButton` | The button that clears the choice        |
+| `chevronWrap` | The chevron, or a Spinner while loading  |
+| `popup`       | The list, as that of Select              |
+| `groupHeader` | The heading of a group                   |
+
+## Props
+
+The props are in [combobox.md](../../../docs/reference/combobox.md).
+
+## Looks
+
+- The field follows `fieldEdge`, the popup looks like that of Select.
+- Chips wrap, and the field grows with them.
+
+## Acceptance
+
+1. Typing finds an option, by its keywords too, and Return takes it.
+2. Says when nothing matches.
+3. Several values are chips, each with a button that removes it.
+4. Takes its name from the field and can be disabled.

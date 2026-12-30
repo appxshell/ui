@@ -1,56 +1,77 @@
 # Dialog
 
-Centered modal overlay wrapping `nsh/base` `Dialog` (`xshell-ui`).
+A focused task over the page, wrapping `nsh/base` `Dialog` (`xshell-ui`). A question that needs an answer before an action is an [`AlertDialog`](alert-dialog.md).
 
 ## Usage
 
-Present focused modal tasks (`role="dialog"`) or urgent/destructive confirmations (`role="alertdialog"`) with backdrop scrim, focus trapping, and Escape dismissal.
+Open a focused task over the page: share a link, edit a record, collect a few details. The user may leave at any time, with Escape, a press outside or the close button.
 
-Search terms: modal, alert dialog, confirmation, popup dialog.
+- **Name the task in `title`.** It is the dialog's name for screen readers. The first control inside takes the focus, and closing gives it back to what opened the dialog.
+- **Put the finishing buttons in `footer`,** the main one last. A long body scrolls, while the title and the footer stay.
+- **With unsaved work, ask before leaving:** set `closeOnEscape` and `closeOnBackdropPress` to `false` while there is any, and open an `AlertDialog` from `onCancel` and from the close button's `onOpenChange`. Escape closes only the topmost of two.
+- **Opened from a menu item,** the dialog stands outside the `Menu`, which unmounts its items as it closes.
+
+Search terms: modal, popup dialog, modal form, edit dialog.
 
 ## When not to use
 
-| Need                                   | Use instead |
-| -------------------------------------- | ----------- |
-| Edge-docked inspector or bottom drawer | `Sheet`     |
-| Non-modal panel anchored to a trigger  | `Popover`   |
-| Transient status message               | `Toast`     |
+| Need                                         | Use instead   |
+| -------------------------------------------- | ------------- |
+| Confirming an action, such as deleting       | `AlertDialog` |
+| Edge-docked inspector or bottom drawer       | `Sheet`       |
+| Something small beside its trigger           | `Popover`     |
+| Saying what happened, with nothing to decide | `Toast`       |
 
 ## API
 
 ### `DialogProps`
 
-| Name                       | Type                                                             | Default                  | Description                                                                            |
-| -------------------------- | ---------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
-| `open`                     | `boolean`                                                        | required                 | Controlled open state.                                                                 |
-| `onOpenChange`             | `(event: { open: boolean; reason: DialogChangeReason }) => void` | —                        | Called on Escape, scrim press, or close button press.                                  |
-| `title`                    | `string`                                                         | required                 | Visible level-2 heading and accessible dialog name.                                    |
-| `description`              | `string`                                                         | —                        | Supporting explanation below the title.                                                |
-| `children`                 | `JSX.Element`                                                    | —                        | Modal body content.                                                                    |
-| `footer`                   | `JSX.Element`                                                    | —                        | Action buttons rendered in the trailing footer row.                                    |
-| `role`                     | `"dialog" \| "alertdialog"`                                      | `"dialog"`               | `alertdialog` hides the close button and disables backdrop-press dismissal by default. |
-| `closeButton`              | `boolean`                                                        | `role !== "alertdialog"` | Shows top-right close `IconButton`.                                                    |
-| `closeOnEscape`            | `boolean`                                                        | `true`                   | Allows Escape dismissal.                                                               |
-| `closeOnBackdropPress`     | `boolean`                                                        | `role !== "alertdialog"` | Allows dismissing by pressing the scrim.                                               |
-| `glass`                    | `boolean \| "clear"`                                             | `false`                  | Draws the dialog as glass.                                                             |
-| `class`, `style`, `testID` | —                                                                | —                        | Styling and test hooks (`<testID>-panel`, `<testID>-close`).                           |
+| Name                       | Type                                                             | Default  | Description                                                                                      |
+| -------------------------- | ---------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `open`                     | `boolean`                                                        | required | Controlled open state.                                                                           |
+| `onOpenChange`             | `(event: { open: boolean; reason: DialogChangeReason }) => void` | —        | Runs when the user closes it: Escape, a press outside or the close button.                       |
+| `onCancel`                 | `() => void`                                                     | —        | Runs when the user tries to leave by Escape or a press outside, also when `closeOn*` refuses it. |
+| `title`                    | `string`                                                         | required | Names the task: a level-2 heading and the dialog's accessible name.                              |
+| `description`              | `string`                                                         | —        | What the task needs or does, read after the title.                                               |
+| `children`                 | `JSX.Element`                                                    | —        | The task. Scrolls when it is too long.                                                           |
+| `footer`                   | `JSX.Element`                                                    | —        | The buttons that finish the task, the main one last.                                             |
+| `closeButton`              | `boolean`                                                        | `true`   | Shows a close button beside the title.                                                           |
+| `closeOnEscape`            | `boolean`                                                        | `true`   | Escape closes it.                                                                                |
+| `closeOnBackdropPress`     | `boolean`                                                        | `true`   | A press outside closes it.                                                                       |
+| `glass`                    | `boolean \| "clear"`                                             | `false`  | Draws the dialog as glass.                                                                       |
+| `class`, `style`, `testID` | —                                                                | —        | Styling and test hooks (`<testID>-panel`, `<testID>-close`, `<testID>-backdrop`).                |
 
 ## Examples
 
 ```tsx
-import { Button, Dialog } from "xshell-ui";
+import { AlertDialog, Button, Dialog, Field, FieldLabel, Input } from "xshell-ui";
+
+// With unsaved work, every way out asks first.
+const leave = () => (dirty() ? asking.set(true) : editing.set(false));
 
 <Dialog
-  role="alertdialog"
-  open={open()}
-  onOpenChange={({ open: next }) => open.set(next)}
-  title="Revoke credentials?"
-  description="Active sessions on this device will close immediately."
-  footer={
-    <>
-      <Button label="Keep" onPress={() => open.set(false)} />
-      <Button variant="destructive" label="Revoke" onPress={confirmRevoke} />
-    </>
-  }
+  open={editing()}
+  onOpenChange={leave}
+  onCancel={() => dirty() && asking.set(true)}
+  closeOnEscape={!dirty()}
+  closeOnBackdropPress={!dirty()}
+  title="Edit host"
+  footer={<Button variant="primary" label="Save" onPress={save} />}
+>
+  <Field>
+    <FieldLabel>Name</FieldLabel>
+    <Input value={name()} onChange={({ value }) => name.set(value)} />
+  </Field>
+</Dialog>;
+
+<AlertDialog
+  open={asking()}
+  onOpenChange={({ open }) => asking.set(open)}
+  title="Discard your changes?"
+  description="The host keeps its old name."
+  confirmLabel="Discard"
+  cancelLabel="Keep editing"
+  destructive
+  onConfirm={() => editing.set(false)}
 />;
 ```

@@ -11,10 +11,10 @@ export type MenuPart =
   | "grabberBar"
   | "item"
   | "itemPill"
-  | "itemIcon"
+  | "itemGlyph"
+  | "itemGlyphLit"
   | "itemLabel"
   | "itemShortcut"
-  | "itemCheck"
   | "label"
   | "separator"
   | "submenuBack";
@@ -48,11 +48,16 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
       );
     case "itemPill":
       return pillMark ? "h-(--icon-sm) w-(--focus-ring-width) rounded-full bg-primary" : "";
-    case "itemIcon":
+    // A glyph is painted in one color, so a row lit in the primary color shows a second one in place of the first.
+    case "itemGlyph":
       return cx(
-        "text-muted-foreground group-data-destructive:text-destructive-ink items-center justify-center",
-        primaryHighlight && "group-hover:text-primary-foreground group-focus:text-primary-foreground",
+        "items-center justify-center",
+        primaryHighlight && "group-hover:hidden group-focus:hidden group-data-destructive:flex",
       );
+    case "itemGlyphLit":
+      return primaryHighlight
+        ? "hidden items-center justify-center group-hover:flex group-focus:flex group-data-destructive:hidden"
+        : "hidden";
     case "itemLabel":
       return cx(
         "text-popover-foreground flex-1 select-none",
@@ -66,8 +71,6 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
         TYPE.caption,
         primaryHighlight && "group-hover:text-primary-foreground/80 group-focus:text-primary-foreground/80",
       );
-    case "itemCheck":
-      return "items-center justify-center";
     case "label":
       return cx("px-(--space-menu-x)", POPUP_HEADING);
     case "separator":

@@ -39,3 +39,11 @@ test("4. a step keeps the fraction of a large value", async () => {
   await app.keyboard.press("right");
   await app.waitFor("text:time 1700000001.25");
 });
+
+test("5. each thumb of a range has its own name", async () => {
+  const app = await open("./slider.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:gain 64");
+  const tree = app.accessibility() as unknown as AxNode;
+  expect(named(tree, "Minimum price")).toBe(1);
+  expect(named(tree, "Maximum price")).toBe(1);
+});
