@@ -57,7 +57,7 @@ function Fixture() {
           <Toggle testID="toggle-pressed" pressed label="Pin" />
           <Toggle testID="toggle-ghost" variant="ghost" label="Pin" />
           <ToggleGroup testID="group" value={["a"]} items={ITEMS} />
-          <ToggleGroup testID="group-soft" variant="soft" value={["a"]} items={ITEMS} />
+          <ToggleGroup testID="group-outline" variant="outline" value={["a"]} items={ITEMS} />
           <SegmentedControl testID="segmented" items={ITEMS} value={picked()} onChange={(e) => picked.set(e.value)} />
         </View>
         <View class="w-60 gap-2">

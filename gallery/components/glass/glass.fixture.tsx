@@ -69,8 +69,8 @@ function Fixture() {
         <Text testID="ready">ready</Text>
         <Button testID="button" glass={on()} label="Share" />
         <IconButton testID="icon-button" glass={on()} accessibilityLabel="Add" icon={<Icon name="plus" />} />
-        <Toggle testID="toggle" glass={on()} variant="soft" label="Pin" />
-        <Toggle testID="toggle-on" glass={on()} variant="soft" pressed label="Pin" />
+        <Toggle testID="toggle" glass={on()} variant="outline" label="Pin" />
+        <Toggle testID="toggle-on" glass={on()} variant="outline" pressed label="Pin" />
         <ToggleGroup testID="toggle-group" glass={on()} items={ITEMS} value={["one"]} />
         <SegmentedControl testID="segmented" glass={on()} items={ITEMS} value="one" />
         <Input testID="input" glass={on()} accessibilityLabel="Name" />

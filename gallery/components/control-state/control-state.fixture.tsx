@@ -17,6 +17,7 @@ function Fixture() {
     <If when={ready()}>
       <View class="bg-background w-80 flex-1 items-start gap-3 p-4">
         <Button testID="button" label="Save" />
+        <Button testID="button-ghost" variant="ghost" label="Save" />
         <Toggle testID="toggle" label="Pin" />
         <Toggle testID="toggle-pressed" pressed label="Pin" />
         <Input testID="field" accessibilityLabel="Name" />

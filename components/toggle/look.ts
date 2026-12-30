@@ -1,4 +1,4 @@
-// Toggle & ToggleGroup's look: `soft` (filled) and `ghost` (bare toolbar button).
+// Toggle & ToggleGroup's look: `outline` (a line around it) and `ghost` (bare toolbar button).
 
 import type { ResolvedControls } from "../../theme";
 import {
@@ -13,7 +13,7 @@ import {
 } from "../core";
 
 export type TogglePart = "group" | "container" | "label" | "icon";
-export type ToggleVariant = "soft" | "ghost";
+export type ToggleVariant = "outline" | "ghost";
 export type ToggleLookOptions = {
   variant: ToggleVariant;
   iconOnly?: boolean;
@@ -24,6 +24,8 @@ export type ToggleLookOptions = {
   vertical?: boolean;
   /** True inside a group that draws a track: the track sets the height and the toggle fills it. */
   inTrack?: boolean;
+  /** It rises while it is on, in a theme whose buttons are raised. */
+  raised?: boolean;
   /** It is glass, or lies in a track of glass. */
   glass?: boolean;
   /** It is glass that grows under a press. */
@@ -35,14 +37,23 @@ function height(o: ToggleLookOptions): string {
   return o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md)";
 }
 
+/** The fill of a toggle that is on, which the pointer does not change. */
+function chosenFill(o: ToggleLookOptions): string {
+  // On glass, and in a track, it has the plate of a chosen segment.
+  if (o.glass)
+    return "aria-pressed:bg-glass-plate aria-pressed:hover:bg-glass-plate aria-pressed:active:bg-glass-plate";
+  if (o.inTrack || o.raised) return "aria-pressed:bg-card aria-pressed:hover:bg-card aria-pressed:active:bg-card";
+  // A theme with flat buttons.
+  return "aria-pressed:bg-selection aria-pressed:hover:bg-selection aria-pressed:active:bg-selection";
+}
+
 function surface(o: ToggleLookOptions): string {
   return cx(
-    o.variant === "ghost" ? "bg-transparent" : "bg-secondary",
+    "bg-transparent",
+    // The line of a segment's plate, there from the start so that nothing moves.
+    o.inTrack && "aria-pressed:border-border border-(length:--stroke-hairline) border-transparent",
     POINTER_FILL,
-    // On glass it has the plate of a chosen segment.
-    o.glass
-      ? "aria-pressed:bg-glass-plate aria-pressed:hover:bg-glass-plate aria-pressed:active:bg-glass-plate"
-      : "aria-pressed:bg-selection aria-pressed:hover:bg-selection aria-pressed:active:bg-selection",
+    chosenFill(o),
   );
 }
 
@@ -82,8 +93,8 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
       return cx(
         textColor(o),
         "text-(length:--text-label) select-none",
-        // A compact track is lower than the label's own line
-        o.inTrack ? "leading-tight" : "leading-(--text-label--line-height)",
+        // A compact track is lower than the label's own line, and the plate's line takes room too.
+        o.inTrack ? "-my-px leading-tight" : "leading-(--text-label--line-height)",
         activeLabelClass(c),
       );
     case "icon":

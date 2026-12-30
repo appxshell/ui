@@ -23,15 +23,22 @@ async function hovered(app: App, id: string) {
 
 for (const theme of ["apple", "winui", "material"]) {
   for (const appearance of ["light", "dark"]) {
-    test(`${theme}, ${appearance}: a soft toggle rests and hovers as a secondary button does`, async () => {
+    test(`${theme}, ${appearance}: an outlined toggle rests and hovers as a bare button does`, async () => {
       const app = await fixture(theme, appearance);
-      const rest = [fill(app, "button"), fill(app, "toggle")];
-      expect(rest[1]).toBe(rest[0]);
+      const bare = fill(app, "button-ghost");
+      expect(fill(app, "toggle")).toBe(bare);
+      const lit = await hovered(app, "button-ghost");
+      expect(lit).not.toBe(bare);
+      expect(await hovered(app, "toggle")).toBe(lit);
+    });
+
+    test(`${theme}, ${appearance}: a secondary button answers the pointer`, async () => {
+      const app = await fixture(theme, appearance);
+      const rest = fill(app, "button");
       const button = await hovered(app, "button");
-      expect(await hovered(app, "toggle")).toBe(button);
       // A step the eye can see, about 1% of the range.
       const level = (color: string | null | undefined) => Number.parseInt(color?.slice(1, 3) ?? "", 16);
-      if (theme !== "material") expect(Math.abs(level(button) - level(rest[0]))).toBeGreaterThanOrEqual(3);
+      if (theme !== "material") expect(Math.abs(level(button) - level(rest))).toBeGreaterThanOrEqual(3);
     });
 
     test(`${theme}, ${appearance}: a field answers the pointer as a select trigger does, or not at all`, async () => {
@@ -50,6 +57,7 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
   test(`${theme}: what is chosen keeps its fill under the pointer`, async () => {
     const app = await fixture(theme);
     const toggle = fill(app, "toggle-pressed");
+    expect(toggle).not.toBe(fill(app, "toggle"));
     expect(await hovered(app, "toggle-pressed")).toBe(toggle);
     const row = fill(app, "row-selected");
     const other = await hovered(app, "row");

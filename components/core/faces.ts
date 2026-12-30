@@ -343,10 +343,10 @@ function heldProps({ style, focusVisibleStyle }: ControlInteractionProps): Contr
 
 /**
  * Returns native state-style recipes (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`)
- * directly from the active theme's `controls.faces` data. A `held` button stays down (its menu is open, its toggle is
- * on): a class gives it one fill whatever the pointer does, and the line stays, so that nothing moves. It has no light
- * or shadow, because it is not raised; light on its darker fill would also look like a gap at the top. A `held` select
- * trigger keeps the fill it has at rest, so that it matches the list it opened.
+ * directly from the active theme's `controls.faces` data. A `held` button stays down (its menu is open): a class gives
+ * it one fill whatever the pointer does, and the line stays, so that nothing moves. It has no light or shadow, because
+ * it is not raised; light on its darker fill would also look like a gap at the top. A `held` select trigger keeps the
+ * fill it has at rest, so that it matches the list it opened.
  */
 export function controlStateStyles(
   kind: ControlInteractionKind,

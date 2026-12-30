@@ -67,7 +67,7 @@ Where the host cannot blur, and under high contrast, a bar is solid. The numbers
 3. **Light tells what rises from what is set in.** A button, a field, a select trigger, a chosen segment and a card have the light on their top edge.
    They have no border: the light would lie inside it and the edge would look doubled. A field keeps the place of
    its line, so that its text lines up with the list it opens: the line is see-through, and its top is the light. For the same reason a choice card
-   and an overlay, which have a line, have no light. On a field with an error the whole line is red. A button that stays down, such as a toggle that is on, has
+   and an overlay, which have a line, have no light. On a field with an error the whole line is red. A button that stays down, such as one whose menu is open, has
    neither light nor shadow. All others share one small shadow, and none has a dark
    line at the bottom. On a colored fill the light is faint (30% white in light, 20% in dark), or it reads as a white bar.
    The track of a segmented control, a switch, a slider and a progress bar has a shadow at the top inside. In light a bright line lies
@@ -78,7 +78,8 @@ Where the host cannot blur, and under high contrast, a bar is solid. The numbers
 **State has the product color, rest has none.** What is selected or under the pointer is a veil of `primary`:
 `accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows and choice cards (12%, 20%),
 `primary-subtle` for accent badges (20%, 30%), and `primary` itself for a chosen day, radio, checkbox and a switch that is on. With `ink`, for apps
-without a product color, these veils are gray. A chosen segment is told by its raised plate, or on glass by a flat veil.
+without a product color, these veils are gray. A chosen segment is told by its raised plate, or on glass by a flat veil,
+and so is a toggle that is on, wherever it stands.
 
 ### Semantic status, terminal and syntax tuning
 
