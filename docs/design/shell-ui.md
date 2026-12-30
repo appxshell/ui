@@ -73,7 +73,12 @@ Where the host cannot blur, and under high contrast, every layer is solid. On Wi
    line at the bottom. The light is written `inset 0 2px 0 -1px`: with `inset 0 1px 0` macOS also draws a faint line down both sides,
    and the edge looks doubled. On a colored fill the light is faint (30% white in light, 20% in dark), or it reads as a white bar.
    The track of a segmented control, a switch, a slider and a progress bar has a shadow at the top inside. In light a bright line lies
-   below them, outside, so that the space around a chosen segment looks the same above and below. A raised part is always
+   below them, outside, so that the space around a chosen segment looks the same above and below; in dark it is faint (6%).
+   An empty radio or checkbox is a small hollow of the same kind, with a line in the ink of the groove (18%) and a breath of fill (3%): a
+   track is told by its fill, a hollow this small by its rim. A switch is a hollow when it is on too, since its knob still moves in it,
+   and so is the filled part of a slider or progress bar: the color fills the groove and does not cover its shadow.
+   What is filled, a chosen radio or checkbox, has its light over the whole face and not on the top edge: on something 18 high
+   a bright edge on one side weighs as much as the shape, and the dot of a radio looks out of its center. So has a solid badge. A raised part is always
    lighter than what it moves in: knobs and chosen segments never take the color of `card`. In dark a chosen segment is 16%
    white, over twice the veil of its track, or the two run together. A knob is the
    smallest part and lies on two colors at once, so its shadow is the strongest: a tight one that draws its edge and one that falls below it. It has no light
@@ -180,7 +185,7 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
   `44 pt` touch). Pointer sizes of controls (24 / 32 / 40), menu rows (32) and the checkbox (18) are the ones the
   Material theme uses. The radio and the thumb of a slider are 18 as well and the switch 32 × 18, so all four share one
   height and sit quietly beside a line of text. A chosen radio is filled with `primary` around a `primary-foreground` dot, as shadcn draws it and as a checked
-  checkbox is filled; the others are a plain ring. Touch sizes are Shell UI's own: checkbox, radio and slider thumb are 20.
+  checkbox is filled; the others are hollow. The dot is 8. Touch sizes are Shell UI's own: checkbox, radio and slider thumb are 20.
 - **Compact (the user's choice, pointer only)**: the whole app tightens (`control-md: 24 pt`, `space-control-x: 8 pt`,
   `space-field-x: 10 pt`, `space-button-x: 12 pt`, menu rows 24, list rows 28). Touch devices keep touch sizing to honor
   the 44 pt hit-target floor (48 pt on Android).
@@ -189,16 +194,16 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
 
 Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing"):
 
-| State           | Visual treatment                                                                                                                                                                                                                                           | Accessibility               |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Rest            | Semantic fill, or transparent on a quiet surface; raised parts, fields and select triggers among them, have a bright top edge and a small shadow                                                                                                           | Default role & name         |
-| Hover           | `accent`, a veil of `primary`, on a quiet control; `selection` on menu and select rows; glass gets denser, or a 6% veil on the system's own                                                                                                                | —                           |
-| Active / Press  | `accent-active` on a quiet control; a raised one keeps the fill and the light it has under the pointer, since gray would read as a flash; a button or toggle grows to `press-scale`, as one on the system's own glass does by itself; a field never scales | —                           |
-| Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                                                                                                                                | Keyboard focus              |
-| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark), which hover and press leave alone; never loud solid blocks                                                                                                                                  | `selected: true`            |
-| Invalid         | `destructive` border + `destructive` focus ring                                                                                                                                                                                                            | `invalid: true` + described |
-| Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                                                                                                                                   | `readonly`                  |
-| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), presses refused; busy keeps the focus                                                                                                                                                                      | `disabled` / `busy`         |
+| State           | Visual treatment                                                                                                                                                                                                                                                                                                                              | Accessibility               |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Rest            | Semantic fill, or transparent on a quiet surface; raised parts, fields and select triggers among them, have a bright top edge and a small shadow                                                                                                                                                                                              | Default role & name         |
+| Hover           | `accent`, a veil of `primary`, on a quiet control; `selection` on menu and select rows; glass gets denser, or a 6% veil on the system's own                                                                                                                                                                                                   | —                           |
+| Active / Press  | `accent-active` on a quiet control; a raised one keeps the fill and the light it has under the pointer, since gray would read as a flash, and its shadow gets closer, whether it is a main button, a quiet one or a trigger; a button or toggle grows to `press-scale`, as one on the system's own glass does by itself; a field never scales | —                           |
+| Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                                                                                                                                                                                                                   | Keyboard focus              |
+| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark), which hover and press leave alone; never loud solid blocks                                                                                                                                                                                                                     | `selected: true`            |
+| Invalid         | `destructive` border + `destructive` focus ring                                                                                                                                                                                                                                                                                               | `invalid: true` + described |
+| Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                                                                                                                                                                                                                      | `readonly`                  |
+| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), presses refused; busy keeps the focus                                                                                                                                                                                                                                                         | `disabled` / `busy`         |
 
 ### Shell UI motion signature
 

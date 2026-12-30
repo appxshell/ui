@@ -20,8 +20,9 @@ import {
   fontWeightFor,
   type Glass,
   glassSurface,
+  grooveFinish,
+  isGlass,
   look,
-  markFinish,
   progressSweepDuration,
   progressSweepMode,
   progressTrackHeight,
@@ -120,9 +121,11 @@ export function Progress(props: ProgressProps) {
     return props.formatValue ? props.formatValue(v) : formatPercent(v);
   };
 
+  const fillFinish = () => (isGlass(props.glass) ? {} : grooveFinish(true));
   const indicatorStyle = (): ViewStyle => {
     if (!props.indeterminate) {
       return {
+        ...fillFinish(),
         width: "100%",
         translate: `${clamp(props.value ?? 0) - 100}% 0`,
         ...springMotion("smooth", "transform, background-color"),
@@ -130,11 +133,13 @@ export function Progress(props: ProgressProps) {
     }
     if (dualMode()) {
       return {
+        ...fillFinish(),
         width: "38%",
         transform: [{ translateX: sweep.mul(trackWidth) }],
       };
     }
     return {
+      ...fillFinish(),
       width: "33.333%",
       transform: [{ translateX: sweep.mul(pingPongTravel) }],
     };
@@ -158,7 +163,7 @@ export function Progress(props: ProgressProps) {
           height: progressTrackHeight(),
           // The bar is laid out from the left: `barWrap` mirrors it.
           direction: "ltr",
-          ...markFinish(false),
+          ...grooveFinish(),
           // A line inside the track would narrow the bar.
           ...glassSurface(props.glass, { keepsEdge: true, shadow: null })?.style,
         }}
@@ -170,6 +175,7 @@ export function Progress(props: ProgressProps) {
           <View
             class={part("fill")}
             style={{
+              ...fillFinish(),
               width: "22%",
               transform: [{ translateX: sweep2.mul(trackWidth) }],
             }}

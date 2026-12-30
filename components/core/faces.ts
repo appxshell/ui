@@ -291,13 +291,19 @@ function withoutColors(face: InteractiveFace | undefined): InteractiveFace {
   return { rest: finish(face?.rest), hover: finish(face?.hover), active: finish(face?.active) };
 }
 
+/** The shadow in the track of a switch, a slider or a progress bar, or in the filled part of the last two. */
+export function grooveFinish(filled = false): ViewStyle {
+  const faces = currentControls().faces;
+  return recipeToStyle((filled ? faces.grooveFill : faces.groove)?.[modeKey()]);
+}
+
 /**
- * The light in what is hollow, and on a small mark that is filled. The line of a filled mark has the color of its fill,
- * so it goes: the light would lie inside it.
+ * What a theme gives a checkbox or radio over its classes, empty or filled, and a solid badge. The line of a filled
+ * mark has the color of its fill, so it goes: the light would lie inside it.
  */
 export function markFinish(filled: boolean): ViewStyle {
   const faces = currentControls().faces;
-  const style = recipeToStyle((filled ? faces.mark : faces.groove)?.[modeKey()]);
+  const style = recipeToStyle((filled ? faces.mark : faces.empty)?.[modeKey()]);
   return filled && style.boxShadow ? { ...style, borderWidth: 0 } : style;
 }
 
