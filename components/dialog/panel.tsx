@@ -154,7 +154,7 @@ export function DialogPanel(props: DialogPanelProps) {
 
           <If when={props.children}>
             {(body) => (
-              <Scroll class={part("scroll")} keyboardDismissMode="none">
+              <Scroll class={part("scroll")} keyboardDismissMode="none" keyboardShouldPersistTaps="handled">
                 <View class={part("body")}>
                   <RaisedContext.Provider value={() => true}>{body()}</RaisedContext.Provider>
                 </View>
