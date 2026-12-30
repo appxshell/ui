@@ -47,3 +47,9 @@ test("5. each thumb of a range has its own name", async () => {
   expect(named(tree, "Minimum price")).toBe(1);
   expect(named(tree, "Maximum price")).toBe(1);
 });
+
+test("6. on Android a finger has 48 points of height to land on", async () => {
+  const app = await open("./slider.fixture.tsx", { platform: "android" });
+  await app.waitFor("text:gain 64");
+  expect(app.layout("id:main")?.height).toBe(48);
+});

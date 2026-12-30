@@ -166,7 +166,7 @@ theme file's `input-touch` mode. Lengths are in points, as in NSH.
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- |
 | `control-sm` / `control-md` / `control-lg` | Height of buttons, text fields, select boxes                                                                  | 24 / 28 / 32                                        | 36 / 44 / 48                                        |
 | `icon-sm` / `icon-md` / `icon-lg`          | Icon edge length                                                                                              | 12 / 16 / 20                                        | 16 / 20 / 24                                        |
-| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller                               | No limit                                            | 44, the same in every theme                         |
+| `hit-min`                                  | Minimum hit target; extended outward when the control's visible size is smaller                               | No limit                                            | 44 or more; at least 48 on Android                  |
 | `space-row-gap`                            | Between lines or rows that read as one: a label and its description, the rows of a menu, the parts of a track | 2                                                   | 2                                                   |
 | `space-part-gap`                           | Between the parts of one thing: a label and its control, a heading and its text, separate toggles             | 4                                                   | 4                                                   |
 | `space-control-gap`                        | Between things side by side: an icon and its label, the buttons of a footer                                   | 8                                                   | 8                                                   |
@@ -654,7 +654,7 @@ After import, every theme is stored in ui's own format; export produces only thi
 | Values of semantic colors, extended color groups and component overrides                                                                                                 | The token list: no new tokens; unknown names are ignored with a warning                                                                  |
 | Latin fonts, font weight, tracking                                                                                                                                       | Font size and line height (shared by all themes); the Chinese font fallback table                                                        |
 | Corner radii, strokes, each layer's background, edge line and shadow, the blur of `chrome`, `glass-bg` and `glass-border`, motion durations, curve and spring parameters | The kinds of modes; the layers and their stacking order; the corner curve; which actions use springs; where the host's own glass is used |
-| Control heights, spacing, and every field of `ui.controls`                                                                                                               | Touch hit target no smaller than 44; control height no smaller than 20 for pointer and 32 for touch                                      |
+| Control heights, spacing, and every field of `ui.controls`                                                                                                               | Touch hit target no smaller than 44, or 48 on Android; control height no smaller than 20 for pointer and 32 for touch                    |
 
 ### Checks on import
 
@@ -686,7 +686,7 @@ neutral defaults and is not offered to users as a theme of its own. Every
 theme gives every required item on this page, light and dark plus high contrast, pointer and touch sizing, and terminal
 and code colors; any theme works on any platform and device. The corner radii in the table are initial
 values carried over from the matching shadcn-nsh themes. Platform themes borrow each platform's look, but the feel
-follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44, and motion by NSH's five
+follows ui's own standard everywhere: continuous corner curves, a touch hit target of 44 (48 on Android), and motion by NSH's five
 durations and usage. Feeling right to use comes before copying platform specs literally.
 
 | Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                   | Layers                                                                                                                                                                       |
