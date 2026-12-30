@@ -10,10 +10,10 @@ import {
   focusRingStyle,
   type Glass,
   glassSurface,
+  grooveFinish,
   haptic,
   hitSlopFor,
   look,
-  markFinish,
   nativeControlsModule,
   primaryAccentColor,
   springMotion,
@@ -82,7 +82,7 @@ export function Switch(props: SwitchProps) {
           trackStyle={{
             justifyContent: "center",
             ...surfaceMotion(),
-            ...markFinish(props.checked),
+            ...grooveFinish(),
             ...glassSurface(props.glass, {
               tint: props.checked ? "primary" : undefined,
               keepsEdge: invalid(),

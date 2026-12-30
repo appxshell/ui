@@ -113,6 +113,20 @@ describe("built-in themes", () => {
     expect(r.adjustments).toEqual([]);
   });
 
+  test("in high contrast the line of an empty checkbox, radio or switch is 3:1 on every surface", () => {
+    for (const file of [SHELL_UI, APPLE, WINUI, MATERIAL]) {
+      const r = resolveTheme(file, { builtins: BUILT_INS, contrastHigh: true });
+      for (const mode of ["light", "dark"] as const) {
+        const colors = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
+        const page = colors.get("background")!;
+        for (const name of ["background", "chrome", "card", "popover"]) {
+          const surface = flatten(colors.get(name)!, page);
+          expect(contrast(flatten(colors.get("input")!, surface), surface)).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
   test("a press feels the same in every theme: the control grows a little, on a spring", () => {
     for (const file of [SHELL_UI, APPLE, WINUI, MATERIAL]) {
       const r = resolveTheme(file, { builtins: BUILT_INS });
@@ -656,7 +670,12 @@ describe("layers (decision 0020)", () => {
         ...SHELL_UI.ui,
         id: "child",
         extends: SHELL_UI.ui.id,
-        paints: { light: { shade: "oklch(from {primary} l c h / 0.5)" } },
+        paints: {
+          light: {
+            shade: "oklch(from {primary} l c h / 0.5)",
+            "shade-near": "oklch(from {primary} l c h / 0.5)",
+          },
+        },
       },
       cssVars: { light: { primary: "oklch(0.5 0.05 265)" } },
     } satisfies ThemeFile;

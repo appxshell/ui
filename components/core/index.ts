@@ -54,6 +54,7 @@ export {
   type FileDropProps,
   focusRingStyle,
   inputHostProps,
+  grooveFinish,
   markFinish,
   type NativeControlsAdapter,
   nativeControlsModule,

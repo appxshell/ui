@@ -85,9 +85,13 @@ export const STILL_FACES = [
   "cardChosen",
   "segmentedTrack",
   "segmentedPlate",
-  // What is hollow: the track of a switch, and an empty checkbox or radio.
+  // The track of a switch, a slider or a progress bar.
   "groove",
-  // A small filled mark: a checked switch, checkbox or radio, or a solid badge.
+  // The filled part of a slider or a progress bar, over its color.
+  "grooveFill",
+  // An empty checkbox or radio.
+  "empty",
+  // A small filled mark: a checked checkbox or radio, or a solid badge.
   "mark",
   // The knob of a switch and of a slider; an outlined switch has a flat one.
   "knob",

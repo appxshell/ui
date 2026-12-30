@@ -13,9 +13,10 @@ import {
   fieldControl,
   type Glass,
   glassSurface,
+  grooveFinish,
   haptic,
+  isGlass,
   look,
-  markFinish,
   sliderMetrics,
   sliderThumbInteraction,
   springMotion,
@@ -106,6 +107,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
     const reach = Array.isArray(shownValue()) ? 0 : -geom().thumb.width / 2;
     return {
       ...railStyle(),
+      ...(isGlass(props.glass) ? {} : grooveFinish(true)),
       ...(vertical() ? { marginBottom: reach } : { marginStart: reach }),
     };
   };
@@ -139,7 +141,7 @@ export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
           class={part("groove")}
           style={{
             ...railStyle(),
-            ...markFinish(false),
+            ...grooveFinish(),
             ...glassSurface(props.glass, { shadow: null })?.style,
           }}
         />
