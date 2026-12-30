@@ -16,7 +16,7 @@ import {
   windowSize,
 } from "nsh";
 
-import { cx, FieldContext, type FieldTarget, fontWeightFor, look } from "../core";
+import { announceAlert, cx, FieldContext, type FieldTarget, fontWeightFor, look } from "../core";
 import { fieldLook, type FieldOrientation, type FieldPart } from "./look";
 
 /** Read through a function, so that the part's own text stays live. */
@@ -221,15 +221,10 @@ export function FieldError(props: FieldErrorProps) {
   const parts = partsOf("FieldError");
   parts.error.set({ text: () => props.children });
   cleanup(() => parts.error.set(null));
+  announceAlert(() => props.children);
   return (
     <If when={props.children}>
-      <Text
-        ref={parts.errorRef}
-        role="alert"
-        accessibilityLiveRegion="assertive"
-        testID={props.testID}
-        class={cx(partLook("error", parts), props.class)}
-      >
+      <Text ref={parts.errorRef} role="alert" testID={props.testID} class={cx(partLook("error", parts), props.class)}>
         {props.children}
       </Text>
     </If>

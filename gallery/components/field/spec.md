@@ -13,3 +13,5 @@ One item of a form, built from parts: a control with its name, description and e
 3. A `FieldError` without text shows nothing and leaves the field valid.
 4. In a row the texts stand before the switch, and pressing the name toggles it.
 5. `SegmentedControl` and `ToggleGroup` take the name and the disabled state.
+6. An error is announced once as it appears, by `announce` where the platform does not read `role="alert"` by itself.
+7. A responsive field follows the width of the window it is in, not of the app's first one.

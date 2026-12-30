@@ -3,7 +3,7 @@
 import { cleanup, effect, type JSX, signal, type StyleProp, Text, untracked, type ViewStyle } from "nsh";
 
 import { Button } from "../button";
-import { bindPress, type Glass, look, uiString } from "../core";
+import { announceAlert, bindPress, type Glass, look, uiString } from "../core";
 import { dialogLook } from "./look";
 import { DialogPanel } from "./panel";
 
@@ -70,6 +70,7 @@ export function AlertDialog(props: AlertDialogProps) {
       if (question === asked) running.set(false);
     }
   };
+  announceAlert(failure);
   const partID = (name: string) => (props.testID === undefined ? undefined : `${props.testID}-${name}`);
 
   return (

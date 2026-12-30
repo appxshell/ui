@@ -49,7 +49,7 @@ function Fixture() {
           <FieldLabel testID="live-label">Name</FieldLabel>
           <Input testID="live-input" value={name()} onChange={({ value }) => name.set(value)} />
           <FieldDescription testID="live-description">Shown to others</FieldDescription>
-          <FieldError testID="live-error">{name() === "" ? "Enter a name" : undefined}</FieldError>
+          <FieldError testID="live-error">{name().trim() === "" ? "Enter a name" : undefined}</FieldError>
         </Field>
         <Field testID="setting" orientation="horizontal">
           <FieldContent>

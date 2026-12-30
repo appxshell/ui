@@ -1,6 +1,6 @@
-// Built-in interface words, in the first of the user's languages ui has.
+// Built-in interface words, in the first of the user's languages ui has, and the announcement of errors.
 
-import { keymap } from "nsh";
+import { announce, computed, effect, keymap, platform } from "nsh";
 
 import { activeLanguages } from "./theme";
 
@@ -121,3 +121,17 @@ export function uiString(key: UiStringKey, params: Readonly<Record<string, strin
 
 /** Keys in `nsh/keymap` notation as the platform writes them: `"mod+k"` is `⌘K` or `Ctrl+K`. */
 export const shortcutLabel = (keys: string) => keymap.label(keys);
+
+/**
+ * Has the screen reader read an error as it appears and as it changes. Goes with `role="alert"`, which macOS and the
+ * Web read by themselves; the other platforms need the announcement. Without text it says nothing.
+ */
+export function announceAlert(text: () => string | undefined): void {
+  if (platform.os === "macos" || platform.os === "web") return;
+  // The text is often worked out from what is typed: only a different one is read again, not every keystroke.
+  const current = computed(text);
+  effect(() => {
+    const message = current();
+    if (message) announce(message);
+  });
+}
