@@ -78,6 +78,8 @@ Input with its text hidden and a button in `trailing`. The button takes `<testID
 1. The button is named by what it does next, and the label names the field.
 2. Showing it keeps the text and gives the focus to the field.
 3. A disabled one cannot be shown, and a read-only one can.
+4. The two eyes stand in one place and one shows at a time: they change over `duration-base`, and at once under Reduce
+   Motion.
 
 ## Textarea
 

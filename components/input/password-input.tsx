@@ -1,30 +1,54 @@
 // PasswordInput: Input with its text hidden, and a button that shows and hides it.
 
-import { type InputRef, signal } from "nsh";
+import { type InputRef, signal, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
 import {
   bindPress,
+  effectiveMotionMode,
   fieldButtonMetrics,
   FieldContext,
   focusRingStyle,
   hitSlopFor,
   iconSize,
   look,
+  motion,
   uiString,
 } from "../core";
-import { Icon } from "../icon";
+import { Icon, type IconName } from "../icon";
 import { Input, type InputProps } from "./input";
 import { inputLook } from "./look";
 
 /** Input's own, less what a password does not have; `trailing` is the button's place. */
 export type PasswordInputProps = Omit<InputProps, "masked" | "clearable" | "trailing">;
 
+/** How small an eye is while the other one stands in its place. */
+const SWAPPED_SCALE = 0.25;
+
+/** One of the two eyes, in the same place as the other: it grows in as the other shrinks away. */
+function Eye(props: { name: IconName; active: boolean; testID?: string }) {
+  const full = () => effectiveMotionMode() === "full";
+  return (
+    <View
+      testID={props.testID}
+      style={{
+        position: "absolute",
+        opacity: props.active ? 1 : 0,
+        transform: [{ scale: props.active || !full() ? 1 : SWAPPED_SCALE }],
+        ...(full() ? motion("base", "standard", "opacity, transform") : { transitionProperty: "none" }),
+      }}
+    >
+      <Icon name={props.name} size={iconSize("sm")} tone="muted" />
+    </View>
+  );
+}
+
 export function PasswordInput(props: PasswordInputProps) {
   const field = FieldContext();
   const inputRef = signal<InputRef | undefined>(undefined);
   const shown = signal(false);
   const disabled = () => Boolean(props.disabled || field?.disabled());
+  const part = (name: string) => (props.testID === undefined ? undefined : `${props.testID}-${name}`);
 
   return (
     <Input
@@ -40,7 +64,7 @@ export function PasswordInput(props: PasswordInputProps) {
       trailing={
         <BaseButton
           accessibilityLabel={uiString(shown() ? "hidePassword" : "showPassword")}
-          testID={props.testID === undefined ? undefined : props.testID + "-reveal"}
+          testID={part("reveal")}
           disabled={disabled()}
           hitSlop={hitSlopFor()}
           class={look(inputLook, "button", { multiline: false, invalid: false, readOnly: false })}
@@ -51,7 +75,10 @@ export function PasswordInput(props: PasswordInputProps) {
             inputRef()?.focus();
           })}
         >
-          <Icon name={shown() ? "eye-off" : "eye"} size={iconSize("sm")} tone="muted" />
+          <View style={{ width: iconSize("sm"), height: iconSize("sm") }}>
+            <Eye name="eye" active={!shown()} testID={part("eye")} />
+            <Eye name="eye-off" active={shown()} testID={part("eye-off")} />
+          </View>
         </BaseButton>
       }
     />

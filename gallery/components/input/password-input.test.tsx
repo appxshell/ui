@@ -28,3 +28,19 @@ test("3. a disabled one cannot be shown, and a read-only one can", async () => {
   expect(app.enabled("id:locked-reveal")).toBe(false);
   expect(app.enabled("id:readonly-reveal")).toBe(true);
 });
+
+test("4. the eyes change places over time, and at once under Reduce Motion", async () => {
+  const app = await fixture();
+  expect(app.layout("id:password-eye")).toEqual(app.layout("id:password-eye-off"));
+  expect(app.viewStyle("id:password-eye")?.opacity).toBe(1);
+  expect(app.viewStyle("id:password-eye-off")?.opacity).toBe(0);
+  await app.press("id:password-reveal");
+  await app.waitUntil(() => app.viewStyle("id:password-eye-off")?.opacity === 1);
+  expect(app.viewStyle("id:password-eye")?.opacity).toBe(0);
+
+  const calm = await open("./password-input.fixture.tsx", { platform: "macos", reducedMotion: true });
+  await calm.waitFor("id:password");
+  await calm.press("id:password-reveal");
+  await calm.waitUntil(() => calm.viewStyle("id:password-eye-off")?.opacity === 1);
+  expect(calm.viewStyle("id:password-eye")?.opacity).toBe(0);
+});
