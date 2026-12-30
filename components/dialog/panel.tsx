@@ -17,6 +17,7 @@ import {
   type ViewStyle,
 } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { IconButton } from "../button";
 import {
@@ -33,7 +34,6 @@ import {
   RaisedContext,
   titleBarInset,
   ToolbarContext,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { dialogLook, type DialogPart } from "./look";
@@ -145,7 +145,7 @@ export function DialogPanel(props: DialogPanelProps) {
               <IconButton
                 variant="ghost"
                 style={besideHeading("text-title")}
-                accessibilityLabel={uiString("close")}
+                accessibilityLabel={t("xshell-ui.close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
                 testID={props.testID === undefined ? undefined : props.testID + "-close"}
                 {...bindPress(() => props.onClosePress?.())}

@@ -54,10 +54,13 @@ const CAPS = { atoms: 33, overlays: 6 };
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
   "classes.ts",
+  "date-pattern.ts",
+  "dates.ts",
   "faces.ts",
   "glass.ts",
   "index.ts",
   "layers.ts",
+  "locales",
   "look.ts",
   "metrics.ts",
   "motion.ts",

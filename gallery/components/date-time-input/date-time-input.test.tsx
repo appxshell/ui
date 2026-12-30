@@ -1,9 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
-const openFixture = (hourCycle: "h12" | "h23" = "h12") =>
+const openFixture = (hourCycle: "h12" | "h23" = "h12", locale = "en-US") =>
   open("./date-time-input.fixture.tsx", {
     platform: "macos",
-    locale: "en-US",
+    locale,
     localeSettings: { hourCycle },
   });
 
@@ -40,12 +40,12 @@ test("2. field label names an unlabeled DateTimeInput", async () => {
 test("3. date field displays locale date, emits a picked day, and blocked when disabled", async () => {
   const app = await openFixture();
   await app.waitFor("text:time 14:30");
-  expect(app.shows("text:Dec 24, 2026")).toBe(true);
+  expect(app.shows("text:12/24/26")).toBe(true);
   await app.press("id:date");
   await app.waitUntil(() => app.shows("role:button[2026-12-20]"));
   await app.press("role:button[2026-12-20]");
   await app.waitFor("text:date 2026-12-20");
-  expect(app.shows("text:Dec 20, 2026")).toBe(true);
+  expect(app.shows("text:12/20/26")).toBe(true);
   await app.waitUntil(() => !app.shows("role:button[2026-12-20]"));
   await app.press("id:date-disabled").catch(() => {});
   expect(expandedOf(app.accessibility() as unknown as AxNode, "Disabled date")).toBe(false);
@@ -59,18 +59,18 @@ test("4. uncontrolled date emits and updates its trigger", async () => {
   await app.waitUntil(() => app.shows("role:button[2026-12-21]"));
   await app.press("role:button[2026-12-21]");
   await app.waitFor("text:uncontrolled 2026-12-21");
-  expect(app.shows("text:Dec 21, 2026")).toBe(true);
+  expect(app.shows("text:12/21/26")).toBe(true);
 });
 
 test("5. dateTime keeps its time half and emits both halves", async () => {
   const app = await openFixture();
   await app.waitFor("text:time 14:30");
-  expect(app.shows("text:Dec 24, 2026, 02:30 PM")).toBe(true);
+  expect(app.shows("text:12/24/26, 02:30 PM")).toBe(true);
   await app.press("id:dateTime");
   await app.waitUntil(() => app.shows("role:button[2026-12-15]"));
   await app.press("role:button[2026-12-15]");
   await app.waitFor("text:datetime 2026-12-15T14:30");
-  expect(app.shows("text:Dec 15, 2026, 02:30 PM")).toBe(true);
+  expect(app.shows("text:12/15/26, 02:30 PM")).toBe(true);
 });
 
 test("6. min and max disable days and never emit out-of-range values", async () => {
@@ -89,30 +89,29 @@ test("6. min and max disable days and never emit out-of-range values", async () 
   expect(app.enabled("role:button[2026-12-23]")).toBe(false);
   await app.press("role:button[2026-12-24]");
   await app.waitFor("text:boundedTime 2026-12-24T09:30");
-  expect(app.shows("text:Dec 24, 2026, 09:30")).toBe(true);
+  expect(app.shows("text:12/24/26, 09:30")).toBe(true);
   await app.press("text:30 >> nth=3");
   await app.keyboard.press("left");
   await app.keyboard.press("1");
   await app.keyboard.press("8");
   await app.waitFor("text:boundedTime 2026-12-24T17:00");
-  expect(app.shows("text:Dec 24, 2026, 17:00")).toBe(true);
+  expect(app.shows("text:12/24/26, 17:00")).toBe(true);
   await app.keyboard.press("escape");
   await app.waitUntil(() => !app.shows("text:Time"));
   await app.press("id:dateTime-maxday");
   await app.waitUntil(() => app.enabled("role:button[2026-12-24]"));
   await app.press("role:button[2026-12-24]");
   await app.waitFor("text:maxDayTime 2026-12-24T09:00");
-  expect(app.shows("text:Dec 24, 2026, 09:00")).toBe(true);
+  expect(app.shows("text:12/24/26, 09:00")).toBe(true);
 });
 
-test("7. locale changes the displayed value and placeholder", async () => {
+test("7. the language changes the words and the weekday names, not the date format of the system", async () => {
   const app = await openFixture();
   await app.waitFor("text:time 14:30");
   expect(app.shows("text:Choose date…")).toBe(true);
   await app.press("id:locale-zh");
   await app.waitFor("text:选择日期…");
-  expect(app.shows("text:2026年12月24日")).toBe(true);
-  expect(app.shows("text:2026-12-24")).toBe(false);
+  expect(app.shows("text:12/24/26")).toBe(true);
   await app.press("id:date");
   await app.waitUntil(() => app.shows("role:button[2026-12-24]"));
   expect(app.shows("text:周日")).toBe(true);
@@ -121,20 +120,20 @@ test("7. locale changes the displayed value and placeholder", async () => {
   await app.keyboard.press("escape");
   await app.waitUntil(() => !app.shows("role:button[2026-12-24]"));
   await app.press("id:locale-gb");
-  await app.waitFor("text:24 Dec 2026");
-  expect(app.shows("text:24 Dec 2026, 02:30 PM")).toBe(true);
+  await app.waitFor("text:Choose date…");
+  expect(app.shows("text:12/24/26")).toBe(true);
 });
 
 test("8. external mode and value changes update the display", async () => {
   const app = await openFixture();
   await app.waitFor("text:time 14:30");
-  expect(app.shows("text:Dec 24, 2026, 02:30 PM")).toBe(true);
+  expect(app.shows("text:12/24/26, 02:30 PM")).toBe(true);
   await app.press("id:switch-mode");
-  await app.waitFor("text:Dec 25, 2026, 10:45 AM");
-  expect(app.shows("text:Dec 25, 2026, 10:45 AM")).toBe(true);
+  await app.waitFor("text:12/25/26, 10:45 AM");
+  expect(app.shows("text:12/25/26, 10:45 AM")).toBe(true);
   await app.press("id:change-date");
   await app.waitFor("text:date 2026-12-25");
-  expect(app.shows("text:Dec 25, 2026")).toBe(true);
+  expect(app.shows("text:12/25/26")).toBe(true);
 });
 
 test("9. pressing a date field label focuses its trigger", async () => {
@@ -151,8 +150,8 @@ test("9. pressing a date field label focuses its trigger", async () => {
 
 test("11. dateTime display follows a 24-hour clock", async () => {
   const app = await openFixture("h23");
-  await app.waitFor("text:Dec 24, 2026, 14:30");
-  expect(app.shows("text:Dec 24, 2026, 02:30 PM")).toBe(false);
+  await app.waitFor("text:12/24/26, 14:30");
+  expect(app.shows("text:12/24/26, 02:30 PM")).toBe(false);
 });
 
 test("12. the date trigger has the edge of a select, and time entry that of a text field", async () => {
@@ -163,4 +162,12 @@ test("12. the date trigger has the edge of a select, and time entry that of a te
   expect(edge("id:date-empty")).toBeDefined();
   expect(edge("id:date-empty")).toEqual(edge("role:combobox[Plain select]"));
   expect(edge("id:date-empty")).not.toEqual(edge("id:main-container"));
+});
+
+test("13. a date is written as the system writes a short one, whatever language the app is in", async () => {
+  const [german, chinese] = await Promise.all([openFixture("h23", "de-DE"), openFixture("h23", "zh-CN")]);
+  // The fixture is in English on both.
+  await Promise.all([german.waitFor("text:24.12.26"), chinese.waitFor("text:2026/12/24")]);
+  expect(german.shows("text:24.12.26, 14:30")).toBe(true);
+  expect(chinese.shows("text:2026/12/24, 14:30")).toBe(true);
 });

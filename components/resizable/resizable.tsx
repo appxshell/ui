@@ -2,8 +2,9 @@
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { ResizablePanel as BaseResizablePanel, ResizablePanelGroup as BaseResizablePanelGroup } from "nsh/base";
+import { t } from "nsh/i18n";
 
-import { cx, look, surfaceMotion, uiString } from "../core";
+import { cx, look, surfaceMotion } from "../core";
 import { resizableLook, type ResizablePart } from "./look";
 
 export type ResizablePanelGroupProps = {
@@ -40,7 +41,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
       axis={props.orientation ?? "horizontal"}
       disabled={props.disabled}
       onResize={props.onResize}
-      handleAccessibilityLabel={props.handleAccessibilityLabel ?? uiString("resize")}
+      handleAccessibilityLabel={props.handleAccessibilityLabel ?? t("xshell-ui.resize")}
       handleClass={partOf(props, "handle")}
       handleStyle={surfaceMotion()}
       testID={props.testID}

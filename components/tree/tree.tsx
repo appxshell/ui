@@ -7,6 +7,7 @@ import {
   type TreeItem as BaseTreeItem,
   type TreeRef,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   cornerCurve,
@@ -17,7 +18,6 @@ import {
   listRowMetrics,
   look,
   springMotion,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { treeLook, type TreePart } from "./look";
@@ -106,7 +106,7 @@ export function Tree(props: TreeProps) {
         </View>
       )}
       header={props.header}
-      empty={<Text class={part("empty")}>{props.emptyText ?? uiString("noMatches")}</Text>}
+      empty={<Text class={part("empty")}>{props.emptyText ?? t("xshell-ui.noMatches")}</Text>}
     />
   );
 }

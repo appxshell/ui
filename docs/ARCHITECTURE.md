@@ -55,7 +55,8 @@ theme/                      pure theme module: format, resolution, validation, p
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
 components/                 main entry (`xshell-ui`): 33 atoms, 6 overlays, core helpers
-  core/                     fixed helper list enforced by the gate (`CORE_FILES`): looks, faces, motion, text, theme state, layers and glass
+  core/                     fixed helper list enforced by the gate (`CORE_FILES`): looks, faces, motion, dates, theme state, layers and glass
+    locales/                ui's built-in words, one file for each language
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
     look.ts                 pure function `(part, options, controls: ResolvedControls) => string`
@@ -65,12 +66,14 @@ gallery/                    NSH workbench app consuming `xshell-ui` by public ex
   App.tsx                   workbench shell and 4-axis live switcher
   sections/                 modular showcase sections
   recipes/                  pages composed from the library, for apps to copy; each with its test
+  locales/                  the words of the gallery, one file for each language
   COMPARISON.md             how each component differs from its shadcn-nsh counterpart
   components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`; `language/` tests what crosses components
 showcase/                   NSH app of whole pages that check the design language, by public export names
   App.tsx                   the window: which page fills it, and the settings that switch its look
   pages/                    the sample product's home and its website
-  parts/, lib/              what both pages share: window frame, look settings, timer, tasks and day cards, sample data, trial theme, two languages
+  locales/                  the words of the showcase, one file for each language
+  parts/, lib/              what both pages share: window frame, look settings, timer, tasks and day cards, sample data, trial theme
 skills/                     agent skills shipped with this repository (`npx skills add appxshell/ui`)
   appxshell-ui/             hand-written `SKILL.md` + generated `references/` synced from `docs/reference/`
 tools/                      gate (`gate.ts`), theme generator (`theme-build.ts`), reference/skill generator (`docs-build.ts`)

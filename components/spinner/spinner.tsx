@@ -4,6 +4,7 @@
 // - `arc`: an arc with no track
 
 import { Canvas, type CanvasRenderingContext2D, type StyleProp, token, View, type ViewStyle } from "nsh";
+import { t } from "nsh/i18n";
 
 import {
   cx,
@@ -14,7 +15,6 @@ import {
   spinnerDuration,
   spinnerKind,
   toneColorFor,
-  uiString,
 } from "../core";
 import { spinnerLook, type SpinnerTone } from "./look";
 
@@ -80,7 +80,7 @@ export function Spinner(props: SpinnerProps) {
     <View
       role="status"
       accessibilityLiveRegion="polite"
-      accessibilityLabel={props.accessibilityLabel ?? uiString("loading")}
+      accessibilityLabel={props.accessibilityLabel ?? t("xshell-ui.loading")}
       accessibilityState={{ busy: true }}
       testID={props.testID}
       class={cx(look(spinnerLook, "container", {}), props.class)}

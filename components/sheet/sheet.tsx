@@ -14,6 +14,7 @@ import {
   type ViewStyle,
 } from "nsh";
 import { type OpenChangeReason, Sheet as BaseSheet, type SheetProps as BaseSheetProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { IconButton } from "../button";
 import {
@@ -31,7 +32,6 @@ import {
   sheetChromeProps,
   titleBarInset,
   ToolbarContext,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { sheetLook, type SheetPart } from "./look";
@@ -143,7 +143,7 @@ export function Sheet(props: SheetProps) {
         grabber={props.grabber ?? side() === "bottom"}
         grabberClass={part("grabber")}
         grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
-        accessibilityLabel={props.accessibilityLabel ?? props.title ?? uiString("sheet")}
+        accessibilityLabel={props.accessibilityLabel ?? props.title ?? t("xshell-ui.sheet")}
         onOpenChange={(event) => setOpen(event.open, event.reason)}
         onCancel={props.onCancel}
         testID={props.testID}
@@ -181,7 +181,7 @@ export function Sheet(props: SheetProps) {
               <IconButton
                 variant="ghost"
                 style={besideHeading("text-title")}
-                accessibilityLabel={uiString("close")}
+                accessibilityLabel={t("xshell-ui.close")}
                 icon={<Icon name="x" size={iconSize("sm")} tone="muted" />}
                 testID={props.testID === undefined ? undefined : props.testID + "-close"}
                 {...bindPress(() => setOpen(false, "cancel"))}

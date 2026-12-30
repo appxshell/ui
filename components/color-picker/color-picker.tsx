@@ -13,6 +13,7 @@ import {
   ColorSlider,
   ColorSwatch,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   cornerCurve,
@@ -31,7 +32,6 @@ import {
   readColor,
   readNumber,
   surfaceMotion,
-  uiString,
 } from "../core";
 import { Icon } from "../icon";
 import { Menu, MenuItem } from "../menu";
@@ -138,7 +138,7 @@ export function ColorPicker(props: ColorPickerProps) {
       style={props.style}
     >
       <ColorArea
-        accessibilityLabel={uiString("shade")}
+        accessibilityLabel={t("xshell-ui.shade")}
         testID={partID("area")}
         class={part("area")}
         style={{ height: AREA_HEIGHT }}
@@ -154,13 +154,13 @@ export function ColorPicker(props: ColorPickerProps) {
           checkerboardColor={readColor("line-strong")}
         />
         <View class={part("sliders")}>
-          <Slider channel="hue" label={uiString("hue")} />
+          <Slider channel="hue" label={t("xshell-ui.hue")} />
           <If when={props.alpha}>
-            <Slider channel="alpha" label={uiString("opacity")} />
+            <Slider channel="alpha" label={t("xshell-ui.opacity")} />
           </If>
         </View>
         <ColorEyeDropper
-          accessibilityLabel={uiString("pickFromScreen")}
+          accessibilityLabel={t("xshell-ui.pickFromScreen")}
           testID={partID("dropper")}
           class={part("dropper")}
           {...iconButtonProps()}
@@ -185,7 +185,7 @@ export function ColorPicker(props: ColorPickerProps) {
           trigger={
             <BaseButton
               disabled={disabled()}
-              accessibilityLabel={uiString("colorFormat") + ", " + format().toUpperCase()}
+              accessibilityLabel={t("xshell-ui.colorFormat") + ", " + format().toUpperCase()}
               testID={partID("format")}
               class={part("format")}
               focusVisibleStyle={focusRingStyle()}
@@ -211,7 +211,7 @@ export function ColorPicker(props: ColorPickerProps) {
         <View class={part("divider")} />
         <If when={format() === "hex"}>
           <ColorField
-            accessibilityLabel={uiString("colorValue")}
+            accessibilityLabel={t("xshell-ui.colorValue")}
             testID={partID("value")}
             class={part("text")}
             // "#" stands before the digits in every language.
@@ -228,7 +228,7 @@ export function ColorPicker(props: ColorPickerProps) {
               <ColorField
                 channel={cell().channel}
                 colorSpace={cell().space}
-                accessibilityLabel={uiString(cell().channel)}
+                accessibilityLabel={t(`xshell-ui.${cell().channel}`)}
                 testID={partID(cell().channel + "-value")}
                 class={part("number")}
                 style={inputStyle()}
@@ -241,7 +241,7 @@ export function ColorPicker(props: ColorPickerProps) {
           <View class={part("divider")} />
           <ColorField
             channel="alpha"
-            accessibilityLabel={uiString("opacity")}
+            accessibilityLabel={t("xshell-ui.opacity")}
             testID={partID("alpha-value")}
             class={part("number")}
             style={inputStyle()}

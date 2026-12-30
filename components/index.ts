@@ -12,7 +12,6 @@ export * from "./color-picker";
 export * from "./command";
 export {
   type AccentPreference,
-  addUiStrings,
   animateSpring,
   type AppearancePreference,
   type ApplyOptions,
@@ -40,9 +39,11 @@ export {
   type PreferencesPatch,
   registerNativeControls,
   resetPreferences,
+  shortDate,
+  shortDateTime,
+  type ShortDateTimeOptions,
+  shortTime,
   springMotion,
-  type UiStringKey,
-  type UiStrings,
   type SpringRole,
   type SpringSpec,
   springSpec,

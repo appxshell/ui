@@ -27,7 +27,9 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 | `applyPreferences`       | `(patch?: PreferencesPatch, options?: ApplyPreferencesOptions) => Preferences` | `DEFAULT_PREFERENCES`       | Atomically applies appearance (`setColorScheme`), theme & accent (`applyTheme`), locale, contrast, motion strength, density, and haptics in one `batch()`.                                                                                                |
 | `resetPreferences`       | `(options?: ApplyPreferencesOptions) => Preferences`                           | `DEFAULT_PREFERENCES`       | Resets every preference domain back to `DEFAULT_PREFERENCES`.                                                                                                                                                                                             |
 | `currentPreferences`     | `() => Preferences`                                                            | `DEFAULT_PREFERENCES`       | Reactive serializable snapshot of the active `Preferences` (safe to persist in `nsh/storage`).                                                                                                                                                            |
-| `addUiStrings`           | `(words: Record<string, UiStrings>) => void`                                   | —                           | Adds built-in component words in more languages, or replaces some of ui's, by BCP-47 tag. See [Built-in words](#built-in-words).                                                                                                                          |
+| `shortDate`              | `(iso: string) => string`                                                      | —                           | A date (`"YYYY-MM-DD"`) in the system's short format. See [Dates and times](#dates-and-times).                                                                                                                                                            |
+| `shortTime`              | `(time: string) => string`                                                     | —                           | A time of day (`"HH:mm"` or `"HH:mm:ss"`) in the system's hour cycle, to the minute.                                                                                                                                                                      |
+| `shortDateTime`          | `(iso: string, options?: ShortDateTimeOptions) => string`                      | —                           | A date and time (`"YYYY-MM-DDTHH:mm"`) in both. `hourCycle` (`"h12" \| "h23"`) overrides the system's, `seconds` shows them.                                                                                                                              |
 | `effectiveMotionMode`    | `() => "full" \| "reduced" \| "none"`                                          | `"full"`                    | Effective motion strength honoring `Preferences.motion` and OS `reduceMotion()`.                                                                                                                                                                          |
 | `isHapticsEnabled`       | `() => boolean`                                                                | `true`                      | Whether mobile haptic feedback is active under `Preferences.haptics`.                                                                                                                                                                                     |
 | `currentDensity`         | `() => DensityPreference`                                                      | `"auto"`                    | Active density preference (`"auto" \| "compact" \| "comfortable" \| "touch"`).                                                                                                                                                                            |
@@ -51,15 +53,23 @@ Search terms: applyPreferences, resetPreferences, currentPreferences, applyTheme
 
 ### Built-in words
 
-Built-in component words ("Clear", "Loading", …) are in the language `Preferences.locale` names. For `"system"`, or where
-ui has no words in it, they are in the first of the device's languages (NSH `localeSettings().languages`) that ui has, then in
-English. ui has English, Simplified Chinese and Traditional Chinese; `addUiStrings` adds others.
+Built-in component words ("Clear", "Loading", …) are translations of `nsh/i18n` under keys that begin with `xshell-ui.`, so they
+are in the language the app's own `t` is in. ui has English (`en`), Simplified Chinese (`zh`) and Traditional Chinese (`zh-Hant`,
+`zh-TW`, `zh-HK`, `zh-MO`).
 
-- `UiStrings` is `Partial<Record<UiStringKey, string>>`. A key left out shows in English; `{label}`, `{n}` and `{count}` in a
-  word stay as they are.
-- What is added for a tag also serves its longer ones: `ja` serves `ja-JP`, and `zh-Hant` serves `zh-TW`.
-- Switch the language with `applyPreferences({ locale })`, not with `setLocale`: built-in words do not see the latter. ui
-  leaves a language set with `setLocale` alone until the preference changes.
+- **An app with `locales/`** gets ui's words in the languages it has itself, and English in one ui does not have.
+- **Another language, or other words,** come from `addTranslations`, called after `xshell-ui` is imported. Words of ui in the app's `locales/`
+  files do not work: ui's own replace them. The keys and their `%{…}` values are in
+  [`components/core/locales/en.json`](https://github.com/appxshell/ui/blob/main/components/core/locales/en.json).
+- **Traditional Chinese in an app:** `t` does not look for `zh-TW`, `zh-HK` or `zh-MO` under `zh-Hant`. An app with a `zh-Hant` file adds
+  its words under those tags too.
+- Switch the language with `applyPreferences({ locale })`, which saves with the other preferences.
+
+### Dates and times
+
+A short date is written in the format the user set in the system (`localeSettings().shortDatePattern`), and a time in the system's
+12- or 24-hour clock. `Intl` knows only the format of a region, not that setting. The names in them are in the language of `locale()`.
+For a date in words, such as "Thursday, December 24", use `Intl.DateTimeFormat(locale(), …)`. All three update when the settings change.
 
 ### `ApplyOptions`
 
@@ -128,4 +138,16 @@ export function Root() {
     </Window>
   );
 }
+```
+
+Words in a language ui does not have, and a date as the system writes it:
+
+```tsx
+import { addTranslations } from "nsh/i18n";
+import { shortDate, shortTime, Text } from "xshell-ui";
+
+addTranslations({ ja: { "xshell-ui.clear": "消去", "xshell-ui.loading": "読み込み中" } });
+
+<Text>{shortDate("2026-12-24")}</Text>;
+<Text>{shortTime("14:30")}</Text>;
 ```
