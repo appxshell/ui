@@ -22,7 +22,7 @@ The props are in [resizable.md](../../../docs/reference/resizable.md).
 ## Looks
 
 - At rest the line is a hairline in `line`, or not drawn without `divider`.
-- Under the pointer, dragged and focused it is `primary`.
+- Under the pointer it is a faint `foreground`, dragged a stronger one, and with the keyboard's focus `muted-foreground`. It is never the main color, which marks a choice.
 
 ## Acceptance
 

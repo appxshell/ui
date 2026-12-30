@@ -9,22 +9,22 @@ this page defines the visual and structural contract every component honors on t
 Every interactive control renders states using shared helpers (`components/core/classes.ts`) so one state looks identical across
 the entire library (P1-6). Higher rows override lower rows when multiple states coincide:
 
-| Priority | State         | NSH selector / prop                | Visual rule                                                                                                   | Screen reader          |
-| -------- | ------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| 1        | Disabled      | `disabled:`                        | `opacity-50`; suppresses hover, active and focus styling                                                      | `disabled: true`       |
-| 2        | Busy          | `aria-busy:`                       | `opacity-70`; presses refused; optional `Spinner`                                                             | `busy: true`           |
-| 3        | Read-only     | `readOnly` prop                    | Recessed `muted` fill, transparent border, focus ring suppressed                                              | `readonly`             |
-| 4        | Invalid       | `invalid` prop                     | `border-destructive` + `ring-destructive` when focused                                                        | `invalid: true`        |
-| 5        | Active        | `active:`                          | `accent-active`, one step deeper than hover; tactile controls also `scale(press-scale)` behind `motion-safe:` | —                      |
-| 6        | Hover         | `hover:`                           | `accent` on a quiet control, 90% of the fill on one in the color of its role, a denser fill on glass          | —                      |
-| 7        | Focus-visible | `focus-visible:` / `focus-within:` | Halo, ring, double frame or underline, per `focusStyle`; one form for all fields                              | Focused                |
-| 8        | Selected      | `selected:` / `checked:`           | Quiet `selection` fill or semantic mark per `listSelectedMark` or `menuSelectedMark`                          | `selected` / `checked` |
+| Priority | State         | NSH selector / prop                | Visual rule                                                                                                    | Screen reader          |
+| -------- | ------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1        | Disabled      | `disabled:`                        | `opacity-50`; suppresses hover, active and focus styling                                                       | `disabled: true`       |
+| 2        | Busy          | `aria-busy:`                       | `opacity-70`; presses refused; optional `Spinner`                                                              | `busy: true`           |
+| 3        | Read-only     | `readOnly` prop                    | Recessed `muted` fill, transparent border, focus ring suppressed                                               | `readonly`             |
+| 4        | Invalid       | `invalid` prop                     | `border-destructive` + `ring-destructive` when focused                                                         | `invalid: true`        |
+| 5        | Active        | `active:`                          | `accent-active`, one step deeper than hover; tactile controls also grow to `press-scale` behind `motion-safe:` | —                      |
+| 6        | Hover         | `hover:`                           | `accent` on a quiet control, 90% of the fill on one in the color of its role, a denser fill on glass           | —                      |
+| 7        | Focus-visible | `focus-visible:` / `focus-within:` | Halo, ring, double frame or underline, per `focusStyle`; one form for all fields                               | Focused                |
+| 8        | Selected      | `selected:` / `checked:`           | Quiet `selection` fill or semantic mark per `listSelectedMark` or `menuSelectedMark`                           | `selected` / `checked` |
 
 - **What is chosen keeps its fill.** Hover and press leave a selected row, a pressed toggle and the plate of a segment as
   they are, so the choice never fades under the pointer. A row marked by a bar, as WinUI's, is the exception: its fill
   says "row", the bar says "chosen".
 - **On glass, hover makes the color denser,** or lays a 6% veil of `foreground` over the system's own glass. A press goes further. A button
-  on the system's own glass swells where a solid one sinks; a field never scales.
+  grows as a solid one does; a field never scales.
 - **A toggle that is on has one mark.** Where the theme raises its buttons that is the plate of a chosen segment, in a track,
   by itself and in a toolbar alike. In a theme with flat buttons only a track shows the plate; elsewhere it would be lost on the page, so
   the fill is `selection`. `outline` has a line while it is off, `ghost` has none. Where tracks are sunk, as in Shell UI,
@@ -55,19 +55,21 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 Components request motion only by semantic role (`duration` × `curve` or `spring`); themes provide the numbers. All
 animated classes sit behind `motion-safe:`.
 
-| Semantic event                             | Duration token    | Curve / spring      | Notes                                                                           |
-| ------------------------------------------ | ----------------- | ------------------- | ------------------------------------------------------------------------------- |
-| Press / tap feedback                       | `duration-fast`   | `press`             | Fill shift; solid sinks to `press-scale`, the system's own glass swells         |
-| Hover, check, row selection                | `duration-fast`   | `standard`          | Color/opacity only; never layout jitter                                         |
-| Popover, Menu, Select                      | Physics-timed     | `smooth`            | Opacity, scale and offset of `popupEnter`; leaves half as far as it came        |
-| Tooltip                                    | `tooltipDuration` | ease-out            | Opacity and the scale of `popupEnter`, in place                                 |
-| Dialog, Sheet                              | Physics-timed     | `smooth`            | `dialogEnter` for a Dialog; the scrim fades in sync; a Sheet follows the finger |
-| Theme switch                               | `duration-slower` | `standard`          | Instant for OS appearance/accent changes                                        |
-| Drag, fling, a plate or thumb that travels | Physics-timed     | `smooth` / `snappy` | Interruptible velocity transfer                                                 |
-| Tiny toggle / confirmation detent          | Physics-timed     | `bouncy`            | Never used on panels, dialogs or large surfaces                                 |
+| Semantic event                             | Duration token    | Curve / spring      | Notes                                                                            |
+| ------------------------------------------ | ----------------- | ------------------- | -------------------------------------------------------------------------------- |
+| Press / tap feedback                       | Physics-timed     | `press`             | Fill shift; the control grows to `press-scale`, the system's own glass by itself |
+| Hover, check, row selection                | `duration-fast`   | `standard`          | Color/opacity only; never layout jitter                                          |
+| Popover, Menu, Select                      | Physics-timed     | `smooth`            | Opacity, scale and offset of `popupEnter`; leaves half as far as it came         |
+| Tooltip                                    | `tooltipDuration` | ease-out            | Opacity and the scale of `popupEnter`, in place                                  |
+| Dialog, Sheet                              | Physics-timed     | `smooth`            | `dialogEnter` for a Dialog; the scrim fades in sync; a Sheet follows the finger  |
+| Theme switch                               | `duration-slower` | `standard`          | Instant for OS appearance/accent changes                                         |
+| Drag, fling, a plate or thumb that travels | Physics-timed     | `smooth` / `snappy` | Interruptible velocity transfer                                                  |
+| Tiny toggle / confirmation detent          | Physics-timed     | `bouncy`            | Never used on panels, dialogs or large surfaces                                  |
 
-- **Solid sinks, the system's glass swells.** A solid button gets smaller under a press, as a key does. The system's interactive
-  glass lights up and grows by itself, so ui does not scale it. Glass drawn with CSS sinks like a solid button.
+- **Every control grows under a press, in every theme.** It is the feel of the system's interactive glass: a button, Toggle, checkbox or
+  radio gets a little larger and comes back on a spring with a little bounce. On the host's own glass the system does this, and ui does
+  not scale it too. `glassEffect: "interactive"` is not put under a solid control: it adds a second edge and a fill to what has none.
+  A choice card, a row and a field do not grow, since they are too wide for it.
 - **Whatever opens can be turned back midway.** Overlays run on a spring without bounce, so closing one that is still
   opening goes on from where it is. Every theme uses `smooth` for this; only the distances differ.
 

@@ -1,9 +1,18 @@
-// Panel: a pane of window chrome, which lets the page through and blurs it. Docked to an edge it is a bar or sidebar; free,
-// it holds floating tools.
+// Panel: a pane that holds text and controls. Docked to an edge it is window chrome, a bar or sidebar; free, it holds
+// floating tools and is made as a popup is.
 
 import { computed, type JSX, type StyleProp, View, type ViewStyle } from "nsh";
 
-import { chromeSurface, cx, type Glass, glassSurface, isContrastHigh, look, type SurfaceRadius } from "../core";
+import {
+  cx,
+  type Glass,
+  glassSurface,
+  isContrastHigh,
+  look,
+  paneSurface,
+  RaisedContext,
+  type SurfaceRadius,
+} from "../core";
 import { type PanelEdge, panelLook, type PanelPart } from "./look";
 
 export type PanelProps = {
@@ -14,7 +23,7 @@ export type PanelProps = {
   edge?: PanelEdge;
   /** Corner radius preset (default `"container"`, or `"none"` with an `edge`). */
   radius?: SurfaceRadius;
-  /** Draws the pane as the host's own glass where it has one. Without it the pane is the theme's window chrome. */
+  /** Draws the pane as the host's own glass where it has one. Without it the pane has the theme's own fill. */
   glass?: Glass;
   class?: string;
   style?: StyleProp<ViewStyle>;
@@ -34,7 +43,8 @@ export function Panel(props: PanelProps) {
       shadow: props.edge ? "chrome" : "float",
     }),
   );
-  const surface = computed(() => chromeSurface(radius(), !props.edge));
+  const raised = RaisedContext();
+  const surface = computed(() => paneSurface(radius(), !props.edge));
   return (
     <View
       class={cx(part("container"), props.class)}
@@ -52,7 +62,7 @@ export function Panel(props: PanelProps) {
           style={surface().face}
         />
       </If>
-      {props.children}
+      <RaisedContext.Provider value={() => raised() || !props.edge}>{props.children}</RaisedContext.Provider>
     </View>
   );
 }

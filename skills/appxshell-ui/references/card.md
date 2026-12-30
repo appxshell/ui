@@ -8,7 +8,9 @@ Group of reading content on the content layer, wrapping NSH `View` (`xshell-ui`)
 
 Groups related content, such as a settings block or a summary.
 
-A card is opaque under every theme, so that it is paper to read on; the theme decides its color, edge and shadow. Take
+On the page a card is opaque under every theme, so that it is paper to read on; the theme decides its color, edge and shadow.
+`variant="soft"` is flat, for a group that should stand back. A card in a `Dialog`, `Sheet`, `Popover`, floating `Panel` or another
+card is flat by itself, so the same content fits both places. Take
 `glass` only for a card that lies over other content, such as a picture.
 
 Search terms: card, panel, group, container, surface, drop zone.
@@ -28,6 +30,7 @@ Search terms: card, panel, group, container, surface, drop zone.
 
 | Name                                                                                        | Type                                            | Default       | Description                                                                                             |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `variant`                                                                                   | `"soft"`                                        | —             | A faint tint without edge or shadow. A card above the page always is.                                   |
 | `radius`                                                                                    | `"none" \| "control" \| "container" \| "modal"` | `"container"` | Corner radius preset.                                                                                   |
 | `bordered`                                                                                  | `boolean`                                       | `true`        | Draws the edge line, where the theme has one.                                                           |
 | `dragValue`, `dragPreview`, `canDrop`, `onDragEnter`, `onDragOver`, `onDragLeave`, `onDrop` | `ViewProps`                                     | —             | In-app drag source and drop zone (`data-dragging:` dims to 40%, `data-drag-over:` highlights the edge). |

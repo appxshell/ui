@@ -139,6 +139,20 @@ for (const theme of Object.keys(HEIGHTS)) {
   }
 }
 
+test("a menu lets a little of the page through beside what opens it, and none as a sheet on a phone", async () => {
+  const fills = [];
+  for (const platform of ["macos", "ios"] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- one platform at a time
+    const app = await fixture("shellui", "comfortable", "normal", platform);
+    // oxlint-disable-next-line no-await-in-loop -- one platform at a time
+    await app.press("id:menu-trigger");
+    // oxlint-disable-next-line no-await-in-loop -- one platform at a time
+    await app.waitFor("id:menu-row");
+    fills.push(app.viewStyle("role:menu")?.backgroundColor ?? "");
+  }
+  expect(fills.map((fill) => fill.slice(7))).toEqual(["db", "ff"]);
+});
+
 test("a phone keeps touch sizing under compact density", async () => {
   const app = await fixture("shellui", "compact", "normal", "ios");
   expect(app.layout("id:button-primary")?.height).toBe(HEIGHTS.shellui.touch);

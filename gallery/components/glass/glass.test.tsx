@@ -97,7 +97,8 @@ for (const [overlay, panel] of [
 ]) {
   test(`a ${overlay} is glass only when asked`, async () => {
     const [plain, glass] = [await fixture({ overlay }), await fixture({ overlay, glass: "true" })];
-    expect(alpha(plain.viewStyle(panel!)?.backgroundColor ?? "")).toBeGreaterThanOrEqual(0.95);
-    expect(alpha(glass.viewStyle(panel!)?.backgroundColor ?? "")).toBeLessThan(0.95);
+    const [own, asked] = [plain, glass].map((app) => alpha(app.viewStyle(panel!)?.backgroundColor ?? ""));
+    expect(own).toBeCloseTo(overlay === "menu" ? 0.86 : 1, 2);
+    expect(asked).toBeLessThan(0.8);
   });
 }

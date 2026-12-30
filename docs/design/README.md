@@ -166,9 +166,9 @@ the platform.
 
 ### Layers and glass
 
-- **The theme gives each layer its look:** color, edge line, shadow and, on window chrome, a blur. These are CSS values, the same on
+- **The theme gives each layer its look:** color, edge line, shadow and a blur under window chrome and what floats. These are CSS values, the same on
   every host. See [Layers and glass](tokens-and-themes.md#layers-and-glass).
-- **Apps pick components:** `Card` for content, `Panel` for window chrome and floating tools.
+- **Apps pick components:** `Card` for content, `Panel` for window chrome (with an `edge`) and floating tools (without one).
 - **Apps ask for glass:** every component with a fill takes `glass`, or `glass="clear"` over a photo or a video. Its variant still
   chooses the color (decision 0020).
 - **The system's glass is used wherever the platform offers it:** iOS 26, macOS 26 and Android 13 and later. Elsewhere it is a
@@ -273,7 +273,7 @@ These are directions, not final values.
 | Layout, spacing and density  | 4px grid; two size sets, pointer and touch, with touch never smaller than pointer                                                                        | Two density tiers, standard and compact; compact is the user's choice for the whole app; touch devices keep touch sizing                                      |
 | Elevation and stacking       | Five layers in fixed order, bottom to top: `base`, `content`, `chrome`, `modal`, `float` (see [Layers and glass](tokens-and-themes.md#layers-and-glass)) | Light appearance shows height with borders and shadows; dark appearance mainly with background lightness. Themes do not choose                                |
 | Icons                        | One shared icon set keeps the API consistent                                                                                                             | v0 uses only the shared icon set and does not map to system icons                                                                                             |
-| Motion                       | Components state only semantics such as enter, exit and switch; duration and curve come entirely from the theme                                          | Following the NSH design guide: five durations from 120 to 500 ms; curves for color, opacity and presses; springs for whatever moves, overlays included       |
+| Motion                       | Components state only semantics such as enter, exit and switch; duration and curve come entirely from the theme                                          | Following the NSH design guide: five durations from 120 to 500 ms; curves for color and opacity; springs for whatever moves, overlays and presses included    |
 
 ## What comes over from shadcn-nsh
 

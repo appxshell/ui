@@ -30,6 +30,7 @@ import {
   iconSize,
   look,
   modalChromeProps,
+  RaisedContext,
   titleBarInset,
   ToolbarContext,
   uiString,
@@ -154,7 +155,9 @@ export function DialogPanel(props: DialogPanelProps) {
           <If when={props.children}>
             {(body) => (
               <Scroll class={part("scroll")} keyboardDismissMode="none">
-                <View class={part("body")}>{body()}</View>
+                <View class={part("body")}>
+                  <RaisedContext.Provider value={() => true}>{body()}</RaisedContext.Provider>
+                </View>
               </Scroll>
             )}
           </If>

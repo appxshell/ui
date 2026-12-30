@@ -1,4 +1,4 @@
-// Panel's look: a divider under a bar, and an edge line all around a free panel.
+// Panel's look: its corners, and a divider under a bar.
 
 import type { ResolvedControls } from "../../theme";
 import { cx, surfaceCornerClass, type SurfaceRadius } from "../core";
@@ -24,8 +24,6 @@ const isBar = (edge: PanelEdge) => edge === "top" || edge === "bottom";
 
 export function panelLook(part: PanelPart, o: PanelLookOptions, c: ResolvedControls): string {
   const corners = surfaceCornerClass(c, o.radius);
-  if (part === "face") {
-    return cx(!o.edge && "border-layer-float-border border-(length:--stroke-hairline)", corners);
-  }
+  if (part === "face") return corners;
   return cx("relative", o.edge && (isBar(o.edge) || o.contrastHigh) && DIVIDER[o.edge], corners);
 }

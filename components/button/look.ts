@@ -44,7 +44,7 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
   switch (part) {
     case "container":
       return cx(
-        buttonShellClass(c, { sinks: !o.busy && !o.swells, busy: o.busy && !o.disabled }),
+        buttonShellClass(c, { scales: !o.busy && !o.swells, busy: o.busy && !o.disabled }),
         buttonContentClasses({ ...o, ghost: o.variant === "ghost" }),
         !o.iconOnly && "py-px",
         o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md)",

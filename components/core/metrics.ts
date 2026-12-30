@@ -343,7 +343,7 @@ export function sliderThumbInteraction(): { className: string; style: ViewStyle 
     };
   }
   return {
-    className: "motion-safe:hover:scale-110 motion-safe:active:scale-(--press-scale)",
+    className: "motion-safe:hover:scale-110 motion-safe:active:scale-110",
     style: baseStyle,
   };
 }

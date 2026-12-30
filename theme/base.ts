@@ -77,7 +77,7 @@ export const BASE_CSS_VARS: CssVars = {
     "input-radius": "var(--radius)",
     "textarea-radius": "var(--input-radius)",
     "focus-ring-width": 2,
-    "press-scale": 0.97,
+    "press-scale": 1.04,
     "control-sm": "24px",
     "control-md": "28px",
     "control-lg": "32px",
@@ -176,7 +176,7 @@ export const BASE_MOTION: Required<Motion> = {
   enter: "cubic-bezier(0, 0, 0.2, 1)",
   exit: "cubic-bezier(0.4, 0, 1, 1)",
   standard: "cubic-bezier(0.4, 0, 0.2, 1)",
-  press: "cubic-bezier(0.22, 1, 0.36, 1)",
+  press: "spring(600, 24)",
   smooth: [300, 30],
   snappy: [500, 30],
   bouncy: [400, 18],
@@ -258,8 +258,8 @@ export const BASE_CONTROLS: ResolvedControls = {
   },
   faces: {
     primary: {
-      light: { rest: { shadow: "inset 0 1px 0 oklch(1 0 0 / 0.38), 0 1px 1px oklch(0 0 0 / 0.12)" } },
-      dark: { rest: { shadow: "inset 0 1px 0 oklch(1 0 0 / 0.22), 0 1px 1px oklch(0 0 0 / 0.18)" } },
+      light: { rest: { shadow: "inset 0 2px 0 -1px oklch(1 0 0 / 0.38), 0 1px 1px oklch(0 0 0 / 0.12)" } },
+      dark: { rest: { shadow: "inset 0 2px 0 -1px oklch(1 0 0 / 0.22), 0 1px 1px oklch(0 0 0 / 0.18)" } },
     },
     secondary: {
       light: { rest: { borderWidth: 0, border: "transparent" } },

@@ -1,4 +1,4 @@
-// Layers: Panel, Card and ScrollEdge of the theme, as a small window over a picture.
+// Layers: the levels of a Card on the page, then Panel, Card and ScrollEdge as a small window over a picture.
 
 import { Scroll, signal, View } from "nsh";
 import {
@@ -16,7 +16,7 @@ import {
 } from "xshell-ui";
 
 import { Scene } from "./Scene";
-import { Section } from "./Section";
+import { Part, Section } from "./Section";
 
 function Toolbar() {
   const period = signal("week");
@@ -97,9 +97,30 @@ function Mail() {
   );
 }
 
+/** The levels of a card, on the page itself. */
+function Cards(props: { narrow: boolean }) {
+  const cell = () => (props.narrow ? "p-(--space-container)" : "min-w-0 flex-1 p-(--space-container)");
+  return (
+    <View testID="demo-cards" class={props.narrow ? "gap-4" : "flex-row items-start gap-4"}>
+      <Card class={["gap-3", cell()].join(" ")}>
+        <Text>On the page</Text>
+        <Card class="p-(--space-container)">
+          <Text>In another card</Text>
+        </Card>
+      </Card>
+      <Card variant="soft" class={cell()}>
+        <Text>Soft</Text>
+      </Card>
+    </View>
+  );
+}
+
 export function LayersSection(props: { narrow: boolean }) {
   return (
     <Section title="Layers: Panel · Card · ScrollEdge">
+      <Part title="Card" detail="Raised on the page, flat in another card, an overlay or a floating Panel.">
+        <Cards narrow={props.narrow} />
+      </Part>
       <Scene ground="sunset" class="gap-3">
         <Panel edge="top" class="px-3 py-2">
           <Toolbar />

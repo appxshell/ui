@@ -1,10 +1,10 @@
-// Resizable's look: a hairline between two panels, in the main color while it can be, or is being, dragged.
+// Resizable's look: a hairline between two panels, stronger while it can be, or is being, dragged.
 
 import type { ResolvedControls } from "../../theme";
 import { cx } from "../core";
 
 export type ResizablePart = "group" | "panel" | "handle";
-export type ResizableLookOptions = { divider?: boolean; disabled?: boolean };
+export type ResizableLookOptions = { vertical?: boolean; divider?: boolean; disabled?: boolean };
 
 export function resizableLook(part: ResizablePart, o: ResizableLookOptions, _c: ResolvedControls): string {
   switch (part) {
@@ -14,9 +14,10 @@ export function resizableLook(part: ResizablePart, o: ResizableLookOptions, _c: 
       return "overflow-hidden";
     case "handle":
       return cx(
+        o.vertical ? "h-(--stroke-hairline)" : "w-(--stroke-hairline)",
         o.divider ? "bg-line" : "bg-transparent",
         !o.disabled &&
-          "group-hover:bg-primary/60 group-active:bg-primary group-focus-visible:bg-primary group-focus-visible:ring-primary group-focus-visible:ring-(length:--stroke-hairline)",
+          "group-hover:bg-foreground/20 group-active:bg-foreground/40 group-focus-visible:bg-muted-foreground group-focus-visible:ring-muted-foreground group-focus-visible:ring-(length:--stroke-hairline)",
       );
   }
 }

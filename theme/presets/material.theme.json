@@ -29,6 +29,12 @@
     },
     "dynamicSurface": true,
     "layers": {
+      "content": {
+        "shadow": {
+          "light": "0 1px 2px oklch(0 0 0 / 0.2), 0 1px 3px 1px oklch(0 0 0 / 0.09)",
+          "dark": "0 1px 3px oklch(0 0 0 / 0.4), 0 1px 2px oklch(0 0 0 / 0.32)"
+        }
+      },
       "modal": {
         "shadow": {
           "light": "0 1px 3px oklch(0 0 0 / 0.26), 0 4px 8px 3px oklch(0 0 0 / 0.14)",
@@ -46,7 +52,6 @@
       "enter": "cubic-bezier(0.05, 0.7, 0.1, 1)",
       "exit": "cubic-bezier(0.3, 0, 0.8, 1)",
       "standard": "cubic-bezier(0.2, 0, 0, 1)",
-      "press": "cubic-bezier(0.2, 0, 0, 1)",
       "smooth": [360, 38],
       "snappy": [520, 32],
       "bouncy": [320, 22],
@@ -192,7 +197,6 @@
       "space-button-icon-x": "12px",
       "space-container": "16px",
       "font-weight-title": 500,
-      "press-scale": 1,
       "duration-instant": 100,
       "duration-fast": 150,
       "duration-base": 250,

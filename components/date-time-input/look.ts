@@ -11,8 +11,8 @@ import {
   fieldHovers,
   focusClasses,
   POINTER_FILL,
-  popupClass,
   STATE_DISABLED,
+  surfaceCornerClass,
   TYPE,
 } from "../core";
 
@@ -77,7 +77,7 @@ export function dateTimeInputLook(part: DateTimeInputPart, o: DateTimeInputLookO
     case "placeholder":
       return FIELD_PLACEHOLDER;
     case "popup":
-      return popupClass(c);
+      return surfaceCornerClass(c, "container");
     case "backdrop":
       return "absolute inset-0";
     case "calendar":

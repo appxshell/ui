@@ -55,12 +55,35 @@ export function onPage(color: string): string {
 }
 
 /**
- * The two views behind the content of a `Panel`: `blur` takes in what lies behind, and `face` over it has the color,
- * the line and the shadow. A color on the panel itself would be blurred too, and a mask on it would cut off its
- * shadow.
+ * The color of a layer, and the blur under one that lets through what lies behind it: that of window chrome, on every
+ * layer.
  */
-export function chromeSurface(radius: SurfaceRadius, floats: boolean): { blur?: ViewStyle; face: ViewStyle } {
-  const { filter, shadow } = layerPaint("chrome");
+function layerFill(layer: Layer): { color: string; filter?: string } {
+  const color = readColor(`layer-${layer}-bg`);
+  const { filter } = layerPaint("chrome");
+  const translucent = (parseColor(color)?.a ?? 1) < 1;
+  return translucent && filter ? { color, filter } : { color: onPage(color) };
+}
+
+/**
+ * The line around a dialog or around what floats. One whose edge is the light in its shadow has none: the light would
+ * lie inside it.
+ */
+function layerLine(layer: "modal" | "float"): ViewStyle {
+  const color = readColor(`layer-${layer}-border`);
+  const lit = parseColor(color)?.a === 0 && layerPaint(layer).shadow?.includes("inset");
+  const width = readNumber(layer === "modal" ? "stroke-control" : "stroke-hairline");
+  return { borderWidth: lit ? 0 : width, borderColor: color };
+}
+
+/**
+ * The two views behind the content of a `Panel`: `blur` takes in what lies behind, and `face` over it has the color,
+ * the line and the shadow. A color on the panel itself would be blurred too, and a mask on it would cut off its shadow.
+ * Docked it is window chrome, and free it is made as a popup is.
+ */
+export function paneSurface(radius: SurfaceRadius, floats: boolean): { blur?: ViewStyle; face: ViewStyle } {
+  const layer = floats ? "float" : "chrome";
+  const { color, filter } = layerFill(layer);
   const cornerRadius = surfaceCornerRadius(radius);
   const box: ViewStyle = {
     ...FULL_BLEED,
@@ -79,18 +102,34 @@ export function chromeSurface(radius: SurfaceRadius, floats: boolean): { blur?: 
       : undefined,
     face: {
       ...box,
-      backgroundColor: filter ? readColor("layer-chrome-bg") : onPage(readColor("layer-chrome-bg")),
-      boxShadow: floats ? layerPaint("float").shadow : shadow,
+      backgroundColor: color,
+      boxShadow: layerPaint(layer).shadow,
+      ...(floats ? layerLine("float") : {}),
     },
   };
 }
 
 /**
- * The light and the shadow of a card or an overlay, whose colors are classes. A card's line that the theme writes
- * transparent takes no room, because the light in the shadow would lie inside it. That of an overlay keeps its room,
- * which lines up its rows with the control that opens it.
+ * The light and the shadow of a raised card, whose colors are classes. A line that the theme writes transparent takes
+ * no room.
  */
-export function layerSurface(layer: "content" | "modal" | "float"): ViewStyle {
-  const lineless = layer === "content" && parseColor(readColor(`layer-${layer}-border`))?.a === 0;
-  return { borderCurve: cornerCurve(), boxShadow: layerPaint(layer).shadow, ...(lineless ? { borderWidth: 0 } : {}) };
+export function cardSurface(): ViewStyle {
+  const lineless = parseColor(readColor("layer-content-border"))?.a === 0;
+  return {
+    borderCurve: cornerCurve(),
+    boxShadow: layerPaint("content").shadow,
+    ...(lineless ? { borderWidth: 0 } : {}),
+  };
+}
+
+/** The color, blur, line, light and shadow of an overlay. */
+export function overlaySurface(layer: "modal" | "float"): ViewStyle {
+  const { color, filter } = layerFill(layer);
+  return {
+    backgroundColor: color,
+    ...(filter ? { backdropFilter: filter } : {}),
+    ...layerLine(layer),
+    borderCurve: cornerCurve(),
+    boxShadow: layerPaint(layer).shadow,
+  };
 }

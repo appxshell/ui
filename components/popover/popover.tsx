@@ -4,7 +4,7 @@
 import { computed, type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Popover as BasePopover, type PopoverProps as BasePopoverProps } from "nsh/base";
 
-import { cx, fontWeightFor, type Glass, look, popupChromeProps, ToolbarContext } from "../core";
+import { cx, fontWeightFor, type Glass, look, popupChromeProps, RaisedContext, ToolbarContext } from "../core";
 import { popoverLook, type PopoverPart } from "./look";
 
 export type PopoverProps = {
@@ -95,7 +95,13 @@ export function Popover(props: PopoverProps) {
         </View>
       </If>
       <ToolbarContext.Provider value={null}>
-        <If when={props.children}>{(body) => <View class={part("body")}>{body()}</View>}</If>
+        <If when={props.children}>
+          {(body) => (
+            <View class={part("body")}>
+              <RaisedContext.Provider value={() => true}>{body()}</RaisedContext.Provider>
+            </View>
+          )}
+        </If>
       </ToolbarContext.Provider>
     </BasePopover>
   );

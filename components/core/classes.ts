@@ -25,9 +25,7 @@ export const TYPE = {
   display: "text-(length:--text-display) leading-(--text-display--line-height)",
 } as const;
 
-/** The fill and the line of the `float` and `modal` layers, and of a track that a plate moves in. */
-export const FLOAT_SURFACE = "bg-layer-float-bg border-layer-float-border border-(length:--stroke-hairline)";
-export const MODAL_SURFACE = "bg-layer-modal-bg border-layer-modal-border border-(length:--stroke-control)";
+/** The fill and the line of a track that a plate moves in. */
 export const TRACK_SURFACE = "bg-muted border-border border-(length:--stroke-hairline)";
 
 /** The heading and the actions of a dialog and of a sheet. */
@@ -64,13 +62,16 @@ export const STATE_DRAGGING = "data-dragging:opacity-40";
 /** The two fills of a quiet control under the pointer: `accent`, and deeper while it is pressed. */
 export const POINTER_FILL = "hover:bg-accent active:bg-accent-active";
 
-/** The corners, focus, press and disabled state every button shares. Glass that swells under a press does not sink. */
-export function buttonShellClass(c: ResolvedControls, o: { sinks: boolean; busy?: boolean } = { sinks: true }): string {
+/** The corners, focus, press and disabled state every button shares. The system's own glass grows without `scales`. */
+export function buttonShellClass(
+  c: ResolvedControls,
+  o: { scales: boolean; busy?: boolean } = { scales: true },
+): string {
   return cx(
     "group relative rounded-(--button-radius)",
     cornerClass(c),
     focusClasses(c),
-    o.sinks && "motion-safe:active:scale-(--press-scale)",
+    o.scales && "motion-safe:active:scale-(--press-scale)",
     o.busy ? STATE_BUSY : STATE_DISABLED,
   );
 }
@@ -185,11 +186,6 @@ export function surfaceCornerClass(c: ResolvedControls, radius: SurfaceRadius): 
   return cx(RADIUS[radius], radius !== "none" && cornerClass(c));
 }
 
-/** The panel of a menu, a list of options or a calendar. */
-export function popupClass(c: ResolvedControls): string {
-  return cx("p-(--space-popup)", FLOAT_SURFACE, surfaceCornerClass(c, "container"));
-}
-
 /** The content of a button or a toggle: an icon at the start takes less room beside it, and a ghost less on both sides. */
 export function buttonContentClasses(o: { ghost: boolean; iconOnly?: boolean; hasIcon?: boolean }): string {
   return cx(
@@ -219,9 +215,8 @@ export function choiceCardClass(c: ResolvedControls, o: { chosen: boolean; inval
     "group flex-row items-start gap-(--space-control-gap) p-(--space-container)",
     "border-(length:--stroke-control)",
     surfaceCornerClass(c, "container"),
-    o.invalid ? "border-destructive" : o.chosen ? "border-primary bg-selection" : "border-line hover:bg-accent",
+    o.invalid ? "border-destructive" : o.chosen ? "border-primary bg-selection" : "border-border hover:bg-accent",
     focusClasses(c, o.invalid),
-    "motion-safe:active:scale-(--press-scale)",
     STATE_DISABLED,
   );
 }

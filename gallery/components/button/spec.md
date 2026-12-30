@@ -37,7 +37,7 @@ announced busy.
 
 - Height is `control-md` (pointer vs touch sizing from the active theme); the hit target reaches `hit-min` through `hitSlop`, without changing the visible size.
 - Radius is `button-radius`, continuous corners. Label is the `text-label` step at `font-weight-label`.
-- Pressed: the fill deepens and, behind `motion-safe:`, the button scales to `press-scale` over `duration-instant`.
+- Pressed: the fill deepens, except where a theme leaves a raised button's as it is, and, behind `motion-safe:`, the button grows to `press-scale` on the theme's `press`, a spring.
 - Focus follows the `focus` switch: a `ring` of `focus-ring-width` in `ring`, or an `underline`.
 - `control-inset: inset` adds an inner shadow to the secondary fill.
 - Disabled is drawn at 50% opacity; busy at 70%.

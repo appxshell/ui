@@ -19,6 +19,7 @@ NSH primitive `View`.
 
 | Prop                                                             | Type                                            | Default       |
 | ---------------------------------------------------------------- | ----------------------------------------------- | ------------- |
+| `variant`                                                        | `"soft"`                                        | none          |
 | `radius`                                                         | `"none" \| "control" \| "container" \| "modal"` | `"container"` |
 | `bordered`                                                       | `boolean`                                       | `true`        |
 | `glass`                                                          | `boolean \| "clear"`                            | `false`       |
@@ -27,16 +28,20 @@ NSH primitive `View`.
 
 ## Looks
 
-- It takes the content layer's background, edge line and shadow. Where the theme writes the line `transparent`, as Shell UI does,
-  the light in the shadow is its edge.
+- It takes the content layer's background, edge line and shadow. Where the theme writes the line `transparent`, its
+  light, its shadow or its color is its edge: only WinUI draws one.
+- `soft` is a tint of the text color, 5%, over what it stands on, with no shadow, and a line only under high contrast. A card in
+  another card, an overlay or a floating Panel always is: that surface has the shadow already.
 - While something is dragged over it, it has an outline in the main color.
-- It is solid, so that it is paper to read on. `glass` only suits a card that lies over a picture.
+- On the page it is solid, so that it is paper to read on. `glass` only suits a card that lies over a picture.
 
 ## Acceptance
 
 1. Stays distinct from the base background in dark appearance.
-2. Has the theme's edge and card radius: light and 16 under Shell UI, a line and 12 under Apple, a line under high contrast.
+2. Has the theme's edge and card radius: 16 under Shell UI, 12 under Apple, a line under WinUI and high contrast only.
 3. `bordered={false}` and `radius="none"` remove the edge line and the rounding.
 4. `class` padding applies container spacing.
-5. Is solid under every theme and contrast.
-6. Casts a soft shadow under Shell UI, none under Apple.
+5. Is solid on the page under every theme and contrast.
+6. Casts a shadow under Shell UI and Material, none under Apple and WinUI.
+7. `soft` is a tint without shadow or edge, with a line under high contrast.
+8. Is soft in a card, a floating Panel and an overlay, and not in a sidebar.

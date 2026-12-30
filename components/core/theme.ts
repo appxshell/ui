@@ -263,6 +263,12 @@ export const ForegroundTokenContext = context<(() => string) | null>(null);
 export const ToolbarContext = context<(() => "horizontal" | "vertical") | null>(null);
 
 /**
+ * Whether what is drawn here stands on a surface above the page: an overlay, a floating Panel or a Card. A Card there
+ * is flat, since a second shadow would lift it off a surface it is part of.
+ */
+export const RaisedContext = context<() => boolean>(() => false);
+
+/**
  * Whether the theme is this host's own platform theme: only then do the system's accent color and native controls
  * apply. Previewing or selecting WinUI or Material on macOS must show that theme's own palette, not macOS blue.
  */

@@ -19,10 +19,11 @@ Three ideas hold the whole visual language together across apps, sites and tooli
    - Lines and quiet fills are thin veils of that ink, so they take the tone of what they lie on.
 2. **Lit glass (chrome lets the page through, and light falls from above).**
    - Bars, sidebars and floating tools are about half see-through, over a 26-point blur.
-   - What rises from the page has a bright top edge and a soft shadow. A track set into it has the shadow inside, and in light the
-     page catches the light below it. An overlay has a thin line instead. The filled part of a slider and of a progress bar
+   - What rises from the page, a control, a card or an overlay, has a bright top edge and a soft shadow, and no line around it. A
+     track set into it has the shadow inside, and in light the page catches the light below it. The filled part of a slider and of a progress bar
      is too thin for light: it is plain color. A spinner is the same track bent into a ring, with a plain arc in it.
-   - Only chrome lets the page through. Overlays and cards hold text to read, so they are opaque.
+   - Docked chrome lets the page through. What floats over the page (a popup, a menu, a floating tool) lets through only a hint of its
+     color, 14%, over the same blur, so its text stays easy to read. Cards, dialogs and sheets are opaque.
    - Controls are solid. An app draws one as glass with `glass` where it floats over content (decision 0020).
 3. **One Product Seal (90% ink and gray, 10% solid product color).**
    - Each shell carries exactly one solid product color from `brand/products.json` of `appxshell/xshell.app` (no
@@ -47,15 +48,15 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 
 ### Surface hierarchy
 
-| Layer     | Role                                              | Light appearance         | Dark appearance   | Behind it                                                            | Light and shadow              |
-| --------- | ------------------------------------------------- | ------------------------ | ----------------- | -------------------------------------------------------------------- | ----------------------------- |
-| `base`    | Window canvas                                     | `0.925 0.007 265`        | `0.16 0 0`        | Nothing                                                              | None                          |
-| `chrome`  | Title bars, sidebars, bottom bars, floating tools | `0.975 0.004 265` at 44% | `0.11 0 0` at 50% | The page, blurred by 26 points; in light its color is 180% as strong | Free: the shadow of `float`   |
-| `content` | Cards, grouped lists                              | `0.958 0.005 265`        | `0.229 0 0`       | Hidden                                                               | Bright top edge, small shadow |
-| `modal`   | Dialogs, sheets, over a `scrim`                   | `0.985 0.003 265`        | `0.295 0 0`       | Hidden                                                               | Thin line, wide shadow        |
-| `float`   | Popovers, menus, toasts, tooltips                 | `0.985 0.003 265`        | `0.295 0 0`       | Hidden                                                               | Thin line, small shadow       |
+| Layer     | Role                                               | Light appearance         | Dark appearance    | Behind it                                                            | Light and shadow              |
+| --------- | -------------------------------------------------- | ------------------------ | ------------------ | -------------------------------------------------------------------- | ----------------------------- |
+| `base`    | Window canvas                                      | `0.925 0.007 265`        | `0.16 0 0`         | Nothing                                                              | None                          |
+| `chrome`  | Title bars, sidebars, bottom bars                  | `0.975 0.004 265` at 44% | `0.11 0 0` at 50%  | The page, blurred by 26 points; in light its color is 180% as strong | A bar's divider               |
+| `content` | Cards, grouped lists                               | `0.958 0.005 265`        | `0.229 0 0`        | Hidden                                                               | Bright top edge, small shadow |
+| `modal`   | Dialogs, sheets, over a `scrim`                    | `0.985 0.003 265`        | `0.295 0 0`        | Hidden                                                               | Bright top edge, wide shadow  |
+| `float`   | Popovers, menus, toasts, tooltips, floating Panels | `0.985 0.003 265` at 86% | `0.295 0 0` at 86% | A hint of the page, under the same blur                              | Bright top edge, soft shadow  |
 
-Where the host cannot blur, and under high contrast, a bar is solid. The numbers started from those of the `solid-glass` project (see `NOTICE`).
+Where the host cannot blur, and under high contrast, every layer is solid. The numbers started from those of the `solid-glass` project (see `NOTICE`).
 
 ### Three rules for surfaces and controls
 
@@ -63,17 +64,23 @@ Where the host cannot blur, and under high contrast, a bar is solid. The numbers
    lightness only.
 2. **A quiet control is a veil, not a color of its own.** Quiet buttons are 9% ink in light and 10% white in dark, tracks 7%,
    and a field is the veil of white a raised button has (55%, and 7% in dark). So the same control sits well on the page, a card or a panel. A white or gray box
-   fits only one of them. Overlays are solid and have the color a field has on a card, so a select and the list it opens match.
-3. **Light tells what rises from what is set in.** A button, a field, a select trigger, a chosen segment and a card have the light on their top edge.
+   fits only one of them. Overlays have the color a field has on a card, so a select and the list it opens match.
+3. **Light tells what rises from what is set in.** A button, a field, a select trigger, a chosen segment, a chip, a card and an overlay have the light on their top edge.
    They have no border: the light would lie inside it and the edge would look doubled. A field keeps the place of
-   its line, so that its text lines up with the list it opens: the line is see-through, and its top is the light. For the same reason a choice card
-   and an overlay, which have a line, have no light. On a field with an error the whole line is red. A button that stays down, such as one whose menu is open, has
+   its line, so that its text lines up with the list it opens: the line is see-through, and its top is the light. For the same reason a choice card,
+   which has a line, has no light. On a field with an error the whole line is red. A button that stays down, such as one whose menu is open, has
    neither light nor shadow. All others share one small shadow, and none has a dark
-   line at the bottom. On a colored fill the light is faint (30% white in light, 20% in dark), or it reads as a white bar.
+   line at the bottom. The light is written `inset 0 2px 0 -1px`: with `inset 0 1px 0` macOS also draws a faint line down both sides,
+   and the edge looks doubled. On a colored fill the light is faint (30% white in light, 20% in dark), or it reads as a white bar.
    The track of a segmented control, a switch, a slider and a progress bar has a shadow at the top inside. In light a bright line lies
    below them, outside, so that the space around a chosen segment looks the same above and below. A raised part is always
-   lighter than what it moves in: knobs and chosen segments never take the color of `card`. A knob has a shadow only, no light
+   lighter than what it moves in: knobs and chosen segments never take the color of `card`. In dark a chosen segment is 16%
+   white, over twice the veil of its track, or the two run together. A knob is the
+   smallest part and lies on two colors at once, so its shadow is the strongest: a tight one that draws its edge and one that falls below it. It has no light
    on its top edge: on a switch that is on it may be dark, and the light would cut into it.
+4. **A line between two things is fainter than an edge around one.** `line` (8% ink, 7% white in dark) parts rows, panels and the
+   content of a bar, wherever it stands: a Separator, the handle of a Resizable, a menu, a toolbar. `border` (13%, 11%) goes
+   around a choice card, which has nothing else to show where it ends.
 
 **State has the product color, rest has none.** What is selected or under the pointer is a veil of `primary`:
 `accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows and choice cards (12%, 20%),
@@ -102,7 +109,8 @@ gray neutrals while passing every contrast bar (4.5:1 body, 3:1 large/filled con
 Shell UI is a set of CSS values. It draws the same on every host that can blur, and asks for no material of the system. Two things
 look like glass:
 
-- **Window chrome,** always. `Panel` has the color, blur and edge of the layer `chrome`. A bar or sidebar is told from the
+- **Window chrome and what floats,** always. A docked `Panel` has the color, blur and edge of the layer `chrome`; popups and a
+  floating `Panel` have those of `float`, which lets far less through. A bar or sidebar is told from the
   page by its tone, a bar by its divider too.
 - **Any component with `glass`,** because the app asked for it. It is the system's own glass on iOS 26, macOS 26 and Android 13
   and later. Elsewhere it has the blur and color of window chrome, so it matches the bars around it. The rules and the hosts are
@@ -122,7 +130,7 @@ When to ask for it:
 - **Overlays (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `Tooltip`, `Toast`)** draw their own surface; apps never wrap them in a
   `<Card>` or `<Panel>`.
 - **Page regions** use `<Panel edge>` for window chrome and `<Card>` for content groups. The page is `bg-background`.
-- **Tools floating over content** go in a `<Panel>` without an `edge`.
+- **Tools floating over content** go in a `<Panel>` without an `edge`, which looks as a popup does.
 - **Controls** sit on these and draw no layer of their own. Do not put glass controls on a glass panel.
 
 ## 5. Geometry, typography and density
@@ -181,16 +189,16 @@ All rectangular surfaces use `borderCurve: "continuous"` (`corner-squircle`); pi
 
 Every interactive atom shares one state vocabulary (P1-6 "One state, one drawing"):
 
-| State           | Visual treatment                                                                                                                                  | Accessibility               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Rest            | Semantic fill, or transparent on a quiet surface; raised parts, fields and select triggers among them, have a bright top edge and a small shadow  | Default role & name         |
-| Hover           | `accent`, a veil of `primary`, on a quiet control; `selection` on menu and select rows; glass gets denser, or a 6% veil on the system's own       | —                           |
-| Active / Press  | `accent-active`; a solid button or toggle sinks to `press-scale` (`0.97`), and one on the system's own glass swells instead; a field never scales | —                           |
-| Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                       | Keyboard focus              |
-| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark), which hover and press leave alone; never loud solid blocks                         | `selected: true`            |
-| Invalid         | `destructive` border + `destructive` focus ring                                                                                                   | `invalid: true` + described |
-| Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                          | `readonly`                  |
-| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                                                                           | `disabled` / `busy`         |
+| State           | Visual treatment                                                                                                                                                                                                                                           | Accessibility               |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Rest            | Semantic fill, or transparent on a quiet surface; raised parts, fields and select triggers among them, have a bright top edge and a small shadow                                                                                                           | Default role & name         |
+| Hover           | `accent`, a veil of `primary`, on a quiet control; `selection` on menu and select rows; glass gets denser, or a 6% veil on the system's own                                                                                                                | —                           |
+| Active / Press  | `accent-active` on a quiet control; a raised one keeps the fill and the light it has under the pointer, since gray would read as a flash; a button or toggle grows to `press-scale`, as one on the system's own glass does by itself; a field never scales | —                           |
+| Focus-visible   | 3 pt halo directly around the control at 50% (`ring`; fields `primary-ink`); solid ring under high contrast                                                                                                                                                | Keyboard focus              |
+| Selected        | Quiet `selection` tint (`primary` mixed 12% light / 20% dark), which hover and press leave alone; never loud solid blocks                                                                                                                                  | `selected: true`            |
+| Invalid         | `destructive` border + `destructive` focus ring                                                                                                                                                                                                            | `invalid: true` + described |
+| Read-only       | Recessed `muted` fill, transparent border, no focus ring                                                                                                                                                                                                   | `readonly`                  |
+| Disabled / Busy | `opacity-50` (disabled) or `opacity-70` (busy), interactions suppressed                                                                                                                                                                                    | `disabled` / `busy`         |
 
 ### Shell UI motion signature
 
@@ -200,6 +208,6 @@ jelly:
 - `enter`: `cubic-bezier(0.23, 1, 0.32, 1)` (swift initial response, calm settle)
 - `exit`: `cubic-bezier(0.4, 0, 1, 1)` (clean departure, faster than enter)
 - `standard`: `cubic-bezier(0.23, 1, 0.32, 1)`
-- `press`: `cubic-bezier(0.22, 1, 0.36, 1)`
+- `press`: the one spring every theme has, with one small bounce
 - Springs (`smooth [494, 40]`, `snappy [578, 42]`, `bouncy [625, 37]`): the first for overlays, the second for
   plates and thumbs that travel, the last only for tiny confirmations such as a check. Under Reduce Motion, movement becomes a `duration-instant` fade.

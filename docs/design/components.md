@@ -141,11 +141,11 @@ wraps; part names are where look files attach styles.
 
 Notes:
 
-- **Why Text, Card and Panel are atoms:** they are the public way to the type scale, to the content and chrome layers.
-  Text renders text by role (caption through display); Card draws a content group; Panel
-  draws window chrome: docked with an `edge`, floating without one (decision 0020). A kit component that needs a card or a passage of explanatory text uses these
+- **Why Text, Card and Panel are atoms:** they are the public way to the type scale, to the surfaces an app places itself.
+  Text renders text by role (caption through display); Card draws a content group, raised on the page and flat (`soft`) above it; Panel
+  draws window chrome when docked with an `edge`, and a pane that floats as a popup does without one (decision 0028). A kit component that needs a card or a passage of explanatory text uses these
   and does not read tokens directly. The other layers have no component to pick: `base` is the root view's background,
-  and `modal` and `float` belong to the overlays (decision 0011).
+  `modal` belongs to the overlays, and `float` to them and to a floating Panel.
 - **Button holds no on/off state:** each press performs the action once; it is only ever temporarily disabled or busy.
   Anything that stays on or off is a Toggle, which is a separate component in nsh/base and is announced as a toggle
   button. nsh/base Button also has `selected`, but it means "current item" (the selected folder in a sidebar), and ui
@@ -210,7 +210,8 @@ content aside is an atom or a composition.
 - The rows of every list one chooses from (Select, Combobox, Command, Tree) are `space-row-gap` apart, as those of a menu
   and a ListGroup are, so that chosen neighbors do not run together.
 - The chips of a Combobox lie as far from the start of the field as from its top, so their corners share a center with
-  the field's, and their text lines up with the list below. They are flat, on `selection`: light would make them buttons.
+  the field's, and their text lines up with the list below. They lie on `selection` and are raised where the theme raises a
+  quiet button, since each is a thing of its own that one removes. Removing one leaves the focus in the input.
 - Combobox wraps nsh/base Combobox in the same way. It is never composed from Input and Popover, which NSH's design guides
   specifically warn against.
 - Command opens no layer: it stands in a page, a Card, a Popover, or a Dialog as a command palette.
