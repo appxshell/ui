@@ -20,8 +20,8 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 2. **Lit glass (chrome lets the page through, and light falls from above).**
    - Bars, sidebars and floating tools are about half see-through, over a 26-point blur.
    - What rises from the page has a bright top edge and a soft shadow. A track set into it has the shadow inside, and in light the
-     page catches the light below it. An overlay has a thin line instead. A slider and a progress bar are too thin for
-     light: they are plain color.
+     page catches the light below it. An overlay has a thin line instead. The filled part of a slider and of a progress bar
+     is too thin for light: it is plain color.
    - Only chrome lets the page through. Overlays and cards hold text to read, so they are opaque.
    - Controls are solid. An app draws one as glass with `glass` where it floats over content (decision 0020).
 3. **One Product Seal (90% ink and gray, 10% solid product color).**
@@ -70,7 +70,7 @@ Where the host cannot blur, and under high contrast, a bar is solid. The numbers
    and an overlay, which have a line, have no light. On a field with an error the whole line is red. A button that stays down, such as a toggle that is on, has
    neither light nor shadow. All others share one small shadow, and none has a dark
    line at the bottom. On a colored fill the light is faint (30% white in light, 20% in dark), or it reads as a white bar.
-   The track of a segmented control and of a switch has a shadow at the top inside. In light a bright line lies
+   The track of a segmented control, a switch, a slider and a progress bar has a shadow at the top inside. In light a bright line lies
    below them, outside, so that the space around a chosen segment looks the same above and below. A raised part is always
    lighter than what it moves in: knobs and chosen segments never take the color of `card`. A knob has a shadow only, no light
    on its top edge: on a switch that is on it may be dark, and the light would cut into it.
