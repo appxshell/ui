@@ -125,3 +125,11 @@ test("16. clearing the text keeps the focus in the field", async () => {
   await app.keyboard.press("a");
   await app.waitUntil(() => app.value("id:search") === "a");
 });
+
+test("17. a field reports taking and losing the focus", async () => {
+  const app = await fixture();
+  await app.type("id:plain", "a");
+  await app.waitFor("text:focus +plain");
+  await app.type("id:several", "b");
+  await app.waitFor("text:focus +plain -plain +several");
+});

@@ -10,6 +10,7 @@ function Fixture() {
   const ready = signal(false);
   const name = signal("");
   const submitted = signal("");
+  const focusLog = signal("");
   void Storage.getItem("theme").then((theme) => {
     applyTheme(theme === "apple" ? apple : shellUi);
     ready.set(true);
@@ -26,8 +27,18 @@ function Fixture() {
           onSubmit={({ value: v }) => submitted.set(v)}
         />
         <Input testID="search" accessibilityLabel="Search hosts" defaultValue="tokyo" clearable />
-        <Input testID="plain" accessibilityLabel="Plain" />
-        <Textarea testID="several" accessibilityLabel="Several lines" />
+        <Input
+          testID="plain"
+          accessibilityLabel="Plain"
+          onFocus={() => focusLog.set(focusLog() + " +plain")}
+          onBlur={() => focusLog.set(focusLog() + " -plain")}
+        />
+        <Textarea
+          testID="several"
+          accessibilityLabel="Several lines"
+          onFocus={() => focusLog.set(focusLog() + " +several")}
+          onBlur={() => focusLog.set(focusLog() + " -several")}
+        />
         <Input testID="disabled" accessibilityLabel="Disabled" disabled defaultValue="Off" />
         <Input testID="readonly" accessibilityLabel="Read only" readOnly defaultValue="Kept" />
         <Input testID="invalid" accessibilityLabel="Invalid" invalid defaultValue="Wrong" />
@@ -49,6 +60,7 @@ function Fixture() {
           <Input testID="required" />
         </Field>
         <Text testID="echo">{"name " + name()}</Text>
+        <Text testID="focus-log">{"focus" + focusLog()}</Text>
         <Text testID="submitted">{"submitted " + submitted()}</Text>
       </View>
     </If>
