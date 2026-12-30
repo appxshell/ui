@@ -262,29 +262,36 @@ export function createRejectShake(tick: () => number | undefined): () => ViewSty
   return () => (effectiveMotionMode() !== "full" ? undefined : { transform: [{ translateX: offset }] });
 }
 
+type PressHandlers = {
+  readonly busy?: boolean;
+  readonly onPress?: () => unknown;
+  readonly onPressDown?: () => void;
+};
+
 /**
- * Wraps an action callback so a returned Promise automatically puts the button into a `pending` state until it settles
- * (ignoring duplicate presses in flight).
+ * Wraps a button's presses so that a returned Promise puts it into a `pending` state until it settles. While it is
+ * pending or `busy` presses do nothing. The button is not disabled for that, because a disabled one loses the focus.
  */
-export function createPendingPress(getHandler: () => (() => unknown) | undefined, isBusy: () => boolean) {
+export function createPendingPress(props: PressHandlers) {
   const running = signal(false);
   let disposed = false;
   cleanup(() => {
     disposed = true;
   });
-  const active = () => isBusy() || running();
+  const active = () => Boolean(props.busy) || running();
   const pressProps = () => ({
     onPress: () => {
       if (active()) return;
-      const fn = getHandler();
-      if (!fn) return;
-      const result = fn();
+      const result = props.onPress?.();
       if (result && typeof (result as PromiseLike<unknown>).then === "function") {
         running.set(true);
         void Promise.resolve(result).finally(() => {
           if (!disposed) running.set(false);
         });
       }
+    },
+    onPressDown: () => {
+      if (!active()) props.onPressDown?.();
     },
   });
   return { active, pressProps };
