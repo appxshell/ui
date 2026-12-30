@@ -84,7 +84,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
   const fill = () => Boolean(props.fill);
   const nativeSegmented = () =>
     (props.native ?? useNativeControl("segmented")) ? (nativeControlsModule()?.SegmentedControl ?? null) : null;
-  const metrics = computed(() => segmentedMetrics());
+  const metrics = computed(() => segmentedMetrics({ glass: props.glass }));
 
   const geometry = computed(() => trackMetrics({ glass: props.glass }));
   const padding = () => geometry().padding;
@@ -145,6 +145,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
   const options = () => ({
     fill: fill(),
     hasPlate: plate() !== undefined,
+    flush: metrics().flush,
     glass: glass() !== null,
   });
   const part = (name: SegmentedControlPart) => look(segmentedControlLook, name, options());
@@ -184,6 +185,7 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
               bottom: padding(),
               start: padding(),
               end: padding(),
+              borderRadius: geometry().plateRadius,
             }}
             onLayout={({ bounds }) => frameX.set(bounds.origin.x)}
           >

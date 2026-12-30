@@ -230,6 +230,7 @@ export const BASE_CONTROLS: ResolvedControls = {
   badgeShape: "control",
   dimLabelOnPress: false,
   segmentedCapsule: "never",
+  segmentedFit: "inset",
   progressHeight: { pointer: 4, touch: 6 },
   listRowHeight: 32,
   menuHighlight: "accent",

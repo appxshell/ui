@@ -396,13 +396,20 @@ function segmentedIsCapsule(): boolean {
   return rule === "always" || (rule === "touch" && isTouchSizing());
 }
 
-/** Distance from the outer edge of a track to the plate inside it, the same on all four sides. */
-const TRACK_INSET = 3;
+/** Whether the plate fills its track to the edge. */
+function plateIsFlush(): boolean {
+  return currentControls().segmentedFit === "flush";
+}
 
 /** Width of the edge of a track, which may be none: the one glass draws, else the theme's. */
 function trackEdge(glass: Glass | undefined): number {
   const width = glassSurface(glass)?.style.borderWidth ?? controlStateStyles("segmented-track").style?.borderWidth;
   return typeof width === "number" ? width : readNumber("stroke-hairline");
+}
+
+/** Distance from the outer edge of a track to the plate inside it, on all four sides. The plate never covers the edge. */
+function trackInset(glass: Glass | undefined): number {
+  return Math.max(plateIsFlush() ? 0 : 3, trackEdge(glass));
 }
 
 /**
@@ -413,19 +420,21 @@ function trackEdge(glass: Glass | undefined): number {
 export function trackMetrics(o: { glass?: Glass } = {}) {
   const capsule = segmentedIsCapsule();
   const radius = capsule ? 999 : readNumber("radius") + 2;
+  const inset = trackInset(o.glass);
   return {
-    padding: TRACK_INSET - trackEdge(o.glass),
+    padding: inset - trackEdge(o.glass),
     radius,
-    plateRadius: capsule ? 999 : Math.max(0, radius - TRACK_INSET),
+    plateRadius: capsule ? 999 : Math.max(0, radius - inset),
   };
 }
 
 /** SegmentedControl height and segment padding per tier. */
-export function segmentedMetrics() {
+export function segmentedMetrics(o: { glass?: Glass } = {}) {
   const height = readNumber("control-md");
   return {
     height,
     padX: readNumber("space-control-x"),
-    plateHeight: Math.max(16, height - TRACK_INSET * 2),
+    plateHeight: Math.max(16, height - trackInset(o.glass) * 2),
+    flush: plateIsFlush(),
   };
 }

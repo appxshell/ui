@@ -22,6 +22,8 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
     expect(track?.backgroundColor).toBeDefined();
     expect(plate?.backgroundColor).toBeDefined();
     expect(plate?.backgroundColor).not.toBe(track?.backgroundColor);
-    expect(app.layout("id:mode-plate")?.height).toBeLessThan(app.layout("id:mode")?.height ?? 0);
+    const [inner, outer] = [app.layout("id:mode-plate")?.height ?? 0, app.layout("id:mode")?.height ?? 0];
+    if (theme === "material") expect(inner).toBe(outer);
+    else expect(inner).toBeLessThan(outer);
   });
 }
