@@ -19,6 +19,7 @@ Both wrap `nsh/base` `Dialog` on the `modal` layer: a scrim and a centered panel
 3. A long body scrolls between the title and the footer.
 4. With `closeOn*` off it stays, and `onCancel` reports the try to leave.
 5. Its built-in words are in the first of the user's languages ui has, whatever the region's formats.
+6. With the keyboard up, the first tap on a button in the body presses it. Try this on a phone: a headless run does not model the tap that only hides the keyboard.
 
 `AlertDialog`:
 
