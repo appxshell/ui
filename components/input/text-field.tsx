@@ -89,7 +89,7 @@ export type TextFieldProps = {
   keyboardType?: BaseInputProps["keyboardType"];
   returnKeyType?: BaseInputProps["returnKeyType"];
   autoCapitalize?: BaseInputProps["autoCapitalize"];
-  /** Spell auto-correction (defaults on in NSH 0.11+ including Windows; pass `false` for code, IDs, and usernames). */
+  /** Spell auto-correction (on by default, including Windows; pass `false` for code, IDs, and usernames). */
   autoCorrect?: BaseInputProps["autoCorrect"];
   autoComplete?: BaseInputProps["autoComplete"];
   /** The `nativeID` of the `InputAccessoryView` (`nsh/mobile`) shown over the keyboard. iOS only. */

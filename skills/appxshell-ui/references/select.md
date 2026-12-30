@@ -6,7 +6,7 @@ Popup listbox selector wrapping `nsh/base` `Select` (`xshell-ui`).
 
 ## Usage
 
-Let the user choose one option from a list that is too long, or not important enough, to stay in view. It has optional search filtering (by `label` and `keywords`), option groups, leading icon, clearable reset, and automatic `FieldContext` wiring. Inside a `Field`, the field label names an unlabeled trigger and pressing it focuses the trigger without opening the popup. On desktop (NSH 0.11+), the dropdown grows to fit its widest item without truncating.
+Let the user choose one option from a list that is too long, or not important enough, to stay in view. It has optional search filtering (by `label` and `keywords`), option groups, leading icon, clearable reset, and automatic `FieldContext` wiring. Inside a `Field`, the field label names an unlabeled trigger and pressing it focuses the trigger without opening the popup. On desktop, the dropdown grows to fit its widest item without truncating.
 
 Search terms: dropdown, picker, listbox, select.
 
@@ -28,7 +28,7 @@ Search terms: dropdown, picker, listbox, select.
 | `value`                                                                      | `T \| null`                             | —                        | Controlled selected value.                                                                                         |
 | `defaultValue`                                                               | `T \| null`                             | `null`                   | Initial value when uncontrolled.                                                                                   |
 | `onChange`                                                                   | `(event: { value: T \| null }) => void` | —                        | Runs when selection changes or clears.                                                                             |
-| `onPosition`                                                                 | `BaseSelectProps["onPosition"]`         | —                        | Fires when the desktop dropdown popup is placed (NSH 0.11+).                                                       |
+| `onPosition`                                                                 | `BaseSelectProps["onPosition"]`         | —                        | Fires when the desktop dropdown popup is placed.                                                                   |
 | `placeholder`                                                                | `string`                                | localised `"Select…"`    | Shown when no option is selected.                                                                                  |
 | `searchable`                                                                 | `boolean`                               | `false`                  | Enables filter input inside the popup.                                                                             |
 | `searchPlaceholder`                                                          | `string`                                | localised `"Search…"`    | Placeholder for the filter input.                                                                                  |
