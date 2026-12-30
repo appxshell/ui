@@ -171,16 +171,9 @@
           }
         },
         "segmentedPlate": {
-          "light": {
-            "background": "token:selection",
-            "borderWidth": 0,
-            "shadow": "none"
-          },
-          "dark": {
-            "background": "token:selection",
-            "borderWidth": 0,
-            "shadow": "none"
-          }
+          "background": "token:selection",
+          "borderWidth": 0,
+          "shadow": "none"
         }
       }
     }

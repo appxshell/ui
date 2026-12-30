@@ -3,7 +3,7 @@
 import type { ResolvedControls } from "../../theme";
 import { cx, fieldEdgeClasses, fieldHovers, STATE_DISABLED, TYPE } from "../core";
 
-export type ShortcutInputPart = "container" | "input";
+export type ShortcutInputPart = "container" | "input" | "caps";
 export type ShortcutInputLookOptions = {
   invalid: boolean;
 };
@@ -15,14 +15,15 @@ function edge(o: ShortcutInputLookOptions, c: ResolvedControls): string {
 export function shortcutInputLook(part: ShortcutInputPart, o: ShortcutInputLookOptions, c: ResolvedControls): string {
   switch (part) {
     case "container":
-      return cx("min-h-(--control-md) w-full flex-row overflow-hidden", edge(o, c), STATE_DISABLED);
+      return cx("relative min-h-(--control-md) w-full flex-row overflow-hidden", edge(o, c), STATE_DISABLED);
     case "input":
       return cx(
         "flex-1 flex-row items-center justify-center self-stretch overflow-hidden px-(--space-field-x) py-px whitespace-nowrap outline-none",
-        "text-foreground font-mono font-medium select-none",
+        // The key caps over it show the shortcut; this text keeps its width and is what a screen reader finds.
+        "data-empty:text-muted-foreground text-transparent select-none",
         TYPE.body,
-        "data-empty:font-sans data-empty:font-normal",
-        "data-empty:text-muted-foreground",
       );
+    case "caps":
+      return "pointer-events-none absolute inset-0 flex-row items-center justify-center px-(--space-field-x)";
   }
 }

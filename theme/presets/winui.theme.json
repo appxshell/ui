@@ -245,12 +245,7 @@
           }
         },
         "knob": {
-          "light": {
-            "shadow": "0 0 0 1px var(--edge)"
-          },
-          "dark": {
-            "shadow": "0 0 0 1px var(--edge)"
-          }
+          "shadow": "0 0 0 1px var(--edge)"
         },
         "segmentedTrack": {
           "dark": {

@@ -1,6 +1,6 @@
 # ui.xshell Architecture
 
-ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 32 atoms and 6 overlays that present
+ui.xshell is App X Shell's shared component library for [NSH](https://nsh.dev): 33 atoms and 6 overlays that present
 Shell UI on Linux/Web and native platform feel under Apple, WinUI and Material themes. Domain terms are defined in
 [GLOSSARY.md](GLOSSARY.md); cross-platform interface rules live upstream in `docs/design/`.
 
@@ -54,7 +54,7 @@ theme/                      pure theme module: format, resolution, validation, p
   presets/<id>.theme.json   built-in theme definitions (`ink` base; `shellui`, `apple`, `winui`, `material`)
   presets/<id>.ts           typed public entry for each choosable theme (`xshell-ui/themes/<id>`)
   app-theme.json            generated plain cssVars for an app's `nsh.json` `"theme"`
-components/                 main entry (`xshell-ui`): 32 atoms, 6 overlays, core helpers
+components/                 main entry (`xshell-ui`): 33 atoms, 6 overlays, core helpers
   core/                     fixed helper list enforced by the gate (`CORE_FILES`): looks, faces, motion, text, theme state, layers and glass
   <component>/
     <component>.tsx         wiring: wrapped nsh/base primitive, parts, public props (no class literals)
@@ -95,7 +95,7 @@ _Adapters_: `Panel` and `Card` directly, overlays through `components/core/overl
 _Adapters_, in the order they are tried: NSH `glassEffect`, CSS `backdropFilter`, the solid color it makes on the page
 
 **Scroll edges** (`components/core/scroll-shade.ts`): what `ScrollEdge` draws over content that scrolls out under it
-_Adapters_: iOS 26's scroll edge effect, stacked `backdropFilter` bands with masks, a fade to the page's color
+_Adapters_: stacked `backdropFilter` bands with masks, a fade to the page's color
 
 **Native controls** (`components/core/faces.ts`): allows an atom to delegate to an OS-native mobile control behind the
 same props while keeping `xshell-ui` free of native dependencies
@@ -109,7 +109,7 @@ _Adapters_: ui's drawn control, host-registered `NativeControlsAdapter` (e.g. `n
    apps of any domain use it.
 3. **Reference, spec and tests first.** Update `docs/reference/`, `gallery/components/<component>/spec.md`, and acceptance
    tests with the implementation.
-4. **Caps.** `components/` holds at most 32 atoms and 6 overlays. App-level compositions belong in `kit/`.
+4. **Caps.** `components/` holds at most 33 atoms and 6 overlays. App-level compositions belong in `kit/`.
 5. **Compared with shadcn-nsh.** Say in `gallery/COMPARISON.md` how it differs from its counterpart, and why if it is larger.
 
 ## Gate

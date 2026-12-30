@@ -69,7 +69,6 @@ function Mail() {
       <Scroll
         testID="demo-edges"
         class="flex-1"
-        ref={edges.ref}
         onScroll={edges.onScroll}
         scrollEventThrottle={16}
         contentOffset={{ y: 60 }}

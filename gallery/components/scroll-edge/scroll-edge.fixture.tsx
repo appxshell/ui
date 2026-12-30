@@ -12,7 +12,7 @@ function Fixture() {
   const presses = signal(0);
   return (
     <View class="bg-background relative h-60">
-      <Scroll testID="scroll" class="flex-1" ref={edges.ref} onScroll={edges.onScroll}>
+      <Scroll testID="scroll" class="flex-1" onScroll={edges.onScroll}>
         <View class="h-160 pt-20">
           <Button testID="under" label={"Under " + String(presses())} onPress={() => presses.set(presses() + 1)} />
         </View>

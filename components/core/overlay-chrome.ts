@@ -41,7 +41,7 @@ type PopupChromeProps = {
 };
 
 /** Where a popup opens: at its trigger, or as a sheet at the bottom of the screen. */
-export type PopupPresentation = "popover" | "sheet";
+type PopupPresentation = "popover" | "sheet";
 
 /** A list of options or a calendar is a sheet on every phone and tablet. */
 export const pickerPresentation = (): PopupPresentation => (isTouchDevice() ? "sheet" : "popover");

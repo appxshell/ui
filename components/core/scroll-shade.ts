@@ -1,10 +1,10 @@
 // What a ScrollEdge draws over content that scrolls out under it. A theme that blurs behind its window chrome blurs here too,
 // and one with solid chrome fades to the page's color, as every theme does where nothing blurs.
 
-import { platform, type ScrollEdgeElement, type ViewRef, type ViewStyle } from "nsh";
+import type { ViewStyle } from "nsh";
 
 import { readColor, scaleColorAlpha } from "./faces";
-import { FULL_BLEED, layerPaint, osVersion } from "./layers";
+import { FULL_BLEED, layerPaint } from "./layers";
 import { isContrastHigh } from "./theme";
 
 export type ScrollEdgeSide = "top" | "bottom";
@@ -16,15 +16,6 @@ const BANDS = 3;
 const VEIL = 0.75;
 /** How far from the edge the page's color keeps its strength, under the controls, before it fades out. */
 const HELD = "60%";
-
-/** The props for iOS 26 and later, where the system draws the effect itself and shows it as content passes. */
-export function nativeScrollEdge(
-  scrollView: ViewRef | undefined,
-  edge: ScrollEdgeSide,
-): { ios: { scrollEdgeElement: ScrollEdgeElement } } | undefined {
-  if (platform.os !== "ios" || osVersion() < 26 || !scrollView) return undefined;
-  return { ios: { scrollEdgeElement: { scrollView, edge } } };
-}
 
 /** The views of the shade, back to front. */
 export function scrollShade(edge: ScrollEdgeSide): readonly ViewStyle[] {

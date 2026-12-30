@@ -1,10 +1,13 @@
-// ColorPicker: nsh/base ColorPicker with its parts laid out: an area, sliders, the value as text, and swatches.
+// ColorPicker: nsh/base ColorPicker with its parts laid out: an area, sliders, the value as
+// numbers or text, and swatches.
 
-import { type StyleProp, View, type ViewRef, type ViewStyle } from "nsh";
+import { signal, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import {
+  Button as BaseButton,
   ColorArea,
   ColorEyeDropper,
   ColorField,
+  type ColorFieldProps,
   ColorPicker as BaseColorPicker,
   type ColorPickerProps as BaseColorPickerProps,
   ColorSlider,
@@ -14,24 +17,43 @@ import {
 import {
   cornerCurve,
   cx,
-  FieldContext,
+  fieldControl,
   fieldFocusWithinStyle,
   fieldInputColors,
   fieldRadius,
   fieldRestRingStyle,
   fieldStateStyles,
   focusRingStyle,
+  iconButtonProps,
   iconButtonSize,
   iconSize,
   look,
   readColor,
+  readNumber,
   surfaceMotion,
   uiString,
 } from "../core";
 import { Icon } from "../icon";
+import { Menu, MenuItem } from "../menu";
 import { colorPickerLook, type ColorPickerPart } from "./look";
 
 const AREA_HEIGHT = 160;
+
+type Format = NonNullable<BaseColorPickerProps["format"]>;
+type Space = Exclude<Format, "hex">;
+type Channel = Exclude<NonNullable<ColorFieldProps["channel"]>, "alpha">;
+
+const cellsOf = (space: Space, channels: readonly Channel[]) => channels.map((channel) => ({ space, channel }));
+
+/** The numbers a color is written with in each format; `hex` is one text. */
+const FORMATS: Record<Format, readonly { space: Space; channel: Channel }[]> = {
+  hex: [],
+  rgb: cellsOf("rgb", ["red", "green", "blue"]),
+  hsl: cellsOf("hsl", ["hue", "saturation", "lightness"]),
+  hsb: cellsOf("hsb", ["hue", "saturation", "brightness"]),
+  oklch: cellsOf("oklch", ["lightness", "chroma", "hue"]),
+};
+const FORMAT_NAMES = Object.keys(FORMATS) as Format[];
 
 export type ColorPickerProps = {
   /** The color, as CSS writes it, when the app keeps it. */
@@ -42,7 +64,7 @@ export type ColorPickerProps = {
   onChange?: BaseColorPickerProps["onChange"];
   /** The user is done with a change: save here. */
   onChangeEnd?: BaseColorPickerProps["onChangeEnd"];
-  /** How the text field and `formatted` write the color (default `"hex"`). */
+  /** How `formatted` writes the color, and the fields until the user chooses another format (default `"hex"`). */
   format?: BaseColorPickerProps["format"];
   /** Lets the user set the opacity (default `false`). */
   alpha?: boolean;
@@ -62,12 +84,15 @@ function swatchRing(token: string, width: number): ViewStyle {
 }
 
 export function ColorPicker(props: ColorPickerProps) {
-  const field = FieldContext();
-  const disabled = () => Boolean(props.disabled || field?.disabled());
+  const { disabled, describedBy, accessibleLabel } = fieldControl(props);
   const part = (name: ColorPickerPart) => look(colorPickerLook, name, {});
   const partID = (name: string) => (props.testID === undefined ? undefined : props.testID + "-" + name);
   const thumb = () => ({ width: iconSize("md") + 2, height: iconSize("md") + 2 });
   const state = () => fieldStateStyles("input", { glass: undefined, invalid: false });
+
+  const chosen = signal<Format | undefined>(undefined);
+  const format = (): Format => chosen() ?? props.format ?? "hex";
+  const inputStyle = () => ({ flexBasis: 0, minWidth: 0, ...fieldInputColors() });
 
   const Slider = (slider: { channel: "hue" | "alpha"; label: string }) => (
     <ColorSlider
@@ -94,8 +119,8 @@ export function ColorPicker(props: ColorPickerProps) {
       format={props.format}
       disabled={disabled()}
       role="group"
-      accessibilityLabel={props.accessibilityLabel ?? field?.label()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined}
+      accessibilityLabel={accessibleLabel()}
+      accessibilityDescribedBy={describedBy()}
       testID={props.testID}
       class={cx(part("container"), props.class)}
       style={props.style}
@@ -110,39 +135,105 @@ export function ColorPicker(props: ColorPickerProps) {
         thumbStyle={thumb()}
         fillThumb
       />
-      <Slider channel="hue" label={uiString("hue")} />
-      <If when={props.alpha}>
-        <Slider channel="alpha" label={uiString("opacity")} />
-      </If>
       <View class={part("row")}>
         <ColorSwatch
           class={part("preview")}
           style={{ width: iconButtonSize(), height: iconButtonSize() }}
           checkerboardColor={readColor("line-strong")}
         />
-        <ColorField
-          format={props.format}
-          accessibilityLabel={uiString("colorValue")}
-          testID={partID("value")}
-          class={part("field")}
-          hoverStyle={state().hoverStyle}
-          focusStyle={fieldFocusWithinStyle()}
-          style={{
-            borderCurve: cornerCurve(fieldRadius()),
-            ...state().style,
-            ...fieldInputColors(),
-            ...fieldRestRingStyle(),
-            ...surfaceMotion(),
-          }}
-        />
+        <View class={part("sliders")}>
+          <Slider channel="hue" label={uiString("hue")} />
+          <If when={props.alpha}>
+            <Slider channel="alpha" label={uiString("opacity")} />
+          </If>
+        </View>
         <ColorEyeDropper
           accessibilityLabel={uiString("pickFromScreen")}
           testID={partID("dropper")}
           class={part("dropper")}
-          focusVisibleStyle={focusRingStyle()}
+          {...iconButtonProps()}
         >
           <Icon name="pipette" />
         </ColorEyeDropper>
+      </View>
+      <View
+        class={part("field")}
+        hoverStyle={state().hoverStyle}
+        focusWithinStyle={fieldFocusWithinStyle()}
+        style={{
+          borderCurve: cornerCurve(fieldRadius()),
+          ...state().style,
+          ...fieldRestRingStyle(),
+          ...surfaceMotion(),
+        }}
+      >
+        <Menu
+          minWidth={120}
+          trigger={
+            <BaseButton
+              disabled={disabled()}
+              accessibilityLabel={uiString("colorFormat") + ", " + format().toUpperCase()}
+              testID={partID("format")}
+              class={part("format")}
+              focusVisibleStyle={focusRingStyle()}
+              style={{ borderTopStartRadius: fieldRadius(), borderBottomStartRadius: fieldRadius() }}
+            >
+              <Text class={part("formatName")}>{format().toUpperCase()}</Text>
+              <Icon name="chevron-down" size={iconSize("sm")} tone="muted" />
+            </BaseButton>
+          }
+        >
+          <Each of={FORMAT_NAMES} key="index">
+            {(name) => (
+              <MenuItem
+                label={name().toUpperCase()}
+                role="menuitemradio"
+                checked={name() === format()}
+                closeOnSelect
+                onSelect={() => chosen.set(name())}
+              />
+            )}
+          </Each>
+        </Menu>
+        <View class={part("divider")} />
+        <If when={format() === "hex"}>
+          <ColorField
+            accessibilityLabel={uiString("colorValue")}
+            testID={partID("value")}
+            class={part("text")}
+            style={inputStyle()}
+          />
+        </If>
+        {/* Keyed by the format too, so a field never changes its channel while it holds text. */}
+        <Each of={FORMATS[format()]} key={(cell) => cell.space + "-" + cell.channel}>
+          {(cell, index) => (
+            <>
+              <If when={index() > 0}>
+                <View class={part("divider")} />
+              </If>
+              <ColorField
+                channel={cell().channel}
+                colorSpace={cell().space}
+                accessibilityLabel={uiString(cell().channel)}
+                testID={partID(cell().channel + "-value")}
+                class={part("number")}
+                style={inputStyle()}
+              />
+            </>
+          )}
+        </Each>
+        {/* The hex text has the opacity in it. */}
+        <If when={props.alpha && format() !== "hex"}>
+          <View class={part("divider")} />
+          <ColorField
+            channel="alpha"
+            accessibilityLabel={uiString("opacity")}
+            testID={partID("alpha-value")}
+            class={part("number")}
+            style={inputStyle()}
+          />
+          <Text class={part("unit")}>%</Text>
+        </If>
       </View>
       <If when={props.swatches?.length}>
         <View class={part("row")}>
@@ -153,7 +244,7 @@ export function ColorPicker(props: ColorPickerProps) {
                 accessibilityLabel={swatch().name}
                 class={part("swatch")}
                 selectedStyle={swatchRing("primary-ink", 2)}
-                focusVisibleStyle={swatchRing("ring", 3)}
+                focusVisibleStyle={swatchRing("ring", readNumber("focus-ring-width"))}
                 style={{ width: iconSize("md") + 6, height: iconSize("md") + 6 }}
                 checkerboardColor={readColor("line-strong")}
               />

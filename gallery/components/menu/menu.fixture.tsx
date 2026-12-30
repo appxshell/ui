@@ -29,7 +29,7 @@ function Fixture() {
       </Menu>
       <Menu testID="menu" trigger={<Button testID="menu-trigger" label="Actions" />}>
         <MenuLabel label="Session" />
-        <MenuItem testID="item-rename" label="Rename" shortcut="⌘R" onSelect={() => chosen.set("rename")} />
+        <MenuItem testID="item-rename" label="Rename" shortcut="mod+r" onSelect={() => chosen.set("rename")} />
         <MenuItem testID="item-pin" label="Pin tab" checked={pinned()} onSelect={() => pinned.update((v) => !v)} />
         <MenuItem
           testID="item-by-name"

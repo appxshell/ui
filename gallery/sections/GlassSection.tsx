@@ -55,7 +55,7 @@ function Buttons(props: { glass: Glass }) {
       <IconButton glass={props.glass} accessibilityLabel="Add" icon={<Icon name="plus" />} />
       <IconButton glass={props.glass} variant="primary" accessibilityLabel="Search" icon={<Icon name="search" />} />
       <Menu glass={props.glass} trigger={<Button glass={props.glass} label="Menu" />}>
-        <MenuItem label="Rename" shortcut="⌘R" />
+        <MenuItem label="Rename" shortcut="mod+r" />
         <MenuItem label="Delete" destructive />
       </Menu>
       <Popover glass={props.glass} title="Share" trigger={<Button glass={props.glass} label="Popover" />}>

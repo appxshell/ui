@@ -1,12 +1,12 @@
 // Switch: nsh/base Switch wrapping an on/off setting with spring-gliding thumb,
 // FieldContext disabled/describedBy inheritance, and OS-native mobile switch delegation.
 
-import { cleanup, computed, type StyleProp, View, type ViewRef, type ViewStyle } from "nsh";
+import { computed, type StyleProp, View, type ViewRef, type ViewStyle } from "nsh";
 import { Switch as BaseSwitch, type SwitchProps as BaseSwitchProps } from "nsh/base";
 
 import {
   cx,
-  FieldContext,
+  fieldControl,
   focusRingStyle,
   type Glass,
   glassSurface,
@@ -45,10 +45,11 @@ export type SwitchProps = {
 };
 
 export function Switch(props: SwitchProps) {
-  const field = FieldContext();
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const invalid = () => Boolean(field?.invalid());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? null;
+  const { disabled, invalid, describedBy, accessibleLabel } = fieldControl(props, {
+    press: () => {
+      if (!disabled()) toggle(!props.checked);
+    },
+  });
   const part = (name: SwitchPart) => look(switchLook, name, { invalid: invalid() });
   const nativeSwitch = () =>
     (props.native ?? useNativeControl("switch")) ? (nativeControlsModule()?.Switch ?? null) : null;
@@ -56,16 +57,6 @@ export function Switch(props: SwitchProps) {
     if (!nativeSwitch()) haptic("selection");
     props.onChange?.({ checked: next });
   };
-  if (field) {
-    cleanup(
-      field.register({
-        press: () => {
-          if (!disabled()) toggle(!props.checked);
-        },
-      }),
-    );
-  }
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const geom = computed(() => switchMetrics(props.checked, invalid()));
   const thumbFx = computed(() => switchThumbInteraction(props.checked, disabled()));
 

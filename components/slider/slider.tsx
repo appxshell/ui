@@ -11,7 +11,7 @@ import {
 import {
   activeLocale,
   cx,
-  FieldContext,
+  fieldControl,
   focusRingStyle,
   type Glass,
   glassSurface,
@@ -67,13 +67,10 @@ export type SliderProps<V extends SliderValue = number> = {
 };
 
 export function Slider<V extends SliderValue = number>(props: SliderProps<V>) {
-  const field = FieldContext();
+  const { disabled, describedBy, accessibleLabel } = fieldControl(props);
   const innerValue = signal<SliderValue | undefined>(untracked(() => props.defaultValue));
   const orientation = (): SliderOrientation => props.orientation ?? "horizontal";
   const vertical = () => orientation() === "vertical";
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
   const part = (name: SliderPart) => look(sliderLook, name, { orientation: orientation() });
   const geom = computed(() => sliderMetrics());
   const thumbFx = computed(() => sliderThumbInteraction());

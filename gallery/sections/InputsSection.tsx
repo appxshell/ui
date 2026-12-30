@@ -1,4 +1,4 @@
-// Inputs: Input, Field, FieldSet, Select, Combobox, DateTimeInput, ShortcutInput and ColorPicker.
+// Inputs: Input, PasswordInput, Textarea, Field, FieldSet, Select, Combobox, DateTimeInput, ShortcutInput, Kbd and ColorPicker.
 
 import { signal, View } from "nsh";
 import {
@@ -13,8 +13,11 @@ import {
   FieldSet,
   Icon,
   Input,
+  Kbd,
+  PasswordInput,
   Select,
   ShortcutInput,
+  Textarea,
 } from "xshell-ui";
 
 import { COLUMN, Columns, Part, Section } from "./Section";
@@ -48,6 +51,14 @@ function Inputs() {
           <Button label="Reject" onPress={() => rejections.set(rejections() + 1)} />
         </View>
         <FieldDescription>Clearable. It shakes when the app rejects what was typed.</FieldDescription>
+      </Field>
+      <Field>
+        <FieldLabel>Passphrase</FieldLabel>
+        <PasswordInput testID="demo-password" defaultValue="correct horse" />
+      </Field>
+      <Field>
+        <FieldLabel>Notes</FieldLabel>
+        <Textarea testID="demo-notes" minRows={2} placeholder="What this host is for" />
       </Field>
       <FieldSet legend="Peer" description="A control takes the error and the disabled state of its Field.">
         <Field required>
@@ -159,7 +170,7 @@ function DateTimes() {
 export function InputsSection() {
   const shortcut = signal("ctrl+shift+k");
   return (
-    <Section title="Inputs: Input · Select · Combobox · DateTimeInput · ShortcutInput · ColorPicker · Field">
+    <Section title="Inputs: Input · PasswordInput · Textarea · Select · Combobox · DateTimeInput · ShortcutInput · Kbd · ColorPicker · Field">
       <Columns>
         <Part class={COLUMN} title="Input and Field">
           <Inputs />
@@ -176,6 +187,13 @@ export function InputsSection() {
               onChange={({ value }) => shortcut.set(value)}
             />
           </Part>
+          <Part title="Kbd">
+            <View class="flex-row items-center gap-3">
+              <Kbd keys="mod+k" />
+              <Kbd keys="alt+shift+space" />
+              <Kbd keys="escape" />
+            </View>
+          </Part>
         </View>
         <Part class={COLUMN} title="DateTimeInput">
           <DateTimes />
@@ -190,6 +208,7 @@ export function InputsSection() {
             testID="demo-color"
             accessibilityLabel="Accent"
             defaultValue="#3b82f6cc"
+            format="hsl"
             alpha
             swatches={SWATCHES}
             class="max-w-80"

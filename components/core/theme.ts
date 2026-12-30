@@ -6,6 +6,7 @@
 import {
   accentColor,
   batch,
+  cleanup,
   context,
   locale,
   platform,
@@ -224,6 +225,29 @@ type FieldContextValue = {
 
 /** Context propagated by `<Field>` so child form controls inherit `invalid`, `disabled` and `accessibilityDescribedBy`. */
 export const FieldContext = context<FieldContextValue | null>(null);
+
+/** What a control says of itself; the `Field` around it gives the rest. */
+type FieldControlProps = {
+  disabled?: boolean;
+  invalid?: boolean;
+  accessibilityLabel?: string;
+  accessibilityDescribedBy?: ViewRef | null;
+};
+
+/**
+ * Joins a control to the `Field` around it, if any: its state, name and description, and what a press on its label
+ * does.
+ */
+export function fieldControl(props: FieldControlProps, target?: FieldTarget) {
+  const field = FieldContext();
+  if (field && target) cleanup(field.register(target));
+  return {
+    disabled: () => Boolean(props.disabled || field?.disabled()),
+    invalid: () => Boolean(props.invalid || field?.invalid()),
+    describedBy: () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined,
+    accessibleLabel: () => props.accessibilityLabel ?? field?.label(),
+  };
+}
 
 /**
  * Foreground color token name inherited by Canvas-drawn child glyphs (`Icon`, `Spinner`) inside filled or tinted

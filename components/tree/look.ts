@@ -20,9 +20,15 @@ export function treeLook(part: TreePart, _o: Record<string, never>, c: ResolvedC
     case "container":
       return cx("rounded-(--radius)", cornerClass(c), focusClasses(c));
     case "list":
-      return "gap-(--space-row-gap) p-(--space-popup)";
+      // nsh/base puts no gap between the rows, so each has it below itself; the padding leaves out that of the last one.
+      return "px-(--space-popup) pt-(--space-popup) pb-[calc(var(--space-popup)-var(--space-row-gap))]";
     case "item":
-      return cx("group focus:bg-accent rounded-(--radius)", cornerClass(c), currentRowClass(c), STATE_DISABLED);
+      return cx(
+        "group focus:bg-accent mb-(--space-row-gap) rounded-(--radius)",
+        cornerClass(c),
+        currentRowClass(c),
+        STATE_DISABLED,
+      );
     case "content":
       return "flex-row items-center gap-(--space-control-gap) px-(--space-item-x) py-(--space-part-gap)";
     case "indicator":

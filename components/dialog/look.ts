@@ -11,7 +11,6 @@ export type DialogPart =
   | "headerText"
   | "title"
   | "description"
-  | "close"
   | "scroll"
   | "body"
   | "error"
@@ -37,8 +36,6 @@ export function dialogLook(part: DialogPart, _o: Record<string, never>, c: Resol
       return MODAL_PARTS.title;
     case "description":
       return MODAL_PARTS.description;
-    case "close":
-      return "rounded-full";
     // As wide as the panel, so its bar is at the edge and the focus rings of the fields in it are whole.
     case "scroll":
       return "shrink -mx-(--space-container)";

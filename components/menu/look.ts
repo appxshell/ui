@@ -2,7 +2,18 @@
 // group labels, shortcuts, submenu triggers, separators and touch grabber.
 
 import type { ResolvedControls } from "../../theme";
-import { cornerClass, cx, GRABBER_BAR, POINTER_FILL, POPUP_HEADING, popupClass, STATE_DISABLED, TYPE } from "../core";
+import {
+  cornerClass,
+  cx,
+  GRABBER_BAR,
+  POINTER_FILL,
+  POPUP_HEADING,
+  POPUP_SEPARATOR,
+  POPUP_SHORTCUT,
+  popupClass,
+  STATE_DISABLED,
+  TYPE,
+} from "../core";
 
 export type MenuPart =
   | "popup"
@@ -67,14 +78,13 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
       );
     case "itemShortcut":
       return cx(
-        "text-muted-foreground font-mono select-none",
-        TYPE.caption,
+        POPUP_SHORTCUT,
         primaryHighlight && "group-hover:text-primary-foreground/80 group-focus:text-primary-foreground/80",
       );
     case "label":
       return cx("px-(--space-menu-x)", POPUP_HEADING);
     case "separator":
-      return "my-(--space-part-gap) h-(--stroke-hairline) bg-line";
+      return POPUP_SEPARATOR;
     case "submenuBack":
       return cx(
         "flex-row items-center gap-(--space-control-gap) px-(--space-menu-x) py-(--space-part-gap)",

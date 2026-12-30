@@ -8,7 +8,8 @@ test("1. controlled open displays hint label and shortcut", async () => {
   expect(app.shows("text:Copy SSH command")).toBe(false);
   await app.press("id:toggle-tip");
   await app.waitFor("text:Copy SSH command");
-  expect(app.shows("text:⌘C")).toBe(true);
+  expect(app.shows("label:⌘C")).toBe(true);
+  expect(app.shows("text:C")).toBe(true);
 });
 
 test("2. disabled tooltip does not render its hint", async () => {

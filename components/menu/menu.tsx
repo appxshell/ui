@@ -28,6 +28,7 @@ import {
   menuPresentation,
   popupChromeProps,
   selectPopupMetrics,
+  shortcutLabel,
 } from "../core";
 import { Icon } from "../icon";
 import { menuLook, type MenuPart } from "./look";
@@ -161,7 +162,7 @@ export type MenuItemProps = {
   label: string;
   /** Optional leading icon. */
   icon?: JSX.Element;
-  /** Optional trailing keyboard shortcut text (e.g. `"⌘K"`). */
+  /** The keys that do the same, as `nsh/keymap` names them: `"mod+k"`. Only shown; the app binds them. */
   shortcut?: string;
   /** Runs when the item is chosen. */
   onSelect?: () => void;
@@ -229,7 +230,7 @@ export function MenuItem(props: MenuItemProps) {
         {props.label}
       </Text>
       <If when={props.shortcut}>
-        <Text class={part("itemShortcut")}>{props.shortcut}</Text>
+        <Text class={part("itemShortcut")}>{shortcutLabel(props.shortcut!)}</Text>
       </If>
       <If when={!usePill() && props.checked}>
         <Glyph token={props.destructive ? "destructive-ink" : "primary-ink"}>

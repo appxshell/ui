@@ -1,6 +1,6 @@
 # Spinner
 
-Indeterminate activity indicator adapting to `controls.spinnerKind` (`ring`, `spokes`, `arc`) (`xshell-ui`).
+Indeterminate activity indicator (`xshell-ui`). `controls.spinnerKind` picks its form: `ring` (an arc in a round track), `spokes` or `arc` (no track).
 
 ## Usage
 

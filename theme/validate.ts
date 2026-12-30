@@ -12,6 +12,7 @@ import {
   type CssVarSection,
   FACE_STATES,
   type FaceRecipe,
+  facesByAppearance,
   INTERACTIVE_FACES,
   LAYERS,
   NSH_KEPT,
@@ -238,14 +239,15 @@ export function validateTheme(text: string, options: ResolveOptions = {}): Valid
           errors.push({ check: "format", message: `ui.controls.faces.${name} is not one of ${known.join(", ")}` });
         }
       }
+      const faces = facesByAppearance(ctl.faces);
       checkEnum("faces.trigger.from", ctl.faces.trigger?.from, ["secondary"]);
       for (const appearance of ["light", "dark"] as const) {
         for (const face of STILL_FACES) {
-          checkRecipe(`ui.controls.faces.${face}.${appearance}`, ctl.faces[face]?.[appearance], appearance);
+          checkRecipe(`ui.controls.faces.${face}.${appearance}`, faces[face]?.[appearance], appearance);
         }
         for (const face of INTERACTIVE_FACES) {
           for (const state of FACE_STATES) {
-            const recipe = ctl.faces[face]?.[appearance]?.[state];
+            const recipe = faces[face]?.[appearance]?.[state];
             checkRecipe(`ui.controls.faces.${face}.${appearance}.${state}`, recipe, appearance);
           }
         }

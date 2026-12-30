@@ -19,6 +19,7 @@ import {
   type ControlsSettings,
   type CssVars,
   type CssVarSection,
+  facesByAppearance,
   type Layer,
   LAYERS,
   type LayerSettings,
@@ -83,17 +84,24 @@ function lay(base: Tree, over: Tree): Tree {
 const merge = <T extends object>(...parts: (T | undefined)[]): T =>
   parts.reduce<Tree>((out, part) => (part ? lay(out, part as Tree) : out), {}) as T;
 
-/** The built-in theme a file extends, or undefined. Throws when the id names no built-in theme. */
+/** `file` with its faces per appearance, laid over the theme it extends, whose own are already so (`parentOf`). */
+function overParent(parent: ThemeFile | undefined, file: ThemeFile): ThemeFile {
+  const { controls } = file.ui;
+  if (!controls?.faces) return merge(parent, file);
+  const faces = facesByAppearance(controls.faces);
+  return merge(parent, { ...file, ui: { ...file.ui, controls: { ...controls, faces } } });
+}
+
+/**
+ * The built-in theme a file extends with all it inherits and its faces per appearance, or undefined. Throws when the id
+ * names no built-in theme.
+ */
 export function parentOf(file: ThemeFile, builtins: readonly ThemeFile[] = []): ThemeFile | undefined {
   if (!file.ui.extends) return undefined;
   const parent = builtins.find((t) => t.ui.id === file.ui.extends);
   if (!parent) throw new Error(`${file.ui.id}: extends ${file.ui.extends}, which is not a built-in theme`);
-  if (parent.ui.extends) {
-    // One level only: the parent's own parent is folded in, as built-in themes may build on Ink.
-    const grand = parentOf(parent, builtins);
-    return grand ? merge(grand, parent) : parent;
-  }
-  return parent;
+  // Built-in themes may build on Ink, so the parent is laid over its own.
+  return overParent(parentOf(parent, builtins), parent);
 }
 
 /**
@@ -432,7 +440,7 @@ function flattenLayers(theme: CssVarSection, section: CssVarSection): CssVarSect
 /** Resolves a theme file into the flat cssVars and `ui` values the runtime uses. */
 export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): ResolvedTheme {
   const parent = parentOf(file, options.builtins);
-  const own = parent ? merge(parent, file) : file;
+  const own = overParent(parent, file);
   const modes = own.ui.modes ?? {};
   const contrastHigh = Boolean(options.contrastHigh);
   const adjustments: string[] = [];

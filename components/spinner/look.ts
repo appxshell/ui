@@ -1,21 +1,13 @@
-// Spinner's look: circular progress ring rotating strictly behind `motion-safe:`.
+// Spinner's look: the box the indicator is drawn in; the drawing itself is in spinner.tsx.
 
-import type { ResolvedControls } from "../../theme";
-import { cx } from "../core";
+import type { SemanticTone } from "../core";
 
-export type SpinnerPart = "indicator";
-export type SpinnerTone = "neutral" | "muted" | "accent";
-export type SpinnerLookOptions = { tone: SpinnerTone };
+export type SpinnerPart = "container";
+export type SpinnerTone = Extract<SemanticTone, "neutral" | "muted" | "accent">;
 
-const TONE: Record<SpinnerTone, string> = {
-  neutral: "border-t-foreground",
-  muted: "border-t-muted-foreground",
-  accent: "border-t-primary-ink",
-};
-
-export function spinnerLook(part: SpinnerPart, o: SpinnerLookOptions, _c: ResolvedControls): string {
+export function spinnerLook(part: SpinnerPart): string {
   switch (part) {
-    case "indicator":
-      return cx("border-line rounded-full border-(length:--stroke-control)", TONE[o.tone]);
+    case "container":
+      return "items-center justify-center";
   }
 }

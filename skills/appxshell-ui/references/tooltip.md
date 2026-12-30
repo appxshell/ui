@@ -26,24 +26,24 @@ Search terms: hint, hover label, shortcut hint, tooltip.
 
 ### `TooltipProps` & `TooltipTriggerProps`
 
-| Name                                   | Type                    | Default              | Description                                                                                                  |
-| -------------------------------------- | ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `label`                                | `string`                | —                    | Short hint text displayed inside the bubble.                                                                 |
-| `shortcut`                             | `string`                | —                    | Optional monospace keyboard shortcut beside the label (e.g. `"⌘C"`).                                         |
-| `children`                             | `JSX.Element`           | —                    | Custom bubble content on `Tooltip`, following the signals it reads; the trigger element on `TooltipTrigger`. |
-| `content`                              | `JSX.Element`           | —                    | Custom bubble content on `TooltipTrigger` (overrides `label`), following the signals it reads.               |
-| `open`, `defaultOpen`, `onOpenChange`  | controlled/uncontrolled | —                    | Optional controlled visibility.                                                                              |
-| `placement`, `align`                   | `Placement` / `Align`   | `"top"` / `"center"` | Bubble position relative to trigger.                                                                         |
-| `offset`, `delay`                      | `number`                | `6` / native default | Gap in points and hover delay in ms.                                                                         |
-| `disabled`, `class`, `style`, `testID` | —                       | —                    | State and styling props.                                                                                     |
-| `glass`                                | `boolean \| "clear"`    | `false`              | Draws the tooltip as glass.                                                                                  |
+| Name                                   | Type                    | Default              | Description                                                                                                   |
+| -------------------------------------- | ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `label`                                | `string`                | —                    | Short hint text displayed inside the bubble.                                                                  |
+| `shortcut`                             | `string`                | —                    | The keys that do the same, as `nsh/keymap` names them (`"mod+c"`), shown as a [Kbd](kbd.md) beside the label. |
+| `children`                             | `JSX.Element`           | —                    | Custom bubble content on `Tooltip`, following the signals it reads; the trigger element on `TooltipTrigger`.  |
+| `content`                              | `JSX.Element`           | —                    | Custom bubble content on `TooltipTrigger` (overrides `label`), following the signals it reads.                |
+| `open`, `defaultOpen`, `onOpenChange`  | controlled/uncontrolled | —                    | Optional controlled visibility.                                                                               |
+| `placement`, `align`                   | `Placement` / `Align`   | `"top"` / `"center"` | Bubble position relative to trigger.                                                                          |
+| `offset`, `delay`                      | `number`                | `6` / native default | Gap in points and hover delay in ms.                                                                          |
+| `disabled`, `class`, `style`, `testID` | —                       | —                    | State and styling props.                                                                                      |
+| `glass`                                | `boolean \| "clear"`    | `false`              | Draws the tooltip as glass.                                                                                   |
 
 ## Examples
 
 ```tsx
 import { Button, TooltipTrigger } from "xshell-ui";
 
-<TooltipTrigger label="Copy SSH command" shortcut="⌘C">
+<TooltipTrigger label="Copy SSH command" shortcut="mod+c">
   <Button label="Copy" onPress={copy} />
 </TooltipTrigger>;
 ```

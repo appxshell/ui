@@ -9,9 +9,9 @@ NSH primitive `View` with `role="status"` and `accessibilityLiveRegion="polite"`
 
 ## Parts
 
-| Part        | What it is                    |
-| ----------- | ----------------------------- |
-| `indicator` | Circular spinning status ring |
+| Part        | What it is                           |
+| ----------- | ------------------------------------ |
+| `container` | The box that turns, holding a Canvas |
 
 ## Props
 
@@ -25,7 +25,8 @@ NSH primitive `View` with `role="status"` and `accessibilityLiveRegion="polite"`
 ## Looks
 
 - Defaults to the active theme's standard `icon-md` token (`16` pointer / `20` touch), accepting numeric `size` for custom vector sizing.
-- Adapts to `controls.spinnerKind`: `ring`, `spokes` (12-spoke daisy), or `arc` (open rounded-cap arc).
+- Adapts to `controls.spinnerKind`: `ring` (a plain arc in a round track, as a slider's fill in its track), `spokes` (12), or `arc` (no track).
+- The arc has the color of `tone`; the track is a veil of the text color around it, without color of its own.
 - Rotation is driven by `loopMotion("spin", spinnerDuration())`, honoring `reduceMotion()` so Reduce Motion renders a static indicator.
 
 ## Acceptance

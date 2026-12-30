@@ -1,17 +1,7 @@
 // Button's look: classes for Button and IconButton across 4 variants, expanded and busy states.
 
 import type { ResolvedControls } from "../../theme";
-import {
-  activeLabelClass,
-  buttonContentClasses,
-  cornerClass,
-  cx,
-  focusClasses,
-  POINTER_FILL,
-  STATE_BUSY,
-  STATE_DISABLED,
-  TYPE,
-} from "../core";
+import { activeLabelClass, buttonContentClasses, buttonShellClass, cx, POINTER_FILL, TYPE } from "../core";
 
 export type ButtonPart = "container" | "label" | "icon" | "spinnerOverlay";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
@@ -54,16 +44,11 @@ export function buttonLook(part: ButtonPart, o: ButtonLookOptions, c: ResolvedCo
   switch (part) {
     case "container":
       return cx(
-        "group relative",
+        buttonShellClass(c, { sinks: !o.busy && !o.swells, busy: o.busy && !o.disabled }),
         buttonContentClasses({ ...o, ghost: o.variant === "ghost" }),
         !o.iconOnly && "py-px",
         o.iconOnly ? "h-(--control-md)" : "min-h-(--control-md)",
-        "rounded-(--button-radius)",
-        cornerClass(c),
         fill(o),
-        focusClasses(c),
-        !o.busy && !o.swells && "motion-safe:active:scale-(--press-scale)",
-        o.busy && !o.disabled ? STATE_BUSY : STATE_DISABLED,
       );
     case "label":
       return cx("select-none", TYPE.label, textColor(o), activeLabelClass(c));

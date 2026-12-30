@@ -1,29 +1,21 @@
 // Combobox: nsh/base Combobox as a field one types in to find an option, for one value or for several as chips.
 
-import {
-  cleanup,
-  computed,
-  type JSX,
-  signal,
-  type StyleProp,
-  Text,
-  untracked,
-  View,
-  type ViewRef,
-  type ViewStyle,
-} from "nsh";
+import { computed, type JSX, signal, type StyleProp, Text, untracked, View, type ViewRef, type ViewStyle } from "nsh";
 import { Button as BaseButton, Combobox as BaseCombobox, type ComboboxRef } from "nsh/base";
 
 import {
   bindPress,
+  chipMetrics,
   cornerCurve,
   cx,
-  FieldContext,
+  fieldButtonMetrics,
+  fieldControl,
   fieldFocusWithinStyle,
   fieldInputColors,
   fieldRadius,
   fieldRestRingStyle,
   fieldStateStyles,
+  focusRingStyle,
   type Glass,
   haptic,
   hitSlopFor,
@@ -31,7 +23,6 @@ import {
   look,
   pickerPresentation,
   popupChromeProps,
-  selectPopupMetrics,
   setRef,
   springMotion,
   surfaceMotion,
@@ -93,15 +84,12 @@ const asList = (value: string | readonly string[] | null | undefined): string[] 
   value === null || value === undefined ? [] : typeof value === "string" ? [value] : [...value];
 
 export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
-  const field = FieldContext();
   const open = signal(false);
   const inner = signal<string[]>(untracked(() => asList(props.defaultValue)));
   const isControlled = () => props.value !== undefined;
   const values = () => (isControlled() ? asList(props.value) : inner());
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const invalid = () => Boolean(props.invalid || field?.invalid());
   const inputRef = signal<ComboboxRef | null>(null);
-  if (field) cleanup(field.register({ element: inputRef }));
+  const { disabled, invalid, describedBy, accessibleLabel } = fieldControl(props, { element: inputRef });
 
   // The names of chosen options outlast the options, which a search replaces.
   const names = new Map<string, string>();
@@ -121,11 +109,10 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
   const chrome = computed(() => popupChromeProps(Boolean(props.glass), pickerPresentation()));
   const part = (name: SelectPart) =>
     look(selectLook, name, { invalid: invalid(), open: open(), multiple: props.multiple });
-  const dims = computed(() => selectPopupMetrics());
   const state = computed(() =>
     fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
   );
-  const chipHeight = () => dims().clearButton.height;
+  const chips = computed(() => chipMetrics(Boolean(props.leading)));
 
   return (
     <BaseCombobox
@@ -147,8 +134,8 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       offset={4}
       margin={8}
       disabled={disabled()}
-      accessibilityLabel={props.accessibilityLabel ?? field?.label()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined}
+      accessibilityLabel={accessibleLabel()}
+      accessibilityDescribedBy={describedBy()}
       testID={props.testID}
       inputTestID={props.testID === undefined ? undefined : props.testID + "-input"}
       class={cx(part("trigger"), props.class)}
@@ -170,10 +157,10 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
         <>
           <If when={props.leading}>{(el) => <View class={part("leading")}>{el()}</View>}</If>
           <If when={props.multiple && values().length > 0}>
-            <View class={part("chips")}>
+            <View class={part("chips")} style={chips().row}>
               <Each of={values()} key={(value) => value}>
                 {(value) => (
-                  <View class={part("chip")} style={{ height: chipHeight() }}>
+                  <View class={part("chip")} style={chips().chip}>
                     <Text class={part("chipLabel")} style={{ numberOfLines: 1 }}>
                       {labelOf(value())}
                     </Text>
@@ -182,6 +169,8 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
                       accessibilityLabel={uiString("remove", { label: labelOf(value()) })}
                       hitSlop={hitSlopFor()}
                       class={part("chipRemove")}
+                      focusVisibleStyle={focusRingStyle()}
+                      style={fieldButtonMetrics()}
                       {...bindPress(() => choose(values().filter((one) => one !== value())))}
                     >
                       <Icon name="x" size={iconSize("sm")} tone="muted" />
@@ -195,6 +184,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       }
       cleanable={props.cleanable}
       clearButtonClass={part("clearButton")}
+      clearButtonStyle={fieldButtonMetrics()}
       clearButton={<Icon name="x" size={iconSize("sm")} tone="muted" />}
       clearButtonAccessibilityLabel={uiString("clearSelection")}
       triggerButton={

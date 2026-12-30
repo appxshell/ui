@@ -36,7 +36,7 @@ function Popups() {
   const transport = signal<"direct" | "relay">("direct");
   return (
     <Row>
-      <TooltipTrigger label="Copy SSH command" shortcut="⌘C">
+      <TooltipTrigger label="Copy SSH command" shortcut="mod+c">
         <Button label="Tooltip" />
       </TooltipTrigger>
       <Popover title="Tunnel" description="Direct · 12 ms" trigger={<Button label="Popover" />}>
@@ -44,7 +44,7 @@ function Popups() {
       </Popover>
       <Menu trigger={<Button label="Menu" />}>
         <MenuLabel label="Session" />
-        <MenuItem label="New terminal" shortcut="⌘T" icon={<Icon name="prompt" size={14} tone="muted" />} />
+        <MenuItem label="New terminal" shortcut="mod+t" icon={<Icon name="prompt" size={14} tone="muted" />} />
         <MenuItem
           label="Reconnect by itself"
           checked={reconnects()}
@@ -76,7 +76,7 @@ function Popups() {
           </View>
         }
       >
-        <MenuItem label="Copy fingerprint" shortcut="⌘C" />
+        <MenuItem label="Copy fingerprint" shortcut="mod+c" />
         <MenuItem label="Reconnect" />
         <MenuSeparator />
         <MenuItem label="Revoke trust" destructive />

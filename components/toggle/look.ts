@@ -1,4 +1,4 @@
-// Toggle & ToggleGroup's look: `outline` (a line around it) and `ghost` (bare toolbar button).
+// Toggle & ToggleGroup's look: `outline` (a line around it, or a hollow) and `ghost` (bare toolbar button).
 
 import type { ResolvedControls } from "../../theme";
 import {
@@ -12,7 +12,7 @@ import {
   TRACK_SURFACE,
 } from "../core";
 
-export type TogglePart = "group" | "container" | "label" | "icon";
+export type TogglePart = "group" | "container" | "plate" | "label" | "icon";
 export type ToggleVariant = "outline" | "ghost";
 export type ToggleLookOptions = {
   variant: ToggleVariant;
@@ -26,6 +26,8 @@ export type ToggleLookOptions = {
   inTrack?: boolean;
   /** It rises while it is on, in a theme whose buttons are raised. */
   raised?: boolean;
+  /** It is a hollow in the page, with a plate in it while on, in a theme whose tracks are sunk. */
+  sunk?: boolean;
   /** It is glass, or lies in a track of glass. */
   glass?: boolean;
   /** It is glass that grows under a press. */
@@ -42,6 +44,7 @@ function chosenFill(o: ToggleLookOptions): string {
   // On glass, and in a track, it has the plate of a chosen segment.
   if (o.glass)
     return "aria-pressed:bg-glass-plate aria-pressed:hover:bg-glass-plate aria-pressed:active:bg-glass-plate";
+  if (o.sunk) return "aria-pressed:bg-muted aria-pressed:hover:bg-muted aria-pressed:active:bg-muted";
   if (o.inTrack || o.raised) return "aria-pressed:bg-card aria-pressed:hover:bg-card aria-pressed:active:bg-card";
   // A theme with flat buttons.
   return "aria-pressed:bg-selection aria-pressed:hover:bg-selection aria-pressed:active:bg-selection";
@@ -49,7 +52,7 @@ function chosenFill(o: ToggleLookOptions): string {
 
 function surface(o: ToggleLookOptions): string {
   return cx(
-    "bg-transparent",
+    o.sunk ? "bg-muted" : "bg-transparent",
     // The line of a segment's plate, there from the start so that nothing moves.
     o.inTrack && "aria-pressed:border-border border-(length:--stroke-hairline) border-transparent",
     POINTER_FILL,
@@ -89,6 +92,9 @@ export function toggleLook(part: TogglePart, o: ToggleLookOptions, c: ResolvedCo
         !o.swells && "motion-safe:active:scale-(--press-scale)",
         STATE_DISABLED,
       );
+    // Not in the way of a press, and under the icon and the label.
+    case "plate":
+      return "pointer-events-none absolute";
     case "label":
       return cx(
         textColor(o),

@@ -5,6 +5,7 @@
 export {
   activeLabelClass,
   buttonContentClasses,
+  buttonShellClass,
   choiceCardClass,
   choiceItemsClass,
   choiceRowClass,
@@ -12,6 +13,7 @@ export {
   currentRowBarClass,
   currentRowClass,
   cx,
+  fieldButtonClass,
   FIELD_LAYOUT,
   FIELD_PLACEHOLDER,
   FIELD_VALUE,
@@ -32,8 +34,12 @@ export {
   fieldHovers,
   focusClasses,
   GRABBER_BAR,
+  iconButtonClass,
   POINTER_FILL,
+  OPTION_LIST,
   POPUP_HEADING,
+  POPUP_SEPARATOR,
+  POPUP_SHORTCUT,
   STATE_BUSY,
   STATE_DISABLED,
   STATE_DRAGGING,
@@ -60,11 +66,12 @@ export {
   readColor,
   readNumber,
   registerNativeControls,
+  scaleColorAlpha,
 } from "./faces";
 export { look, type Look } from "./look";
 export { fieldStateStyles, type Glass, glassSurface, isGlass, plateFinish } from "./glass";
 export { chromeSurface, FULL_BLEED, layerSurface } from "./layers";
-export { nativeScrollEdge, type ScrollEdgeSide, scrollShade } from "./scroll-shade";
+export { type ScrollEdgeSide, scrollShade } from "./scroll-shade";
 export {
   modalChromeProps,
   menuPresentation,
@@ -80,12 +87,16 @@ export {
   besideHeading,
   buttonRadius,
   checkboxMetrics,
+  chipMetrics,
+  fieldButtonMetrics,
   fieldRadius,
   fontWeightFor,
   grabberMetrics,
   hitSlopFor,
+  iconButtonProps,
   iconButtonSize,
   iconSize,
+  kbdMetrics,
   listRowMetrics,
   progressSweepDuration,
   progressSweepMode,
@@ -105,7 +116,7 @@ export {
   spinnerKind,
   switchMetrics,
   switchThumbInteraction,
-  bodyFontSize,
+  textareaMetrics,
   toneColorFor,
 } from "./metrics";
 export {
@@ -129,7 +140,7 @@ export {
   startSweep,
   surfaceMotion,
 } from "./motion";
-export { uiString } from "./strings";
+export { shortcutLabel, uiString } from "./strings";
 export {
   type AccentPreference,
   activeLocale,
@@ -147,6 +158,7 @@ export {
   type DensityPreference,
   effectiveMotionMode,
   FieldContext,
+  fieldControl,
   type FieldTarget,
   ForegroundTokenContext,
   hasNativeControlHost,

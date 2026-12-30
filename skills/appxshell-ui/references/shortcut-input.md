@@ -7,8 +7,8 @@ Keyboard shortcut recorder wrapping `nsh/base` `ShortcutInput` (`xshell-ui`).
 ## Usage
 
 Let users record or clear a keyboard shortcut for a command or key-binding settings page. When focused, the next key
-pressed with its modifiers becomes the value in `nsh/keymap` format (for example `"ctrl+shift+t"`), formatted natively
-as menus show it. Pressing Escape stops recording; pressing Backspace clears the shortcut (`""`). Inside a `Field` without its own `accessibilityLabel`, the field label names and focuses the recorder; focused styling matches `Input`, and long key labels stay clipped inside the frame.
+pressed with its modifiers becomes the value in `nsh/keymap` format (for example `"ctrl+shift+t"`), shown as key caps
+([Kbd](kbd.md)). Pressing Escape stops recording; pressing Backspace clears the shortcut (`""`). Inside a `Field` without its own `accessibilityLabel`, the field label names and focuses the recorder; focused styling matches `Input`, and long key labels stay clipped inside the frame.
 
 Search terms: hotkey, keybinding, shortcut recorder, keystroke, preferences.
 

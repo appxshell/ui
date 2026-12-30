@@ -6,7 +6,7 @@ Wraps `nsh/base` `Tooltip` on the `float` layer with `TooltipTrigger` convenienc
 
 - `bubble`: floating hint container with popover surface, hairline border and platform chrome.
 - `label`: short explanation text.
-- `shortcut`: optional monospace keyboard shortcut hint.
+- `shortcut`: the keys in `nsh/keymap` notation, shown as a Kbd.
 
 ## Acceptance
 

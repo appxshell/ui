@@ -1,4 +1,4 @@
-// xshell-ui: all 32 atoms, 6 overlays, motion primitives, and applying a theme.
+// xshell-ui: all 33 atoms, 6 overlays, motion primitives, and applying a theme.
 // Apps import components from here only.
 
 export * from "./avatar";
@@ -52,6 +52,7 @@ export * from "./dialog";
 export * from "./field";
 export * from "./icon";
 export * from "./input";
+export * from "./kbd";
 export * from "./link";
 export * from "./list-row";
 export * from "./menu";

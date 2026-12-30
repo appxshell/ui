@@ -41,17 +41,17 @@ Search terms: dropdown menu, context menu, right-click menu, submenu, action men
 
 ### `MenuItemProps`
 
-| Name                                             | Type                        | Default                             | Description                                           |
-| ------------------------------------------------ | --------------------------- | ----------------------------------- | ----------------------------------------------------- |
-| `label`                                          | `string`                    | required                            | Command label.                                        |
-| `icon`                                           | `JSX.Element`               | —                                   | Optional leading icon.                                |
-| `shortcut`                                       | `string`                    | —                                   | Trailing shortcut text (e.g. `"⌘K"`).                 |
-| `onSelect`                                       | `() => void`                | —                                   | Runs when chosen.                                     |
-| `checked`                                        | `boolean`                   | —                                   | Shows selection mark (check or pill per theme).       |
-| `role`                                           | `BaseMenuItemProps["role"]` | —                                   | Set `"menuitemradio"` for mutually exclusive options. |
-| `destructive`, `disabled`                        | `boolean`                   | `false`                             | Destructive styling and disabled state.               |
-| `closeOnSelect`                                  | `boolean`                   | `false` with `checked`, else `true` | Choosing it closes the menu.                          |
-| `accessibilityLabel`, `class`, `style`, `testID` | —                           | —                                   | Accessibility and styling props.                      |
+| Name                                             | Type                        | Default                             | Description                                                       |
+| ------------------------------------------------ | --------------------------- | ----------------------------------- | ----------------------------------------------------------------- |
+| `label`                                          | `string`                    | required                            | Command label.                                                    |
+| `icon`                                           | `JSX.Element`               | —                                   | Optional leading icon.                                            |
+| `shortcut`                                       | `string`                    | —                                   | The keys that do the same, as `nsh/keymap` names them: `"mod+k"`. |
+| `onSelect`                                       | `() => void`                | —                                   | Runs when chosen.                                                 |
+| `checked`                                        | `boolean`                   | —                                   | Shows selection mark (check or pill per theme).                   |
+| `role`                                           | `BaseMenuItemProps["role"]` | —                                   | Set `"menuitemradio"` for mutually exclusive options.             |
+| `destructive`, `disabled`                        | `boolean`                   | `false`                             | Destructive styling and disabled state.                           |
+| `closeOnSelect`                                  | `boolean`                   | `false` with `checked`, else `true` | Choosing it closes the menu.                                      |
+| `accessibilityLabel`, `class`, `style`, `testID` | —                           | —                                   | Accessibility and styling props.                                  |
 
 ### `MenuLabelProps`, `MenuSeparatorProps`, `SubmenuProps`
 
@@ -66,7 +66,7 @@ import { Button, Menu, MenuItem, MenuLabel, MenuSeparator } from "xshell-ui";
 
 <Menu trigger={<Button label="Actions" />}>
   <MenuLabel label="Session" />
-  <MenuItem label="New terminal" shortcut="⌘T" onSelect={openTerminal} />
+  <MenuItem label="New terminal" shortcut="mod+t" onSelect={openTerminal} />
   <MenuSeparator />
   <MenuItem label="Disconnect" destructive onSelect={disconnect} />
 </Menu>;

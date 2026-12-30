@@ -37,3 +37,18 @@ test("4. takes its name from the field and can be disabled", async () => {
   expect(JSON.stringify(app.accessibility())).toContain('"Regions"');
   expect(app.enabled("role:combobox[Off]")).toBe(false);
 });
+
+test("5. the rows are apart, and a chip is as far from the start of the field as from its top", async () => {
+  const app = await open("./combobox.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:tags tokyo");
+  const field = app.layout("id:several")!;
+  // The button that removes it is 20 points high, in the middle of a chip 24 high.
+  const remove = app.layout("role:button[Remove Tokyo]")!;
+  expect(field.height).toBe(32);
+  expect(remove.y - field.y).toBe(6);
+  expect(app.layout("text:Tokyo")!.x - field.x).toBe(15);
+  await app.press("id:one-input");
+  await app.waitFor("text:Singapore");
+  const [first, second] = ["Singapore", "Frankfurt"].map((name) => app.layout(`role:option[${name}]`)!);
+  expect(second!.y - first!.y - first!.height).toBe(2);
+});

@@ -24,7 +24,7 @@ import {
   controlStateStyles,
   cornerCurve,
   cx,
-  FieldContext,
+  fieldControl,
   focusRingStyle,
   fontWeightFor,
   ForegroundTokenContext,
@@ -80,10 +80,7 @@ export type SegmentedControlProps<T extends string = string> = {
 type SegmentBox = { readonly x: number; readonly width: number };
 
 export function SegmentedControl<T extends string = string>(props: SegmentedControlProps<T>) {
-  const field = FieldContext();
-  const disabled = () => Boolean(props.disabled || field?.disabled());
-  const accessibleLabel = () => props.accessibilityLabel ?? field?.label();
-  const describedBy = () => props.accessibilityDescribedBy ?? field?.describedBy() ?? undefined;
+  const { disabled, describedBy, accessibleLabel } = fieldControl(props);
   const fill = () => Boolean(props.fill);
   const nativeSegmented = () =>
     (props.native ?? useNativeControl("segmented")) ? (nativeControlsModule()?.SegmentedControl ?? null) : null;

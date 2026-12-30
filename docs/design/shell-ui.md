@@ -21,7 +21,7 @@ Three ideas hold the whole visual language together across apps, sites and tooli
    - Bars, sidebars and floating tools are about half see-through, over a 26-point blur.
    - What rises from the page has a bright top edge and a soft shadow. A track set into it has the shadow inside, and in light the
      page catches the light below it. An overlay has a thin line instead. The filled part of a slider and of a progress bar
-     is too thin for light: it is plain color.
+     is too thin for light: it is plain color. A spinner is the same track bent into a ring, with a plain arc in it.
    - Only chrome lets the page through. Overlays and cards hold text to read, so they are opaque.
    - Controls are solid. An app draws one as glass with `glass` where it floats over content (decision 0020).
 3. **One Product Seal (90% ink and gray, 10% solid product color).**
@@ -79,7 +79,7 @@ Where the host cannot blur, and under high contrast, a bar is solid. The numbers
 `accent` for hover (10% light, 16% dark), `selection` for chosen and highlighted rows and choice cards (12%, 20%),
 `primary-subtle` for accent badges (20%, 30%), and `primary` itself for a chosen day, radio, checkbox and a switch that is on. With `ink`, for apps
 without a product color, these veils are gray. A chosen segment is told by its raised plate, or on glass by a flat veil,
-and so is a toggle that is on, wherever it stands.
+and so is a toggle that is on, wherever it stands. An outlined toggle by itself is a small track: a hollow that holds the plate while on.
 
 ### Semantic status, terminal and syntax tuning
 

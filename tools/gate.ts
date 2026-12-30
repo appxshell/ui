@@ -28,6 +28,7 @@ export const ATOMS = [
   "select",
   "date-time-input",
   "shortcut-input",
+  "kbd",
   "field",
   "list-row",
   "separator",
@@ -48,7 +49,7 @@ export const ATOMS = [
   "tree",
 ] as const;
 export const OVERLAYS = ["popover", "menu", "tooltip", "toast", "dialog", "sheet"] as const;
-const CAPS = { atoms: 32, overlays: 6 };
+const CAPS = { atoms: 33, overlays: 6 };
 
 /** Components/core's files. Adding one is a reviewed change to this list. */
 const CORE_FILES = new Set([
