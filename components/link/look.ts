@@ -33,11 +33,11 @@ export function linkLook(part: LinkPart, o: LinkLookOptions, c: ResolvedControls
       return cx("absolute right-0 bottom-0 left-0 h-(--stroke-hairline) opacity-35", LINE_BG[o.variant]);
     case "hoverline":
       return cx(
-        "absolute right-0 bottom-0 left-0 h-(--stroke-control) origin-left rounded-full",
+        "absolute right-0 bottom-0 left-0 h-(--stroke-control) origin-left rounded-full rtl:origin-right",
         LINE_BG[o.variant],
         "motion-safe:scale-x-0 motion-safe:group-hover:scale-x-100",
       );
     case "icon":
-      return "motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5";
+      return "motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:rtl:group-hover:-translate-x-0.5";
   }
 }

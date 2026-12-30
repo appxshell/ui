@@ -29,7 +29,8 @@ export function progressLook(part: ProgressPart, o: ProgressLookOptions, _c: Res
     case "value":
       return cx("text-muted-foreground text-end tabular-nums", TYPE.detail);
     case "barWrap":
-      return "relative w-full";
+      // Mirrored as a whole, so the bar still fills and sweeps from the start.
+      return "relative w-full rtl:-scale-x-100";
     case "dualOverlay":
       return "pointer-events-none absolute inset-x-0 top-0 overflow-hidden rounded-full";
     case "container":

@@ -145,7 +145,9 @@ export function Command(props: CommandProps) {
             {item.label}
           </Text>
           <If when={item.shortcutLabel}>
-            <Text class={part("shortcut")}>{item.shortcutLabel}</Text>
+            <Text class={part("shortcut")} style={{ writingDirection: "ltr" }}>
+              {item.shortcutLabel}
+            </Text>
           </If>
           <If when={item.checked}>
             <View class={row("checkRest")}>

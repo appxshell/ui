@@ -19,3 +19,4 @@ Time entry wraps `nsh/base` `TimeField`; date and dateTime entry wrap `nsh/base`
 9. The Field label focuses the date trigger and its keyboard activation opens the popup; time mode has no label focus target.
 10. The days have the corners of a button, so they are circles where buttons are capsules, and lie 4 points inside the panel, as rows do (`control-height` tests).
 11. In the sheet of a phone a day stays as wide as it is high, and the time row ends above the home indicator (`phone-panels` tests).
+12. Right to left, the hours stay left of the minutes (`language` tests).

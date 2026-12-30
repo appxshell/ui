@@ -26,3 +26,4 @@ Primitive View and Text. `nsh/keymap` decides how the platform writes the keys.
 1. A chord is one cap for each key, as the platform writes them.
 2. Assistive tech reads the whole shortcut as one.
 3. A cap of one sign is at least square, and one of a word is wider.
+4. Right to left, the keys still read from left to right (`language` tests).
