@@ -39,6 +39,7 @@ import { InputsSection } from "./sections/InputsSection";
 import { LayersSection } from "./sections/LayersSection";
 import { NavigationSection } from "./sections/NavigationSection";
 import { OverlaysSection } from "./sections/OverlaysSection";
+import { RecipesSection } from "./sections/RecipesSection";
 import { TypeSection } from "./sections/TypeSection";
 
 if (hasNativeControlHost()) {
@@ -203,6 +204,7 @@ function App() {
             <OverlaysSection />
             <LayersSection narrow={isNarrow()} />
             <GlassSection />
+            <RecipesSection />
           </If>
         </View>
       </Scroll>

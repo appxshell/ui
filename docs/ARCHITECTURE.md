@@ -64,6 +64,7 @@ kit/<component>/            app-level compositions, same shape as `components/<c
 gallery/                    NSH workbench app consuming `xshell-ui` by public export names
   App.tsx                   workbench shell and 4-axis live switcher
   sections/                 modular showcase sections
+  recipes/                  pages composed from the library, for apps to copy; each with its test
   COMPARISON.md             how each component differs from its shadcn-nsh counterpart
   components/<component>/   `spec.md`, `<component>.fixture.tsx`, `<component>.test.tsx`; `language/` tests what crosses components
 showcase/                   NSH app of whole pages that check the design language, by public export names
