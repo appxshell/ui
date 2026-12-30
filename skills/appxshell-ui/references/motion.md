@@ -7,6 +7,7 @@ Theme-calibrated transition styles, physics springs, looping keyframes, and mobi
 ## Usage
 
 Attach consistent, Reduce-Motion-aware transitions, spring physics, and tactile haptics to custom compositions built with `xshell-ui`.
+For an element shared by two pages, or rows that move to a new place, use NSH's shared elements and layout animations directly: ui.xshell adds nothing to them. Leave them out under Reduce Motion.
 
 Search terms: motion, springMotion, springSpec, animateSpring, loopMotion, haptic, animation, spring, reduce motion.
 
