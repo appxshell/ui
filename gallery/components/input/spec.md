@@ -28,6 +28,7 @@ are the platform's own. The label, description and error are Field's parts; outs
 | `onChange`                                                                       | `(event: { value: string }) => void` | none      |
 | `onSubmit`                                                                       | `(event: { value: string }) => void` | none      |
 | `onFocus`, `onBlur`                                                              | `() => void`                         | none      |
+| `onSelectionChange`, `onCaretMove`, `inputAccessoryViewID`                       | as nsh/base `Input`                  | none      |
 | `placeholder`                                                                    | `string`                             | none      |
 | `clearable`, `masked`, `disabled`, `readOnly`, `invalid`                         | `boolean`                            | `false`   |
 | `leading`, `trailing`                                                            | `JSX.Element`                        | none      |
@@ -66,6 +67,7 @@ are the platform's own. The label, description and error are Field's parts; outs
 10. A Shell UI field is a capsule; a Textarea takes `textarea-radius`.
 11. Clearing the text keeps the focus in the field.
 12. It reports taking and losing the focus.
+13. It reports the selection and the place of the caret in the window as they move.
 
 ## PasswordInput
 

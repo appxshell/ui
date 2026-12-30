@@ -133,3 +133,21 @@ test("17. a field reports taking and losing the focus", async () => {
   await app.type("id:several", "b");
   await app.waitFor("text:focus +plain -plain +several");
 });
+
+test("18. the selection is reported as it moves, by typing and by the app", async () => {
+  const app = await fixture();
+  await app.type("id:range", "hello!");
+  await app.waitFor("text:range 6-6");
+  await app.press("id:pick-start");
+  await app.waitFor("text:range 0-2");
+});
+
+test("19. the place of the caret in the window is reported as it moves", async () => {
+  const app = await fixture();
+  const caret = () => Number(app.accessibility("id:caret-echo")?.name);
+  await app.type("id:range", "hello!");
+  await app.waitUntil(() => caret() > 0);
+  const before = caret();
+  await app.type("id:range", "hello, world!");
+  await app.waitUntil(() => caret() > before);
+});

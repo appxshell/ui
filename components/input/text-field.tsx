@@ -53,6 +53,13 @@ export type TextFieldProps = {
   onFocus?: () => void;
   /** The field lost the focus: the time to check what was typed. */
   onBlur?: () => void;
+  /** The selection moved: its ends in UTF-16 units, equal for a caret. `inputRef`'s `setSelection` moves it. */
+  onSelectionChange?: BaseInputProps["onSelectionChange"];
+  /**
+   * The caret moved: where it is in the input, and in the window (`pageBounds`) for an `Overlay` such as a mention
+   * list.
+   */
+  onCaretMove?: BaseInputProps["onCaretMove"];
   placeholder?: string;
   /** Increment to play a horizontal reject shake on failed submission. */
   reject?: number;
@@ -85,6 +92,8 @@ export type TextFieldProps = {
   /** Spell auto-correction (defaults on in NSH 0.11+ including Windows; pass `false` for code, IDs, and usernames). */
   autoCorrect?: BaseInputProps["autoCorrect"];
   autoComplete?: BaseInputProps["autoComplete"];
+  /** The `nativeID` of the `InputAccessoryView` (`nsh/mobile`) shown over the keyboard. iOS only. */
+  inputAccessoryViewID?: string;
   accessibilityLabel?: string;
   accessibilityDescribedBy?: ViewRef | null;
   /** Draws the field as glass. An error keeps its red edge. */
@@ -164,7 +173,7 @@ export function TextField(props: TextFieldProps & SingleLineProps & MultilinePro
           inputRef.set(el);
           props.inputRef?.(el);
         }}
-        {...inputHostProps()}
+        {...inputHostProps(props.inputAccessoryViewID)}
         value={isControlled() ? props.value : props.clearable ? innerValue() : undefined}
         defaultValue={props.defaultValue}
         onChange={(event) => {
@@ -174,6 +183,8 @@ export function TextField(props: TextFieldProps & SingleLineProps & MultilinePro
         onSubmit={(event) => props.onSubmit?.({ value: event.text })}
         onFocus={props.onFocus}
         onBlur={props.onBlur}
+        onSelectionChange={props.onSelectionChange}
+        onCaretMove={props.onCaretMove}
         onPaste={props.onPaste}
         onCompositionChange={props.onCompositionChange}
         onContentSizeChange={(event) => {
