@@ -498,6 +498,18 @@ describe("resolution", () => {
     const opsHue = toOklch(parseColor(winuiOps.cssVars.light.primary as string)!).h;
     expect(toOklch(parseColor(bevel)!).h).toBeCloseTo(opsHue - 1.632, 0);
   });
+  test("a relative color may cap a channel with min()", () => {
+    const of = (primary: string, value: string) => {
+      const parsed = parseColor(value, (name) => (name === "primary" ? parseColor(primary) : null));
+      return parsed && toOklch(parsed);
+    };
+    const vivid = "oklch(0.55 0.14 260)";
+    expect(of(vivid, "oklch(from {primary} 0.9 min(c, 0.02) h)")!.c).toBeCloseTo(0.02, 4);
+    expect(of("oklch(0.55 0.01 260)", "oklch(from {primary} 0.9 min(c, 0.02) h)")!.c).toBeCloseTo(0.01, 4);
+    expect(of(vivid, "oklch(from {primary} 0.9 calc(min(c, 0.02) / 2) h)")!.c).toBeCloseTo(0.01, 4);
+    for (const bad of ["min()", "min(c", "min(c,)", "min(c 0.02)"])
+      expect(of(vivid, `oklch(from {primary} 0.9 ${bad} h)`)).toBeNull();
+  });
   test("modal and float carry shadows, and content only where its theme gives one", () => {
     const r = resolveTheme(INK, { builtins: BUILT_INS });
     expect(r.layers.content.shadow).toBeUndefined();
