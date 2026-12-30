@@ -21,6 +21,7 @@ nsh/base `Combobox`, which filters, moves through the list and keeps the choice.
 | `clearButton` | The button that clears the choice        |
 | `chevronWrap` | The chevron, or a Spinner while loading  |
 | `popup`       | The list, as that of Select              |
+| `title`       | A string given as `header`               |
 | `groupHeader` | The heading of a group                   |
 
 ## Props
@@ -44,3 +45,4 @@ The props are in [combobox.md](../../../docs/reference/combobox.md).
 4. Takes its name from the field and can be disabled.
 5. The rows of the list are apart, and a chip is as far from the start of the field as from its top.
 6. Removing a chip while typing leaves the focus, and the look of the field, as they were.
+7. A `header` stays above the options while they scroll, in the popup and in the sheet (`popup-header` tests).

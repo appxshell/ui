@@ -12,6 +12,7 @@ import {
   fieldEdgeClasses,
   OPTION_LIST,
   POPUP_HEADING,
+  POPUP_TITLE,
   STATE_DISABLED,
   surfaceCornerClass,
   TYPE,
@@ -26,6 +27,7 @@ export type SelectPart =
   | "clearButton"
   | "backdrop"
   | "popup"
+  | "title"
   | "search"
   | "list"
   | "groupHeader"
@@ -65,6 +67,8 @@ export function selectLook(part: SelectPart, o: SelectLookOptions, c: ResolvedCo
       return "absolute inset-0";
     case "popup":
       return surfaceCornerClass(c, "container");
+    case "title":
+      return POPUP_TITLE;
     case "search":
       return cx(
         // A row like the options below it, with their corners and, by `selectPopupMetrics`, their text inset.

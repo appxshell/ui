@@ -32,7 +32,7 @@ import {
 import { Icon } from "../icon";
 import { Spinner } from "../spinner";
 import { selectLook, type SelectPart } from "./look";
-import { baseOptions, NoOptions, OptionHeading, optionPart, OptionRow, type SelectOption } from "./options";
+import { baseOptions, ListHeader, NoOptions, OptionHeading, optionPart, OptionRow, type SelectOption } from "./options";
 
 type ComboboxOwnProps<T extends string> = {
   /** The options to choose from. A value may leave the list, as when the app searches for them. */
@@ -45,6 +45,11 @@ type ComboboxOwnProps<T extends string> = {
   /** The app is searching. */
   loading?: boolean;
   placeholder?: string;
+  /**
+   * Above the options, and stays there while they scroll: a string is the title of the list. It holds no controls,
+   * since the keys stay with the list.
+   */
+  header?: JSX.Element;
   /** Shown while nothing matches (default "No matches", in the app's language). */
   emptyText?: string;
   /** Before the text: an icon. */
@@ -119,6 +124,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
     fieldStateStyles("select-trigger", { glass: props.glass, invalid: invalid(), held: open() }),
   );
   const leading = computed(() => props.leading);
+  const header = computed(() => props.header);
   const chips = computed(() => {
     const { row, chip } = chipMetrics(Boolean(leading()));
     return { row, chip: { ...chip, ...chipFinish(props.glass) } };
@@ -235,6 +241,7 @@ export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
       itemStyle={{ borderCurve: cornerCurve() }}
       renderItem={(item) => <OptionRow title={item.title} />}
       renderGroup={(group) => <OptionHeading title={group.title} />}
+      header={header() ? <ListHeader content={header()} /> : undefined}
       empty={<NoOptions text={props.emptyText} />}
     />
   );

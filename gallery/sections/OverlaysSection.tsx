@@ -74,6 +74,7 @@ function Popups() {
         <MenuItem label={t("disconnect")} destructive icon={<Icon name="x" size={14} tone="destructive" />} />
       </Menu>
       <ContextMenu
+        header="tokyo-relay"
         trigger={
           <View class="border-border bg-card rounded-(--radius) border-(length:--stroke-hairline) px-3 py-1.5">
             <Text role="detail" tone="muted">
