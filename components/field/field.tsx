@@ -13,10 +13,9 @@ import {
   View,
   type ViewRef,
   type ViewStyle,
-  windowSize,
 } from "nsh";
 
-import { announceAlert, cx, FieldContext, type FieldTarget, fontWeightFor, look } from "../core";
+import { announceAlert, createWindowSize, cx, FieldContext, type FieldTarget, fontWeightFor, look } from "../core";
 import { fieldLook, type FieldOrientation, type FieldPart } from "./look";
 
 /** Read through a function, so that the part's own text stays live. */
@@ -76,6 +75,7 @@ export function Field(props: FieldProps) {
   const failed = () => Boolean(error()?.text());
   const invalid = () => props.invalid === true || failed();
   const disabled = () => Boolean(props.disabled);
+  const windowSize = createWindowSize();
   const horizontal = () => {
     const orientation = props.orientation ?? "vertical";
     if (orientation === "responsive") return windowSize().width >= 640 && fontScale() < 1.3;

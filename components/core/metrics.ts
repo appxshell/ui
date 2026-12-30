@@ -2,7 +2,8 @@
 // weights (NSH parses `font-(number:--x)` as fontFamily), and Pointer (desktop) vs Touch (mobile)
 // per-control geometry driven explicitly by the resolved theme's `controls` and `motion` data.
 
-import { fontScale, token, type ViewStyle } from "nsh";
+import { type Accessor, fontScale, type Size, token, type ViewStyle, windowSize } from "nsh";
+import { currentWindow } from "nsh/desktop";
 
 import {
   type ControlInteractionProps,
@@ -21,6 +22,15 @@ export function hitSlopFor(): number {
   const height = readNumber("control-md");
   const min = readNumber("hit-min");
   return Math.max(0, Math.ceil((min - height) / 2));
+}
+
+/**
+ * The size of the window the calling component is in; call it while rendering. NSH's `windowSize()` is that of the
+ * app's first window on desktops, whichever one asks.
+ */
+export function createWindowSize(): Accessor<Size> {
+  const win = currentWindow();
+  return () => win.state()?.contentBounds.size ?? windowSize();
 }
 
 /** Numeric font weight for `label` or `title` roles from the active theme's tokens. */

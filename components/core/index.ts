@@ -108,6 +108,7 @@ export {
   radioDotInteraction,
   radioMetrics,
   containerPadding,
+  createWindowSize,
   segmentedMetrics,
   trackMetrics,
   segmentedStretchScale,
