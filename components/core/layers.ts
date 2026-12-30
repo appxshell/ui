@@ -19,7 +19,7 @@ export const FULL_BLEED: ViewStyle = {
   pointerEvents: "none",
 };
 
-/** The major version of the system, or 0 where it has none. */
+/** The major version of the system, on Android its API level, or 0 where it has none. */
 export const osVersion = (): number => Number.parseInt(platform.version, 10) || 0;
 
 /** Whether the host blurs with `backdropFilter`: all but Linux, Android before 12 and terminals. */
