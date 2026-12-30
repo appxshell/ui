@@ -1,6 +1,7 @@
 // Inputs: Input, PasswordInput, Textarea, Field, FieldSet, Select, Combobox, DateTimeInput, ShortcutInput, Kbd and ColorPicker.
 
 import { signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Button,
   ColorPicker,
@@ -22,12 +23,13 @@ import {
 
 import { COLUMN, Columns, Part, Section } from "./Section";
 
-const REGIONS = [
-  { value: "tokyo", label: "Tokyo · ap-northeast-1", group: "Asia-Pacific" },
-  { value: "singapore", label: "Singapore · ap-southeast-1", group: "Asia-Pacific" },
-  { value: "frankfurt", label: "Frankfurt · eu-central-1", group: "Europe & US" },
-  { value: "virginia", label: "Virginia · us-east-1", group: "Europe & US" },
-] as const;
+/** The names a region goes by in the interface; its code is the same in every language. */
+const regions = () => [
+  { value: "tokyo", label: t("tokyo") + " · ap-northeast-1", group: t("asiaPacific") },
+  { value: "singapore", label: t("singapore") + " · ap-southeast-1", group: t("asiaPacific") },
+  { value: "frankfurt", label: t("frankfurt") + " · eu-central-1", group: t("europeAndUs") },
+  { value: "virginia", label: t("virginia") + " · us-east-1", group: t("europeAndUs") },
+];
 
 function Inputs() {
   const host = signal("relay.xshell.app");
@@ -35,12 +37,12 @@ function Inputs() {
   return (
     <>
       <Field>
-        <FieldLabel>Relay endpoint</FieldLabel>
+        <FieldLabel>{t("relayEndpoint")}</FieldLabel>
         <View class="flex-row items-center gap-2">
           <Input
             testID="demo-host"
             class="min-w-0 flex-1"
-            accessibilityLabel="Relay endpoint"
+            accessibilityLabel={t("relayEndpoint")}
             placeholder="relay.xshell.app"
             leading={<Icon name="search" size={14} tone="muted" />}
             clearable
@@ -48,30 +50,30 @@ function Inputs() {
             value={host()}
             onChange={({ value }) => host.set(value)}
           />
-          <Button label="Reject" onPress={() => rejections.set(rejections() + 1)} />
+          <Button label={t("reject")} onPress={() => rejections.set(rejections() + 1)} />
         </View>
-        <FieldDescription>Clearable. It shakes when the app rejects what was typed.</FieldDescription>
+        <FieldDescription>{t("inputDetail")}</FieldDescription>
       </Field>
       <Field>
-        <FieldLabel>Passphrase</FieldLabel>
+        <FieldLabel>{t("passphrase")}</FieldLabel>
         <PasswordInput testID="demo-password" defaultValue="correct horse" />
       </Field>
       <Field>
-        <FieldLabel>Notes</FieldLabel>
-        <Textarea testID="demo-notes" minRows={2} placeholder="What this host is for" />
+        <FieldLabel>{t("notes")}</FieldLabel>
+        <Textarea testID="demo-notes" minRows={2} placeholder={t("hostPurpose")} />
       </Field>
-      <FieldSet legend="Peer" description="A control takes the error and the disabled state of its Field.">
+      <FieldSet legend={t("peer")} description={t("fieldSetDetail")}>
         <Field required>
-          <FieldLabel>Token</FieldLabel>
+          <FieldLabel>{t("token")}</FieldLabel>
           <Input testID="demo-field-ctx-token" defaultValue="invalid-key" />
-          <FieldError>Check the public key of the peer</FieldError>
+          <FieldError>{t("tokenError")}</FieldError>
         </Field>
         <Field>
-          <FieldLabel>Fingerprint, read-only</FieldLabel>
+          <FieldLabel>{t("fingerprintReadOnly")}</FieldLabel>
           <Input readOnly defaultValue="ed25519:7f3a…9c10" />
         </Field>
         <Field disabled>
-          <FieldLabel>Alias, disabled</FieldLabel>
+          <FieldLabel>{t("aliasDisabled")}</FieldLabel>
           <Input placeholder="tokyo-01" />
         </Field>
       </FieldSet>
@@ -84,10 +86,10 @@ function Selects() {
   return (
     <>
       <Field>
-        <FieldLabel>Searchable, in groups</FieldLabel>
+        <FieldLabel>{t("searchableInGroups")}</FieldLabel>
         <Select
           testID="demo-select"
-          items={REGIONS}
+          items={regions()}
           value={region()}
           onChange={({ value }) => region.set(value)}
           leading={<Icon name="shield" size={14} tone="muted" />}
@@ -96,19 +98,19 @@ function Selects() {
         />
       </Field>
       <Field>
-        <FieldLabel>Nothing chosen</FieldLabel>
-        <Select items={REGIONS} placeholder="Choose a region…" />
+        <FieldLabel>{t("nothingChosen")}</FieldLabel>
+        <Select items={regions()} placeholder={t("chooseRegion")} />
       </Field>
     </>
   );
 }
 
-const SWATCHES = [
-  { color: "#ef4444", name: "Red" },
-  { color: "#f59e0b", name: "Amber" },
-  { color: "#22c55e", name: "Green" },
-  { color: "#3b82f6", name: "Blue" },
-  { color: "#8b5cf6", name: "Violet" },
+const swatches = () => [
+  { color: "#ef4444", name: t("red") },
+  { color: "#f59e0b", name: t("amber") },
+  { color: "#22c55e", name: t("green") },
+  { color: "#3b82f6", name: t("blue") },
+  { color: "#8b5cf6", name: t("violet") },
 ];
 
 function Comboboxes() {
@@ -117,21 +119,21 @@ function Comboboxes() {
   return (
     <>
       <Field>
-        <FieldLabel>Type to find one</FieldLabel>
+        <FieldLabel>{t("typeToFindOne")}</FieldLabel>
         <Combobox
           testID="demo-combobox"
-          items={REGIONS}
+          items={regions()}
           value={region()}
           onChange={({ value }) => region.set(value)}
           cleanable
         />
       </Field>
       <Field>
-        <FieldLabel>Several</FieldLabel>
+        <FieldLabel>{t("several")}</FieldLabel>
         <Combobox
           testID="demo-combobox-several"
           multiple
-          items={REGIONS}
+          items={regions()}
           value={mirrors()}
           onChange={({ value }) => mirrors.set(value)}
         />
@@ -147,15 +149,15 @@ function DateTimes() {
   return (
     <>
       <Field>
-        <FieldLabel>Time</FieldLabel>
+        <FieldLabel>{t("time")}</FieldLabel>
         <DateTimeInput testID="demo-time" value={time()} onChange={({ value }) => time.set(value)} />
       </Field>
       <Field>
-        <FieldLabel>Date</FieldLabel>
+        <FieldLabel>{t("date")}</FieldLabel>
         <DateTimeInput testID="demo-date" mode="date" value={date()} onChange={({ value }) => date.set(value)} />
       </Field>
       <Field>
-        <FieldLabel>Date and time</FieldLabel>
+        <FieldLabel>{t("dateAndTime")}</FieldLabel>
         <DateTimeInput
           testID="demo-datetime"
           mode="dateTime"
@@ -170,9 +172,9 @@ function DateTimes() {
 export function InputsSection() {
   const shortcut = signal("ctrl+shift+k");
   return (
-    <Section title="Inputs: Input · PasswordInput · Textarea · Select · Combobox · DateTimeInput · ShortcutInput · Kbd · ColorPicker · Field">
+    <Section title={t("sectionInputs")}>
       <Columns>
-        <Part class={COLUMN} title="Input and Field">
+        <Part class={COLUMN} title={t("inputAndField")}>
           <Inputs />
         </Part>
         <View class={[COLUMN, "gap-6"].join(" ")}>
@@ -182,7 +184,7 @@ export function InputsSection() {
           <Part title="ShortcutInput">
             <ShortcutInput
               testID="demo-shortcut"
-              accessibilityLabel="Quick connect"
+              accessibilityLabel={t("quickConnect")}
               value={shortcut()}
               onChange={({ value }) => shortcut.set(value)}
             />
@@ -203,14 +205,14 @@ export function InputsSection() {
         <Part class={COLUMN} title="Combobox">
           <Comboboxes />
         </Part>
-        <Part class={COLUMN} title="ColorPicker" detail="Put it in a Popover to open it from a button.">
+        <Part class={COLUMN} title="ColorPicker" detail={t("colorPickerDetail")}>
           <ColorPicker
             testID="demo-color"
-            accessibilityLabel="Accent"
+            accessibilityLabel={t("accent")}
             defaultValue="#3b82f6cc"
             format="hsl"
             alpha
-            swatches={SWATCHES}
+            swatches={swatches()}
             class="max-w-80"
           />
         </Part>

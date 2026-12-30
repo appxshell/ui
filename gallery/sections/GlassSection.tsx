@@ -1,6 +1,7 @@
 // Glass: the components that take `glass`, without it, with it and clear, on a picture or on gray.
 
 import { signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Badge,
   Button,
@@ -35,31 +36,36 @@ type Group = "buttons" | "choices" | "fields" | "status";
 type Look = "none" | "glass" | "clear";
 
 const GLASS: Record<Look, Glass> = { none: false, glass: true, clear: "clear" };
-const PERIODS = [
-  { value: "day", label: "Day" },
-  { value: "week", label: "Week" },
+const periods = () => [
+  { value: "day", label: t("day") },
+  { value: "week", label: t("week") },
 ];
-const REGIONS = [
-  { value: "tokyo", label: "Tokyo" },
-  { value: "paris", label: "Paris" },
+const regions = () => [
+  { value: "tokyo", label: t("tokyo") },
+  { value: "paris", label: t("paris") },
 ];
 
 function Buttons(props: { glass: Glass }) {
   return (
     <Row testID="glass-buttons">
-      <Button testID="glass-primary" glass={props.glass} variant="primary" label="Save" />
-      <Button glass={props.glass} label="Share" />
-      <Button glass={props.glass} variant="ghost" label="Skip" />
-      <Button glass={props.glass} variant="destructive" label="Delete" />
-      <Button glass={props.glass} disabled label="Disabled" />
-      <IconButton glass={props.glass} accessibilityLabel="Add" icon={<Icon name="plus" />} />
-      <IconButton glass={props.glass} variant="primary" accessibilityLabel="Search" icon={<Icon name="search" />} />
+      <Button testID="glass-primary" glass={props.glass} variant="primary" label={t("save")} />
+      <Button glass={props.glass} label={t("share")} />
+      <Button glass={props.glass} variant="ghost" label={t("skip")} />
+      <Button glass={props.glass} variant="destructive" label={t("delete")} />
+      <Button glass={props.glass} disabled label={t("disabled")} />
+      <IconButton glass={props.glass} accessibilityLabel={t("add")} icon={<Icon name="plus" />} />
+      <IconButton
+        glass={props.glass}
+        variant="primary"
+        accessibilityLabel={t("search")}
+        icon={<Icon name="search" />}
+      />
       <Menu glass={props.glass} trigger={<Button glass={props.glass} label="Menu" />}>
-        <MenuItem label="Rename" shortcut="mod+r" />
-        <MenuItem label="Delete" destructive />
+        <MenuItem label={t("rename")} shortcut="mod+r" />
+        <MenuItem label={t("delete")} destructive />
       </Menu>
-      <Popover glass={props.glass} title="Share" trigger={<Button glass={props.glass} label="Popover" />}>
-        <Text role="body">Anyone with the link</Text>
+      <Popover glass={props.glass} title={t("share")} trigger={<Button glass={props.glass} label="Popover" />}>
+        <Text role="body">{t("anyoneWithTheLink")}</Text>
       </Popover>
     </Row>
   );
@@ -79,35 +85,45 @@ function Choices(props: { glass: Glass }) {
       <Row>
         <SegmentedControl
           glass={props.glass}
-          accessibilityLabel="Period"
-          items={PERIODS}
+          accessibilityLabel={t("period")}
+          items={periods()}
           value={period()}
           onChange={({ value }) => period.set(value)}
         />
         <ToggleGroup
           glass={props.glass}
           multiple
-          accessibilityLabel="Panels"
+          accessibilityLabel={t("panels")}
           value={panels()}
           onChange={({ value }) => panels.set(value)}
           items={[
-            { value: "prompt", accessibilityLabel: "Terminal", icon: () => <Icon name="prompt" size={14} /> },
-            { value: "clock", accessibilityLabel: "History", icon: () => <Icon name="clock" size={14} /> },
+            { value: "prompt", accessibilityLabel: t("terminal"), icon: () => <Icon name="prompt" size={14} /> },
+            { value: "clock", accessibilityLabel: t("history"), icon: () => <Icon name="clock" size={14} /> },
           ]}
         />
-        <Toggle glass={props.glass} label="Pinned" pressed={pinned()} onChange={({ pressed }) => pinned.set(pressed)} />
-        <Toggle glass={props.glass} label="Muted" pressed={muted()} onChange={({ pressed }) => muted.set(pressed)} />
+        <Toggle
+          glass={props.glass}
+          label={t("pinned")}
+          pressed={pinned()}
+          onChange={({ pressed }) => pinned.set(pressed)}
+        />
+        <Toggle
+          glass={props.glass}
+          label={t("mutedSound")}
+          pressed={muted()}
+          onChange={({ pressed }) => muted.set(pressed)}
+        />
       </Row>
       <Row>
         <Field orientation="horizontal">
           <Checkbox glass={props.glass} checked={synced()} onChange={({ checked }) => synced.set(checked)} />
-          <FieldLabel>Sync</FieldLabel>
+          <FieldLabel>{t("sync")}</FieldLabel>
         </Field>
         <RadioGroup
           glass={props.glass}
           orientation="horizontal"
-          accessibilityLabel="Relay"
-          items={REGIONS}
+          accessibilityLabel={t("relay")}
+          items={regions()}
           value={region()}
           onChange={({ value }) => region.set(value)}
         />
@@ -115,14 +131,14 @@ function Choices(props: { glass: Glass }) {
         <Switch
           glass={props.glass}
           native={props.glass ? false : undefined}
-          accessibilityLabel="Online"
+          accessibilityLabel={t("online")}
           checked={online()}
           onChange={({ checked }) => online.set(checked)}
         />
         <View class="w-32">
           <Slider
             glass={props.glass}
-            accessibilityLabel="Volume"
+            accessibilityLabel={t("volume")}
             value={volume()}
             onChange={({ value }) => volume.set(value)}
           />
@@ -138,22 +154,22 @@ function Fields(props: { glass: Glass }) {
       <View class="w-40">
         <Input
           glass={props.glass}
-          accessibilityLabel="Search"
-          placeholder="Search"
+          accessibilityLabel={t("search")}
+          placeholder={t("search")}
           leading={<Icon name="search" size={14} />}
         />
       </View>
       <View class="w-32">
-        <Input glass={props.glass} invalid accessibilityLabel="Port" defaultValue="80a" />
+        <Input glass={props.glass} invalid accessibilityLabel={t("port")} defaultValue="80a" />
       </View>
       <View class="w-32">
-        <Select glass={props.glass} accessibilityLabel="Region" defaultValue="tokyo" items={REGIONS} />
+        <Select glass={props.glass} accessibilityLabel={t("region")} defaultValue="tokyo" items={regions()} />
       </View>
       <View class="w-40">
-        <DateTimeInput glass={props.glass} mode="date" accessibilityLabel="Date" />
+        <DateTimeInput glass={props.glass} mode="date" accessibilityLabel={t("date")} />
       </View>
       <View class="w-40">
-        <ShortcutInput glass={props.glass} accessibilityLabel="Shortcut" placeholder="Press shortcut…" />
+        <ShortcutInput glass={props.glass} accessibilityLabel={t("shortcut")} placeholder={t("pressShortcut")} />
       </View>
     </Row>
   );
@@ -162,11 +178,11 @@ function Fields(props: { glass: Glass }) {
 function Status(props: { glass: Glass }) {
   return (
     <Row testID="glass-status">
-      <Badge glass={props.glass} label="Draft" />
-      <Badge glass={props.glass} tone="success" label="Online" />
-      <Badge glass={props.glass} tone="destructive" label="Failed" />
+      <Badge glass={props.glass} label={t("draft")} />
+      <Badge glass={props.glass} tone="success" label={t("online")} />
+      <Badge glass={props.glass} tone="destructive" label={t("failed")} />
       <View class="w-32">
-        <Progress glass={props.glass} accessibilityLabel="Upload" value={60} />
+        <Progress glass={props.glass} accessibilityLabel={t("upload")} value={60} />
       </View>
       <Card glass={props.glass} class="p-(--space-container)">
         <Text role="label">Card</Text>
@@ -182,39 +198,39 @@ export function GlassSection() {
   const ground = signal<Ground>("dusk");
   const glass = () => GLASS[look()];
   return (
-    <Section title="Glass: the same controls without it and with it">
+    <Section title={t("sectionGlass")}>
       <View class="flex-row flex-wrap gap-3">
         <SegmentedControl<Group>
           testID="glass-group"
-          accessibilityLabel="Components"
+          accessibilityLabel={t("components")}
           items={[
-            { value: "buttons", label: "Buttons" },
-            { value: "choices", label: "Choices" },
-            { value: "fields", label: "Fields" },
-            { value: "status", label: "Status" },
+            { value: "buttons", label: t("buttons") },
+            { value: "choices", label: t("choices") },
+            { value: "fields", label: t("fields") },
+            { value: "status", label: t("status") },
           ]}
           value={group()}
           onChange={({ value }) => group.set(value)}
         />
         <SegmentedControl<Look>
           testID="glass-look"
-          accessibilityLabel="Look"
+          accessibilityLabel={t("look")}
           items={[
-            { value: "none", label: "No glass" },
-            { value: "glass", label: "Glass" },
-            { value: "clear", label: "Clear" },
+            { value: "none", label: t("noGlass") },
+            { value: "glass", label: t("glass") },
+            { value: "clear", label: t("clearGlass") },
           ]}
           value={look()}
           onChange={({ value }) => look.set(value)}
         />
         <SegmentedControl<Ground>
           testID="glass-ground"
-          accessibilityLabel="Ground"
+          accessibilityLabel={t("ground")}
           items={[
-            { value: "dusk", label: "Dark" },
-            { value: "sunset", label: "Warm" },
-            { value: "meadow", label: "Light" },
-            { value: "gray", label: "Gray" },
+            { value: "dusk", label: t("dark") },
+            { value: "sunset", label: t("warm") },
+            { value: "meadow", label: t("light") },
+            { value: "gray", label: t("gray") },
           ]}
           value={ground()}
           onChange={({ value }) => ground.set(value)}

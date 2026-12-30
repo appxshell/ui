@@ -1,6 +1,7 @@
 // Content: Avatar, Collapsible, Tree, Command, Carousel and ResizablePanelGroup.
 
 import { signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Avatar,
   AvatarGroup,
@@ -37,34 +38,35 @@ const FILES = [
   { id: "readme", label: "README.md" },
 ];
 
-const SLIDES = [
-  { label: "Meadow", ground: "meadow" },
-  { label: "Sunset", ground: "sunset" },
-  { label: "Dusk", ground: "dusk" },
-] as const;
+const slides = () =>
+  [
+    { label: t("meadow"), ground: "meadow" },
+    { label: t("sunset"), ground: "sunset" },
+    { label: t("dusk"), ground: "dusk" },
+  ] as const;
 
-const COMMANDS = [
-  { id: "new", label: "New file", group: "File", shortcut: "mod+n", icon: () => <Icon name="plus" size={14} /> },
+const commands = () => [
+  { id: "new", label: t("newFile"), group: t("file"), shortcut: "mod+n", icon: () => <Icon name="plus" size={14} /> },
   {
     id: "find",
-    label: "Find in files",
-    group: "File",
+    label: t("findInFiles"),
+    group: t("file"),
     shortcut: "mod+shift+f",
     icon: () => <Icon name="search" size={14} />,
   },
-  { id: "light", label: "Light theme", group: "View", icon: () => <Icon name="sun" size={14} />, checked: true },
-  { id: "dark", label: "Dark theme", group: "View", icon: () => <Icon name="moon" size={14} /> },
+  { id: "light", label: t("lightTheme"), group: t("view"), icon: () => <Icon name="sun" size={14} />, checked: true },
+  { id: "dark", label: t("darkTheme"), group: t("view"), icon: () => <Icon name="moon" size={14} /> },
 ];
 
 function Avatars() {
   return (
     <Row>
       <Avatar name="Ada Lovelace" />
-      <Avatar name="Design team" fallback={<Icon name="monitor" size={14} />} />
-      <Avatar name="Lin Chen" size={48} accessibilityLabel="Lin Chen, online">
+      <Avatar name={t("designTeam")} fallback={<Icon name="monitor" size={14} />} />
+      <Avatar name="Lin Chen" size={48} accessibilityLabel={t("personOnline", { name: "Lin Chen" })}>
         <View class="bg-success border-background absolute right-0 bottom-0 size-3 rounded-full border-2" />
       </Avatar>
-      <AvatarGroup testID="demo-avatars" accessibilityLabel="Members" people={PEOPLE} />
+      <AvatarGroup testID="demo-avatars" accessibilityLabel={t("members")} people={PEOPLE} />
     </Row>
   );
 }
@@ -75,7 +77,7 @@ function Files() {
     <Card>
       <Tree
         testID="demo-tree"
-        accessibilityLabel="Files"
+        accessibilityLabel={t("files")}
         items={FILES}
         defaultExpanded={["src", "components"]}
         selected={file()}
@@ -93,17 +95,17 @@ function Files() {
 
 export function ContentSection() {
   return (
-    <Section title="Content: Avatar · Collapsible · Tree · Command · Carousel · Resizable">
+    <Section title={t("sectionContent")}>
       <Columns>
         <View class={[COLUMN, "gap-6"].join(" ")}>
           <Part title="Avatar">
             <Avatars />
           </Part>
-          <Part title="Collapsible" detail="What it holds keeps its state while it is closed.">
+          <Part title="Collapsible" detail={t("collapsibleDetail")}>
             <Card>
-              <Collapsible testID="demo-collapsible" title="Advanced" subtitle="Port and proxy" defaultOpen>
+              <Collapsible testID="demo-collapsible" title={t("advanced")} subtitle={t("portAndProxy")} defaultOpen>
                 <Field>
-                  <FieldLabel>Port</FieldLabel>
+                  <FieldLabel>{t("port")}</FieldLabel>
                   <Input defaultValue="8443" />
                 </Field>
               </Collapsible>
@@ -113,9 +115,14 @@ export function ContentSection() {
         <Part class={COLUMN} title="Tree">
           <Files />
         </Part>
-        <Part class={COLUMN} title="Command" detail="In a Dialog it is a command palette.">
+        <Part class={COLUMN} title="Command" detail={t("commandDetail")}>
           <Card>
-            <Command testID="demo-command" accessibilityLabel="Commands" items={COMMANDS} class="p-(--space-popup)" />
+            <Command
+              testID="demo-command"
+              accessibilityLabel={t("commands")}
+              items={commands()}
+              class="p-(--space-popup)"
+            />
           </Card>
         </Part>
       </Columns>
@@ -123,8 +130,8 @@ export function ContentSection() {
         <Part class={COLUMN} title="Carousel">
           <Carousel
             testID="demo-carousel"
-            accessibilityLabel="Grounds"
-            items={SLIDES}
+            accessibilityLabel={t("grounds")}
+            items={slides()}
             itemLabel={(slide) => slide.label}
             renderItem={(slide) => (
               <Scene ground={slide.ground} class="h-40 items-center justify-center">
@@ -133,14 +140,14 @@ export function ContentSection() {
             )}
           />
         </Part>
-        <Part class={COLUMN} title="Resizable" detail="Drag the line between the panels.">
+        <Part class={COLUMN} title="Resizable" detail={t("resizableDetail")}>
           <Card>
             <ResizablePanelGroup testID="demo-resizable" style={{ height: 180 }}>
               <ResizablePanel size={120} minSize={80} fixed class="p-3">
-                <Text role="detail">Sidebar</Text>
+                <Text role="detail">{t("sidebar")}</Text>
               </ResizablePanel>
               <ResizablePanel class="p-3">
-                <Text role="detail">Content</Text>
+                <Text role="detail">{t("content")}</Text>
               </ResizablePanel>
             </ResizablePanelGroup>
           </Card>

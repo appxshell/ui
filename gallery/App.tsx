@@ -4,6 +4,7 @@
 import { batch, mount, platform, Scroll, signal, untracked, View, windowSize } from "nsh";
 import { TitleBar } from "nsh/base";
 import { isAvailable as desktopAvailable, titleBar } from "nsh/desktop";
+import { addTranslations, t } from "nsh/i18n";
 import { Icon as TabBarIcon, isAvailable as mobileAvailable, TabBar } from "nsh/mobile";
 import {
   applyPreferences,
@@ -30,6 +31,7 @@ import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
 import winui from "xshell-ui/themes/winui";
 
+import zhHant from "./locales/zh-Hant.json";
 import { ActionsSection } from "./sections/ActionsSection";
 import { ChoicesSection } from "./sections/ChoicesSection";
 import { ContentSection } from "./sections/ContentSection";
@@ -41,6 +43,9 @@ import { NavigationSection } from "./sections/NavigationSection";
 import { OverlaysSection } from "./sections/OverlaysSection";
 import { RecipesSection } from "./sections/RecipesSection";
 import { TypeSection } from "./sections/TypeSection";
+
+// NSH drops "zh-TW" straight to "zh", so the regions that write traditional Chinese are named one by one.
+addTranslations({ "zh-TW": zhHant, "zh-HK": zhHant, "zh-MO": zhHant });
 
 if (hasNativeControlHost()) {
   void import("nsh-system-controls")
@@ -61,31 +66,28 @@ const THEMES = {
 type ThemeKey = keyof typeof THEMES;
 type AppearanceKey = "light" | "dark";
 type DensityKey = Exclude<DensityPreference, "auto">;
-type LocaleKey = "system" | "zh-CN" | "en-US";
+type LocaleKey = "system" | "zh-CN" | "zh-TW" | "en-US";
 
 /** Product lines strictly override only the primary accent hue; structure, surface and glass stay the theme's. */
-const PRODUCTS: Record<"neutral" | "dsh" | "browser" | "notes", { label: string; accent?: Accent }> = {
-  neutral: { label: "Default", accent: undefined },
+const PRODUCTS: Record<"neutral" | "dsh" | "browser" | "notes", { accent?: Accent }> = {
+  neutral: {},
   dsh: {
-    label: "DSH",
     accent: { light: "oklch(0.5915 0.2202 269.602)", dark: "oklch(0.6938 0.1604 272.175)" },
   },
   browser: {
-    label: "Browser",
     accent: { light: "oklch(0.5876 0.1389 241.966)", dark: "oklch(0.7535 0.139 232.661)" },
   },
   notes: {
-    label: "Notes",
     accent: { light: "oklch(0.6034 0.1281 71.378)", dark: "oklch(0.8077 0.1478 79.739)" },
   },
 };
 type ProductKey = keyof typeof PRODUCTS;
 
 const MOBILE_SECTIONS = [
-  { id: "all", title: "All", symbol: "square.grid.2x2" },
-  { id: "controls", title: "Controls", symbol: "slider.horizontal.3" },
-  { id: "inputs", title: "Inputs", symbol: "rectangle.and.pencil.and.ellipsis" },
-  { id: "display", title: "Display", symbol: "sparkles" },
+  { id: "all", title: "all", symbol: "square.grid.2x2" },
+  { id: "controls", title: "controls", symbol: "slider.horizontal.3" },
+  { id: "inputs", title: "inputs", symbol: "rectangle.and.pencil.and.ellipsis" },
+  { id: "display", title: "display", symbol: "sparkles" },
 ] as const;
 
 /** One labeled choice in the preferences bar. A narrow window has no room for a label beside more than three items. */
@@ -220,7 +222,7 @@ function App() {
           selectedIndex={mobileTab()}
           onChange={(e) => mobileTab.set(e.index)}
           items={MOBILE_SECTIONS.map((s) => ({
-            title: s.title,
+            title: t(s.title),
             icon: <TabBarIcon symbol={s.symbol} />,
           }))}
         />
@@ -264,7 +266,7 @@ function App() {
                 </View>
                 <Toggle
                   testID="nav-mobile-controls"
-                  label="Controls"
+                  label={t("controls")}
                   pressed={mobileControlsOpen()}
                   onChange={({ pressed }) => mobileControlsOpen.set(pressed)}
                   icon={() => <Icon name="settings" size={14} />}
@@ -280,7 +282,7 @@ function App() {
                   </Text>
                 </If>
                 <Choice
-                  label="Theme"
+                  label={t("theme")}
                   testID="nav-theme"
                   narrow={isNarrow()}
                   items={[
@@ -293,25 +295,25 @@ function App() {
                   onChange={choose(theme)}
                 />
                 <Choice
-                  label="Product"
+                  label={t("product")}
                   testID="nav-product"
                   narrow={isNarrow()}
                   items={[
-                    { value: "neutral", label: "Default" },
+                    { value: "neutral", label: t("default") },
                     { value: "dsh", label: "DSH" },
-                    { value: "browser", label: "Browser" },
-                    { value: "notes", label: "Notes" },
+                    { value: "browser", label: t("browser") },
+                    { value: "notes", label: t("notes") },
                   ]}
                   value={product()}
                   onChange={choose(product)}
                 />
                 <Choice
-                  label="Appearance"
+                  label={t("appearance")}
                   testID="nav-appearance"
                   narrow={isNarrow()}
                   items={[
-                    { value: "light", label: "Light" },
-                    { value: "dark", label: "Dark" },
+                    { value: "light", label: t("light") },
+                    { value: "dark", label: t("dark") },
                   ]}
                   value={appearance()}
                   onChange={choose(appearance)}
@@ -320,44 +322,46 @@ function App() {
               {/* Adaptation: how the app fits its device and its user */}
               <View class={isNarrow() ? "gap-2.5" : "flex-row flex-wrap items-center gap-x-5 gap-y-2"}>
                 <Choice
-                  label="Density"
+                  label={t("density")}
                   testID="nav-density"
                   narrow={isNarrow()}
                   items={[
-                    { value: "comfortable", label: "Standard" },
+                    { value: "comfortable", label: t("standard") },
                     // A phone keeps touch sizing under compact, so there is nothing to show
-                    ...(isPhoneDevice ? [] : [{ value: "compact" as const, label: "Compact" }]),
-                    { value: "touch", label: "Touch" },
+                    ...(isPhoneDevice ? [] : [{ value: "compact" as const, label: t("compact") }]),
+                    { value: "touch", label: t("touch") },
                   ]}
                   value={density()}
                   onChange={choose(density)}
                 />
                 <Choice
-                  label="Motion"
+                  label={t("motion")}
                   testID="nav-motion"
                   narrow={isNarrow()}
                   items={[
-                    { value: "full", label: "Full" },
-                    { value: "reduced", label: "Reduced" },
-                    { value: "none", label: "None" },
+                    { value: "full", label: t("full") },
+                    { value: "reduced", label: t("reduced") },
+                    { value: "none", label: t("none") },
                   ]}
                   value={motionPref()}
                   onChange={choose(motionPref)}
                 />
                 <Choice
-                  label="Locale"
+                  label={t("language")}
                   testID="nav-locale"
                   narrow={isNarrow()}
                   items={[
-                    { value: "system", label: "Auto" },
-                    { value: "zh-CN", label: "zh-CN" },
-                    { value: "en-US", label: "en-US" },
+                    { value: "system", label: t("auto") },
+                    // Each in its own words, for a user who reads only that one
+                    { value: "zh-CN", label: "简体中文" },
+                    { value: "zh-TW", label: "繁體中文" },
+                    { value: "en-US", label: "English" },
                   ]}
                   value={localePref()}
                   onChange={choose(localePref)}
                 />
                 <Field orientation="horizontal">
-                  <FieldLabel>High contrast</FieldLabel>
+                  <FieldLabel>{t("highContrast")}</FieldLabel>
                   <Switch
                     testID="nav-contrast"
                     native={false}
@@ -367,7 +371,7 @@ function App() {
                 </Field>
                 <If when={supportsNativeControls()}>
                   <Field orientation="horizontal">
-                    <FieldLabel>Native OS controls</FieldLabel>
+                    <FieldLabel>{t("nativeOSControls")}</FieldLabel>
                     <Switch
                       testID="nav-native"
                       native={false}

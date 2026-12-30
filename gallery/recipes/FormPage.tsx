@@ -2,25 +2,26 @@
 // fields in.
 
 import { type InputRef, keyboardFrame, safeAreaInsets, Scroll, signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import { Button, Field, FieldDescription, FieldError, FieldLabel, Input, Panel, Switch } from "xshell-ui";
 
 export type HostDraft = { name: string; address: string; compress: boolean };
 
-const nameError = (name: string) => (name.trim() ? "" : "Enter a name.");
-const addressError = (address: string) => (/^\S+$/.test(address) ? "" : "Enter an address without spaces.");
+const isName = (name: string) => name.trim() !== "";
+const isAddress = (address: string) => /^\S+$/.test(address);
 
 export function FormPage(props: { onSave: (draft: HostDraft) => void; testID?: string }) {
   const insets = safeAreaInsets();
   const name = signal("");
   const address = signal("");
   const compress = signal(true);
-  /** What a field says is wrong: set when the user leaves it or saves, cleared as soon as it is right. */
-  const wrong = signal({ name: "", address: "" });
+  /** Which fields are wrong: set when the user leaves it or saves, cleared as soon as it is right. */
+  const wrong = signal({ name: false, address: false });
   let nameInput: InputRef | undefined;
   let addressInput: InputRef | undefined;
 
-  const checkName = () => wrong.set({ ...wrong(), name: nameError(name()) });
-  const checkAddress = () => wrong.set({ ...wrong(), address: addressError(address()) });
+  const checkName = () => wrong.set({ ...wrong(), name: !isName(name()) });
+  const checkAddress = () => wrong.set({ ...wrong(), address: !isAddress(address()) });
 
   const save = () => {
     checkName();
@@ -36,7 +37,7 @@ export function FormPage(props: { onSave: (draft: HostDraft) => void; testID?: s
       <Scroll class="flex-1" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
         <View class="gap-5 p-4">
           <Field required>
-            <FieldLabel>Name</FieldLabel>
+            <FieldLabel>{t("name")}</FieldLabel>
             <Input
               testID="form-name"
               inputRef={(el) => (nameInput = el)}
@@ -49,10 +50,10 @@ export function FormPage(props: { onSave: (draft: HostDraft) => void; testID?: s
               onBlur={checkName}
               onSubmit={() => addressInput?.focus()}
             />
-            <FieldError testID="form-name-error">{wrong().name}</FieldError>
+            <FieldError testID="form-name-error">{wrong().name ? t("enterAName") : ""}</FieldError>
           </Field>
           <Field required>
-            <FieldLabel>Address</FieldLabel>
+            <FieldLabel>{t("address")}</FieldLabel>
             <Input
               testID="form-address"
               inputRef={(el) => (addressInput = el)}
@@ -67,11 +68,11 @@ export function FormPage(props: { onSave: (draft: HostDraft) => void; testID?: s
               onBlur={checkAddress}
               onSubmit={save}
             />
-            <FieldDescription>A name or an IP address.</FieldDescription>
-            <FieldError testID="form-address-error">{wrong().address}</FieldError>
+            <FieldDescription>{t("addressDetail")}</FieldDescription>
+            <FieldError testID="form-address-error">{wrong().address ? t("enterAnAddress") : ""}</FieldError>
           </Field>
           <Field orientation="horizontal">
-            <FieldLabel class="flex-1">Compress traffic</FieldLabel>
+            <FieldLabel class="flex-1">{t("compressTraffic")}</FieldLabel>
             <Switch testID="form-compress" checked={compress()} onChange={({ checked }) => compress.set(checked)} />
           </Field>
         </View>
@@ -82,7 +83,7 @@ export function FormPage(props: { onSave: (draft: HostDraft) => void; testID?: s
           // Clear of the home indicator, unless the keyboard covers it
           style={{ paddingBottom: 12 + (keyboardFrame().height > 0 ? 0 : insets().bottom) }}
         >
-          <Button variant="primary" testID="form-save" label="Save" onPress={save} />
+          <Button variant="primary" testID="form-save" label={t("save")} onPress={save} />
         </View>
       </Panel>
     </View>

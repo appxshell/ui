@@ -1,6 +1,7 @@
 // Layers: the levels of a Card on the page, then Panel, Card and ScrollEdge as a small window over a picture.
 
 import { Scroll, signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Button,
   Card,
@@ -24,42 +25,42 @@ function Toolbar() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <Text role="label" class="grow">
-        Panel · top edge
+        {t("panelTop")}
       </Text>
       <SegmentedControl
-        accessibilityLabel="Period"
+        accessibilityLabel={t("period")}
         items={[
-          { value: "day", label: "Day" },
-          { value: "week", label: "Week" },
+          { value: "day", label: t("day") },
+          { value: "week", label: t("week") },
         ]}
         value={period()}
         onChange={({ value }) => period.set(value)}
       />
       <ToggleGroup
         multiple
-        accessibilityLabel="Panels"
+        accessibilityLabel={t("panels")}
         value={panels()}
         onChange={({ value }) => panels.set(value)}
         items={[
-          { value: "prompt", accessibilityLabel: "Terminal", icon: () => <Icon name="prompt" size={14} /> },
-          { value: "clock", accessibilityLabel: "History", icon: () => <Icon name="clock" size={14} /> },
+          { value: "prompt", accessibilityLabel: t("terminal"), icon: () => <Icon name="prompt" size={14} /> },
+          { value: "clock", accessibilityLabel: t("history"), icon: () => <Icon name="clock" size={14} /> },
         ]}
       />
-      <Button label="Share" />
-      <Button label="Done" variant="primary" />
+      <Button label={t("share")} />
+      <Button label={t("done")} variant="primary" />
     </View>
   );
 }
 
 const MAIL = [
-  "Design review",
-  "Quarterly report",
-  "Lunch on Friday",
-  "Release notes",
-  "Travel plans",
-  "Invoices",
-  "Team photo",
-];
+  "designReview",
+  "quarterlyReport",
+  "lunchOnFriday",
+  "releaseNotes",
+  "travelPlans",
+  "invoices",
+  "teamPhoto",
+] as const;
 
 /** A list that passes under its title and under a button at its foot. */
 function Mail() {
@@ -79,8 +80,8 @@ function Mail() {
               {(subject) => (
                 <ListRow
                   leading={<Icon name="info" size={16} tone="accent" />}
-                  title={subject()}
-                  subtitle="Passes under both edges as it scrolls"
+                  title={t(subject())}
+                  subtitle={t("passesUnder")}
                 />
               )}
             </Each>
@@ -88,10 +89,10 @@ function Mail() {
         </View>
       </Scroll>
       <ScrollEdge scroll={edges} class="absolute inset-x-0 top-0 h-14 px-(--space-container) pt-2">
-        <Text role="label">ScrollEdge · top</Text>
+        <Text role="label">{t("scrollEdgeTop")}</Text>
       </ScrollEdge>
       <ScrollEdge scroll={edges} edge="bottom" class="absolute inset-x-0 bottom-0 h-20 items-center justify-end pb-3">
-        <Button glass label="ScrollEdge · bottom" />
+        <Button glass label={t("scrollEdgeBottom")} />
       </ScrollEdge>
     </View>
   );
@@ -103,13 +104,13 @@ function Cards(props: { narrow: boolean }) {
   return (
     <View testID="demo-cards" class={props.narrow ? "gap-4" : "flex-row items-start gap-4"}>
       <Card class={["gap-3", cell()].join(" ")}>
-        <Text>On the page</Text>
+        <Text>{t("onThePage")}</Text>
         <Card class="p-(--space-container)">
-          <Text>In another card</Text>
+          <Text>{t("inAnotherCard")}</Text>
         </Card>
       </Card>
       <Card variant="soft" class={cell()}>
-        <Text>Soft</Text>
+        <Text>{t("soft")}</Text>
       </Card>
     </View>
   );
@@ -117,8 +118,8 @@ function Cards(props: { narrow: boolean }) {
 
 export function LayersSection(props: { narrow: boolean }) {
   return (
-    <Section title="Layers: Panel · Card · ScrollEdge">
-      <Part title="Card" detail="Raised on the page, flat in another card, an overlay or a floating Panel.">
+    <Section title={t("sectionLayers")}>
+      <Part title="Card" detail={t("cardDetail")}>
         <Cards narrow={props.narrow} />
       </Part>
       <Scene ground="sunset" class="gap-3">
@@ -127,14 +128,14 @@ export function LayersSection(props: { narrow: boolean }) {
         </Panel>
         <View class={props.narrow ? "gap-3" : "flex-row items-stretch gap-3"}>
           <Panel edge="left" class={props.narrow ? "p-3" : "w-44 p-3"}>
-            <Text role="label">Panel · left edge</Text>
+            <Text role="label">{t("panelLeft")}</Text>
           </Panel>
           <Card class="min-w-0 flex-1 p-(--space-container)">
             <Text role="label">Card</Text>
           </Card>
           <View class="min-w-0 flex-1 items-center justify-center">
             <Panel class="px-3 py-2">
-              <Text role="label">Panel · floating</Text>
+              <Text role="label">{t("panelFloating")}</Text>
             </Panel>
           </View>
         </View>

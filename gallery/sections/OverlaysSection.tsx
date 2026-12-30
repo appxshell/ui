@@ -1,6 +1,7 @@
 // Overlays: Tooltip, Popover, Menu, ContextMenu, Dialog, AlertDialog, Sheet and Toast.
 
 import { signal, View } from "nsh";
+import { t } from "nsh/i18n";
 import {
   AlertDialog,
   Button,
@@ -29,57 +30,62 @@ import {
 import { Scene } from "./Scene";
 import { Part, Row, Section } from "./Section";
 
-type Side = "bottom" | "top" | "left" | "right";
+const SIDES = [
+  { side: "left", label: "sheetLeft" },
+  { side: "right", label: "sheetRight" },
+  { side: "top", label: "sheetTop" },
+  { side: "bottom", label: "sheetBottom" },
+] as const;
 
 function Popups() {
   const reconnects = signal(true);
   const transport = signal<"direct" | "relay">("direct");
   return (
     <Row>
-      <TooltipTrigger label="Copy SSH command" shortcut="mod+c">
+      <TooltipTrigger label={t("copySSHCommand")} shortcut="mod+c">
         <Button label="Tooltip" />
       </TooltipTrigger>
-      <Popover title="Tunnel" description="Direct · 12 ms" trigger={<Button label="Popover" />}>
-        <Progress label="Encryption" tone="success" value={100} valueVisible />
+      <Popover title={t("tunnel")} description={t("tunnelDetail")} trigger={<Button label="Popover" />}>
+        <Progress label={t("encryption")} tone="success" value={100} valueVisible />
       </Popover>
       <Menu trigger={<Button label="Menu" />}>
-        <MenuLabel label="Session" />
-        <MenuItem label="New terminal" shortcut="mod+t" icon={<Icon name="prompt" size={14} tone="muted" />} />
+        <MenuLabel label={t("session")} />
+        <MenuItem label={t("newTerminal")} shortcut="mod+t" icon={<Icon name="prompt" size={14} tone="muted" />} />
         <MenuItem
-          label="Reconnect by itself"
+          label={t("reconnectByItself")}
           checked={reconnects()}
           onSelect={() => reconnects.update((value) => !value)}
         />
-        <Submenu label="Transport" icon={<Icon name="shield" size={14} tone="muted" />}>
+        <Submenu label={t("transport")} icon={<Icon name="shield" size={14} tone="muted" />}>
           <MenuItem
-            label="Direct"
+            label={t("direct")}
             role="menuitemradio"
             checked={transport() === "direct"}
             onSelect={() => transport.set("direct")}
           />
           <MenuItem
-            label="Relay"
+            label={t("relay")}
             role="menuitemradio"
             checked={transport() === "relay"}
             onSelect={() => transport.set("relay")}
           />
         </Submenu>
         <MenuSeparator />
-        <MenuItem label="Disconnect" destructive icon={<Icon name="x" size={14} tone="destructive" />} />
+        <MenuItem label={t("disconnect")} destructive icon={<Icon name="x" size={14} tone="destructive" />} />
       </Menu>
       <ContextMenu
         trigger={
           <View class="border-border bg-card rounded-(--radius) border-(length:--stroke-hairline) px-3 py-1.5">
             <Text role="detail" tone="muted">
-              ContextMenu: right-click or long-press
+              {t("contextMenuHint")}
             </Text>
           </View>
         }
       >
-        <MenuItem label="Copy fingerprint" shortcut="mod+c" />
-        <MenuItem label="Reconnect" />
+        <MenuItem label={t("copyFingerprint")} shortcut="mod+c" />
+        <MenuItem label={t("reconnect")} />
         <MenuSeparator />
-        <MenuItem label="Revoke trust" destructive />
+        <MenuItem label={t("revokeTrust")} destructive />
       </ContextMenu>
     </Row>
   );
@@ -95,26 +101,26 @@ function Dialogs() {
       <Dialog
         open={trusting()}
         onOpenChange={({ open }) => trusting.set(open)}
-        title="Trust this host?"
-        description="Check the fingerprint before you save it."
+        title={t("trustThisHost")}
+        description={t("trustDetail")}
         footer={
           <>
-            <Button label="Cancel" onPress={() => trusting.set(false)} />
-            <Button variant="primary" label="Trust" onPress={() => trusting.set(false)} />
+            <Button label={t("cancel")} onPress={() => trusting.set(false)} />
+            <Button variant="primary" label={t("trust")} onPress={() => trusting.set(false)} />
           </>
         }
       >
         <Field>
-          <FieldLabel>Fingerprint</FieldLabel>
+          <FieldLabel>{t("fingerprint")}</FieldLabel>
           <Input readOnly defaultValue="ed25519:7f3a:c201:981e:9c10" />
         </Field>
       </Dialog>
       <AlertDialog
         open={revoking()}
         onOpenChange={({ open }) => revoking.set(open)}
-        title="Revoke this device?"
-        description="Its open sessions end at once."
-        confirmLabel="Revoke"
+        title={t("revokeThisDevice")}
+        description={t("revokeDetail")}
+        confirmLabel={t("revoke")}
         destructive
       />
     </>
@@ -122,16 +128,16 @@ function Dialogs() {
 }
 
 function Sheets() {
-  const side = signal<Side>("right");
+  const side = signal<(typeof SIDES)[number]["side"]>("right");
   const open = signal(false);
   return (
     <>
-      <Each of={["left", "right", "top", "bottom"] as const} key={(name) => name}>
-        {(name) => (
+      <Each of={SIDES} key={(item) => item.side}>
+        {(item) => (
           <Button
-            label={["Sheet,", name()].join(" ")}
+            label={t(item().label)}
             onPress={() => {
-              side.set(name());
+              side.set(item().side);
               open.set(true);
             }}
           />
@@ -141,14 +147,14 @@ function Sheets() {
         side={side()}
         open={open()}
         onOpenChange={(event) => open.set(event.open)}
-        title="Session"
-        description="How this session is connected"
-        footer={<Button variant="primary" label="Done" onPress={() => open.set(false)} />}
+        title={t("session")}
+        description={t("sessionDetail")}
+        footer={<Button variant="primary" label={t("done")} onPress={() => open.set(false)} />}
       >
         <Card>
           <ListGroup>
-            <ListRow title="Cipher" subtitle="ChaCha20-Poly1305 · X25519" />
-            <ListRow title="Keepalive" subtitle="15 seconds" />
+            <ListRow title={t("cipher")} subtitle="ChaCha20-Poly1305 · X25519" />
+            <ListRow title="Keepalive" subtitle={t("fifteenSeconds")} />
           </ListGroup>
         </Card>
       </Sheet>
@@ -158,23 +164,23 @@ function Sheets() {
 
 export function OverlaysSection() {
   return (
-    <Section title="Overlays: Tooltip · Popover · Menu · Dialog · AlertDialog · Sheet · Toast">
-      <Part title="Beside what opens them" detail="On a picture, to see how much of it the panel lets through.">
+    <Section title={t("sectionOverlays")}>
+      <Part title={t("besideOpener")} detail={t("besideOpenerDetail")}>
         <Scene ground="meadow" class="min-h-32 justify-center">
           <Popups />
         </Scene>
       </Part>
-      <Part title="Over the window">
+      <Part title={t("overTheWindow")}>
         <Row>
           <Dialogs />
           <Sheets />
           <Button
             label="Toast"
             onPress={() =>
-              toast.success("Tunnel synchronized", "All 4 keys verified.", { label: "View", onPress: () => {} })
+              toast.success(t("tunnelSynchronized"), t("keysVerified"), { label: t("viewAction"), onPress: () => {} })
             }
           />
-          <Button label="Toast, error" onPress={() => toast.error("Relay unreachable", "Trying another one…")} />
+          <Button label={t("toastError")} onPress={() => toast.error(t("relayUnreachable"), t("tryingAnother"))} />
         </Row>
       </Part>
     </Section>
