@@ -408,8 +408,11 @@ Three components are not placed yet; see [Open questions](#open-questions).
   drawn by the theme. Styled shells such as a sidebar or a title bar go into the kit module when an app needs them.
 - **Link is an atom.** It wraps nsh/base Link, adds only looks, and is announced as a link. It stays separate from
   Button: Link goes somewhere (a web page, another app, a screen within the app), Button performs an action.
+- **Pull to refresh is the system's.** `refreshing` and `onRefresh` of NSH `Scroll` and `List` show the indicator of each platform, so
+  there is no refresh-indicator.
+- **Swipe actions wait for NSH.** They are behavior, which ui does not write; until NSH has them, a row offers the same
+  actions in a menu. See [Touch and gestures](interaction-and-motion.md#8-touch-and-gestures).
 
 ## Open questions
 
-- swipe-actions and refresh-indicator: their placement waits for the future Touch and gestures section.
 - marker: its placement waits until its purpose in shadcn-nsh is clear.

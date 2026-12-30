@@ -8,6 +8,8 @@ Open a task or details at the edge of the window: an inspector at the side, acti
 
 - Always offer a way out besides the swipe: keep the close button, or put one in `footer`.
 - **With unsaved work,** set `closeOnEscape`, `closeOnBackdropPress` and `closeOnSwipe` to `false` while there is any, and ask in an `AlertDialog` from `onCancel`.
+- **A long body scrolls in a `Scroll class="flex-1"` of your own.** With a text field in it, set its `keyboardShouldPersistTaps="handled"`, so that the first press on a button works while the keyboard is up.
+- **On Windows a `WebView` covers a sheet or a dialog,** as it is a window of its own. Hide it while one is open.
 
 Search terms: drawer, bottom sheet, side panel, inspector, modal drawer.
 
@@ -30,7 +32,7 @@ Search terms: drawer, bottom sheet, side panel, inspector, modal drawer.
 | `onCancel`                                             | `() => void`                                                   | —                   | Runs when the user tries to leave by Escape, a press outside or a swipe, also when `closeOn*` refuses it. |
 | `side`                                                 | `"bottom" \| "top" \| "left" \| "right"`                       | `"bottom"`          | Edge the drawer docks to.                                                                                 |
 | `title`, `description`                                 | `string`                                                       | —                   | Optional header level-2 heading and subtitle.                                                             |
-| `children`, `footer`                                   | `JSX.Element`                                                  | —                   | Scrollable body content and sticky footer slot.                                                           |
+| `children`, `footer`                                   | `JSX.Element`                                                  | —                   | Body and footer. The body does not scroll by itself.                                                      |
 | `grabber`                                              | `boolean`                                                      | `side === "bottom"` | Shows top drag handle on bottom sheets.                                                                   |
 | `closeButton`                                          | `boolean`                                                      | `true`              | Shows accessible close button (works in both controlled and uncontrolled modes).                          |
 | `detents`, `detent`, `defaultDetent`, `onDetentChange` | `BaseSheetProps`                                               | —                   | Snap heights for bottom sheets.                                                                           |
