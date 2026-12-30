@@ -400,7 +400,8 @@ When to use which:
   and the system's own glass swells by itself.
 - Springs are for whatever moves: overlays opening and closing, a plate or thumb that travels, dragging, settling after a
   fling. A Popover, Menu, Select dropdown and Dialog use `smooth`. How far they come is the theme's: `popupEnter` and
-  `dialogEnter` give a scale and an offset, and a popup leaves half as far. A Tooltip is too small and brief for a spring
+  `dialogEnter` give a scale and an offset, and a popup leaves half as far. The offset of `popupEnter` is that of a popup
+  below its trigger; above or beside it, the offset turns with the side. A Tooltip is too small and brief for a spring
   and has `tooltipDuration`. A spring can be interrupted: when the finger changes direction midway, motion continues
   from the current velocity, which is why springs feel more connected to the hand than curves.
 - `bouncy` is only for small confirmations, such as a switch snapping into place or a favorite lighting up; never for

@@ -1,10 +1,10 @@
 // Popover: nsh/base Popover wrapping an anchored float layer with its theme's shadow,
 // entrance/exit choreography, and optional title/description header.
 
-import { computed, type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
+import { type JSX, type StyleProp, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Popover as BasePopover, type PopoverProps as BasePopoverProps } from "nsh/base";
 
-import { cx, fontWeightFor, type Glass, look, popupChromeProps, RaisedContext, ToolbarContext } from "../core";
+import { createPopupChrome, cx, fontWeightFor, type Glass, look, RaisedContext, ToolbarContext } from "../core";
 import { popoverLook, type PopoverPart } from "./look";
 
 export type PopoverProps = {
@@ -44,7 +44,13 @@ export type PopoverProps = {
 };
 
 export function Popover(props: PopoverProps) {
-  const chrome = computed(() => popupChromeProps(props.glass));
+  const align = () => props.align ?? "center";
+  const { chrome, onPosition } = createPopupChrome(() => ({
+    glass: props.glass,
+    placement: props.placement,
+    align: align(),
+    onPosition: props.onPosition,
+  }));
   const part = (name: PopoverPart) => look(popoverLook, name, {});
 
   return (
@@ -55,9 +61,9 @@ export function Popover(props: PopoverProps) {
       onOpen={props.onOpen}
       onClose={props.onClose}
       onCancel={props.onCancel}
-      onPosition={props.onPosition}
+      onPosition={onPosition}
       placement={props.placement ?? "bottom"}
-      align={props.align ?? "center"}
+      align={align()}
       offset={props.offset ?? 6}
       margin={props.margin ?? 8}
       anchor={props.anchor}
@@ -65,7 +71,7 @@ export function Popover(props: PopoverProps) {
       closeOnPressOutside={props.closeOnPressOutside}
       trigger={props.trigger}
       testID={props.testID}
-      popupClass={cx(part("popup"), props.class)}
+      popupClass={cx(part("popup"), chrome().popupClass, props.class)}
       popupStyle={[
         {
           minWidth: props.minWidth ?? 220,

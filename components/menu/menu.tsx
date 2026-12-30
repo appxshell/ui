@@ -2,7 +2,7 @@
 // wraps nsh/base command menus with platform-calibrated popup/sheet chrome, keyboard navigation,
 // check/radio/destructive items, shortcuts, and theme-aware selection marks.
 
-import { computed, type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
+import { type JSX, type StyleProp, Text, View, type ViewStyle } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
   type ContextMenuProps as BaseContextMenuProps,
@@ -16,6 +16,7 @@ import {
 } from "nsh/base";
 
 import {
+  createPopupChrome,
   currentControls,
   cx,
   fontWeightFor,
@@ -26,7 +27,6 @@ import {
   iconSize,
   look,
   menuPresentation,
-  popupChromeProps,
   selectPopupMetrics,
   shortcutLabel,
 } from "../core";
@@ -62,7 +62,13 @@ export type MenuProps = {
 
 export function Menu(props: MenuProps) {
   const presentation = () => menuPresentation(props.presentation);
-  const chrome = computed(() => popupChromeProps(props.glass, presentation()));
+  const { chrome, onPosition } = createPopupChrome(() => ({
+    glass: props.glass,
+    rows: presentation(),
+    placement: props.placement,
+    align: props.align,
+    onPosition: props.onPosition,
+  }));
   const part = (name: MenuPart) => look(menuLook, name, {});
 
   return (
@@ -79,10 +85,10 @@ export function Menu(props: MenuProps) {
       onOpen={props.onOpen}
       onClose={props.onClose}
       onCancel={props.onCancel}
-      onPosition={props.onPosition}
+      onPosition={onPosition}
       trigger={props.trigger}
       testID={props.testID}
-      popupClass={cx(part("popup"), props.class)}
+      popupClass={cx(part("popup"), chrome().popupClass, props.class)}
       popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
@@ -124,7 +130,11 @@ export type ContextMenuProps = {
 
 export function ContextMenu(props: ContextMenuProps) {
   const presentation = () => menuPresentation(props.presentation);
-  const chrome = computed(() => popupChromeProps(props.glass, presentation()));
+  const { chrome, onPosition } = createPopupChrome(() => ({
+    glass: props.glass,
+    rows: presentation(),
+    onPosition: props.onPosition,
+  }));
   const part = (name: MenuPart) => look(menuLook, name, {});
 
   return (
@@ -139,10 +149,10 @@ export function ContextMenu(props: ContextMenuProps) {
       onOpen={props.onOpen}
       onClose={props.onClose}
       onCancel={props.onCancel}
-      onPosition={props.onPosition}
+      onPosition={onPosition}
       trigger={props.trigger}
       testID={props.testID}
-      popupClass={cx(part("popup"), props.class)}
+      popupClass={cx(part("popup"), chrome().popupClass, props.class)}
       popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}

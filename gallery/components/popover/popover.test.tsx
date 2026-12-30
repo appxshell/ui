@@ -43,3 +43,13 @@ for (const platform of ["macos", "windows", "linux"] as const) {
     await app.waitUntil(() => app.value("id:find-field") === "a");
   });
 }
+
+test("5. without room below a popover goes above its trigger, and the app is told", async () => {
+  const app = await open("./popover.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:side none");
+  await app.press("id:low-trigger");
+  await app.waitFor("text:side top");
+  await app.wait(600);
+  const body = app.layout("id:low-body");
+  expect((body?.y ?? 0) + (body?.height ?? 0)).toBeLessThan(app.layout("id:low-trigger")?.y ?? 0);
+});
