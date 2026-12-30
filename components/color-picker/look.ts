@@ -56,12 +56,13 @@ export function colorPickerLook(part: ColorPickerPart, _o: Record<string, never>
       return cx("border-line rounded-(--radius) border-(length:--stroke-hairline)", cornerClass(c));
     case "field":
       return cx(
-        "min-h-(--control-md) w-full flex-row items-center py-px",
+        // The same pixel free above, below and before the format, whose fill then runs parallel to the edge.
+        "min-h-(--control-md) w-full flex-row items-center py-px ps-px",
         fieldEdgeClasses(c, { hover: fieldHovers(c) }),
       );
     case "format":
       return cx(
-        "flex-row items-center gap-(--space-part-gap) self-stretch ps-(--space-field-x) pe-(--space-control-gap)",
+        "flex-row items-center gap-(--space-part-gap) self-stretch pe-(--space-control-gap)",
         POINTER_FILL,
         focusClasses(c),
       );
