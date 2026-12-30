@@ -129,7 +129,7 @@ export function Select<T extends string = string>(props: SelectProps<T>) {
       backdropStyle={chrome().scrimStyle}
       searchClass={part("search")}
       searchStyle={{
-        height: popupDims().rowMinHeight,
+        minHeight: popupDims().rowMinHeight,
         ...popupDims().searchInset,
         ...fieldInputColors(),
       }}
