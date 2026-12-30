@@ -12,6 +12,7 @@ import {
   lightnessToContrast,
   parseColor,
   type Rgba,
+  splitArgs,
   toOklch,
 } from "./color";
 import {
@@ -293,6 +294,8 @@ function deriveDarkLayers(theme: CssVarSection, section: CssVarSection, explicit
 }
 
 const RELATIVE = /oklch\(\s*from\s+/i;
+/** A color made from a token: relative to it, or `var()` in any function. */
+const FROM_TOKEN = new RegExp(`${RELATIVE.source}|var\\(--`, "i");
 
 /**
  * Evaluates CSS Relative Color Syntax `oklch(from {token} ...)` inside a resolved appearance section into concrete
@@ -317,10 +320,15 @@ function materializeRelativeColors(theme: CssVarSection, section: CssVarSection)
 type PaintReader = (value: string) => string;
 
 function paintReader(colors: Map<string, Rgba>, paints: Record<string, string> = {}): PaintReader {
+  const one: PaintReader = (part) => {
+    const color = FROM_TOKEN.test(part) ? parseColor(part, (name) => colors.get(name) ?? null) : null;
+    return color ? formatOklch(toOklch(color)) : part;
+  };
+  // A shadow holds several colors among its lengths, so each part is read by itself.
   const concrete: PaintReader = (value) => {
-    if (!RELATIVE.test(value) && !value.includes("var(--")) return value;
-    const color = parseColor(value, (name) => colors.get(name) ?? null);
-    return color ? formatOklch(toOklch(color)) : value;
+    if (!FROM_TOKEN.test(value)) return value;
+    const shadows = splitArgs(value, ",").map((shadow) => splitArgs(shadow, " ").map(one).join(" "));
+    return shadows.join(", ");
   };
   // A paint is put in as text, so that a shadow can hold it, which is no color itself.
   const named = new Map(Object.entries(paints).map(([name, value]) => [name, concrete(value)]));

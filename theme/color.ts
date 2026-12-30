@@ -71,15 +71,15 @@ function parseNumber(token: string, percentOf = 1): number | null {
   return null;
 }
 
-/** The parts of a CSS function's argument list, split on top-level commas or spaces. */
-function splitArgs(body: string, sep: "," | " "): string[] {
+/** The parts of a CSS value or a function's argument list, split on commas, spaces or slashes outside parentheses. */
+export function splitArgs(body: string, sep: "," | " " | "/"): string[] {
   const out: string[] = [];
   let depth = 0;
   let cur = "";
   for (const ch of body) {
     if (ch === "(") depth++;
     if (ch === ")") depth--;
-    if (depth === 0 && (sep === "," ? ch === "," : /\s/.test(ch))) {
+    if (depth === 0 && (sep === " " ? /\s/.test(ch) : ch === sep)) {
       if (cur.trim()) out.push(cur.trim());
       cur = "";
       continue;
@@ -105,7 +105,7 @@ function evalCalcExpr(expr: string, env: Record<string, number>): number | null 
       i++;
       continue;
     }
-    if ("+-*/()".includes(ch)) {
+    if ("+-*/(),".includes(ch)) {
       tokens.push(ch);
       i++;
       continue;
@@ -180,6 +180,20 @@ function evalCalcExpr(expr: string, env: Record<string, number>): number | null 
       pos++;
       return v;
     }
+    if (tok === "min") {
+      pos++;
+      if (peek() !== "(") return null;
+      let least = Number.POSITIVE_INFINITY;
+      do {
+        pos++;
+        const v = parseExpr();
+        if (v === null) return null;
+        least = Math.min(least, v);
+      } while (peek() === ",");
+      if (peek() !== ")") return null;
+      pos++;
+      return least;
+    }
     pos++;
     if (tok in env) return env[tok]!;
     return parseNumber(tok, 1);
@@ -193,13 +207,13 @@ function parseChannelValue(raw: string, env: Record<string, number>, percentOf: 
   const lc = t.toLowerCase();
   if (lc in env) return env[lc]!;
   if (lc === "none") return 0;
-  if (/^calc\(/i.test(t)) return evalCalcExpr(t, env);
+  if (/^(?:calc|min)\(/i.test(t)) return evalCalcExpr(t, env);
   return parseNumber(t, percentOf);
 }
 
 /**
  * Reads a CSS color. `lookup` answers `var(--name)` and `{name}` with the named token's color, or null when the name
- * has none. Supports CSS Relative Color Syntax `oklch(from {token} L calc(c * k) calc(h + d))`.
+ * has none. Supports CSS Relative Color Syntax `oklch(from {token} L calc(c * k) calc(h + d))`, with `min()`.
  */
 export function parseColor(value: string, lookup: (name: string) => Rgba | null = () => null): Rgba | null {
   const v = value.trim();
@@ -229,7 +243,7 @@ export function parseColor(value: string, lookup: (name: string) => Rgba | null 
     return found ?? (fallback ? parseColor(fallback, lookup) : null);
   }
   if (fn.name === "oklch") {
-    const [main, alpha] = fn.body.split("/");
+    const [main, alpha] = splitArgs(fn.body, "/");
     const parts = splitArgs(main ?? "", " ");
     if (parts[0]?.toLowerCase() === "from" && parts.length === 5) {
       const origin = parseColor(parts[1]!, lookup);
