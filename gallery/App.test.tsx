@@ -37,10 +37,15 @@ test("1. desktop gallery renders every section and switches across all axes", as
   await app.press("id:nav-appearance-dark");
   await app.press("id:nav-contrast");
   expect(app.shows("id:demo-shortcut")).toBe(true);
-  expect(app.shows("text:Sync tasks")).toBe(true);
-  expect(app.shows("text:Actions: Button · Toggle · Toolbar · Link")).toBe(true);
-  expect(app.shows("text:Choices: Switch · Checkbox · Radio · Slider")).toBe(true);
-  expect(app.shows("text:Layers: Panel · Card · ScrollEdge")).toBe(true);
+  expect(app.shows("text:同步任务")).toBe(true);
+  expect(app.shows("text:操作：Button · Toggle · Toolbar · Link")).toBe(true);
+  expect(app.shows("text:选择：Switch · Checkbox · Radio · Slider")).toBe(true);
+  expect(app.shows("text:层次：Panel · Card · ScrollEdge")).toBe(true);
+});
+
+test("6. the gallery is in Traditional Chinese where that is the language", async () => {
+  const app = await open("./App.tsx", { platform: "macos", width: 1120, height: 920, locale: "zh-TW" });
+  await app.waitFor("text:同步任務");
 });
 
 test("4. without glass a button is drawn as everywhere else, and with glass otherwise", async () => {

@@ -1,6 +1,7 @@
 // Navigation: SegmentedControl, ListGroup and ListRow.
 
 import { signal, View } from "nsh";
+import { t, type TranslationKey } from "nsh/i18n";
 import {
   Badge,
   Card,
@@ -18,15 +19,15 @@ import {
 import { Scene } from "./Scene";
 import { COLUMN, Columns, Part, Section } from "./Section";
 
-const FOLDERS: readonly { name: string; icon: IconName; unread?: number }[] = [
-  { name: "Inbox", icon: "prompt", unread: 3 },
-  { name: "Sent", icon: "sparkles" },
-  { name: "Archive", icon: "shield" },
+const FOLDERS: readonly { name: TranslationKey; icon: IconName; unread?: number }[] = [
+  { name: "inbox", icon: "prompt", unread: 3 },
+  { name: "sent", icon: "sparkles" },
+  { name: "archive", icon: "shield" },
 ];
 
 const TASKS = [
-  { title: "Draft the notes", due: "Today" },
-  { title: "Book the room", due: "Tomorrow" },
+  { title: "draftTheNotes", due: "today" },
+  { title: "bookTheRoom", due: "tomorrow" },
 ] as const;
 
 function Segments() {
@@ -36,39 +37,39 @@ function Segments() {
   return (
     <View class="flex-row flex-wrap items-center gap-4">
       <SegmentedControl
-        accessibilityLabel="Mode"
+        accessibilityLabel={t("mode")}
         items={[
-          { value: "auto", label: "Auto" },
-          { value: "fast", label: "Fast" },
-          { value: "safe", label: "Safe" },
+          { value: "auto", label: t("auto") },
+          { value: "fast", label: t("fast") },
+          { value: "safe", label: t("safe") },
         ]}
         value={mode()}
         onChange={({ value }) => mode.set(value)}
       />
       <SegmentedControl
-        accessibilityLabel="Device"
+        accessibilityLabel={t("device")}
         items={[
           {
             value: "desktop",
-            label: "Desktop",
+            label: t("desktop"),
             symbol: "desktopcomputer",
             icon: () => <Icon name="monitor" size={14} />,
           },
-          { value: "mobile", label: "Mobile", symbol: "iphone", icon: () => <Icon name="smartphone" size={14} /> },
+          { value: "mobile", label: t("mobile"), symbol: "iphone", icon: () => <Icon name="smartphone" size={14} /> },
         ]}
         value={device()}
         onChange={({ value }) => device.set(value)}
       />
       <SegmentedControl
-        accessibilityLabel="Appearance"
+        accessibilityLabel={t("appearance")}
         items={[
           {
             value: "light",
-            accessibilityLabel: "Light",
+            accessibilityLabel: t("light"),
             symbol: "sun.max",
             icon: () => <Icon name="sun" size={14} />,
           },
-          { value: "dark", accessibilityLabel: "Dark", symbol: "moon", icon: () => <Icon name="moon" size={14} /> },
+          { value: "dark", accessibilityLabel: t("dark"), symbol: "moon", icon: () => <Icon name="moon" size={14} /> },
         ]}
         value={look()}
         onChange={({ value }) => look.set(value)}
@@ -78,15 +79,15 @@ function Segments() {
 }
 
 function Folders() {
-  const folder = signal("Inbox");
+  const folder = signal<string>("inbox");
   return (
     <Scene ground="meadow" class="items-center">
       <Panel class="w-full max-w-72">
-        <ListGroup accessibilityLabel="Folders">
+        <ListGroup accessibilityLabel={t("folders")}>
           <Each of={FOLDERS} key={(item) => item.name}>
             {(item) => (
               <ListRow
-                title={item().name}
+                title={t(item().name)}
                 leading={<Icon name={item().icon} size={14} tone={folder() === item().name ? "accent" : "muted"} />}
                 trailing={
                   <If when={item().unread}>
@@ -98,7 +99,12 @@ function Folders() {
               />
             )}
           </Each>
-          <ListRow title="Shared" leading={<Icon name="shield" size={14} tone="muted" />} disabled onPress={() => {}} />
+          <ListRow
+            title={t("shared")}
+            leading={<Icon name="shield" size={14} tone="muted" />}
+            disabled
+            onPress={() => {}}
+          />
         </ListGroup>
       </Panel>
     </Scene>
@@ -106,20 +112,20 @@ function Folders() {
 }
 
 function Tasks() {
-  const current = signal("Draft the notes");
-  const done = signal<string[]>(["Book the room"]);
+  const current = signal<string>("draftTheNotes");
+  const done = signal<string[]>(["bookTheRoom"]);
   const sync = signal(true);
   return (
     <Card>
-      <ListGroup accessibilityLabel="Tasks">
+      <ListGroup accessibilityLabel={t("tasks")}>
         <Each of={TASKS} key={(item) => item.title}>
           {(item) => (
             <ListRow
-              title={item().title}
-              subtitle={item().due}
+              title={t(item().title)}
+              subtitle={t(item().due)}
               leading={
                 <Checkbox
-                  accessibilityLabel={item().title}
+                  accessibilityLabel={t(item().title)}
                   checked={done().includes(item().title)}
                   onChange={({ checked }) =>
                     done.update((all) =>
@@ -136,12 +142,16 @@ function Tasks() {
         </Each>
       </ListGroup>
       <Separator />
-      <ListGroup accessibilityLabel="Settings">
+      <ListGroup accessibilityLabel={t("settings")}>
         <ListRow
-          title="Sync tasks"
-          subtitle="On every device"
+          title={t("syncTasks")}
+          subtitle={t("onEveryDevice")}
           trailing={
-            <Switch accessibilityLabel="Sync tasks" checked={sync()} onChange={({ checked }) => sync.set(checked)} />
+            <Switch
+              accessibilityLabel={t("syncTasks")}
+              checked={sync()}
+              onChange={({ checked }) => sync.set(checked)}
+            />
           }
         />
       </ListGroup>
@@ -151,19 +161,15 @@ function Tasks() {
 
 export function NavigationSection() {
   return (
-    <Section title="Navigation: SegmentedControl · ListGroup · ListRow">
-      <Part title="SegmentedControl" detail="Picks one of a few options, in every theme on a plate.">
+    <Section title={t("sectionNavigation")}>
+      <Part title="SegmentedControl" detail={t("segmentedDetail")}>
         <Segments />
       </Part>
       <Columns>
-        <Part class={COLUMN} title="ListRow in a Panel" detail="As in a sidebar. The theme marks the current row.">
+        <Part class={COLUMN} title={t("rowInPanel")} detail={t("rowInPanelDetail")}>
           <Folders />
         </Part>
-        <Part
-          class={COLUMN}
-          title="ListRow in a Card"
-          detail="A row can hold a checkbox or a switch of its own. One without a press is plain text."
-        >
+        <Part class={COLUMN} title={t("rowInCard")} detail={t("rowInCardDetail")}>
           <Tasks />
         </Part>
       </Columns>

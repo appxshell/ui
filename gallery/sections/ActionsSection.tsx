@@ -1,6 +1,7 @@
 // Actions: Button, IconButton, Toggle, ToggleGroup, Toolbar and Link.
 
 import { signal } from "nsh";
+import { t } from "nsh/i18n";
 import {
   Button,
   Icon,
@@ -24,63 +25,63 @@ export function ActionsSection() {
   const tools = signal<string[]>(["prompt", "shield"]);
   const encodings = signal<string[]>(["tls", "gzip"]);
   return (
-    <Section title="Actions: Button · Toggle · Toolbar · Link">
+    <Section title={t("sectionActions")}>
       <Part title="Button">
         <Row>
-          <Button testID="demo-primary" label="Save" variant="primary" />
-          <Button label="Secondary" />
-          <Button label="Ghost" variant="ghost" />
-          <Button label="Delete" variant="destructive" />
-          <Button label="New" variant="primary" icon={<Icon name="plus" size={14} />} />
-          <Button label="Settings" icon={<Icon name="settings" size={14} />} />
-          <Button label="Saving" busy />
+          <Button testID="demo-primary" label={t("save")} variant="primary" />
+          <Button label={t("secondary")} />
+          <Button label={t("ghostButton")} variant="ghost" />
+          <Button label={t("delete")} variant="destructive" />
+          <Button label={t("new")} variant="primary" icon={<Icon name="plus" size={14} />} />
+          <Button label={t("settings")} icon={<Icon name="settings" size={14} />} />
+          <Button label={t("saving")} busy />
           <Button
             testID="demo-async-btn"
-            label="Busy while it runs"
+            label={t("busyWhileItRuns")}
             onPress={() => new Promise((resolve) => setTimeout(resolve, 1200))}
           />
-          <Button label="Disabled" disabled />
+          <Button label={t("disabled")} disabled />
         </Row>
       </Part>
       <Part title="IconButton">
         <Row>
-          <IconButton variant="primary" accessibilityLabel="Add" icon={<Icon name="plus" size={14} />} />
-          <IconButton variant="secondary" accessibilityLabel="Search" icon={<Icon name="search" size={14} />} />
-          <IconButton variant="ghost" accessibilityLabel="Sparkles" icon={<Icon name="sparkles" size={14} />} />
-          <IconButton variant="destructive" accessibilityLabel="Close" icon={<Icon name="x" size={14} />} />
+          <IconButton variant="primary" accessibilityLabel={t("add")} icon={<Icon name="plus" size={14} />} />
+          <IconButton variant="secondary" accessibilityLabel={t("search")} icon={<Icon name="search" size={14} />} />
+          <IconButton variant="ghost" accessibilityLabel={t("sparkles")} icon={<Icon name="sparkles" size={14} />} />
+          <IconButton variant="destructive" accessibilityLabel={t("close")} icon={<Icon name="x" size={14} />} />
         </Row>
       </Part>
-      <Part title="Toggle" detail="Outlined, bare, and a group of each.">
+      <Part title="Toggle" detail={t("toggleDetail")}>
         <Row>
           <Toggle
-            label="Pinned"
+            label={t("pinned")}
             pressed={pinned()}
             onChange={({ pressed }) => pinned.set(pressed)}
             icon={() => <Icon name="sparkles" size={14} />}
           />
           <Toggle
             variant="ghost"
-            accessibilityLabel="Shield"
+            accessibilityLabel={t("shield")}
             pressed={shield()}
             onChange={({ pressed }) => shield.set(pressed)}
             icon={() => <Icon name="shield" size={14} />}
           />
           <ToggleGroup
             multiple
-            accessibilityLabel="Tools"
+            accessibilityLabel={t("tools")}
             value={tools()}
             onChange={({ value }) => tools.set(value)}
             items={[
-              { value: "prompt", accessibilityLabel: "Terminal", icon: () => <Icon name="prompt" size={14} /> },
-              { value: "shield", accessibilityLabel: "Encrypt", icon: () => <Icon name="shield" size={14} /> },
-              { value: "clock", accessibilityLabel: "History", icon: () => <Icon name="clock" size={14} /> },
+              { value: "prompt", accessibilityLabel: t("terminal"), icon: () => <Icon name="prompt" size={14} /> },
+              { value: "shield", accessibilityLabel: t("encrypt"), icon: () => <Icon name="shield" size={14} /> },
+              { value: "clock", accessibilityLabel: t("history"), icon: () => <Icon name="clock" size={14} /> },
             ]}
           />
           <ToggleGroup
             testID="demo-toggle-group"
             multiple
             variant="outline"
-            accessibilityLabel="Encodings"
+            accessibilityLabel={t("encodings")}
             value={encodings()}
             onChange={({ value }) => encodings.set(value)}
             items={[
@@ -91,25 +92,25 @@ export function ActionsSection() {
           />
         </Row>
       </Part>
-      <Part title="Toolbar" detail="One stop of the Tab key; the arrow keys move inside it.">
+      <Part title="Toolbar" detail={t("toolbarDetail")}>
         <Panel class="self-start">
-          <Toolbar testID="demo-toolbar" accessibilityLabel="Editor">
-            <ToolbarGroup accessibilityLabel="View">
-              <Toggle label="Wrap" pressed={wrap()} onChange={({ pressed }) => wrap.set(pressed)} />
-              <Toggle label="Minimap" pressed={minimap()} onChange={({ pressed }) => minimap.set(pressed)} />
+          <Toolbar testID="demo-toolbar" accessibilityLabel={t("editor")}>
+            <ToolbarGroup accessibilityLabel={t("view")}>
+              <Toggle label={t("wrap")} pressed={wrap()} onChange={({ pressed }) => wrap.set(pressed)} />
+              <Toggle label={t("minimap")} pressed={minimap()} onChange={({ pressed }) => minimap.set(pressed)} />
             </ToolbarGroup>
             <ToolbarSeparator />
-            <IconButton accessibilityLabel="Find" icon={<Icon name="search" size={14} />} />
-            <IconButton accessibilityLabel="Settings" icon={<Icon name="settings" size={14} />} />
+            <IconButton accessibilityLabel={t("find")} icon={<Icon name="search" size={14} />} />
+            <IconButton accessibilityLabel={t("settings")} icon={<Icon name="settings" size={14} />} />
           </Toolbar>
         </Panel>
       </Part>
       <Part title="Link">
         <Row>
-          <Link label="Default" />
-          <Link label="External docs" external />
-          <Link label="Muted" variant="muted" />
-          <Link label="Disabled" disabled />
+          <Link label={t("default")} />
+          <Link label={t("externalDocs")} external />
+          <Link label={t("mutedLink")} variant="muted" />
+          <Link label={t("disabled")} disabled />
         </Row>
       </Part>
     </Section>

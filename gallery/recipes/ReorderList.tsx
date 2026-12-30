@@ -3,6 +3,7 @@
 // reader, and each says where the row went. The order lives in the app's data; the list only asks for a move.
 
 import { announce, signal } from "nsh";
+import { t } from "nsh/i18n";
 import { Icon, IconButton, ListGroup, ListRow, type ListRowDropMark, Menu, MenuItem } from "xshell-ui";
 
 export type Task = { id: string; title: string };
@@ -33,7 +34,7 @@ export function ReorderList(props: ReorderListProps) {
     const task = props.tasks[from];
     if (!task || to === from || to < 0 || to >= props.tasks.length) return;
     props.onReorder(moved(props.tasks, from, to));
-    announce(task.title + ", " + String(to + 1) + " of " + String(props.tasks.length));
+    announce(t("taskMoved", { task: task.title, place: to + 1, count: props.tasks.length }));
   };
 
   /** The place `dragged` would take, let go over the row `over` in its upper or lower half. */
@@ -76,8 +77,8 @@ export function ReorderList(props: ReorderListProps) {
                 if (isTask(e.value)) move(e.value.id, landing(e.value.id, id(), sideAt(e)));
               }}
               accessibilityActions={[
-                ...(first() ? [] : [{ name: "up", label: "Move up" }]),
-                ...(last() ? [] : [{ name: "down", label: "Move down" }]),
+                ...(first() ? [] : [{ name: "up", label: t("moveUp") }]),
+                ...(last() ? [] : [{ name: "down", label: t("moveDown") }]),
               ]}
               onAccessibilityAction={(e) => (e.actionName === "up" ? up() : down())}
               trailing={
@@ -86,13 +87,13 @@ export function ReorderList(props: ReorderListProps) {
                   trigger={
                     <IconButton
                       testID={"more-" + id()}
-                      accessibilityLabel={"Move " + task().title}
+                      accessibilityLabel={t("moveTask", { task: task().title })}
                       icon={<Icon name="chevron-down" size={14} />}
                     />
                   }
                 >
-                  <MenuItem label="Move up" disabled={first()} onSelect={up} />
-                  <MenuItem label="Move down" disabled={last()} onSelect={down} />
+                  <MenuItem label={t("moveUp")} disabled={first()} onSelect={up} />
+                  <MenuItem label={t("moveDown")} disabled={last()} onSelect={down} />
                 </Menu>
               }
             />

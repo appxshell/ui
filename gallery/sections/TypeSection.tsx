@@ -1,6 +1,7 @@
 // Type: Text, Icon and Separator.
 
 import { View } from "nsh";
+import { t } from "nsh/i18n";
 import { Icon, ICON_PATHS, type IconName, Separator, Text } from "xshell-ui";
 
 import { Part, Section } from "./Section";
@@ -9,15 +10,15 @@ const ICONS = Object.keys(ICON_PATHS) as IconName[];
 
 export function TypeSection(props: { class?: string }) {
   return (
-    <Section title="Type: Text · Icon · Separator" class={props.class}>
+    <Section title={t("sectionType")} class={props.class}>
       <Part title="Text">
         <View class="gap-1">
-          <Text role="headline">Headline · One family everywhere</Text>
-          <Text role="title">Title · Quiet surfaces</Text>
-          <Text role="body">Body · A product changes only the main color of a theme.</Text>
-          <Text role="label">Label · The name of a control</Text>
+          <Text role="headline">{t("typeHeadline")}</Text>
+          <Text role="title">{t("typeTitle")}</Text>
+          <Text role="body">{t("typeBody")}</Text>
+          <Text role="label">{t("typeLabel")}</Text>
           <Text role="detail" tone="muted">
-            Detail · Subtitles and help for a field
+            {t("typeDetail")}
           </Text>
           <Text role="caption" mono tabular tone="muted">
             Caption · 14 ms · 0x7f3a · 2026-12-21
@@ -38,9 +39,9 @@ export function TypeSection(props: { class?: string }) {
       <Part title="Separator">
         <Separator />
         <View class="h-5 flex-row items-center gap-3">
-          <Text role="detail">Edit</Text>
+          <Text role="detail">{t("edit")}</Text>
           <Separator orientation="vertical" />
-          <Text role="detail">Share</Text>
+          <Text role="detail">{t("share")}</Text>
         </View>
       </Part>
     </Section>

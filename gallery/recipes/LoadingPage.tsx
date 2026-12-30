@@ -2,6 +2,7 @@
 // rows fade in; and a way to try again when it fails. Copy it and put the app's own rows in.
 
 import { announce, createAnimatedValue, effect, resource, Scroll, signal, untracked, View } from "nsh";
+import { t } from "nsh/i18n";
 import { animateSpring, Avatar, Button, ListGroup, ListRow, Skeleton, Text } from "xshell-ui";
 
 export type Message = { id: string; from: string; text: string };
@@ -9,7 +10,6 @@ export type Message = { id: string; from: string; text: string };
 /** A wait shorter than this shows nothing: placeholders that flash by are worse than none. */
 const QUIET_MS = 150;
 const AVATAR_SIZE = 32;
-const FAILED = "Could not load your messages.";
 
 /**
  * A row with nothing in it yet. The blank `subtitle` makes it as high as a real row of two lines, so nothing moves when
@@ -50,7 +50,7 @@ export function LoadingPage(props: { load: () => Promise<readonly Message[]>; te
   effect(() => {
     if (!failed()) return;
     placeholders.set(false);
-    announce(FAILED);
+    announce(untracked(() => t("loadFailed")));
   });
 
   return (
@@ -59,7 +59,7 @@ export function LoadingPage(props: { load: () => Promise<readonly Message[]>; te
         {(rows) => (
           <View class="flex-1" style={{ opacity: arrived }}>
             <Scroll class="flex-1">
-              <ListGroup accessibilityLabel="Messages">
+              <ListGroup accessibilityLabel={t("messages")}>
                 <Each of={rows()} key={(message) => message.id}>
                   {(message) => (
                     <ListRow
@@ -97,13 +97,13 @@ export function LoadingPage(props: { load: () => Promise<readonly Message[]>; te
       <If when={failed()}>
         <View class="flex-1 items-center justify-center gap-4 p-8">
           <View class="items-center gap-1">
-            <Text role="headline">{FAILED}</Text>
+            <Text role="headline">{t("loadFailed")}</Text>
             <Text role="caption" tone="muted">
-              Check your connection.
+              {t("checkConnection")}
             </Text>
           </View>
           {/* It stays while the next try runs, so the page does not jump back to placeholders */}
-          <Button testID="retry" label="Try again" busy={messages.loading()} onPress={() => messages.refetch()} />
+          <Button testID="retry" label={t("tryAgain")} busy={messages.loading()} onPress={() => messages.refetch()} />
         </View>
       </If>
     </View>

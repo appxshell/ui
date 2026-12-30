@@ -3,14 +3,15 @@
 
 import { type JSX, keyboardFrame, safeAreaInsets, Scroll, signal, View } from "nsh";
 import { createNavStack, NavPage, NavStack, type NavStackState } from "nsh/base";
+import { t } from "nsh/i18n";
 import { AlertDialog, Button, Icon, IconButton, ListGroup, ListRow, Panel, Text, Textarea } from "xshell-ui";
 
 type Note = { id: string; title: string; text: string };
 type Route = { name: "notes" } | { name: "note"; id: string };
 
-const NOTES: readonly Note[] = [
-  { id: "plan", title: "Plan", text: "Ship the beta." },
-  { id: "ideas", title: "Ideas", text: "A calmer sidebar." },
+const sampleNotes = (): readonly Note[] => [
+  { id: "plan", title: t("plan"), text: t("planText") },
+  { id: "ideas", title: t("ideas"), text: t("ideasText") },
 ];
 
 /** One page. `onBack` is there on any page but the first. */
@@ -40,7 +41,7 @@ function Page(props: {
               <IconButton
                 variant="ghost"
                 testID="page-back"
-                accessibilityLabel="Back"
+                accessibilityLabel={t("back")}
                 icon={<Icon name="chevron-left" size={16} />}
                 onPress={back}
               />
@@ -85,7 +86,7 @@ function NotePage(props: { note: Note; nav: NavStackState<Route>; onSave: (text:
         <Button
           variant="primary"
           testID="note-save"
-          label="Save"
+          label={t("save")}
           disabled={!changed()}
           onPress={() => props.onSave(draft())}
         />
@@ -94,7 +95,7 @@ function NotePage(props: { note: Note; nav: NavStackState<Route>; onSave: (text:
       <View class="p-4">
         <Textarea
           testID="note-text"
-          accessibilityLabel="Text"
+          accessibilityLabel={t("text")}
           value={draft()}
           onChange={({ value }) => draft.set(value)}
         />
@@ -102,9 +103,9 @@ function NotePage(props: { note: Note; nav: NavStackState<Route>; onSave: (text:
       <AlertDialog
         open={asking()}
         onOpenChange={({ open }) => asking.set(open)}
-        title="Discard your changes?"
-        description="The note keeps the text it had."
-        confirmLabel="Discard"
+        title={t("discardChanges")}
+        description={t("discardDetail")}
+        confirmLabel={t("discard")}
         destructive
         onConfirm={() => props.nav.pop()}
       />
@@ -114,15 +115,15 @@ function NotePage(props: { note: Note; nav: NavStackState<Route>; onSave: (text:
 
 export function StackPage(props: { testID?: string }) {
   const nav = createNavStack<Route>([{ name: "notes" }]);
-  const notes = signal(NOTES);
+  const notes = signal(sampleNotes());
   return (
     <View testID={props.testID} class="flex-1">
       <NavStack state={nav} class="flex-1">
         {(route) => {
           if (route.name === "notes") {
             return (
-              <Page title="Notes">
-                <ListGroup accessibilityLabel="Notes">
+              <Page title={t("notes")}>
+                <ListGroup accessibilityLabel={t("notes")}>
                   <Each of={notes()} key={(note) => note.id}>
                     {(note) => (
                       <ListRow

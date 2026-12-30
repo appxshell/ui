@@ -4,6 +4,7 @@
 // goes, the id of its neighbour is kept, and the row that shows that one takes the focus.
 
 import { computed, effect, List, signal, View, type ViewRef } from "nsh";
+import { t } from "nsh/i18n";
 import { ContextMenu, Icon, IconButton, ListRow, Menu, MenuItem, Separator, Text } from "xshell-ui";
 
 export type Host = { id: string; name: string; address: string; group: string };
@@ -62,7 +63,7 @@ export function GroupedList(props: GroupedListProps) {
       target.focus();
     });
     const remove = () => removeHost(host().id);
-    const items = () => <MenuItem label="Remove" destructive onSelect={remove} />;
+    const items = () => <MenuItem label={t("remove")} destructive onSelect={remove} />;
     return (
       <View
         class={[
@@ -80,7 +81,7 @@ export function GroupedList(props: GroupedListProps) {
               subtitle={host().address}
               selected={props.selected === host().id}
               onPress={() => props.onSelect(host().id)}
-              accessibilityActions={[{ name: "remove", label: "Remove" }]}
+              accessibilityActions={[{ name: "remove", label: t("remove") }]}
               onAccessibilityAction={remove}
               trailing={
                 <Menu
@@ -89,7 +90,7 @@ export function GroupedList(props: GroupedListProps) {
                     <IconButton
                       variant="ghost"
                       testID={"more-" + host().id}
-                      accessibilityLabel={"More for " + host().name}
+                      accessibilityLabel={t("moreFor", { name: host().name })}
                       icon={<Icon name="chevron-down" size={14} />}
                     />
                   }
@@ -120,9 +121,9 @@ export function GroupedList(props: GroupedListProps) {
       stickyHeaderIndices={headings()}
       empty={() => (
         <View class="items-center gap-1 p-8">
-          <Text role="headline">No hosts</Text>
+          <Text role="headline">{t("noHosts")}</Text>
           <Text role="caption" tone="muted">
-            Add one to connect to it.
+            {t("addAHost")}
           </Text>
         </View>
       )}

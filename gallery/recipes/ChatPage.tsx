@@ -15,6 +15,7 @@ import {
   View,
   type ViewRef,
 } from "nsh";
+import { t } from "nsh/i18n";
 import { Button, Panel, Text, Textarea } from "xshell-ui";
 
 export type ChatMessage = { id: string; from: string; text: string; mine?: boolean };
@@ -68,7 +69,7 @@ export function ChatPage(props: ChatPageProps) {
           { role: "copy" },
           { role: "selectAll" },
           { type: "separator" },
-          { label: "Quote", onSelect: quote },
+          { label: t("quote"), onSelect: quote },
         ]}
         onSelectionChange={({ text, pageBounds, dragging }) => selected.set({ text, at: pageBounds, dragging })}
       >
@@ -106,10 +107,10 @@ export function ChatPage(props: ChatPageProps) {
       <If when={barAt()}>
         {(at) => (
           <Overlay anchor={at()} placement="top" offset={8} margin={8} onCancel={done}>
-            <Panel accessibilityLabel="Selected text">
+            <Panel accessibilityLabel={t("selectedText")}>
               <View class="flex-row gap-1 p-1">
-                <Button testID="chat-quote" variant="ghost" label="Quote" onPress={quote} />
-                <Button testID="chat-copy" variant="ghost" label="Copy" onPress={copy} />
+                <Button testID="chat-quote" variant="ghost" label={t("quote")} onPress={quote} />
+                <Button testID="chat-copy" variant="ghost" label={t("copy")} onPress={copy} />
               </View>
             </Panel>
           </Overlay>
@@ -124,8 +125,8 @@ export function ChatPage(props: ChatPageProps) {
           <Textarea
             testID="chat-box"
             class="flex-1"
-            accessibilityLabel="Message"
-            placeholder="Message"
+            accessibilityLabel={t("message")}
+            placeholder={t("message")}
             inputRef={(el) => (box = el)}
             submitBehavior="submit"
             returnKeyType="send"
@@ -133,7 +134,7 @@ export function ChatPage(props: ChatPageProps) {
             onChange={({ value }) => draft.set(value)}
             onSubmit={send}
           />
-          <Button testID="chat-send" variant="primary" label="Send" disabled={!draft().trim()} onPress={send} />
+          <Button testID="chat-send" variant="primary" label={t("send")} disabled={!draft().trim()} onPress={send} />
         </View>
       </Panel>
     </View>
