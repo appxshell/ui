@@ -13,3 +13,4 @@ Wraps `nsh/base` `Slider` with Pointer/Touch track and thumb geometry, spring th
 3. Optional `valueVisible` displays formatted numeric readout.
 4. A step keeps the fraction of a large value, such as a Unix time.
 5. Each thumb of a range has its own name.
+6. On Android it is 48 points high, the least hit target there.

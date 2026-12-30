@@ -82,7 +82,7 @@ or the Material 3 theme on a desktop, as in shadcn-nsh:
 
 - **Size follows the device.** Every theme provides two size tiers, pointer sizing and touch sizing (control height,
   icons, padding, hit targets). At runtime the tier is chosen by whether the device uses a pointer or touch. Touch
-  sizing is never smaller than pointer sizing, and hit targets are at least 44.
+  sizing is never smaller than pointer sizing, and hit targets are at least 44, and 48 on Android, as that system asks, whichever the theme.
 - **Layers follow the theme, glass follows the host.** A theme's layers look the same everywhere. A component with `glass` is the
   host's own glass where it has one (decision 0020).
 - **The theme handles only looks.** Color, corner radius, shadow and motion curves are set by the theme and are the
@@ -99,7 +99,7 @@ So macOS and iOS share one Apple theme, and the differences between them are han
 | Color              | Concrete values for accent, background and separators       | Semantic color roles, contrast minimums                                           |
 | Type               | Font family, type scale values                              | Type scale role names, scaling with system text size                              |
 | Shape and material | Corner radius, border width, glass, shadow                  | Stacking order, conditions for degrading to solid                                 |
-| Size               | Control height, padding                                     | Hit targets at least 44, 4px grid                                                 |
+| Size               | Control height, padding                                     | Hit targets at least 44 (48 on Android), 4px grid                                 |
 | Motion             | Duration, curve, springs                                    | Exit faster than entrance, interruptible, fallback under Reduce Motion            |
 | Interaction        | How focus rings are drawn, hover and press feedback         | Keyboard reachability, Esc closes one level at a time, IME composition protection |
 | Overlays           | Form: Sheet on phones, Popover or window on desktop         | Selection rules: adjust in place, keep context, require a user decision           |

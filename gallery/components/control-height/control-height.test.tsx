@@ -30,7 +30,12 @@ const CONTROLS = [
   "shortcut-container",
 ] as const;
 
-async function fixture(theme: string, density: string, contrast = "normal", platform: "macos" | "ios" = "macos") {
+async function fixture(
+  theme: string,
+  density: string,
+  contrast = "normal",
+  platform: "macos" | "ios" | "android" = "macos",
+) {
   const app = await open("./control-height.fixture.tsx", { storage: { theme, density, contrast }, platform });
   await app.waitFor("id:shortcut");
   return app;
@@ -66,6 +71,20 @@ for (const [theme, sizes] of Object.entries(ROWS)) {
       await app.press("id:menu-trigger");
       await app.waitFor("id:menu-row");
       expect([app.layout("id:list-row")?.height, app.layout("id:menu-row")?.height]).toEqual(rows);
+    });
+  }
+}
+
+/** The least hit target of each system. Material asks for 48 on all of them. */
+const HIT_MIN = { ios: 44, android: 48 } as const;
+
+for (const theme of Object.keys(HEIGHTS)) {
+  for (const platform of ["ios", "android"] as const) {
+    test(`${theme} on ${platform}: a menu row is a whole hit target high`, async () => {
+      const app = await fixture(theme, "touch", "normal", platform);
+      await app.press("id:menu-trigger");
+      await app.waitFor("id:menu-row");
+      expect(app.layout("id:menu-row")?.height).toBe(theme === "material" ? 48 : HIT_MIN[platform]);
     });
   }
 }

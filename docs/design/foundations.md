@@ -71,8 +71,10 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 - **Sizing follows input, not OS:**
   - Pointer sizing (`control-sm/md/lg` = 24 / 28 / 32 pt by default and 24 / 32 / 40 pt under Shell UI,
     `icon-sm/md/lg` = 12 / 16 / 20 pt).
-  - Touch sizing (`control-sm/md/lg` = 36 / 44 / 48 pt, `icon-sm/md/lg` = 16 / 20 / 24 pt, `hit-min` = 44 pt).
-  - Visual controls smaller than `hit-min` extend their pressable area via `hitSlop` without distorting layout.
+  - Touch sizing (`control-sm/md/lg` = 36 / 44 / 48 pt, `icon-sm/md/lg` = 16 / 20 / 24 pt, `hit-min` = 44 pt, and at least 48 pt on
+    Android).
+  - Visual controls smaller than `hit-min` extend their pressable area via `hitSlop` without distorting layout. The rows of a menu
+    or a list lie against each other, so each is a whole hit target high.
 - **Density:** Standard is the default. Compact (`control-sm/md/lg` = 20 / 24 / 28 pt, `space-control-x` = 8 pt,
   `space-button-x` = 10 pt) is the user's choice for the whole app and tightens pointer sizing only.
 

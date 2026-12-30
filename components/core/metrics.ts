@@ -2,7 +2,7 @@
 // weights (NSH parses `font-(number:--x)` as fontFamily), and Pointer (desktop) vs Touch (mobile)
 // per-control geometry driven explicitly by the resolved theme's `controls` and `motion` data.
 
-import { type Accessor, fontScale, type Size, token, type ViewStyle, windowSize } from "nsh";
+import { type Accessor, fontScale, platform, type Size, token, type ViewStyle, windowSize } from "nsh";
 import { currentWindow } from "nsh/desktop";
 
 import {
@@ -17,11 +17,18 @@ import { type Glass, glassSurface } from "./glass";
 import { pressMotion } from "./motion";
 import { currentControls, currentMotion, isCompactSizing, isContrastHigh, isTouchSizing } from "./theme";
 
-/** How far presses count past a standard control so its hit target reaches `hit-min`. */
-export function hitSlopFor(): number {
-  const height = readNumber("control-md");
+/** The least hit target Android asks for, under a finger and in every theme. */
+const ANDROID_HIT_MIN = 48;
+
+/** The least hit target: the theme's `hit-min`, and on Android no less than that system asks for. */
+function hitMin(): number {
   const min = readNumber("hit-min");
-  return Math.max(0, Math.ceil((min - height) / 2));
+  return isTouchSizing() && platform.os === "android" ? Math.max(min, ANDROID_HIT_MIN) : min;
+}
+
+/** How far presses count past a standard control so its hit target reaches `hitMin`. */
+export function hitSlopFor(): number {
+  return Math.max(0, Math.ceil((hitMin() - readNumber("control-md")) / 2));
 }
 
 /**
@@ -142,7 +149,8 @@ export function selectPopupMetrics() {
   const start = end + (menuSelectedMark === "pill" ? PILL_GUTTER : 0);
   const line = readNumber("stroke-hairline");
   return {
-    rowMinHeight: touch ? rowCfg.touch : compact ? controlH : rowCfg.pointer,
+    /** Rows lie against each other, so under a finger each is a whole hit target high. */
+    rowMinHeight: touch ? Math.max(rowCfg.touch, hitMin()) : compact ? controlH : rowCfg.pointer,
     rowInset: { paddingStart: start, paddingEnd: end },
     /** The search field has a line around it, which is part of the same inset. */
     searchInset: { paddingStart: start - line, paddingEnd: end - line },
@@ -275,7 +283,10 @@ export function sliderMetrics() {
       height: cfg.thumbH,
       borderRadius: Math.min(cfg.thumbW, cfg.thumbH) / 2,
     },
-    bandHeight: Math.max(cfg.thumbH + 8, tier === "touch" ? 44 : isCompactSizing() ? readNumber("control-md") : 28),
+    bandHeight: Math.max(
+      cfg.thumbH + 8,
+      tier === "touch" ? hitMin() : isCompactSizing() ? readNumber("control-md") : 28,
+    ),
   };
 }
 
