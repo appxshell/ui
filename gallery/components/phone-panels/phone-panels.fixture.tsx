@@ -39,6 +39,9 @@ function Fixture() {
         <MenuSeparator />
         <MenuItem testID="menu-last" label="Delete" destructive />
       </Menu>
+      <Menu trigger={<Button testID="long-menu" label="More" />}>
+        <MenuItem testID="menu-long" label="Move this tab and everything it is running to another window" />
+      </Menu>
       <ContextMenu trigger={<Text testID="context">Hold here</Text>}>
         <MenuItem testID="context-last" label="Copy" />
       </ContextMenu>

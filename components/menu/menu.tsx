@@ -228,7 +228,7 @@ export function MenuItem(props: MenuItemProps) {
       }}
       testID={props.testID}
       class={cx(part("item"), props.class)}
-      style={[{ minHeight: selectPopupMetrics().rowMinHeight }, props.style ?? null]}
+      style={[selectPopupMetrics().row, props.style ?? null]}
     >
       <If when={usePill() && props.checked}>
         <View class={part("itemPill")} />
@@ -236,7 +236,7 @@ export function MenuItem(props: MenuItemProps) {
       <If when={props.icon}>
         <Glyph token={props.destructive ? "destructive-ink" : "muted-foreground"}>{props.icon}</Glyph>
       </If>
-      <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
+      <Text class={part("itemLabel")} style={selectPopupMetrics().rowLabel}>
         {props.label}
       </Text>
       <If when={props.shortcut}>
@@ -315,12 +315,12 @@ export function Submenu(props: SubmenuProps) {
           disabled={props.disabled}
           accessibilityLabel={props.label}
           class={cx(part("item"), props.class)}
-          style={[{ minHeight: selectPopupMetrics().rowMinHeight }, props.style ?? null]}
+          style={[selectPopupMetrics().row, props.style ?? null]}
         >
           <If when={props.icon}>
             <Glyph token="muted-foreground">{props.icon}</Glyph>
           </If>
-          <Text class={part("itemLabel")} style={{ numberOfLines: 1 }}>
+          <Text class={part("itemLabel")} style={selectPopupMetrics().rowLabel}>
             {props.label}
           </Text>
           <Glyph token="muted-foreground">

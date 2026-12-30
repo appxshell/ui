@@ -15,3 +15,4 @@ Wraps `nsh/base` `Select` with a trigger drawn as a field with the theme's field
 5. The options and the search field are rows of one height and width whose text starts where the value does (`control-height` tests, every theme and density).
 6. In the sheet of a phone the last option ends above the home indicator or the keyboard, and the chips of a `Combobox` wrap inside the field (`phone-panels` tests).
 7. The search field grows with the system's text, as the options do (`phone-panels` tests).
+8. Under a finger a long option wraps; under a pointer it stays on one line (`phone-panels` tests).

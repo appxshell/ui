@@ -41,14 +41,11 @@ export function baseOptions(options: readonly SelectOption[]): SelectItem[] {
 export function OptionRow(props: { title: string }) {
   const usesPill = () => currentControls().menuSelectedMark === "pill";
   return (
-    <View
-      class={optionPart("content")}
-      style={{ minHeight: selectPopupMetrics().rowMinHeight, ...selectPopupMetrics().rowInset }}
-    >
+    <View class={optionPart("content")} style={{ ...selectPopupMetrics().row, ...selectPopupMetrics().rowInset }}>
       <If when={usesPill()}>
         <View class={optionPart("pill")} />
       </If>
-      <Text class={optionPart("label")} style={{ numberOfLines: 1 }}>
+      <Text class={optionPart("label")} style={selectPopupMetrics().rowLabel}>
         {props.title}
       </Text>
       <If when={!usesPill()}>

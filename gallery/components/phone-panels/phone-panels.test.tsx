@@ -138,3 +138,29 @@ test("7. the search field of a list grows with the system's text", async () => {
   expect(large.input).toBeGreaterThanOrEqual(large.option);
   expect(large.option).toBeGreaterThan(plain.option);
 });
+
+test("8. a long option or command wraps under a finger, and stays on one line under a pointer", async () => {
+  const LONG = "A region whose name is longer than any phone is wide · ap-northeast-1";
+  const heights = async (options: OpenOptions) => {
+    const app = await fixture(options);
+    await app.press("id:select");
+    await app.waitFor("text:Frankfurt · eu-central-1");
+    await app.wait(600);
+    const option = app.layout(`role:option[${LONG}]`)?.height ?? 0;
+    const short = app.layout("role:option[Frankfurt · eu-central-1]")?.height ?? 0;
+    const menu = await fixture(options);
+    await menu.press("id:long-menu");
+    await menu.waitFor("id:menu-long");
+    await menu.wait(600);
+    return { option, short, command: menu.layout("id:menu-long")?.height ?? 0 };
+  };
+  const phone = await heights(PHONE);
+  expect(phone.short).toBe(44);
+  expect(phone.option).toBeGreaterThan(phone.short);
+  const large = await heights({ ...PHONE, fontScale: 2 });
+  expect(large.option).toBeGreaterThan(phone.option);
+  expect(large.command).toBeGreaterThan(phone.short);
+  const desktop = await heights({ platform: "macos", width: 390, height: 844 });
+  expect(desktop.option).toBe(desktop.short);
+  expect(desktop.command).toBe(desktop.short);
+});
