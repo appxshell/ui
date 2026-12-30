@@ -4,7 +4,7 @@ Panes whose borders the user can drag (`ResizablePanelGroup`, `ResizablePanel`) 
 
 ## Usage
 
-Split a window where the user decides how much room each side gets: a sidebar and its content, an editor and a terminal. The handle between two panes takes the pointer, a finger and the arrow keys.
+Split a window where the user decides how much room each side gets: a sidebar and its content, an editor and a terminal. The handle between two panes takes the pointer, a finger and the arrow keys. On macOS Tab does not stop at it, so also offer a button or a shortcut that hides the pane.
 
 Give the side pane `fixed` and a `size`, so it keeps its width when the window grows, and leave one pane without either to take the rest. Set `minSize` to the least at which the content still works. Hide a pane with `visible`: the others take its place. The group needs a height from its parent.
 

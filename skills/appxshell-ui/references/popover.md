@@ -9,7 +9,7 @@ Anchored non-modal floating panel wrapping `nsh/base` `Popover` (`xshell-ui`).
 Edit or explore something beside its trigger: a few settings, a filter, the details of a status. The page stays in view and can be used.
 
 - Escape and a press outside close it, and the focus goes back to the trigger.
-- With a form inside, focus its first field from `onOpen`.
+- It does not take the focus when it opens, because the page stays in use. With a form inside, focus its first field from `onOpen`.
 - **With unsaved work,** set `closeOnEscape` and `closeOnPressOutside` to `false` while there is any, and ask in an `AlertDialog` from `onCancel`.
 
 Search terms: flyout, callout, anchored panel, floating card.
