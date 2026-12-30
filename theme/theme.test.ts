@@ -2,14 +2,12 @@ import { describe, expect, test } from "bun:test";
 
 import { BASE_CONTROLS, BASE_CSS_VARS, BASE_LAYERS, BASE_MODES, BASE_MOTION } from "./base";
 import { APPLE, BUILT_INS, INK, MATERIAL, SHELL_UI, WINUI } from "./builtins";
-import { contrast, luminance, mix, parseColor, type Rgba, toOklch } from "./color";
-import { type InteractiveFace, LAYERS, type LayerSettings, type ThemeFile } from "./format";
+import { contrast, flatten, luminance, mix, parseColor, type Rgba, toOklch } from "./color";
+import { LAYERS, type LayerSettings, type ThemeFile } from "./format";
 import { evaluateColors, resolveTheme } from "./resolve";
 import { validateTheme } from "./validate";
 
 const color = (v: string) => parseColor(v)!;
-/** `top` over an opaque `bottom` as the renderer lays it, in sRGB. */
-const asDrawn = (top: Rgba, bottom: Rgba) => mix({ ...top, a: 1 }, bottom, top.a, "srgb");
 
 describe("contrast", () => {
   test("black on white is 21:1", () => {
@@ -107,7 +105,7 @@ describe("built-in themes", () => {
     const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
     const dark = evaluateColors(r.cssVars.theme, r.cssVars.dark);
     // Bars and overlays are translucent, so each is judged as it looks on the page.
-    const lum = (layer: string) => luminance(asDrawn(dark.get(`layer-${layer}-bg`)!, dark.get("background")!));
+    const lum = (layer: string) => luminance(flatten(dark.get(`layer-${layer}-bg`)!, dark.get("background")!));
     expect(lum("chrome")).toBeLessThan(lum("base"));
     for (const layer of ["content", "modal", "float"]) expect(lum(layer)).toBeGreaterThan(lum("base"));
     expect(r.motion.enter).toBe("cubic-bezier(0.23, 1, 0.32, 1)");
@@ -118,7 +116,7 @@ describe("built-in themes", () => {
     const dark = evaluateColors(r.cssVars.theme, r.cssVars.dark);
     // Neutral fills are translucent, so each is judged as it looks on a card.
     const card = dark.get("card")!;
-    const onCard = (c: Rgba) => toOklch(mix({ ...c, a: 1 }, card, c.a, "srgb")).l;
+    const onCard = (c: Rgba) => toOklch(flatten(c, card)).l;
     const L = (v: string) => onCard(parseColor(v)!);
     // Neutral fills separate from the card they lie on
     const cardL = toOklch(card).l;
@@ -555,7 +553,7 @@ describe("layers (decision 0020)", () => {
     const { cssVars } = resolveTheme(SHELL_UI, { builtins: BUILT_INS });
     for (const mode of ["light", "dark"] as const) {
       const colors = evaluateColors(cssVars.theme, cssVars[mode]);
-      const field = toOklch(asDrawn(colors.get("field")!, colors.get("card")!));
+      const field = toOklch(flatten(colors.get("field")!, colors.get("card")!));
       for (const layer of ["modal", "float"])
         expect(Math.abs(toOklch(layerColor(SHELL_UI, layer, mode)).l - field.l)).toBeLessThan(0.005);
     }
@@ -615,23 +613,65 @@ describe("layers (decision 0020)", () => {
       // A card is lighter than the page in both appearances.
       expect(luminance(card)).toBeGreaterThan(luminance(page));
       const surfaces = ["layer-chrome-bg", "layer-modal-bg", "layer-float-bg"].map((k) =>
-        asDrawn(colors.get(k)!, page),
+        flatten(colors.get(k)!, page),
       );
       for (const surface of [page, card, ...surfaces])
         for (const ink of ["foreground", "muted-foreground"])
           expect(contrast(colors.get(ink)!, surface)).toBeGreaterThanOrEqual(4.5);
     }
   });
-  test("a trigger answers the pointer as a secondary button does, and Shell UI's chosen segment is that button at rest", () => {
-    // Faces cannot refer to each other in a theme file, so this keeps the copies equal.
-    const fills = (face: InteractiveFace | undefined) => [face?.hover?.background, face?.active?.background];
-    for (const mode of ["light", "dark"] as const) {
-      const [shell, winui] = [SHELL_UI, WINUI].map((t) => resolveTheme(t, { builtins: BUILT_INS }).controls.faces);
-      expect(fills(shell!.trigger?.[mode])).toEqual(fills(shell!.secondary?.[mode]));
-      expect(winui!.trigger?.[mode]).toEqual(winui!.secondary?.[mode]);
-      const { background, shadow } = shell!.secondary![mode]!.rest!;
-      expect(shell!.segmentedPlate![mode]).toMatchObject({ background, shadow });
-    }
+  test("a trigger that starts from the secondary button follows it, and keeps what it writes itself", () => {
+    const child = {
+      ui: {
+        ...WINUI.ui,
+        id: "child",
+        extends: WINUI.ui.id,
+        controls: {
+          faces: {
+            secondary: { light: { hover: { background: "oklch(0.9 0 0)" } } },
+            trigger: { light: { active: { background: "oklch(0.8 0 0)" } } },
+          },
+        },
+      },
+      cssVars: {},
+    } satisfies ThemeFile;
+    const { secondary, trigger } = resolveTheme(child, { builtins: BUILT_INS }).controls.faces;
+    expect(trigger!.light!.hover).toEqual({ background: "oklch(0.9 0 0)" });
+    expect(trigger!.light!.active).toEqual({ ...secondary!.light!.active, background: "oklch(0.8 0 0)" });
+    expect(trigger!.dark).toEqual(secondary!.dark);
+    expect(trigger).not.toHaveProperty("from");
+  });
+  test("a paint reaches every face and shadow that names it, also from a theme that extends this one", () => {
+    const child = {
+      ui: {
+        ...SHELL_UI.ui,
+        id: "child",
+        extends: SHELL_UI.ui.id,
+        paints: { light: { shade: "oklch(from {primary} l c h / 0.5)" } },
+      },
+      cssVars: { light: { primary: "oklch(0.5 0.05 265)" } },
+    } satisfies ThemeFile;
+    const { controls, layers } = resolveTheme(child, { builtins: BUILT_INS });
+    const shade = /oklch\(0\.5 0\.05 26[45](\.\d+)? \/ 0\.5\)/;
+    expect(controls.faces.field!.light!.shadow).toMatch(shade);
+    expect(controls.faces.secondary!.light!.rest!.shadow).toMatch(shade);
+    expect((layers.modal.shadow as { light: string }).light).toMatch(shade);
+    expect(JSON.stringify({ controls, layers })).not.toContain("var(--");
+  });
+  test("an unknown paint, one named like a token, and one in a shadow that both appearances share are rejected", () => {
+    const messages = (ui: Partial<ThemeFile["ui"]>) =>
+      validateTheme(
+        JSON.stringify({ ui: { ...SHELL_UI.ui, id: "child", extends: SHELL_UI.ui.id, ...ui }, cssVars: {} }),
+        { builtins: BUILT_INS },
+      )
+        .errors.map((e) => e.message)
+        .join("\n");
+    const card = (shadow: string) => ({ controls: { faces: { card: { light: { shadow } } } } });
+    expect(messages(card("0 1px 2px var(--shade)"))).toBe("");
+    expect(messages(card("0 1px 2px var(--gloom)"))).toContain("--gloom");
+    expect(messages({ paints: { light: { primary: "oklch(0 0 0)" } } })).toContain("ui.paints.light.primary");
+    expect(messages({ paints: { light: { gloom: "#000000" } } })).toContain("ui.paints.light.gloom");
+    expect(messages({ layers: { float: { shadow: "0 1px 2px var(--shade)" } } })).toContain("ui.layers.float.shadow");
   });
   test("a trigger with fills of its own never gets more see-through when pointed at or pressed", () => {
     const alpha = (fill: string) => Number(/\/\s*([\d.]+)\s*\)/.exec(fill)?.[1] ?? 1);

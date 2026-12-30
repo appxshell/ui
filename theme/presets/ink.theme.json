@@ -10,13 +10,13 @@
       "contrast-high": {
         "light": {
           "muted-foreground": "oklch(0.4 0 0)",
-          "border": "oklch(0.4 0 0)",
-          "input": "oklch(0.4 0 0)"
+          "border": "var(--muted-foreground)",
+          "input": "var(--border)"
         },
         "dark": {
           "muted-foreground": "oklch(0.85 0 0)",
           "border": "oklch(0.75 0 0)",
-          "input": "oklch(0.75 0 0)"
+          "input": "var(--border)"
         }
       }
     },

@@ -30,17 +30,31 @@
         }
       }
     },
+    "paints": {
+      "light": {
+        "edge": "oklch(0 0 0 / 0.059)",
+        "edge-strong": "oklch(0 0 0 / 0.161)",
+        "shade-near": "oklch(0 0 0 / 0.12)",
+        "shade-far": "oklch(0 0 0 / 0.14)"
+      },
+      "dark": {
+        "edge": "oklch(1 0 0 / 0.071)",
+        "edge-light": "oklch(1 0 0 / 0.094)",
+        "shade-near": "oklch(0 0 0 / 0.4)",
+        "shade-far": "oklch(0 0 0 / 0.48)"
+      }
+    },
     "layers": {
       "modal": {
         "shadow": {
-          "light": "0 0 8px oklch(0 0 0 / 0.12), 0 32px 64px oklch(0 0 0 / 0.14)",
-          "dark": "0 0 8px oklch(0 0 0 / 0.4), 0 32px 64px oklch(0 0 0 / 0.48)"
+          "light": "0 0 8px var(--shade-near), 0 32px 64px var(--shade-far)",
+          "dark": "0 0 8px var(--shade-near), 0 32px 64px var(--shade-far)"
         }
       },
       "float": {
         "shadow": {
-          "light": "0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
-          "dark": "0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)"
+          "light": "0 0 8px var(--shade-near), 0 16px 32px var(--shade-far)",
+          "dark": "0 0 8px var(--shade-near), 0 16px 32px var(--shade-far)"
         }
       }
     },
@@ -157,15 +171,15 @@
             "rest": {
               "background": "token:card",
               "borderWidth": 1,
-              "border": "oklch(0 0 0 / 0.059)",
-              "borderBottom": "oklch(0 0 0 / 0.161)"
+              "border": "var(--edge)",
+              "borderBottom": "var(--edge-strong)"
             },
             "hover": {
               "background": "oklch(0.962 0 0)"
             },
             "active": {
               "background": "oklch(0.942 0 0)",
-              "borderBottom": "oklch(0 0 0 / 0.059)"
+              "borderBottom": "var(--edge)"
             },
             "disabled": {
               "background": "oklch(0.97015 0 0)"
@@ -175,15 +189,15 @@
             "rest": {
               "background": "oklch(0.35 0 0)",
               "borderWidth": 1,
-              "border": "oklch(1 0 0 / 0.071)",
-              "borderTop": "oklch(1 0 0 / 0.094)"
+              "border": "var(--edge)",
+              "borderTop": "var(--edge-light)"
             },
             "hover": {
               "background": "oklch(0.366 0 0)"
             },
             "active": {
               "background": "oklch(0.3 0 0)",
-              "borderTop": "oklch(1 0 0 / 0.071)"
+              "borderTop": "var(--edge)"
             },
             "disabled": {
               "background": "oklch(0.33 0 0)"
@@ -191,42 +205,7 @@
           }
         },
         "trigger": {
-          "light": {
-            "rest": {
-              "background": "token:card",
-              "borderWidth": 1,
-              "border": "oklch(0 0 0 / 0.059)",
-              "borderBottom": "oklch(0 0 0 / 0.161)"
-            },
-            "hover": {
-              "background": "oklch(0.962 0 0)"
-            },
-            "active": {
-              "background": "oklch(0.942 0 0)",
-              "borderBottom": "oklch(0 0 0 / 0.059)"
-            },
-            "disabled": {
-              "background": "oklch(0.97015 0 0)"
-            }
-          },
-          "dark": {
-            "rest": {
-              "background": "oklch(0.35 0 0)",
-              "borderWidth": 1,
-              "border": "oklch(1 0 0 / 0.071)",
-              "borderTop": "oklch(1 0 0 / 0.094)"
-            },
-            "hover": {
-              "background": "oklch(0.366 0 0)"
-            },
-            "active": {
-              "background": "oklch(0.3 0 0)",
-              "borderTop": "oklch(1 0 0 / 0.071)"
-            },
-            "disabled": {
-              "background": "oklch(0.33 0 0)"
-            }
-          }
+          "from": "secondary"
         },
         "ghost": {
           "light": {
@@ -248,12 +227,12 @@
         },
         "card": {
           "light": {
-            "border": "oklch(0 0 0 / 0.059)",
-            "borderBottom": "oklch(0 0 0 / 0.161)"
+            "border": "var(--edge)",
+            "borderBottom": "var(--edge-strong)"
           },
           "dark": {
-            "border": "oklch(1 0 0 / 0.071)",
-            "borderTop": "oklch(1 0 0 / 0.094)"
+            "border": "var(--edge)",
+            "borderTop": "var(--edge-light)"
           }
         },
         "segmentedPlate": {
@@ -267,10 +246,10 @@
         },
         "knob": {
           "light": {
-            "shadow": "0 0 0 1px oklch(0 0 0 / 0.059)"
+            "shadow": "0 0 0 1px var(--edge)"
           },
           "dark": {
-            "shadow": "0 0 0 1px oklch(1 0 0 / 0.071)"
+            "shadow": "0 0 0 1px var(--edge)"
           }
         },
         "segmentedTrack": {
