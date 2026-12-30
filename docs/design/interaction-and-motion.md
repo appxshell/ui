@@ -53,6 +53,7 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
   user starts again from the top of the page.
 - **Focus is an outline.** A shadow of the surface, such as that of a raised button, would replace a ring that is itself a shadow. Only the
   double frame of WinUI is one, and it brings the shadow of the surface along. The gate holds this.
+- **A popover does not take the focus** when it opens, because the page around it stays in use. One with a form focuses its first field from `onOpen`.
 
 ## 3. Motion choreography
 
