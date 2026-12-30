@@ -1,5 +1,5 @@
 // What a layer is made of besides its colors: the blur of what lies behind it, its light and its shadow. This is the one place
-// that asks whether the host can blur.
+// that asks whether the host can blur and how much it may let through.
 
 import { platform, type ViewStyle } from "nsh";
 
@@ -54,12 +54,24 @@ export function onPage(color: string): string {
   return formatOklch(toOklch(mix({ ...veil, a: 1 }, page, veil.a, "srgb")));
 }
 
+/** How opaque what floats is at least on Windows, as NSH advises for popups there. */
+const WINDOWS_FLOAT_ALPHA = 0.96;
+
+/** The color the theme gives a layer, as the host can show it. */
+function layerColor(layer: Layer): string {
+  const color = readColor(`layer-${layer}-bg`);
+  if (layer !== "float" || platform.os !== "windows") return color;
+  const fill = parseColor(color);
+  if (!fill || fill.a >= WINDOWS_FLOAT_ALPHA) return color;
+  return formatOklch(toOklch({ ...fill, a: WINDOWS_FLOAT_ALPHA }));
+}
+
 /**
  * The color of a layer, and the blur under one that lets through what lies behind it: that of window chrome, on every
  * layer.
  */
 function layerFill(layer: Layer): { color: string; filter?: string } {
-  const color = readColor(`layer-${layer}-bg`);
+  const color = layerColor(layer);
   const { filter } = layerPaint("chrome");
   const translucent = (parseColor(color)?.a ?? 1) < 1;
   return translucent && filter ? { color, filter } : { color: onPage(color) };
