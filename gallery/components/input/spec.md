@@ -44,10 +44,11 @@ are the platform's own. The label, description and error are Field's parts; outs
   one row stands in the middle, as that of an Input, and more rows keep that distance to the edges.
 - `fieldEdge: "box"` draws the `field` fill and a `line-strong` edge, with `input-radius` (`textarea-radius` for several
   lines);
-  `bevel-underline` makes the bottom one stronger, and `filled-underline` draws only that one.
+  `bevel-underline` makes the bottom one stronger. Where the theme's `field` face has a transparent line, as in Material,
+  the fill alone shows the field, and high contrast draws the line.
 - `glass` takes the place of the fill and the edge; an error keeps its edge.
 - Hover, where the theme's fields answer the pointer, is that of a select trigger.
-- Focus follows `focusStyle` on the container (`focus-within:`), in `primary-ink`: a halo, a ring or a thicker underline. A
+- Focus follows `focusStyle` on the container (`focus-within:`), in `primary-ink`: a halo or a ring, and with the double frame a thicker bottom line. A
   select trigger and a date field show the same.
 - Invalid draws the edge and the focus in `destructive` and reports `invalid`.
 - Read-only lies on `muted` with no edge; disabled is drawn at 50% opacity.
@@ -61,7 +62,7 @@ are the platform's own. The label, description and error are Field's parts; outs
 4. Return submits the value.
 5. Disabled and read-only take no typing; read-only keeps its text.
 6. Invalid draws the destructive edge.
-7. `fieldEdge: "box"` draws four edges, and `filled-underline` a gray without one until it is invalid.
+7. `fieldEdge: "box"` draws four edges, which a theme can leave out until the field is invalid.
 8. Pointer sizing on the desktop (32 points for `md`), touch sizing on a phone (44 points).
 9. Leading and trailing content shows beside the input.
 10. A Shell UI field is a capsule; a Textarea takes `textarea-radius`.

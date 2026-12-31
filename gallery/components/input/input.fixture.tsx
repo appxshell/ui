@@ -1,9 +1,10 @@
-// Text fields under the theme ("apple", else Shell UI) in storage.
+// Text fields under the theme ("apple" or "material", else Shell UI) in storage.
 
 import { type InputRef, mount, signal, Storage, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { applyTheme, Button, Field, FieldLabel, Input, Textarea } from "xshell-ui";
 import apple from "xshell-ui/themes/apple";
+import material from "xshell-ui/themes/material";
 import shellUi from "xshell-ui/themes/shellui";
 
 function Fixture() {
@@ -15,7 +16,7 @@ function Fixture() {
   const caret = signal(0);
   let rangeInput: InputRef | undefined;
   void Storage.getItem("theme").then((theme) => {
-    applyTheme(theme === "apple" ? apple : shellUi);
+    applyTheme(theme === "apple" ? apple : theme === "material" ? material : shellUi);
     ready.set(true);
   });
   return (

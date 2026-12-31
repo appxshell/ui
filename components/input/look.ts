@@ -21,9 +21,11 @@ export type InputLookOptions = {
 
 function surfaceAndEdge(o: InputLookOptions, c: ResolvedControls): string {
   if (o.readOnly) {
-    return c.fieldEdge === "filled-underline"
-      ? "bg-muted rounded-t-(--input-radius) border-transparent"
-      : cx("bg-muted border-transparent", fieldCornerClass(o.multiline), cornerClass(c));
+    return cx(
+      "bg-muted border-(length:--stroke-control) border-transparent",
+      fieldCornerClass(o.multiline),
+      cornerClass(c),
+    );
   }
   return fieldEdgeClasses(c, {
     invalid: o.invalid,

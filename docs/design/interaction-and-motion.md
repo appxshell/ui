@@ -17,7 +17,7 @@ the entire library (P1-6). Higher rows override lower rows when multiple states 
 | 4        | Invalid       | `invalid` prop                     | `border-destructive`, and focus in `destructive`                                                               | `invalid: true`        |
 | 5        | Active        | `active:`                          | `accent-active`, one step deeper than hover; tactile controls also grow to `press-scale` behind `motion-safe:` | —                      |
 | 6        | Hover         | `hover:`                           | `accent` on a quiet control, 90% of the fill on one in the color of its role, a denser fill on glass           | —                      |
-| 7        | Focus-visible | `focus-visible:` / `focus-within:` | Halo, ring, double frame or underline, per `focusStyle`; one form for all fields                               | Focused                |
+| 7        | Focus-visible | `focus-visible:` / `focus-within:` | Halo, ring or double frame, per `focusStyle`; one form for all fields                                          | Focused                |
 | 8        | Selected      | `selected:` / `checked:`           | Quiet `selection` fill or semantic mark per `listSelectedMark` or `menuSelectedMark`                           | `selected` / `checked` |
 
 - **What is chosen keeps its fill.** Hover and press leave a selected row, a pressed toggle and the plate of a segment as

@@ -39,12 +39,7 @@ describe("built-in themes", () => {
     const a = resolveTheme(APPLE, { builtins: BUILT_INS }).controls;
     const w = resolveTheme(WINUI, { builtins: BUILT_INS }).controls;
     const m = resolveTheme(MATERIAL, { builtins: BUILT_INS }).controls;
-    expect([s.fieldEdge, a.fieldEdge, w.fieldEdge, m.fieldEdge]).toEqual([
-      "box",
-      "box",
-      "bevel-underline",
-      "filled-underline",
-    ]);
+    expect([s.fieldEdge, a.fieldEdge, w.fieldEdge, m.fieldEdge]).toEqual(["box", "box", "bevel-underline", "box"]);
     expect([s.listSelectedMark, a.listSelectedMark, w.listSelectedMark, m.listSelectedMark]).toEqual([
       "tint",
       "tint",

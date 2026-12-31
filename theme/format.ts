@@ -111,11 +111,11 @@ export const INTERACTIVE_FACES = [
 /** The values a choice in `ui.controls` can take, by its path. */
 export const CONTROL_OPTIONS = {
   cornerCurve: ["continuous", "circular"],
-  fieldEdge: ["box", "bevel-underline", "filled-underline"],
+  fieldEdge: ["box", "bevel-underline"],
   listSelectedMark: ["tint", "bar"],
   spinnerKind: ["ring", "spokes", "arc"],
   progressSweep: ["pingpong", "dual"],
-  focusStyle: ["ring", "halo", "double", "underline"],
+  focusStyle: ["ring", "halo", "double"],
   tooltipSurface: ["popover", "inverse"],
   badgeShape: ["control", "pill"],
   segmentedCapsule: ["never", "touch", "always"],
@@ -206,8 +206,8 @@ export type ControlsSettings = {
   /** Corner curve family: `"continuous"` (squircle) or `"circular"` (standard arc). */
   cornerCurve?: Option<"cornerCurve">;
   /**
-   * Entry field border geometry: `"box"` (all four sides), `"bevel-underline"` (card + bottom accent), or
-   * `"filled-underline"` (muted fill + bottom line).
+   * Entry field border geometry: `"box"` (all four sides) or `"bevel-underline"` (card + bottom accent). A field
+   * without a line is a box whose `faces.field` has a transparent `border`.
    */
   fieldEdge?: Option<"fieldEdge">;
   /** ListRow selection marker: `"tint"` (soft selection wash) or `"bar"` (leading accent indicator). */
