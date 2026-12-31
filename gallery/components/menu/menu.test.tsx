@@ -62,3 +62,21 @@ for (const platform of ["macos", "windows", "linux"] as const) {
     await app.waitUntil(() => app.value("id:rename-field") === "a");
   });
 }
+
+for (const theme of ["shellui", "apple", "winui", "material"]) {
+  test(`9. ${theme}: rows are set apart, and a check does not move the text`, async () => {
+    const app = await open("./menu-rows.fixture.tsx", { platform: "macos", storage: { theme } });
+    await app.waitFor("id:open");
+    await app.press("id:open");
+    await app.waitFor("id:notify");
+    const [first, next] = [app.layout("id:notify")!, app.layout("id:rename")!];
+    expect(next.y - first.y - first.height).toBeCloseTo(2, 3);
+    expect(app.layout("role:menu")!.width).toBeGreaterThanOrEqual(240);
+
+    const rest = app.layout("text:Notify")!.x;
+    expect(rest).toBe(app.layout("text:Rename")!.x);
+    await app.press("id:notify");
+    await app.waitUntil(() => app.accessibility("id:notify")?.checked === "true");
+    expect(app.layout("text:Notify")!.x).toBe(rest);
+  });
+}

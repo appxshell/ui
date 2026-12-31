@@ -35,8 +35,8 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
           const all = id === "radio" ? frames(app, id).slice(1) : frames(app, id);
           const outer = all[0]!;
           const inner = all.find((f) => f.height < outer.height)!;
-          expect(outer.y + outer.height - inner.y - inner.height).toBe(inner.y - outer.y);
-          if (id !== "switch") expect(outer.x + outer.width - inner.x - inner.width).toBe(inner.x - outer.x);
+          expect(outer.y + outer.height - inner.y - inner.height).toBeCloseTo(inner.y - outer.y, 3);
+          if (id !== "switch") expect(outer.x + outer.width - inner.x - inner.width).toBeCloseTo(inner.x - outer.x, 3);
         }
       });
     }

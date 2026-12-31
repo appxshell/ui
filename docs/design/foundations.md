@@ -42,7 +42,7 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
 
 - **A row to read is `body`, a control to press is `label`.** Menu items, options and list rows are lists of text;
   buttons and segments are controls. The heading of a group in a menu or a list of options is `caption` in
-  `muted-foreground`, in every popup.
+  `muted-foreground`, in every popup; in Apple it is bold, and the keys of a command are `body`, as the system's are.
 - **CJK fallback table (fixed across themes):** macOS/iOS → `PingFang SC`, `Hiragino Sans GB`; Windows →
   `Microsoft YaHei UI`; Android/Linux/Web → `Noto Sans CJK SC`, `Source Han Sans SC`.
 - **Monospace and tabular numbers:** code, hashes, peer IDs and terminal snippets use `font-mono`. Live metrics
@@ -63,7 +63,7 @@ may adjust Latin font family, weight (`font-weight-label`, `font-weight-title`),
   | `space-control-gap`   | 8   | Things side by side: an icon and its label, the buttons of a footer                      |
   | `space-container-gap` | 12  | Groups: header, body and footer of a panel, the fields of a form                         |
 
-- **A panel of rows has `space-popup` (4 pt) around them;** a panel of content has `space-container`, and so has a sheet
+- **A panel of rows has `space-popup` (4 pt, 5 in Apple under pointer) around them;** a panel of content has `space-container`, and so has a sheet
   or a toast toward the edge of the window, past the safe area.
 - **A panel at the bottom of a phone reaches the edge of the screen; what is in it does not.** Its lower corners are
   square, and its last row ends `space-popup` above the safe area, or above the keyboard while that is up. On its side a

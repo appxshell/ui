@@ -8,9 +8,10 @@ import {
   GRABBER_BAR,
   POINTER_FILL,
   POPUP_HEADING,
+  POPUP_PILL,
   POPUP_SEPARATOR,
-  POPUP_SHORTCUT,
   POPUP_TITLE,
+  popupShortcutClass,
   STATE_DISABLED,
   surfaceCornerClass,
   TYPE,
@@ -22,6 +23,7 @@ export type MenuPart =
   | "grabber"
   | "grabberBar"
   | "title"
+  | "list"
   | "item"
   | "itemPill"
   | "itemGlyph"
@@ -39,7 +41,10 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
   const curve = cornerClass(c);
   switch (part) {
     case "popup":
-      return cx("gap-(--space-row-gap)", surfaceCornerClass(c, "container"));
+      return surfaceCornerClass(c, "container");
+    // nsh/base scrolls what is in the popup, so a gap of the popup would not reach the rows.
+    case "list":
+      return "gap-(--space-row-gap)";
     case "backdrop":
       return "absolute inset-0";
     case "grabber":
@@ -47,10 +52,10 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
     case "grabberBar":
       return GRABBER_BAR;
     case "title":
-      return cx("px-(--space-menu-x)", POPUP_TITLE);
+      return POPUP_TITLE;
     case "item":
       return cx(
-        "group flex-row items-center gap-(--space-control-gap) px-(--space-menu-x)",
+        "group relative flex-row items-center gap-(--space-control-gap)",
         "rounded-(--radius)",
         curve,
         primaryHighlight
@@ -62,7 +67,7 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
         STATE_DISABLED,
       );
     case "itemPill":
-      return pillMark ? "h-(--icon-sm) w-(--focus-ring-width) rounded-full bg-primary" : "";
+      return pillMark ? POPUP_PILL : "";
     // A glyph is painted in one color, so a row lit in the primary color shows a second one in place of the first.
     case "itemGlyph":
       return cx(
@@ -81,17 +86,14 @@ export function menuLook(part: MenuPart, _o: Record<string, never>, c: ResolvedC
         "group-data-destructive:text-destructive-ink",
       );
     case "itemShortcut":
-      return cx(
-        POPUP_SHORTCUT,
-        primaryHighlight && "group-hover:text-primary-foreground/80 group-focus:text-primary-foreground/80",
-      );
+      return cx(popupShortcutClass(c), primaryHighlight && "group-hover:text-primary-foreground");
     case "label":
-      return cx("px-(--space-menu-x)", POPUP_HEADING);
+      return POPUP_HEADING;
     case "separator":
       return POPUP_SEPARATOR;
     case "submenuBack":
       return cx(
-        "flex-row items-center gap-(--space-control-gap) px-(--space-menu-x) py-(--space-part-gap)",
+        "flex-row items-center gap-(--space-control-gap) py-(--space-part-gap)",
         "border-line border-b-(length:--stroke-hairline)",
       );
   }

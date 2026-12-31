@@ -478,9 +478,10 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
   );
 
   const resolveAppearance = (appearance: Appearance): CssVarSection => {
+    const written = merge<CssVarSection>(own.cssVars[appearance], sizing && modes[sizing]?.[appearance]);
     let section = merge<CssVarSection>(
       BASE_CSS_VARS[appearance],
-      own.cssVars[appearance],
+      written,
       options.accent && { primary: options.accent[appearance] },
       contrastHigh ? BASE_MODES["contrast-high"]?.[appearance] : undefined,
       contrastHigh ? modes["contrast-high"]?.[appearance] : undefined,
@@ -491,7 +492,7 @@ export function resolveTheme(file: ThemeFile, options: ResolveOptions = {}): Res
     };
     if (own.ui.dynamicSurface) add(deriveTonalSurface(theme, section, appearance, contrastHigh));
     add(materializeRelativeColors(theme, section));
-    if (appearance === "dark" && !own.ui.dynamicSurface) add(deriveDarkLayers(theme, section, own.cssVars.dark ?? {}));
+    if (appearance === "dark" && !own.ui.dynamicSurface) add(deriveDarkLayers(theme, section, written));
     add(deriveTerminal(theme, section, appearance));
     add(deriveSyntax(theme, section));
     const deepen = options.accent !== undefined && !options.exactAccent;

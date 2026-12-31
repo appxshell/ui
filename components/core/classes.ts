@@ -89,14 +89,29 @@ export function fieldButtonClass(c: ResolvedControls): string {
 /** The line between two groups of rows in a menu or a list of commands. */
 export const POPUP_SEPARATOR = "my-(--space-part-gap) h-(--stroke-hairline) bg-line";
 
-/** The keys at the end of a row in a menu or a list of commands: text, since a key cap would stand out from the row. */
-export const POPUP_SHORTCUT = cx("text-muted-foreground select-none", TYPE.caption);
+/**
+ * The keys at the end of a row in a menu or a list of commands: text, since a key cap would stand out from the row.
+ * Under a solid highlight they are as large and as bright as the command, as in a menu of the Mac.
+ */
+export function popupShortcutClass(c: ResolvedControls): string {
+  return cx(
+    "text-muted-foreground ms-(--space-container-gap) select-none",
+    c.menuHighlight === "primary" ? cx(TYPE.body, "group-focus:text-primary-foreground") : TYPE.caption,
+  );
+}
+
+/** The color of an icon in such a row: quieter than the text, but for a menu of the Mac, which draws both alike. */
+export const rowGlyphToken = (c: ResolvedControls): string =>
+  c.menuHighlight === "primary" ? "popover-foreground" : "muted-foreground";
 
 /** Heading of a group of rows in a menu or a list of options; the inset at the sides is that of the rows. */
 export const POPUP_HEADING = cx("text-muted-foreground pt-(--space-control-gap) pb-(--space-part-gap)", TYPE.caption);
 
 /** Title of a whole menu or list of options, which stays above its rows; the inset at the sides is that of the rows. */
 export const POPUP_TITLE = cx("pt-(--space-control-gap) pb-(--space-part-gap)", FLOAT_TEXT.title);
+
+/** The bar at the edge of a chosen row, in a theme that marks it by one. It lies in the inset every row has. */
+export const POPUP_PILL = "absolute start-0.5 top-1.5 bottom-1.5 w-(--focus-ring-width) rounded-full bg-primary";
 
 /** The parts of a row in a list one chooses from, whose highlight, under the keys or the pointer, is `focus:`. */
 export type OptionPart = "item" | "content" | "pill" | "label" | "check" | "checkRest" | "checkFocused" | "empty";
@@ -126,9 +141,7 @@ export function optionClass(part: OptionPart, c: ResolvedControls): string {
     case "content":
       return "relative flex-row items-center gap-(--space-control-gap)";
     case "pill":
-      return pill
-        ? "hidden group-selected:flex absolute start-0.5 top-1.5 bottom-1.5 w-(--focus-ring-width) rounded-full bg-primary"
-        : "";
+      return pill ? cx("group-selected:flex hidden", POPUP_PILL) : "";
     case "label":
       return cx(
         "text-popover-foreground flex-1 select-none",

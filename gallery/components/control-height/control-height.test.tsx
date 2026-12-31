@@ -122,8 +122,14 @@ function popup(app: Awaited<ReturnType<typeof fixture>>): Node[] {
   return flat(panel);
 }
 
-/** How far options start to the right of the value: the bar WinUI draws beside the chosen one takes that room. */
-const OPTION_INDENT: Record<string, number> = { winui: 5 };
+/**
+ * How far options start to the right of the value: the bar WinUI draws beside the chosen one takes that room, and Apple
+ * insets a row under a pointer as a menu of the Mac does.
+ */
+const OPTION_INDENT: Record<string, Record<string, number>> = {
+  winui: { comfortable: 5, compact: 5, touch: 5 },
+  apple: { comfortable: 6, compact: 8 },
+};
 
 for (const theme of Object.keys(HEIGHTS)) {
   for (const density of ["comfortable", "compact", "touch"]) {
@@ -140,7 +146,9 @@ for (const theme of Object.keys(HEIGHTS)) {
       const select = popup(app);
       const search = select.find((n) => n.type === "input")?.frame;
       const option = app.layout("role:option[Beta]");
-      expect((select.find((n) => n.type === "text")?.frame.x ?? 0) - (valueX ?? 0)).toBe(OPTION_INDENT[theme] ?? 0);
+      expect((select.find((n) => n.type === "text")?.frame.x ?? 0) - (valueX ?? 0)).toBe(
+        OPTION_INDENT[theme]?.[density] ?? 0,
+      );
       expect([search?.x, search?.width, search?.height]).toEqual([option?.x, option?.width, option?.height]);
       const inset = (option?.x ?? 0) - (select[0]?.frame.x ?? 0);
       await app.keyboard.press("escape");

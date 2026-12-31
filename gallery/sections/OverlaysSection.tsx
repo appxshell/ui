@@ -50,13 +50,13 @@ function Popups() {
       </Popover>
       <Menu trigger={<Button label="Menu" />}>
         <MenuLabel label={t("session")} />
-        <MenuItem label={t("newTerminal")} shortcut="mod+t" icon={<Icon name="prompt" size={14} tone="muted" />} />
+        <MenuItem label={t("newTerminal")} shortcut="mod+t" icon={<Icon name="prompt" size={14} />} />
         <MenuItem
           label={t("reconnectByItself")}
           checked={reconnects()}
           onSelect={() => reconnects.update((value) => !value)}
         />
-        <Submenu label={t("transport")} icon={<Icon name="shield" size={14} tone="muted" />}>
+        <Submenu label={t("transport")} icon={<Icon name="shield" size={14} />}>
           <MenuItem
             label={t("direct")}
             role="menuitemradio"
@@ -71,7 +71,7 @@ function Popups() {
           />
         </Submenu>
         <MenuSeparator />
-        <MenuItem label={t("disconnect")} destructive icon={<Icon name="x" size={14} tone="destructive" />} />
+        <MenuItem label={t("disconnect")} destructive icon={<Icon name="x" size={14} />} />
       </Menu>
       <ContextMenu
         header="tokyo-relay"

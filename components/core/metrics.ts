@@ -57,6 +57,11 @@ export function fontWeightFor(role: "label" | "title"): number {
   return readNumber(`font-weight-${role}`);
 }
 
+/** Weight of the heading of a group of rows. Over a solid highlight the menu is that of the Mac, whose heading is bold. */
+export function popupHeadingWeight(): number {
+  return fontWeightFor(currentControls().menuHighlight === "primary" ? "title" : "label");
+}
+
 /** Corner radius of a button, as its `button-radius` class draws it. */
 export function buttonRadius(): number {
   return readNumber("button-radius");
@@ -169,7 +174,7 @@ export function selectPopupMetrics() {
   const line = readNumber("stroke-hairline");
   const rowMinHeight = touch ? Math.max(rowCfg.touch, hitMin()) : compact ? controlH : rowCfg.pointer;
   return {
-    /** Rows lie against each other, so under a finger each is a whole hit target high. */
+    /** Rows stand close together, so under a finger each is a whole hit target high. */
     rowMinHeight,
     /** A finger has no tooltip to read the rest of a long row in, so there a row wraps and keeps clear of its edges. */
     row: { minHeight: rowMinHeight, paddingVertical: touch ? readNumber("space-part-gap") : 0 },

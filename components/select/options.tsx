@@ -11,6 +11,7 @@ import {
   look,
   optionClass,
   type OptionPart,
+  popupHeadingWeight,
   selectPopupMetrics,
 } from "../core";
 import { Icon } from "../icon";
@@ -66,7 +67,7 @@ export function OptionHeading(props: { title: string }) {
   return (
     <Text
       class={look(selectLook, "groupHeader", { invalid: false, open: false })}
-      style={{ ...selectPopupMetrics().rowInset, fontWeight: fontWeightFor("label") }}
+      style={{ ...selectPopupMetrics().rowInset, fontWeight: popupHeadingWeight() }}
     >
       {props.title}
     </Text>
