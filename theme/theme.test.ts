@@ -9,6 +9,22 @@ import { validateTheme } from "./validate";
 
 const color = (v: string) => parseColor(v)!;
 
+/** The track and the plate of a segment as they look on each layer, and the color of the icon of a toggle on that plate. */
+function segmentOnLayers(preset: ThemeFile, mode: "light" | "dark") {
+  const { cssVars, controls } = resolveTheme(preset, { builtins: BUILT_INS });
+  const fill = (value: string | undefined, fallback: string) =>
+    value?.replace(/^token:([\w-]+)$/, "var(--$1)") ?? `var(--${fallback})`;
+  const colors = evaluateColors(cssVars.theme, {
+    ...cssVars[mode],
+    track: fill(controls.faces.segmentedTrack?.[mode]?.background, "muted"),
+    plate: fill(controls.faces.segmentedPlate?.[mode]?.background, "card"),
+  });
+  return ["base", "content", "modal", "float"].map((layer) => {
+    const track = flatten(colors.get("track")!, { ...colors.get(`layer-${layer}-bg`)!, a: 1 });
+    return { track, plate: flatten(colors.get("plate")!, track), ink: colors.get("primary-ink")! };
+  });
+}
+
 describe("contrast", () => {
   test("black on white is 21:1", () => {
     expect(contrast(color("#000"), color("#fff"))).toBeCloseTo(21, 5);
@@ -616,6 +632,18 @@ describe("layers (decision 0020)", () => {
       }
     }
   });
+  /** How far apart two colors are in OKLab: in lightness, strength and hue together. */
+  const colorDifference = (one: Rgba, other: Rgba) => {
+    const [a, b] = [toOklch(one), toOklch(other)];
+    const turn = ((a.h - b.h) * Math.PI) / 180;
+    return Math.sqrt((a.l - b.l) ** 2 + a.c ** 2 + b.c ** 2 - 2 * a.c * b.c * Math.cos(turn));
+  };
+  test("the plate of a chosen segment stands out from its track on every layer", () => {
+    for (const preset of [SHELL_UI, APPLE, WINUI, MATERIAL])
+      for (const mode of ["light", "dark"] as const)
+        for (const { track, plate } of segmentOnLayers(preset, mode))
+          expect(colorDifference(plate, track)).toBeGreaterThan(0.03);
+  });
   test("Shell UI's gray has a trace of the accent's hue, and none without an accent", () => {
     const accents = [undefined, "oklch(0.5876 0.1389 241.966)", "oklch(0.6034 0.1281 71.378)"];
     for (const accent of accents) {
@@ -795,17 +823,11 @@ describe("layers (decision 0020)", () => {
       for (const name of ["accent", "selection", "primary-subtle"]) expect(colors.get(name)!.a).toBe(1);
     }
   });
-  test("a toggle that is on in a track shows its icon on the plate of a segment", () => {
-    for (const preset of [SHELL_UI, APPLE, WINUI, MATERIAL]) {
-      const r = resolveTheme(preset, { builtins: BUILT_INS });
-      for (const mode of ["light", "dark"] as const) {
-        const colors = evaluateColors(r.cssVars.theme, r.cssVars[mode]);
-        const fill = r.controls.faces.segmentedPlate?.[mode]?.background;
-        const plate = fill?.startsWith("token:") ? colors.get(fill.slice(6)) : parseColor(fill ?? "");
-        const onCard = flatten(plate ?? colors.get("card")!, colors.get("card")!);
-        expect(contrast(colors.get("primary-ink")!, onCard)).toBeGreaterThanOrEqual(3);
-      }
-    }
+  test("a toggle that is on in a track shows its icon on the plate of a segment, on every layer", () => {
+    for (const preset of [SHELL_UI, APPLE, WINUI, MATERIAL])
+      for (const mode of ["light", "dark"] as const)
+        for (const { plate, ink } of segmentOnLayers(preset, mode))
+          expect(contrast(ink, plate)).toBeGreaterThanOrEqual(3);
   });
   test("WinUI's sidebar is the plain color of Mica, darker than the page beside it", () => {
     const r = resolveTheme(WINUI, { builtins: BUILT_INS });
