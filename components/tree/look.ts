@@ -27,6 +27,8 @@ export function treeLook(part: TreePart, _o: Record<string, never>, c: ResolvedC
         "group focus:bg-accent mb-(--space-row-gap) rounded-(--radius)",
         cornerClass(c),
         currentRowClass(c),
+        // The row under the pointer is also the one at the keys: a chosen one keeps its color there, as elsewhere.
+        c.listSelectedMark !== "bar" && "selected:focus:bg-selection",
         STATE_DISABLED,
       );
     case "content":

@@ -34,3 +34,17 @@ test("4. says when it has no rows", async () => {
   const app = await open("./tree.fixture.tsx", { platform: "macos" });
   await app.waitFor("text:No files");
 });
+
+test("5. a chosen row keeps its color under the pointer", async () => {
+  const app = await open("./tree-selected.fixture.tsx", { platform: "macos" });
+  await app.waitFor("text:main.ts");
+  const fill = (name: string) => app.viewStyle(`role:treeitem[${name}]`)?.backgroundColor;
+  const chosen = fill("main.ts");
+  expect(chosen).toBeDefined();
+  await app.press("text:main.ts");
+  expect(fill("main.ts")).toBe(chosen);
+  await app.hover("text:README.md");
+  await app.waitUntil(() => fill("README.md") !== undefined);
+  expect(fill("README.md")).not.toBe(chosen);
+  expect(fill("main.ts")).toBe(chosen);
+});

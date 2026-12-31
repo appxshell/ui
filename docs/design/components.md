@@ -227,6 +227,7 @@ content aside is an atom or a composition.
   Sheet on phones); it is not composed from Menu or Popover.
 - The rows of every list one chooses from (Select, Combobox, Command, Tree) are `space-row-gap` apart, as those of a menu
   and a ListGroup are, so that chosen neighbors do not run together.
+- A chosen row of a Tree keeps its color under the pointer and at the keys.
 - The chips of a Combobox lie as far from the start of the field as from its top, so their corners share a center with
   the field's, and their text lines up with the list below. They lie on `selection` and are raised where the theme raises a
   quiet button, since each is a thing of its own that one removes. Removing one leaves the focus in the input.
