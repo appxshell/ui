@@ -291,13 +291,6 @@ export function fieldEdgeClasses(
       opts.invalid ? "border-b-destructive" : "border-b-line-strong",
     );
   }
-  if (c.fieldEdge === "filled-underline") {
-    return cx(
-      "bg-field rounded-t-(--input-radius) border-b-(length:--stroke-control)",
-      opts.hover && POINTER_FILL,
-      opts.invalid ? "border-b-destructive" : "border-b-line-strong",
-    );
-  }
   return cx(
     "bg-field border-(length:--stroke-control)",
     corners,
@@ -313,7 +306,7 @@ export function fieldEdgeClasses(
  *
  * - `"halo"`: tight translucent halo directly around the control (no offset gap)
  * - `"double"`: composite double high-contrast frame via `focusRingStyle()` in core/faces.ts
- * - `"ring"`, `"underline"`: offset focus ring around the control
+ * - `"ring"`: offset focus ring around the control
  *
  * It is an outline and not a `ring-*` class, which is a shadow: the light and shadow a theme gives a raised or sunk
  * control are an inline `boxShadow`, and that would take the place of the ring.

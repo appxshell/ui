@@ -19,8 +19,8 @@ the token part of the "Color" and "Dark mode and contrast" sections.
 ## Themes, looks and tokens
 
 A theme decides how everything looks, and it is data only: one `.theme.json`. Most of it is values, such as colors, corner
-radii, fonts, shadows and motion. A few choices change how a part is built, such as whether focus is a ring or an
-underline, and those are typed fields in `ui.controls` ([decision 0009](../decisions/0009-controls-replace-styles.md)).
+radii, fonts, shadows and motion. A few choices change how a part is built, such as whether focus is a ring or a
+double frame, and those are typed fields in `ui.controls` ([decision 0009](../decisions/0009-controls-replace-styles.md)).
 
 Each component has exactly one look file, shared by all themes. It reads values from tokens and structure from the
 theme's resolved `ui.controls`, so adding a theme does not mean rewriting a component.
@@ -40,19 +40,19 @@ theme's resolved `ui.controls`, so adding a theme does not mean rewriting a comp
 
 These fields of `ui.controls` change structure. A theme that leaves one out takes the value of the theme it extends.
 
-| Field                          | What it controls                                                                                                                                           | Values                                       |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `fieldEdge`                    | Whether a text field draws four edges, a card with a stronger bottom line, or a gray fill with only a bottom line                                          | `box`, `bevel-underline`, `filled-underline` |
-| `focusStyle`                   | How focus is drawn                                                                                                                                         | `ring`, `halo`, `double`, `underline`        |
-| `listSelectedMark`             | How the current `ListRow` is marked                                                                                                                        | `tint`, `bar`                                |
-| `menuSelectedMark`             | How the selected item in Menu and Select lists is marked                                                                                                   | `check`, `pill`                              |
-| `menuHighlight`                | The fill of the active row in Menu and Select lists                                                                                                        | `accent`, `selection`, `primary`             |
-| `segmentedCapsule`             | Where SegmentedControl and ToggleGroup are capsules                                                                                                        | `never`, `touch`, `always`                   |
-| `segmentedFit`                 | Whether the plate stands off its track, or fills it to the edge                                                                                            | `inset`, `flush`                             |
-| `scrollbar`                    | The bars of scroll views on Windows, Linux and the Web: the system's, or a thin pill that hides at rest. macOS, phones and high contrast keep the system's | `system`, `thin`                             |
-| `cornerCurve`                  | The curve of corners                                                                                                                                       | `continuous`, `circular`                     |
-| `badgeShape`, `tooltipSurface` | The shape of a badge and the surface of a tooltip                                                                                                          | `control`, `pill`; `popover`, `inverse`      |
-| `spinnerKind`, `progressSweep` | How waiting is drawn                                                                                                                                       | `ring`, `spokes`, `arc`; `pingpong`, `dual`  |
+| Field                          | What it controls                                                                                                                                           | Values                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `fieldEdge`                    | Whether a text field draws four edges, or a card with a stronger bottom line. A field without a line is a `box` whose `field` face has a transparent one   | `box`, `bevel-underline`                    |
+| `focusStyle`                   | How focus is drawn                                                                                                                                         | `ring`, `halo`, `double`                    |
+| `listSelectedMark`             | How the current `ListRow` is marked                                                                                                                        | `tint`, `bar`                               |
+| `menuSelectedMark`             | How the selected item in Menu and Select lists is marked                                                                                                   | `check`, `pill`                             |
+| `menuHighlight`                | The fill of the active row in Menu and Select lists                                                                                                        | `accent`, `selection`, `primary`            |
+| `segmentedCapsule`             | Where SegmentedControl and ToggleGroup are capsules                                                                                                        | `never`, `touch`, `always`                  |
+| `segmentedFit`                 | Whether the plate stands off its track, or fills it to the edge                                                                                            | `inset`, `flush`                            |
+| `scrollbar`                    | The bars of scroll views on Windows, Linux and the Web: the system's, or a thin pill that hides at rest. macOS, phones and high contrast keep the system's | `system`, `thin`                            |
+| `cornerCurve`                  | The curve of corners                                                                                                                                       | `continuous`, `circular`                    |
+| `badgeShape`, `tooltipSurface` | The shape of a badge and the surface of a tooltip                                                                                                          | `control`, `pill`; `popover`, `inverse`     |
+| `spinnerKind`, `progressSweep` | How waiting is drawn                                                                                                                                       | `ring`, `spokes`, `arc`; `pingpong`, `dual` |
 
 The other fields are sizes and paints of single controls (`switch`, `slider`, `choice`, `faces` and the like);
 `ControlsSettings` in `theme/format.ts` describes each. Import checks all of them. A new
@@ -224,8 +224,7 @@ A built-in theme writes a size only where it differs from the initial value, so 
 difference of that system. `radius` alone is always written.
 
 The text of a popup is aligned the same way: `space-menu-x` is the padding of the field less `space-popup`, so the
-options of a Select, and the text of the search field above them, start where its value does. A theme whose fields have
-no line at the sides writes 1 less, for the line of the panel (Material). WinUI indents options by 5 more, as the
+options of a Select, and the text of the search field above them, start where its value does. WinUI indents options by 5 more, as the
 system does, for the bar beside the chosen one. The search field of a Select is a row like the options, with their height
 and corners. The calendar has the same padding around its days.
 
@@ -702,7 +701,7 @@ durations and usage. Feeling right to use comes before copying platform specs li
 | ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                  | Bars and sidebars at 72% over a 30-point blur; gray cards on a white page without a line; opaque overlays with a half-point ring in their shadow                             |
 | WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                      | All opaque; shadows under overlays                                                                                                                                           |
-| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 4, modal 28; Material curve and spring parameters                                                                | All opaque: Material 3's container tones of the accent color, page `surface`, cards `low` with the shadow of level 1, bars, sidebars and overlays `container`, modals `high` |
+| Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 8, under touch 12, filled and without a line; modal 28; Material curve and spring parameters                     | All opaque: Material 3's container tones of the accent color, page `surface`, cards `low` with the shadow of level 1, bars, sidebars and overlays `container`, modals `high` |
 | Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                    | All opaque, with the shadows every theme starts from (`BASE_LAYERS`)                                                                                                         |
 | Shell UI (`app.xshell.theme.shellui`) | Linux, Web, terminal       | The shell's product color; `ink` for apps without one                              | Extends Ink; grays with a trace of the product color; panels and modals half a button, 16; spacing from the brand's `space-*` tokens; system type | Bars and sidebars at about half over a 26-point blur; overlays at 86%, opaque cards, both with a lit edge ([Shell UI](shell-ui.md))                                          |
 

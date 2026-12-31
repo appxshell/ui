@@ -63,6 +63,15 @@ test("7. a field has a line around it, on glass and in a theme's own fill", asyn
   }
 });
 
+test("7. a theme can leave the line out until the field is invalid", async () => {
+  const app = await fixture("macos", "material");
+  const edge = (id: string) => app.viewStyle(box(id))?.borderColors ?? [];
+  expect(new Set(edge("plain")).size).toBe(1);
+  expect(edge("plain")[0]).toMatch(/00$/);
+  expect(new Set(edge("invalid")).size).toBe(1);
+  expect(edge("invalid")[0]).not.toMatch(/00$/);
+});
+
 test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {
   const desktop = await fixture("macos");
   expect(desktop.layout(box("plain"))?.height).toBe(32);

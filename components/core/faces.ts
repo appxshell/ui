@@ -197,7 +197,7 @@ export function focusRingStyle(invalid = false): ViewStyle {
 export function fieldRestRingStyle(invalid = false, readOnly = false): ViewStyle {
   if (readOnly) return { outlineStyle: "none", outlineWidth: 0 };
   const style = currentControls().focusStyle;
-  if (style === "double" || style === "underline") {
+  if (style === "double") {
     return { outlineStyle: "none", outlineWidth: 0 };
   }
   const tone = invalid ? readColor("destructive") : readColor("primary-ink");
@@ -222,14 +222,6 @@ export function fieldFocusWithinStyle(invalid = false, readOnly = false): ViewSt
   if (style === "double") {
     return {
       backgroundColor: readColor("card"),
-      borderBottomColor: tone,
-      borderBottomWidth: focusWidth(),
-      outlineStyle: "none",
-      outlineWidth: 0,
-    };
-  }
-  if (style === "underline") {
-    return {
       borderBottomColor: tone,
       borderBottomWidth: focusWidth(),
       outlineStyle: "none",
