@@ -2,7 +2,7 @@
 
 import { type App, expect, open, test } from "nsh/test";
 
-/** Material's plate fills the track, up to the line around glass. */
+/** Material's plate fills the track, up to the line around glass, which the system's own glass does not have. */
 const insetOf = (theme: string, line = 0) => (theme === "material" ? line : 3);
 const CAPSULE = 999;
 
@@ -40,7 +40,7 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
       const app = await open("./control-track.fixture.tsx", { storage: { theme, sizing }, platform: "macos" });
       await app.waitFor("id:glass-segmented-plate");
       for (const track of ["glass-segmented", "glass-group"]) {
-        expectSeated(app, track, insetOf(theme, 1));
+        expectSeated(app, track, insetOf(theme, app.viewStyle(`id:${track}`)?.borderWidths?.[0] ?? 0));
         expect(app.layout(`id:${track}`)?.height).toBe(app.layout("id:segmented")?.height);
       }
     });
