@@ -209,7 +209,7 @@
             "shadow": "none"
           },
           "dark": {
-            "background": "oklch(0.355 0.00509 286.145)",
+            "background": "oklch(1 0 0 / 0.11)",
             "borderWidth": 0,
             "shadow": "inset 0 2px 0 -1px oklch(1 0 0 / 0.06)"
           }
@@ -271,6 +271,7 @@
       "foreground": "oklch(1 0 0)",
       "muted-foreground": "oklch(0.68188 0.01016 286.127)",
       "primary": "var(--system-accent, oklch(0.62425 0.20558 255.486))",
+      "primary-ink": "oklch(from {primary} 0.72 min(c, 0.15) h)",
       "primary-foreground": "oklch(1 0 0)",
       "secondary": "var(--muted)",
       "accent": "var(--muted)",

@@ -140,6 +140,9 @@ The `sidebar-*` tokens of the NSH default theme stay, for places that use NSH co
 
 - Text on its background has a contrast ratio of at least 4.5:1; large text and icons at least 3:1. The pairs to check
   are listed in theme validation, for example `foreground` on `background`, `card` and `popover`.
+- Accent text and icons (`primary-ink`) reach 3:1 on the plate of a chosen segment too, on every layer. In dark, Apple's
+  `primary-ink` is therefore the accent color at lightness 0.72, lighter than the fill of a primary button, much as
+  links of the Mac are.
 - `primary-foreground` on `primary`, and `destructive-foreground` on `destructive`, the labels of filled controls,
   need 3:1, as large text does, so the white label on Apple's system blue and on destructive buttons stays white, as the
   platforms draw it ([decision 0007](../decisions/0007-filled-control-labels.md)). An app's product color gets as deep as
@@ -187,6 +190,7 @@ A control height is the outer height: the border is part of it, so a control wit
 without. A group that draws a track (SegmentedControl, ToggleGroup) is itself `control-md` tall, and the
 parts inside it are no taller. The plate in a track sits 3 points from its outer edge on all four sides, whatever the width
 of the track's own border or of the line around glass, and its corners are concentric: both are capsules, or the plate's radius is the track's less 3.
+A track that is see-through gets lighter on a lighter layer, so its plate must stand out from it on every layer; in dark, Apple's is a veil of white (11%).
 In Material the plate is as tall as the track (`segmentedFit: "flush"`), up to a line around it if there is one. Such a
 track is flat: it has neither a line nor a shadow.
 Both controls share these numbers in both looks and both input tiers (`trackMetrics`).
