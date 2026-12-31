@@ -37,3 +37,4 @@ The props are in [tree.md](../../../docs/reference/tree.md).
 2. The arrow keys move, open and close, and Return opens an item.
 3. An item is indented under its folder.
 4. Says when it has no rows.
+5. A chosen row keeps its color under the pointer.
