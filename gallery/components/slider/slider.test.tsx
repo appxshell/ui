@@ -53,3 +53,25 @@ test("6. on Android a finger has 48 points of height to land on", async () => {
   await app.waitFor("text:gain 64");
   expect(app.layout("id:main")?.height).toBe(48);
 });
+
+test("7. a split track leaves the same gap on both sides of the thumb, and runs from edge to edge", async () => {
+  const app = await open("./slider.fixture.tsx", { platform: "macos", storage: { theme: "material" } });
+  await app.waitFor("text:gain 64");
+  const box = (id: string) => {
+    const layout = app.layout(`id:${id}`);
+    if (!layout) throw new Error(`no layout for ${id}`);
+    return { start: layout.x, end: layout.x + layout.width, height: layout.height };
+  };
+  const [slider, chosen, rest] = [box("main"), box("main-chosen"), box("main-rest")];
+  expect(chosen.height).toBe(8);
+  expect(chosen.start).toBeCloseTo(slider.start, 1);
+  expect(rest.end).toBeCloseTo(slider.end, 1);
+  // The thumb is 4 wide, with 6 free on either side.
+  expect(rest.start - chosen.end).toBeCloseTo(16, 1);
+  const thumb = slider.start + 2 + (slider.end - slider.start - 4) * 0.64;
+  // Layout is on whole pixels.
+  expect(Math.abs((chosen.end + rest.start) / 2 - thumb)).toBeLessThan(1);
+  const range = box("range");
+  const between = box("range-chosen");
+  expect(between.start - range.start).toBeCloseTo(range.end - between.end, 1);
+});

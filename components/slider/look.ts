@@ -1,11 +1,22 @@
 // Slider's look: horizontal or vertical interactive track band, a groove behind it, filled range,
-// thumb obeying `controls.slider`, and optional tabular value readout.
+// or the parts of a split track, thumb obeying `controls.slider`, and optional tabular value readout.
 
 import type { ResolvedControls } from "../../theme";
 import { cx, partFocusClasses, STATE_DISABLED, TYPE } from "../core";
 
 export type SliderPart =
-  "container" | "rail" | "groove" | "slider" | "track" | "indicator" | "range" | "thumb" | "value";
+  | "container"
+  | "rail"
+  | "groove"
+  | "segments"
+  | "rest"
+  | "chosen"
+  | "slider"
+  | "track"
+  | "indicator"
+  | "range"
+  | "thumb"
+  | "value";
 export type SliderOrientation = "horizontal" | "vertical";
 export type SliderLookOptions = { orientation: SliderOrientation };
 
@@ -24,6 +35,13 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
       return vertical ? "items-center" : "flex-1 justify-center";
     case "groove":
       return cx("bg-groove pointer-events-none absolute", vertical ? "inset-y-0" : "inset-x-0");
+    // The parts of a split track, which leave the gap around the thumb to what lies behind.
+    case "segments":
+      return "pointer-events-none absolute";
+    case "rest":
+      return cx("bg-selection absolute", vertical ? "inset-x-0" : "inset-y-0");
+    case "chosen":
+      return cx("bg-primary absolute", vertical ? "inset-x-0" : "inset-y-0");
     case "slider":
       return vertical ? "items-center" : "w-full";
     case "track":
@@ -31,7 +49,7 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
     case "indicator":
       return vertical ? "h-full" : "w-full";
     case "range":
-      return "bg-primary";
+      return style === "split" ? "" : "bg-primary";
     case "thumb":
       if (style === "ringed") {
         return cx("bg-primary border-card rounded-full", partFocusClasses(c));
@@ -42,8 +60,8 @@ export function sliderLook(part: SliderPart, o: SliderLookOptions, c: ResolvedCo
           partFocusClasses(c),
         );
       }
-      if (style === "tonal") {
-        return cx("bg-primary rounded-full shadow-sm", partFocusClasses(c));
+      if (style === "split") {
+        return cx("bg-primary rounded-full", partFocusClasses(c));
       }
       return cx("bg-card border-input rounded-full border-(length:--stroke-control) shadow-sm", partFocusClasses(c));
     case "value":

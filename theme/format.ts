@@ -124,7 +124,7 @@ export const CONTROL_OPTIONS = {
   menuHighlight: ["accent", "selection", "primary"],
   menuSelectedMark: ["check", "pill"],
   "switch.style": ["default", "outlined", "borderless", "tonal"],
-  "slider.style": ["default", "pill", "ringed", "tonal"],
+  "slider.style": ["default", "pill", "ringed", "split"],
   "choice.radioDotInteraction": ["none", "settle", "scale"],
 } as const;
 type Option<K extends keyof typeof CONTROL_OPTIONS> = (typeof CONTROL_OPTIONS)[K][number];
@@ -150,8 +150,9 @@ export type SwitchControls = {
 
 export type SliderControls = {
   /**
-   * What the track and thumb look like, and how a dragged thumb moves: `"default"` and `"tonal"` scale it, `"pill"`
-   * lifts it, `"ringed"` changes the width of its ring.
+   * What the track and thumb look like, and how a dragged thumb moves: `"default"` scales it, `"pill"` lifts it,
+   * `"ringed"` changes the width of its ring. `"split"` is a bar that gets thinner, in a gap between the two parts of
+   * the track.
    */
   style?: Option<"slider.style">;
   /** Track thickness and thumb dimensions per input tier. */
