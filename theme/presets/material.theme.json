@@ -14,6 +14,7 @@
           "control-sm": "32px",
           "control-md": "40px",
           "control-lg": "56px",
+          "input-radius": "12px",
           "space-control-x": "16px",
           "space-button-x": "24px",
           "space-button-icon-x": "16px",
@@ -65,8 +66,6 @@
     },
     "controls": {
       "cornerCurve": "circular",
-      "fieldEdge": "filled-underline",
-      "focusStyle": "underline",
       "tooltipSurface": "inverse",
       "tooltipShadow": {
         "light": "0 1px 3px oklch(0 0 0 / 0.24)",
@@ -97,7 +96,19 @@
         }
       },
       "slider": {
-        "style": "tonal"
+        "style": "split",
+        "sizes": {
+          "pointer": {
+            "track": 8,
+            "thumbW": 4,
+            "thumbH": 28
+          },
+          "touch": {
+            "track": 16,
+            "thumbW": 4,
+            "thumbH": 44
+          }
+        }
       },
       "choice": {
         "checkboxBox": {
@@ -112,6 +123,9 @@
         }
       },
       "faces": {
+        "field": {
+          "border": "transparent"
+        },
         "primary": {
           "light": {
             "hover": {
@@ -173,13 +187,11 @@
         "segmentedTrack": {
           "light": {
             "background": "color-mix(in oklch, var(--muted) 55%, transparent)",
-            "borderWidth": 0,
-            "shadow": "0 1px 2px oklch(0 0 0 / 0.2), 0 1px 3px 1px oklch(0 0 0 / 0.09)"
+            "borderWidth": 0
           },
           "dark": {
             "background": "color-mix(in oklch, var(--muted) 70%, transparent)",
-            "borderWidth": 0,
-            "shadow": "0 1px 3px oklch(0 0 0 / 0.4), 0 1px 2px oklch(0 0 0 / 0.32)"
+            "borderWidth": 0
           }
         },
         "segmentedPlate": {
@@ -193,9 +205,8 @@
   "cssVars": {
     "theme": {
       "radius": "calc(var(--control-md) / 2 - var(--space-popup))",
-      "space-menu-x": "calc(var(--space-field-x) - 5px)",
       "button-radius": "999px",
-      "input-radius": "4px",
+      "input-radius": "8px",
       "radius-modal": "28px",
       "control-md": "32px",
       "control-lg": "40px",

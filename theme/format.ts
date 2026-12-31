@@ -111,11 +111,11 @@ export const INTERACTIVE_FACES = [
 /** The values a choice in `ui.controls` can take, by its path. */
 export const CONTROL_OPTIONS = {
   cornerCurve: ["continuous", "circular"],
-  fieldEdge: ["box", "bevel-underline", "filled-underline"],
+  fieldEdge: ["box", "bevel-underline"],
   listSelectedMark: ["tint", "bar"],
   spinnerKind: ["ring", "spokes", "arc"],
   progressSweep: ["pingpong", "dual"],
-  focusStyle: ["ring", "halo", "double", "underline"],
+  focusStyle: ["ring", "halo", "double"],
   tooltipSurface: ["popover", "inverse"],
   badgeShape: ["control", "pill"],
   segmentedCapsule: ["never", "touch", "always"],
@@ -124,7 +124,7 @@ export const CONTROL_OPTIONS = {
   menuHighlight: ["accent", "selection", "primary"],
   menuSelectedMark: ["check", "pill"],
   "switch.style": ["default", "outlined", "borderless", "tonal"],
-  "slider.style": ["default", "pill", "ringed", "tonal"],
+  "slider.style": ["default", "pill", "ringed", "split"],
   "choice.radioDotInteraction": ["none", "settle", "scale"],
 } as const;
 type Option<K extends keyof typeof CONTROL_OPTIONS> = (typeof CONTROL_OPTIONS)[K][number];
@@ -150,8 +150,9 @@ export type SwitchControls = {
 
 export type SliderControls = {
   /**
-   * What the track and thumb look like, and how a dragged thumb moves: `"default"` and `"tonal"` scale it, `"pill"`
-   * lifts it, `"ringed"` changes the width of its ring.
+   * What the track and thumb look like, and how a dragged thumb moves: `"default"` scales it, `"pill"` lifts it,
+   * `"ringed"` changes the width of its ring. `"split"` is a bar that gets thinner, in a gap between the two parts of
+   * the track.
    */
   style?: Option<"slider.style">;
   /** Track thickness and thumb dimensions per input tier. */
@@ -206,8 +207,8 @@ export type ControlsSettings = {
   /** Corner curve family: `"continuous"` (squircle) or `"circular"` (standard arc). */
   cornerCurve?: Option<"cornerCurve">;
   /**
-   * Entry field border geometry: `"box"` (all four sides), `"bevel-underline"` (card + bottom accent), or
-   * `"filled-underline"` (muted fill + bottom line).
+   * Entry field border geometry: `"box"` (all four sides) or `"bevel-underline"` (card + bottom accent). A field
+   * without a line is a box whose `faces.field` has a transparent `border`.
    */
   fieldEdge?: Option<"fieldEdge">;
   /** ListRow selection marker: `"tint"` (soft selection wash) or `"bar"` (leading accent indicator). */
