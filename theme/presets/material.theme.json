@@ -96,7 +96,19 @@
         }
       },
       "slider": {
-        "style": "tonal"
+        "style": "split",
+        "sizes": {
+          "pointer": {
+            "track": 8,
+            "thumbW": 4,
+            "thumbH": 28
+          },
+          "touch": {
+            "track": 16,
+            "thumbW": 4,
+            "thumbH": 44
+          }
+        }
       },
       "choice": {
         "checkboxBox": {

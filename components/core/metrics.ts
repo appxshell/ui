@@ -295,17 +295,28 @@ export function iconButtonSize(): number {
   return readNumber("control-md");
 }
 
-/** Slider track thickness and thumb geometry from `controls.slider.sizes`. */
+/** Distance from the thumb of a split slider to the track on either side, and the corners of the track there. */
+const SPLIT_GAP = 6;
+const SPLIT_INNER_RADIUS = 2;
+
+/** Slider track thickness and thumb geometry from `controls.slider`. `split` is there if the thumb parts the track. */
 export function sliderMetrics() {
   const tier = isTouchSizing() ? "touch" : "pointer";
-  const cfg = currentControls().slider.sizes[tier];
+  const { style, sizes } = currentControls().slider;
+  const cfg = sizes[tier];
+  const split = style === "split";
   const track = onPixels(cfg.track);
   const width = onPixels(cfg.thumbW, cfg.track);
   const height = onPixels(cfg.thumbH, cfg.track);
   return {
     track: { height: track, borderRadius: track / 2 },
     thumb: { width, height, borderRadius: Math.min(width, height) / 2 },
-    bandHeight: Math.max(height + 8, tier === "touch" ? hitMin() : isCompactSizing() ? readNumber("control-md") : 28),
+    split: split ? { gap: SPLIT_GAP, innerRadius: SPLIT_INNER_RADIUS, outerRadius: track / 2 } : undefined,
+    // Every thumb but that of a split slider grows under the finger or the pointer.
+    bandHeight: Math.max(
+      split ? height : height + 8,
+      tier === "touch" ? hitMin() : isCompactSizing() ? readNumber("control-md") : 28,
+    ),
   };
 }
 
@@ -359,9 +370,11 @@ export function switchThumbInteraction(checked: boolean, disabled = false): { cl
 }
 
 /** Slider thumb micro-animation classes & elevation driven by `controls.slider` and `controls.faces.knob`. */
-export function sliderThumbInteraction(): { className: string; style: ViewStyle } {
+export function sliderThumbInteraction(vertical: boolean): { className: string; style: ViewStyle } {
   const { style } = currentControls().slider;
-  const { shadow, ...knob } = knobFinish();
+  const knob = knobFinish();
+  // The handle of a split track is flat.
+  const shadow = style === "split" ? undefined : knob.shadow;
   const fill = style === "default" ? knob.fill : undefined;
   // High contrast draws the `input` token, which that mode makes stronger.
   const border = style === "default" && !isContrastHigh() ? knob.border : undefined;
@@ -373,6 +386,14 @@ export function sliderThumbInteraction(): { className: string; style: ViewStyle 
   if (style === "pill") {
     return {
       className: "motion-safe:data-dragging:scale-[1.33] motion-safe:data-dragging:opacity-50",
+      style: baseStyle,
+    };
+  }
+  if (style === "split") {
+    return {
+      className: vertical
+        ? "motion-safe:active:scale-y-50 motion-safe:data-dragging:scale-y-50"
+        : "motion-safe:active:scale-x-50 motion-safe:data-dragging:scale-x-50",
       style: baseStyle,
     };
   }
