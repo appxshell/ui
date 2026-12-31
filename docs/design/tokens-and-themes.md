@@ -502,7 +502,7 @@ than one theme or any component needs is a token.
 A paint, like any color of a theme, can follow the accent color: `oklch(from {primary} L C H / A)` starts from the token in
 braces, after the app or the user has chosen the accent. Each part is a number, `l`, `c` or `h` of that color, or an
 expression in `calc()` or `min()`. `min()` keeps a gray gray under every accent, and an accent without color, whose hue means
-nothing, gives a pure gray: `oklch(from {primary} 0.92 min(c, 0.002) h)`.
+nothing, gives a pure gray: `oklch(from {primary} 0.955 min(c, 0.002) h)`.
 
 A face whose recipe is the same in light and dark is written once, without the two keys, as the `shadow` and `filter` of a
 layer are; its paints then need a value in both.

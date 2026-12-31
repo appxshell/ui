@@ -12,11 +12,11 @@ App X Shell family one unmistakable identity without sacrificing native interact
 Three ideas hold the whole visual language together across apps, sites and tooling:
 
 1. **Ink on gray, never harsh.**
-   - In light appearance the page is a light gray (lightness 0.92), cards and overlays are a little lighter (0.953 and 0.962)
+   - In light appearance the page is a light gray (lightness 0.955), cards and overlays are a little lighter (0.97 and 0.972)
      and ink is near black (`oklch(0.16 0 0)`). No surface is white: white is left to the controls, which rise from the gray.
    - The gray takes the hue of the product color, so faintly (chroma 0.002 at most) that it still reads as gray. With `ink`
      it is a pure gray.
-   - In dark appearance the page is a dark gray (lightness 0.195), every layer above it is lighter, except window chrome, which
+   - In dark appearance the page is a dark gray (lightness 0.22), every layer above it is lighter, except window chrome, which
      lies darker than the page, and text is near white (`oklch(0.985 0 0)`).
    - Lines and quiet fills are thin veils of that ink, so they take the tone of what they lie on.
 2. **Lit glass (chrome lets the page through, and light falls from above).**
@@ -52,11 +52,11 @@ Three ideas hold the whole visual language together across apps, sites and tooli
 
 | Layer     | Role                                               | Light appearance | Dark appearance | Behind it                                                            | Light and shadow              |
 | --------- | -------------------------------------------------- | ---------------- | --------------- | -------------------------------------------------------------------- | ----------------------------- |
-| `base`    | Window canvas                                      | `0.92`           | `0.195`         | Nothing                                                              | None                          |
+| `base`    | Window canvas                                      | `0.955`          | `0.22`          | Nothing                                                              | None                          |
 | `chrome`  | Title bars, sidebars, bottom bars                  | `0.97` at 44%    | `0.11` at 50%   | The page, blurred by 26 points; in light its color is 180% as strong | A bar's divider               |
-| `content` | Cards, grouped lists                               | `0.953`          | `0.245`         | Hidden                                                               | Bright top edge, small shadow |
-| `modal`   | Dialogs, sheets, over a `scrim`                    | `0.962`          | `0.265`         | Hidden                                                               | Bright top edge, wide shadow  |
-| `float`   | Popovers, menus, toasts, tooltips, floating Panels | `0.962` at 86%   | `0.265` at 86%  | A hint of the page, under the same blur                              | Bright top edge, soft shadow  |
+| `content` | Cards, grouped lists                               | `0.97`           | `0.27`          | Hidden                                                               | Bright top edge, small shadow |
+| `modal`   | Dialogs, sheets, over a `scrim`                    | `0.972`          | `0.29`          | Hidden                                                               | Bright top edge, wide shadow  |
+| `float`   | Popovers, menus, toasts, tooltips, floating Panels | `0.972` at 86%   | `0.29` at 86%   | A hint of the page, under the same blur                              | Bright top edge, soft shadow  |
 
 The numbers are lightness. The chroma of every layer is that of the product color, 0.002 at most, in its hue.
 
