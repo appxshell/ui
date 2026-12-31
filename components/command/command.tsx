@@ -9,13 +9,14 @@ import {
   currentControls,
   cx,
   fieldInputColors,
-  fontWeightFor,
   ForegroundTokenContext,
   haptic,
   iconSize,
   look,
   optionClass,
   type OptionPart,
+  popupHeadingWeight,
+  rowGlyphToken,
   selectPopupMetrics,
 } from "../core";
 import { Icon } from "../icon";
@@ -76,7 +77,7 @@ function RowIcon(props: { icon: () => JSX.Element }) {
   return (
     <>
       <View class={row("checkRest")}>
-        <ForegroundTokenContext.Provider value={() => "muted-foreground"}>
+        <ForegroundTokenContext.Provider value={() => rowGlyphToken(currentControls())}>
           {props.icon()}
         </ForegroundTokenContext.Provider>
       </View>
@@ -160,7 +161,7 @@ export function Command(props: CommandProps) {
         </View>
       )}
       renderGroup={(group) => (
-        <Text class={part("heading")} style={{ ...inset(), fontWeight: fontWeightFor("label") }}>
+        <Text class={part("heading")} style={{ ...inset(), fontWeight: popupHeadingWeight() }}>
           {group.heading}
         </Text>
       )}

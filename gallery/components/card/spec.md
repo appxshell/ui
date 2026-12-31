@@ -38,7 +38,7 @@ NSH primitive `View`.
 ## Acceptance
 
 1. Stays distinct from the base background in dark appearance.
-2. Has the theme's edge and card radius: 16 under Shell UI, 12 under Apple, a line under WinUI and high contrast only.
+2. Has the theme's edge and card radius: 16 under Shell UI, 13 under Apple, a line under WinUI and high contrast only.
 3. `bordered={false}` and `radius="none"` remove the edge line and the rounding.
 4. `class` padding applies container spacing.
 5. Is solid on the page under every theme and contrast.

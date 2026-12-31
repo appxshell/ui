@@ -224,9 +224,11 @@ A built-in theme writes a size only where it differs from the initial value, so 
 difference of that system. `radius` alone is always written.
 
 The text of a popup is aligned the same way: `space-menu-x` is the padding of the field less `space-popup`, so the
-options of a Select, and the text of the search field above them, start where its value does. WinUI indents options by 5 more, as the
-system does, for the bar beside the chosen one. The search field of a Select is a row like the options, with their height
-and corners. The calendar has the same padding around its days.
+options of a Select, and the text of the search field above them, start where its value does. WinUI indents every row
+by 5 more, for the bar beside the chosen one. Under a pointer Apple has the insets of a menu of the Mac instead: rows of
+24, 5 from the edge, text 11 in. What marks a chosen row never moves its text: a check stands at the end of the row, and
+the bar of WinUI in the room every row leaves it. The
+search field of a Select is a row like the options, with their height and corners. The calendar has the same padding around its days.
 
 A stroke under 1 point is drawn as exactly 1 device pixel. Nested corner radii follow the concentric rule: inner radius
 equals outer radius minus the spacing, with a minimum of 0. Capsules and circles use no token; their radius is half the
@@ -516,7 +518,8 @@ One theme is one file: light and dark are the two sections of `cssVars`, and hig
 | `input-touch`     | `ui.modes.input-touch`, usually only `theme`               | The current primary input method; can change at runtime                |
 | `density-compact` | `ui.modes.density-compact`, usually only `theme`           | The user's density preference; no effect under touch                   |
 
-Each mode holds only the tokens that differ from normal, in the same format as `cssVars`.
+Each mode holds only the tokens that differ from normal, in the same format as `cssVars`. A sizing mode may write colors in
+`light` and `dark` too; high contrast wins over them.
 
 NSH (as of 0.12.0) reports no Increase Contrast setting, so until it does, the app passes it to `applyTheme`
 (`contrastHigh`) when it knows it.
@@ -699,7 +702,7 @@ durations and usage. Feeling right to use comes before copying platform specs li
 
 | Theme                                 | Default on                 | Accent color                                                                       | Look                                                                                                                                                              | Layers                                                                                                                                                                       |
 | ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 12, modal 16; under touch half a button, 22; 0.5-point dividers                                                                                  | Bars and sidebars at 72% over a 30-point blur; gray cards on a white page without a line; opaque overlays with a half-point ring in their shadow                             |
+| Apple                                 | macOS, iOS                 | System accent color                                                                | Radius 8, panels 13, modal 16; under touch half a button, 22, and fields 12, filled and without a line; 0.5-point dividers                                        | Bars and sidebars at 72% over a 30-point blur; gray cards on a white page without a line; opaque overlays with a half-point ring in their shadow                             |
 | WinUI                                 | Windows                    | System accent color                                                                | Radius 4, panels and modal 8                                                                                                                                      | All opaque; shadows under overlays                                                                                                                                           |
 | Material                              | Android                    | Dynamic color from Android 12; the Material default seed color on earlier versions | Panels half a button, 16; fields 8, under touch 12, filled and without a line; modal 28; a slider whose bar parts the track; Material curve and spring parameters | All opaque: Material 3's container tones of the accent color, page `surface`, cards `low` with the shadow of level 1, bars, sidebars and overlays `container`, modals `high` |
 | Ink (base only)                       | None; not offered to users | Its own neutral accent color                                                       | Adapted from shadcn neutral; radii 8 / 12 / 12                                                                                                                    | All opaque, with the shadows every theme starts from (`BASE_LAYERS`)                                                                                                         |

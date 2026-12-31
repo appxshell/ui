@@ -27,6 +27,8 @@ import {
   iconSize,
   look,
   menuPresentation,
+  popupHeadingWeight,
+  rowGlyphToken,
   selectPopupMetrics,
   shortcutLabel,
 } from "../core";
@@ -37,7 +39,12 @@ import { menuLook, type MenuPart } from "./look";
 function HeaderContent(props: { content: JSX.Element }) {
   const part = (name: MenuPart) => look(menuLook, name, {});
   return typeof props.content === "string" ? (
-    <Text role="header" accessibilityLevel={2} class={part("title")} style={{ fontWeight: fontWeightFor("title") }}>
+    <Text
+      role="header"
+      accessibilityLevel={2}
+      class={part("title")}
+      style={{ ...selectPopupMetrics().rowInset, fontWeight: fontWeightFor("title") }}
+    >
       {props.content}
     </Text>
   ) : (
@@ -108,7 +115,7 @@ export function Menu(props: MenuProps) {
       header={header() ? <HeaderContent content={header()} /> : undefined}
       testID={props.testID}
       popupClass={cx(part("popup"), chrome().popupClass, props.class)}
-      popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}
+      popupStyle={[{ ...chrome().popupStyle, minWidth: props.minWidth ?? 180 }, props.style ?? null]}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
       backdropClass={part("backdrop")}
@@ -117,7 +124,7 @@ export function Menu(props: MenuProps) {
       grabberClass={part("grabber")}
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      {props.children}
+      <View class={part("list")}>{props.children}</View>
     </BaseMenu>
   );
 }
@@ -179,7 +186,7 @@ export function ContextMenu(props: ContextMenuProps) {
       header={header() ? <HeaderContent content={header()} /> : undefined}
       testID={props.testID}
       popupClass={cx(part("popup"), chrome().popupClass, props.class)}
-      popupStyle={[{ minWidth: props.minWidth ?? 180, ...chrome().popupStyle }, props.style ?? null]}
+      popupStyle={[{ ...chrome().popupStyle, minWidth: props.minWidth ?? 180 }, props.style ?? null]}
       popupStartingStyle={chrome().popupStartingStyle}
       popupEndingStyle={chrome().popupEndingStyle}
       backdropClass={part("backdrop")}
@@ -188,7 +195,7 @@ export function ContextMenu(props: ContextMenuProps) {
       grabberClass={part("grabber")}
       grabberContent={<View class={part("grabberBar")} style={grabberMetrics()} />}
     >
-      {props.children}
+      <View class={part("list")}>{props.children}</View>
     </BaseContextMenu>
   );
 }
@@ -254,13 +261,13 @@ export function MenuItem(props: MenuItemProps) {
       }}
       testID={props.testID}
       class={cx(part("item"), props.class)}
-      style={[selectPopupMetrics().row, props.style ?? null]}
+      style={[selectPopupMetrics().row, selectPopupMetrics().rowInset, props.style ?? null]}
     >
       <If when={usePill() && props.checked}>
         <View class={part("itemPill")} />
       </If>
       <If when={props.icon}>
-        <Glyph token={props.destructive ? "destructive-ink" : "muted-foreground"}>{props.icon}</Glyph>
+        <Glyph token={props.destructive ? "destructive-ink" : rowGlyphToken(currentControls())}>{props.icon}</Glyph>
       </If>
       <Text class={part("itemLabel")} style={selectPopupMetrics().rowLabel}>
         {props.label}
@@ -292,7 +299,7 @@ export function MenuLabel(props: MenuLabelProps) {
     <Text
       testID={props.testID}
       class={cx(part("label"), props.class)}
-      style={[{ fontWeight: fontWeightFor("label") }, props.style ?? null]}
+      style={[selectPopupMetrics().rowInset, { fontWeight: popupHeadingWeight() }, props.style ?? null]}
     >
       {props.label}
     </Text>
@@ -341,21 +348,21 @@ export function Submenu(props: SubmenuProps) {
           disabled={props.disabled}
           accessibilityLabel={props.label}
           class={cx(part("item"), props.class)}
-          style={[selectPopupMetrics().row, props.style ?? null]}
+          style={[selectPopupMetrics().row, selectPopupMetrics().rowInset, props.style ?? null]}
         >
           <If when={props.icon}>
-            <Glyph token="muted-foreground">{props.icon}</Glyph>
+            <Glyph token={rowGlyphToken(currentControls())}>{props.icon}</Glyph>
           </If>
           <Text class={part("itemLabel")} style={selectPopupMetrics().rowLabel}>
             {props.label}
           </Text>
-          <Glyph token="muted-foreground">
+          <Glyph token={rowGlyphToken(currentControls())}>
             <Icon name="chevron-right" size={iconSize("sm")} />
           </Glyph>
         </BaseMenuItem>
       }
       back={
-        <View class={part("submenuBack")}>
+        <View class={part("submenuBack")} style={selectPopupMetrics().rowInset}>
           <Icon name="chevron-left" size={iconSize("sm")} tone="muted" />
           <Text class={part("itemLabel")} style={{ fontWeight: fontWeightFor("label") }}>
             {props.label}
@@ -363,7 +370,7 @@ export function Submenu(props: SubmenuProps) {
         </View>
       }
     >
-      {props.children}
+      <View class={part("list")}>{props.children}</View>
     </BaseSubmenu>
   );
 }

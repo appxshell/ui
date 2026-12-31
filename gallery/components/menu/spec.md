@@ -19,4 +19,5 @@ Wraps `nsh/base` `Menu`, `ContextMenu`, `Submenu`, `MenuItem` and `MenuSeparator
 6. Items with `checked` keep the menu open, so several can be set in one go.
 7. As a sheet its last item ends above the home indicator; on a wide tablet it stays at its trigger (`phone-panels` tests).
 8. Under a finger a long command wraps; under a pointer it stays on one line (`phone-panels` tests).
-9. A `header` stays above the items while they scroll, in the popup and in the sheet, and follows a signal (`popup-header` tests).
+9. Rows are `space-row-gap` apart in every theme, and a check does not move their text. A menu is at least `minWidth` wide.
+10. A `header` stays above the items while they scroll, in the popup and in the sheet, and follows a signal (`popup-header` tests).

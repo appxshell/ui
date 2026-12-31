@@ -25,7 +25,7 @@ test("2. has the theme's edge and card radius: a line under WinUI and high contr
   expect(shell.viewStyle("id:content")?.cornerRadii?.[0]).toBe(16);
   expect(shell.viewStyle("id:content")?.borderWidths?.[0] ?? 0).toBe(0);
   const apple = await fixture("apple");
-  expect(apple.viewStyle("id:content")?.cornerRadii?.[0]).toBe(12);
+  expect(apple.viewStyle("id:content")?.cornerRadii?.[0]).toBe(13);
   expect(apple.viewStyle("id:content")?.borderWidths?.[0] ?? 0).toBe(0);
   const winui = await fixture("winui");
   expect(winui.viewStyle("id:content")?.borderWidths?.[0]).toBeGreaterThan(0);

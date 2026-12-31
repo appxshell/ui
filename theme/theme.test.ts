@@ -4,7 +4,7 @@ import { BASE_CONTROLS, BASE_CSS_VARS, BASE_LAYERS, BASE_MODES, BASE_MOTION } fr
 import { APPLE, BUILT_INS, INK, MATERIAL, SHELL_UI, WINUI } from "./builtins";
 import { contrast, flatten, luminance, mix, parseColor, type Rgba, toOklch } from "./color";
 import { LAYERS, type LayerSettings, type ThemeFile } from "./format";
-import { evaluateColors, resolveTheme } from "./resolve";
+import { evaluateColors, type ResolveOptions, resolveTheme } from "./resolve";
 import { validateTheme } from "./validate";
 
 const color = (v: string) => parseColor(v)!;
@@ -296,6 +296,21 @@ describe("resolution", () => {
     const r = resolveTheme(SHELL_UI, { builtins: BUILT_INS, accent });
     expect(r.cssVars.light["primary-foreground"]).toBe(INK.cssVars.light?.["primary-foreground"]);
   });
+  test("a sizing mode may write colors, and high contrast wins over them", () => {
+    const line = (options: ResolveOptions, mode: "light" | "dark") => {
+      const { theme, ...colors } = resolveTheme(APPLE, { builtins: BUILT_INS, ...options }).cssVars;
+      return evaluateColors(theme, colors[mode]).get("line-strong")!.a;
+    };
+    for (const mode of ["light", "dark"] as const) {
+      expect(line({}, mode)).toBeGreaterThan(0);
+      expect(line({ touch: true }, mode)).toBe(0);
+      expect(line({ touch: true, contrastHigh: true }, mode)).toBe(1);
+    }
+    const file = structuredClone(APPLE);
+    file.ui.modes!["input-touch"]!.dark = { field: "no color" };
+    const { errors } = validateTheme(JSON.stringify(file), { builtins: BUILT_INS });
+    expect(errors.map((e) => e.message).join()).toContain("ui.modes.input-touch.dark.field");
+  });
   test("touch sizing raises control heights and the hit target", () => {
     const appleDesktop = resolveTheme(APPLE, { builtins: BUILT_INS, touch: false });
     const appleTouch = resolveTheme(APPLE, { builtins: BUILT_INS, touch: true });
@@ -310,6 +325,8 @@ describe("resolution", () => {
     expect(appleTouch.cssVars.theme["space-control-x"]).toBe("14px");
     expect(appleTouch.cssVars.theme["space-button-x"]).toBe("20px");
     expect(appleTouch.cssVars.theme["space-button-icon-x"]).toBe("16px");
+
+    expect(appleTouch.cssVars.theme["input-radius"]).toBe("12px");
 
     const shellTouch = resolveTheme(SHELL_UI, { builtins: BUILT_INS, touch: true });
     expect(shellTouch.cssVars.theme["button-radius"]).toBe("999px");

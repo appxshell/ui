@@ -118,7 +118,7 @@ export function ColorPicker(props: ColorPickerProps) {
       thumbClass={part("thumb")}
       thumbStyle={thumb()}
       fillThumb
-      checkerboardColor={slider.channel === "alpha" ? readColor("line-strong") : undefined}
+      checkerboardColor={slider.channel === "alpha" ? readColor("input") : undefined}
     />
   );
 
@@ -151,7 +151,7 @@ export function ColorPicker(props: ColorPickerProps) {
         <ColorSwatch
           class={part("preview")}
           style={{ width: iconButtonSize(), height: iconButtonSize() }}
-          checkerboardColor={readColor("line-strong")}
+          checkerboardColor={readColor("input")}
         />
         <View class={part("sliders")}>
           <Slider channel="hue" label={t("xshell-ui.hue")} />
@@ -260,7 +260,7 @@ export function ColorPicker(props: ColorPickerProps) {
                 selectedStyle={swatchRing("primary-ink", 2)}
                 focusVisibleStyle={swatchRing("ring", readNumber("focus-ring-width"))}
                 style={{ width: iconSize("md") + 6, height: iconSize("md") + 6 }}
-                checkerboardColor={readColor("line-strong")}
+                checkerboardColor={readColor("input")}
               />
             )}
           </Each>

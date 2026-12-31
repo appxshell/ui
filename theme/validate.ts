@@ -83,8 +83,9 @@ function* sections(file: ThemeFile): Generator<[string, CssVarSection | undefine
   const modes = file.ui.modes ?? {};
   yield ["ui.modes.contrast-high.light", modes["contrast-high"]?.light];
   yield ["ui.modes.contrast-high.dark", modes["contrast-high"]?.dark];
-  yield ["ui.modes.input-touch.theme", modes["input-touch"]?.theme];
-  yield ["ui.modes.density-compact.theme", modes["density-compact"]?.theme];
+  for (const sizing of ["input-touch", "density-compact"] as const) {
+    for (const part of ["theme", "light", "dark"] as const) yield [`ui.modes.${sizing}.${part}`, modes[sizing]?.[part]];
+  }
 }
 
 function px(value: unknown): number | null {

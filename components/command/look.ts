@@ -1,12 +1,11 @@
 // Command's look: a search row under a hairline, and rows as in a menu.
 
 import type { ResolvedControls } from "../../theme";
-import { cx, OPTION_LIST, POPUP_HEADING, POPUP_SEPARATOR, POPUP_SHORTCUT, TYPE } from "../core";
+import { cx, OPTION_LIST, POPUP_HEADING, POPUP_SEPARATOR, popupShortcutClass, TYPE } from "../core";
 
 export type CommandPart = "container" | "searchBar" | "search" | "list" | "separator" | "heading" | "shortcut";
 
 export function commandLook(part: CommandPart, _o: Record<string, never>, c: ResolvedControls): string {
-  const primary = c.menuHighlight === "primary";
   switch (part) {
     case "container":
       return "w-full";
@@ -24,6 +23,6 @@ export function commandLook(part: CommandPart, _o: Record<string, never>, c: Res
     case "heading":
       return POPUP_HEADING;
     case "shortcut":
-      return cx(POPUP_SHORTCUT, primary && "group-focus:text-primary-foreground/80");
+      return popupShortcutClass(c);
   }
 }

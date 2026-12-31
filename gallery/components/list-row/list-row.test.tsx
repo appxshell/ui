@@ -65,7 +65,10 @@ test("8. pointer sizing on the desktop, touch sizing on a phone", async () => {
   expect(phone.layout("id:short")?.height).toBe(48);
 });
 
-for (const theme of ["shellui", "apple", "winui", "material"]) {
+/** What each theme keeps around the rows of a panel: `space-popup`. */
+const EDGE = { shellui: 4, apple: 5, winui: 4, material: 4 };
+
+for (const [theme, edge] of Object.entries(EDGE)) {
   test(`9. ${theme}: a row keeps the distance of a panel, its corners are concentric and its text lines up`, async () => {
     const app = await fixture("macos", theme);
     const box = (id: string) => {
@@ -74,12 +77,12 @@ for (const theme of ["shellui", "apple", "winui", "material"]) {
       return found;
     };
     const [group, first, next] = [box("id:group"), box("id:inbox"), box("id:sent")];
-    expect([first.x - group.x, first.y - group.y]).toEqual([4, 4]);
-    expect(group.x + group.width - first.x - first.width).toBe(4);
+    expect([first.x - group.x, first.y - group.y]).toEqual([edge, edge]);
+    expect(group.x + group.width - first.x - first.width).toBe(edge);
     expect(next.y - first.y - first.height).toBe(2);
     expect(box("text:Inbox").x).toBe(box("id:heading").x);
     const corner = (id: string) => app.viewStyle(id)?.cornerRadii?.[0] ?? 0;
-    expect(corner("id:card") - corner("id:inbox")).toBe(4);
+    expect(corner("id:card") - corner("id:inbox")).toBe(edge);
   });
 
   test(`10. ${theme}: being selected does not move the text`, async () => {
