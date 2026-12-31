@@ -187,13 +187,11 @@
         "segmentedTrack": {
           "light": {
             "background": "color-mix(in oklch, var(--muted) 55%, transparent)",
-            "borderWidth": 0,
-            "shadow": "0 1px 2px oklch(0 0 0 / 0.2), 0 1px 3px 1px oklch(0 0 0 / 0.09)"
+            "borderWidth": 0
           },
           "dark": {
             "background": "color-mix(in oklch, var(--muted) 70%, transparent)",
-            "borderWidth": 0,
-            "shadow": "0 1px 3px oklch(0 0 0 / 0.4), 0 1px 2px oklch(0 0 0 / 0.32)"
+            "borderWidth": 0
           }
         },
         "segmentedPlate": {

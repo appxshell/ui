@@ -188,7 +188,7 @@ without. A group that draws a track (SegmentedControl, ToggleGroup) is itself `c
 parts inside it are no taller. The plate in a track sits 3 points from its outer edge on all four sides, whatever the width
 of the track's own border or of the line around glass, and its corners are concentric: both are capsules, or the plate's radius is the track's less 3.
 In Material the plate is as tall as the track (`segmentedFit: "flush"`), up to a line around it if there is one. Such a
-track has no line but a small shadow.
+track is flat: it has neither a line nor a shadow.
 Both controls share these numbers in both looks and both input tiers (`trackMetrics`).
 
 The default is standard density. Compact is the user's choice for the whole app (`Preferences.density: "compact"`), so
