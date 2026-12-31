@@ -139,6 +139,7 @@
           "light": {
             "rest": {
               "borderWidth": 1,
+              "shadow": "none",
               "border": "oklch(from {primary} calc(l + 0.03621) calc(c - 0.00977) calc(h - 2.253))",
               "borderBottom": "oklch(from {primary} calc(l - 0.14662) calc(c - 0.05338) calc(h - 1.632))"
             },
@@ -153,6 +154,7 @@
           "dark": {
             "rest": {
               "borderWidth": 1,
+              "shadow": "none",
               "border": "oklch(from {primary} calc(l + 0.01329) calc(c - 0.0076) calc(h - 0.822))",
               "borderBottom": "oklch(0 0 0 / 0.28)"
             },
@@ -271,7 +273,7 @@
       "background": "oklch(0.98212 0 0)",
       "chrome": "oklch(0.96415 0 0)",
       "card": "oklch(0.994 0 0)",
-      "layer-modal-bg": "oklch(1 0 0)",
+      "layer-modal-bg": "var(--chrome)",
       "popover": "oklch(0.98212 0 0)",
       "muted": "oklch(0.94912 0 0)",
       "foreground": "oklch(0.21779 0 0)",
@@ -297,7 +299,7 @@
       "background": "oklch(0.2768 0 0)",
       "chrome": "oklch(0.24353 0 0)",
       "card": "oklch(0.3211 0 0)",
-      "layer-modal-bg": "oklch(0.28908 0 0)",
+      "layer-modal-bg": "var(--chrome)",
       "popover": "oklch(0.29313 0 0)",
       "muted": "oklch(0.22645 0 0)",
       "foreground": "oklch(1 0 0)",
